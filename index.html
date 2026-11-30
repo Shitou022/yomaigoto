@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yomaigoto — Catalogue &amp; Gacha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4EF;
+    --surface: #FAF9F5;
+    --surface-hover: #EFECE4;
+    --ink: #161614;
+    --ink-2: #55534D;
+    --ink-3: #88857D;
+    --line: #DDDAD0;
+    --line-strong: #161614;
+    --btn-bg: #161614;
+    --btn-fg: #F5F4EF;
+
+    --r-ur: #9E2A2B;
+    --r-ssr: #9A7228;
+    --r-sr: #4A4E69;
+    --r-r: #3B6078;
+    --r-uc: #4D6B57;
+    --r-c: #9A978E;
+  }
+
+  [data-theme="ink"] {
+    --bg: #111110;
+    --surface: #171715;
+    --surface-hover: #1E1E1B;
+    --ink: #EAE8E1;
+    --ink-2: #A6A39B;
+    --ink-3: #6F6D66;
+    --line: #282825;
+    --line-strong: #EAE8E1;
+    --btn-bg: #EAE8E1;
+    --btn-fg: #111110;
+
+    --r-ur: #D45D5E;
+    --r-ssr: #CFA24A;
+    --r-sr: #8A8FB5;
+    --r-r: #6E9AB5;
+    --r-uc: #769E84;
+    --r-c: #65635D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Layout Container */
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 72px;
+  }
+
+  /* Top Masthead */
+  header.masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .brand-jp {
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+
+  nav.top-nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    background: none;
+    border: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .nav-sep {
+    color: var(--line);
+    user-select: none;
+  }
+
+  /* Meta Bar (Quiet stats, no boxes) */
+  .status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-2);
+    flex-wrap: wrap;
+  }
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .status-item strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .toggle-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--ink-2);
+  }
+  .toggle-inline input {
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* Result Summary Header */
+  .stage-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 0 18px;
+    flex-wrap: wrap;
+  }
+  .stage-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .stage-score {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .stage-score-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, opacity 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.86;
+    background: var(--btn-bg);
+  }
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .btn-ghost {
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  /* 2x5 Record Sleeve Grid */
+  .grid-stage {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px 16px;
+    min-height: 360px;
+  }
+  .grid-stage.single {
+    grid-template-columns: minmax(0, 220px);
+    justify-content: center;
+    padding: 12px 0 20px;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 72px 16px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    gap: 8px;
+  }
+  .empty-state .jp-mark {
+    font-size: 20px;
+    letter-spacing: 0.25em;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .empty-state p {
+    font-size: 13px;
+    max-width: 420px;
+    color: var(--ink-3);
+  }
+
+  /* Individual Record Sleeve */
+  .sleeve {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeUp 0.28s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .sleeve-cover {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .sleeve:hover .sleeve-cover {
+    transform: translateY(-3px);
+    border-color: var(--ink);
+  }
+
+  /* Thin Vertical OBI Accent */
+  .obi-bar {
+    width: 18px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #FAF9F5;
+    user-select: none;
+  }
+  .obi-bar .obi-rank {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+  .obi-bar .obi-no {
+    writing-mode: vertical-rl;
+    font-size: 8px;
+    opacity: 0.8;
+  }
+
+  .rank-UR .obi-bar  { background: var(--r-ur); }
+  .rank-SSR .obi-bar { background: var(--r-ssr); }
+  .rank-SR .obi-bar  { background: var(--r-sr); }
+  .rank-R .obi-bar   { background: var(--r-r); }
+  .rank-UC .obi-bar  { background: var(--r-uc); }
+  .rank-C .obi-bar   { background: var(--r-c); }
+
+  .cover-art {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-hover);
+  }
+  .cover-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .tag-new {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    padding: 1px 5px;
+    letter-spacing: 0.08em;
+  }
+  .rank-UR .tag-new  { background: var(--r-ur); color: #fff; }
+  .rank-SSR .tag-new { background: var(--r-ssr); color: #fff; }
+
+  .sleeve-meta {
+    padding: 8px 2px 0;
+  }
+  .sleeve-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sleeve-hit {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .sleeve-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .rank-text-UR  { color: var(--r-ur); font-weight: 600; }
+  .rank-text-SSR { color: var(--r-ssr); font-weight: 600; }
+  .rank-text-SR  { color: var(--r-sr); font-weight: 600; }
+  .rank-text-R   { color: var(--r-r); font-weight: 600; }
+  .rank-text-UC  { color: var(--r-uc); font-weight: 500; }
+  .rank-text-C   { color: var(--ink-3); }
+
+  /* Archive View (Tab 2) */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .archive-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ftab {
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    cursor: pointer;
+    padding: 3px 0;
+    border-bottom: 1.5px solid transparent;
+  }
+  .ftab:hover { color: var(--ink); }
+  .ftab.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: var(--ink);
+  }
+
+  .search-input {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    width: 240px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--ink); }
+
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px 16px;
+    padding-top: 20px;
+  }
+  .archive-more {
+    text-align: center;
+    padding-top: 24px;
+  }
+
+  /* Data Panel (Tab 3) */
+  .data-section {
+    max-width: 680px;
+    padding: 24px 0;
+  }
+  .data-section h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .data-section p {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 16px;
+  }
+  .data-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .data-row:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  .data-row-label strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .data-row-label span {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  /* Liner Notes Modal (Flat, Typographic, Zero Box-Clutter) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 16, 14, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 720px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    padding: 24px 28px 26px;
+    position: relative;
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .liner-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .liner-cover {
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--line);
+    display: flex;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .liner-cover .obi-bar { width: 22px; font-size: 10px; }
+
+  .liner-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+  .liner-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+
+  .spec-list {
+    border-top: 1px solid var(--line);
+  }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .spec-key {
+    color: var(--ink-3);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .spec-val {
+    color: var(--ink);
+    font-weight: 500;
+    text-align: right;
+    word-break: break-word;
+  }
+  .spec-val a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .spec-val a:hover { opacity: 0.7; }
+
+  /* Minimal Audio Strip */
+  .player-area {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--line);
+  }
+  .seg-btn {
+    background: none;
+    border: none;
+    border-right: 1px solid var(--line);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .player-status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .player-status a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .embed-frame-wrap {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    background: #000;
+    aspect-ratio: 16 / 9;
+    display: none;
+    overflow: hidden;
+  }
+  .embed-frame-wrap.active { display: block; }
+  .embed-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  .custom-pv-row {
+    margin-top: 10px;
+    display: none;
+    gap: 8px;
+  }
+  .custom-pv-row.open { display: flex; }
+  .custom-pv-row input {
+    flex: 1;
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12.5px;
+    padding: 8px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .grid-stage, .archive-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 580px) {
+    .wrap { padding: 0 14px 56px; }
+    .grid-stage, .archive-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 12px;
+    }
+    .liner-grid {
+      grid-template-columns: 1fr;
+    }
+    .liner-cover {
+      max-width: 200px;
+    }
+    .modal-sheet { padding: 18px 16px 20px; }
+    .search-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-title">Yomaigoto</span>
+      <span class="brand-jp">世迷言 / Vocaloid Catalogue</span>
+    </div>
+    <nav class="top-nav">
+      <button class="nav-link active" data-view="gacha">Quay thẻ</button>
+      <button class="nav-link" data-view="archive">Thư mục (<span id="navOwned" class="mono">0</span>)</button>
+      <button class="nav-link" data-view="data">Dữ liệu</button>
+      <span class="nav-sep">/</span>
+      <button class="nav-link" id="btnTheme">Chế độ tối</button>
+    </nav>
+  </header>
+
+  <div class="status-strip">
+    <div class="status-group">
+      <span class="status-item">Kho thẻ: <strong id="statPool" class="mono">—</strong></span>
+      <span class="status-item">Đã rút: <strong id="statPulls" class="mono">0</strong></span>
+      <span class="status-item">Bảo hiểm SSR: <strong id="statPity" class="mono">0/50</strong></span>
+    </div>
+    <label class="toggle-inline" title="Tăng tỷ lệ ra UR và SSR gấp 4 lần để thử nghiệm">
+      <input type="checkbox" id="chkBoost">
+      <span>Tỷ lệ thử nghiệm (×4 UR/SSR)</span>
+    </label>
+  </div>
+
+  <!-- VIEW 1: GACHA -->
+  <section id="view-gacha" class="view-panel active">
+    <div class="stage-head">
+      <div>
+        <div class="stage-label" id="stageLabel">Sẵn sàng</div>
+        <div class="stage-score mono" id="stageScore">—</div>
+        <div class="stage-score-sub" id="stageSub">Nhấn vào từng bìa đĩa sau khi rút để xem chi tiết và nghe thử tác phẩm tiêu biểu.</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
+        <button class="btn" id="btnRoll1">Rút 1 đĩa</button>
+        <button class="btn btn-ghost btn-sm" id="btnCopy" style="display:none;">Chép kết quả</button>
+      </div>
+    </div>
+
+    <div id="gridStage" class="grid-stage">
+      <div class="empty-state">
+        <div class="jp-mark">世迷言</div>
+        <p>Kho dữ liệu 2.523 Producer cùng 85 thẻ UR đã sẵn sàng. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ARCHIVE -->
+  <section id="view-archive" class="view-panel">
+    <div class="archive-controls">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="ftab active" data-filter="OWNED">Đã mở</button>
+        <button class="ftab" data-filter="ALL">Tất cả</button>
+        <button class="ftab" data-filter="UR">UR</button>
+        <button class="ftab" data-filter="SSR">SSR</button>
+        <button class="ftab" data-filter="SR">SR</button>
+        <button class="ftab" data-filter="R">R</button>
+        <button class="ftab" data-filter="UC">UC</button>
+        <button class="ftab" data-filter="C">C</button>
+      </div>
+      <input type="search" id="archiveSearch" class="search-input" placeholder="Tìm tên Producer hoặc bài hát...">
+    </div>
+    <div id="archiveSummary" style="padding-top:12px; font-size:12px; color:var(--ink-3);"></div>
+    <div id="archiveGrid" class="archive-grid"></div>
+    <div class="archive-more">
+      <button class="btn btn-sm btn-ghost" id="btnArchiveMore" style="display:none;">Xem thêm</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: DATA -->
+  <section id="view-data" class="view-panel">
+    <div class="data-section">
+      <h2>Nguồn dữ liệu</h2>
+      <p id="dataSourceDesc">Đang sử dụng bộ dữ liệu tích hợp sẵn (2.523 Producer + 85 UR). Bạn có thể nạp đè file CSV mới từ máy bất cứ lúc nào để thử nghiệm.</p>
+
+      <div class="data-row">
+        <div class="data-row-label">
+          <strong>Danh sách Producer thường (Master CSV)</strong>
+          <span id="dataMasterStatus" class="mono">—</span>
+        </div>
+        <div>
+          <input type="file" id="fileMaster" accept=".csv" hidden>
+          <button class="btn btn-sm" onclick="document.getElementById('fileMaster').click()">Chọn file CSV</button>
+        </div>
+      </div>
+
+      <div class="data-row">
+        <div class="data-row-label">
+          <strong>Danh sách thẻ giới hạn (Data_Gacha_UR.csv)</strong>
+          <span id="dataUrStatus" class="mono">—</span>
+        </div>
+        <div>
+          <input type="file" id="fileUr" accept=".csv" hidden>
+          <button class="btn btn-sm" onclick="document.getElementById('fileUr').click()">Chọn file CSV</button>
+        </div>
+      </div>
+
+      <div class="data-row">
+        <div class="data-row-label">
+          <strong>Tiến độ sưu tập trên trình duyệt</strong>
+          <span>Lưu cục bộ bằng localStorage. Xóa tiến độ không ảnh hưởng tới file dữ liệu.</span>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-ghost" id="btnReset">Xóa tiến độ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- LINER NOTES MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <span id="mCat" class="mono">—</span>
+      <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
+    </div>
+
+    <div class="liner-grid">
+      <div class="liner-cover" id="mCoverWrap">
+        <div class="obi-bar">
+          <span class="obi-rank" id="mObiRank">SSR</span>
+          <span class="obi-no" id="mObiNo">0001</span>
+        </div>
+        <div class="cover-art" id="mCoverArt"></div>
+      </div>
+
+      <div>
+        <div class="liner-title" id="mTitle">—</div>
+        <div class="liner-sub" id="mSub">—</div>
+
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="spec-key">Hạng</span>
+            <span class="spec-val" id="mRank">—</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Tác phẩm tiêu biểu</span>
+            <span class="spec-val" id="mHit">—</span>
+          </div>
+          <div class="spec-row" id="mScoreRow">
+            <span class="spec-key">Điểm đánh giá</span>
+            <span class="spec-val mono" id="mScore">—</span>
+          </div>
+          <div class="spec-row" id="mYtRow">
+            <span class="spec-key">YouTube</span>
+            <span class="spec-val mono" id="mYt">—</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Sở hữu</span>
+            <span class="spec-val mono" id="mOwned">—</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">Liên kết</span>
+            <span class="spec-val" id="mLink">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-area">
+      <div class="player-bar">
+        <div class="player-controls">
+          <button class="btn btn-primary btn-sm" id="btnPlay">▶ Nghe tác phẩm</button>
+          <button class="btn btn-sm btn-ghost" id="btnToggleCustom">Gắn link thủ công</button>
+        </div>
+        <div class="player-controls">
+          <div class="seg-group" id="segStart">
+            <button class="seg-btn active" data-start="45">0:45</button>
+            <button class="seg-btn" data-start="0">0:00</button>
+          </div>
+          <div class="seg-group" id="segSource">
+            <button class="seg-btn active" data-src="yt">YouTube</button>
+            <button class="seg-btn" data-src="nico">NicoNico</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="custom-pv-row" id="customPvRow">
+        <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc NicoNico (sm...) cho thẻ này">
+        <button class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
+      </div>
+
+      <div class="player-status" id="playerStatus"></div>
+      <div class="embed-frame-wrap" id="embedWrap"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================================
+// CẤU HÌNH NGUỒN DỮ LIỆU ĐỘNG (Dùng khi host GitHub Pages / Google Sheets)
+// Nếu PRELOADED_MASTER trống, web tự động fetch 2 đường link CSV bên dưới.
+// Bạn có thể thay bằng link Google Sheets Publish-to-Web (.csv) để cập nhật
+// dữ liệu trực tiếp trên trang tính mà không cần sửa file HTML.
+// =====================================================================
+const CONFIG = {
+  MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
+  UR_CSV_URL: './Data_Gacha_UR.csv',
+};
+
+const PRELOADED_MASTER = [];
+const PRELOADED_UR = [];
+
+// =====================================================================
+// STATE & STORAGE
+// =====================================================================
+const STORE_KEY = 'yomaigoto_indie_v1';
+const PV_CACHE_KEY = 'yomaigoto_pv_cache_v2';
+
+let allCards = [];
+let urCards = [];
+let pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
+let lastRoll = [];
+let state = loadState();
+let pvCache = loadPvCache();
+
+// Modal player state
+let activeCard = null;
+let isPlaying = false;
+let startSec = 45;
+let preferredSrc = 'yt';
+let activePv = null;
+let archiveFilter = 'OWNED';
+let archiveLimit = 60;
+let resetArmed = false;
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      pulls: Number(raw.pulls || 0),
+      pity: Number(raw.pity || 0),
+      owned: raw.owned && typeof raw.owned === 'object' ? raw.owned : {},
+      theme: raw.theme === 'ink' ? 'ink' : 'paper',
+    };
+  } catch {
+    return { pulls: 0, pity: 0, owned: {}, theme: 'paper' };
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+}
+function loadPvCache() {
+  try { return JSON.parse(localStorage.getItem(PV_CACHE_KEY) || '{}'); } catch { return {}; }
+}
+function savePvCache() {
+  try { localStorage.setItem(PV_CACHE_KEY, JSON.stringify(pvCache)); } catch {}
+}
+
+// =====================================================================
+// HELPERS
+// =====================================================================
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('vi-VN');
+}
+
+function fmtSub(v) {
+  const n = Number(v || 0);
+  if (!n) return '—';
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (n >= 1e3) return (n >= 1e5 ? Math.round(n / 1e3) : (n / 1e3).toFixed(1).replace(/\.0$/, '')) + 'k';
+  return String(n);
+}
+
+function pad4(n) {
+  return String(n).padStart(4, '0');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function extractYtId(url) {
+  if (!url) return '';
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+
+function extractNicoId(url) {
+  if (!url) return '';
+  const m = String(url).match(/\b((?:sm|nm|so)\d+)\b/i);
+  return m ? m[1].toLowerCase() : '';
+}
+
+function parseUrDisplay(rawName) {
+  const mTag = rawName.match(/^\s*\[([^\]]+)\]\s*/);
+  const tag = mTag ? mTag[1].trim().toUpperCase() : 'UR';
+  const body = rawName.replace(/^\s*\[([^\]]+)\]\s*/, '').trim();
+  let artist = body, hit = '';
+  const mPar = body.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  if (mPar) {
+    artist = mPar[1].trim();
+    hit = mPar[2].trim();
+  }
+  return { tag, artist, hit };
+}
+
+// =====================================================================
+// DATA LOADING (PRELOADED + CSV PARSER + AUTO-FETCH)
+// =====================================================================
+function parseCsvRfc4180(text) {
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  const clean = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], next = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function loadMasterFromCompact(arr) {
+  return arr.map(r => ({
+    key: 'M:' + r[1],
+    isUr: false,
+    no: r[0],
+    cat: pad4(r[0]),
+    vocadbId: r[1],
+    name: r[2],
+    rank: r[3],
+    urTag: '',
+    seasonLabel: '',
+    score: r[4],
+    sub: r[5],
+    hit: r[6] || '',
+    img: r[7] || '',
+    link: 'https://vocadb.net/Ar/' + r[1],
+    weight: 10,
+    ytId: r[8] || '',
+    nicoId: r[9] || '',
+  }));
+}
+
+function loadUrFromCompact(arr) {
+  return arr.map(r => {
+    const info = parseUrDisplay(r[1]);
+    return {
+      key: 'U:' + r[1],
+      isUr: true,
+      no: r[0],
+      cat: info.tag + '-' + String(r[0]).padStart(2, '0'),
+      vocadbId: 0,
+      name: info.artist,
+      rawName: r[1],
+      rank: 'UR',
+      urTag: info.tag,
+      seasonLabel: r[3] || info.tag,
+      score: 0,
+      sub: 0,
+      hit: info.hit,
+      img: r[6] || '',
+      link: r[4] || '',
+      weight: Number(r[5] || 10),
+      ytId: extractYtId(r[4]),
+      nicoId: extractNicoId(r[4]),
+    };
+  });
+}
+
+function parseMasterCsvText(text) {
+  const rows = parseCsvRfc4180(text);
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map(h => h.trim());
+  const idx = name => hdr.indexOf(name);
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = (r[idx('TenVocaDB')] || '').trim();
+    const rank = (r[idx('Rank')] || '').trim().toUpperCase();
+    if (!name || !['SSR','SR','R','UC','C'].includes(rank)) continue;
+    const stt = parseInt(r[idx('STT')] || i, 10) || i;
+    const vid = parseInt(r[idx('VocaDB_ID')] || '0', 10) || 0;
+    const imgRaw = (r[idx('AvatarURL')] || '').trim();
+    const ytCol = idx('BestSong_YT_ID');
+    const nicoCol = idx('BestSong_Nico_ID');
+    out.push({
+      key: 'M:' + (vid || name),
+      isUr: false,
+      no: stt,
+      cat: pad4(stt),
+      vocadbId: vid,
+      name,
+      rank,
+      urTag: '',
+      seasonLabel: '',
+      score: parseInt(r[idx('Top5_RatingScore')] || '0', 10) || 0,
+      sub: parseInt(r[idx('SubYT')] || '0', 10) || 0,
+      hit: (r[idx('BaiNoiBat')] || '').trim(),
+      img: imgRaw.startsWith('http') ? imgRaw : '',
+      link: (r[idx('LinkVocaDB')] || '').trim() || (vid ? 'https://vocadb.net/Ar/' + vid : ''),
+      weight: 10,
+      ytId: ytCol >= 0 ? (r[ytCol] || '').trim() : '',
+      nicoId: nicoCol >= 0 ? (r[nicoCol] || '').trim() : '',
+    });
+  }
+  return out;
+}
+
+function parseUrCsvText(text) {
+  const rows = parseCsvRfc4180(text);
+  const out = [];
+  let seq = 0;
+  for (const r of rows) {
+    const ten = (r[0] || '').trim();
+    if (!ten || ten.includes('TenProducer') || ten.includes('Tên Producer')) continue;
+    seq++;
+    const info = parseUrDisplay(ten);
+    const link = (r[2] || '').trim();
+    const w = parseFloat((r[3] || '').trim()) || 10;
+    const img = (r[4] || '').trim();
+    out.push({
+      key: 'U:' + ten,
+      isUr: true,
+      no: seq,
+      cat: info.tag + '-' + String(seq).padStart(2, '0'),
+      vocadbId: 0,
+      name: info.artist,
+      rawName: ten,
+      rank: 'UR',
+      urTag: info.tag,
+      seasonLabel: (r[1] || '').trim() || info.tag,
+      score: 0,
+      sub: 0,
+      hit: info.hit,
+      img: img.startsWith('http') ? img : '',
+      link,
+      weight: w,
+      ytId: extractYtId(link),
+      nicoId: extractNicoId(link),
+    });
+  }
+  return out;
+}
+
+function rebuildPools(masterList, urList) {
+  urCards = urList;
+  allCards = [...urList, ...masterList];
+  pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
+  for (const c of allCards) {
+    if (pools[c.rank]) pools[c.rank].push(c);
+  }
+  updateHeaderStats();
+  document.getElementById('dataMasterStatus').textContent =
+    `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} / SR ${pools.SR.length} / R ${pools.R.length} / UC ${pools.UC.length} / C ${pools.C.length})`;
+  document.getElementById('dataUrStatus').textContent = `${fmtNum(urList.length)} thẻ`;
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+}
+
+function updateHeaderStats() {
+  const ownedUnique = Object.values(state.owned).filter(v => v > 0).length;
+  document.getElementById('navOwned').textContent = ownedUnique;
+  document.getElementById('statPool').textContent = fmtNum(allCards.length);
+  document.getElementById('statPulls').textContent = fmtNum(state.pulls);
+  document.getElementById('statPity').textContent = `${state.pity}/50`;
+}
+
+// =====================================================================
+// GACHA ENGINE
+// =====================================================================
+function weightedPick(list) {
+  let total = 0;
+  for (const item of list) total += (item.weight || 10);
+  let r = Math.random() * total;
+  for (const item of list) {
+    r -= (item.weight || 10);
+    if (r <= 0) return item;
+  }
+  return list[list.length - 1];
+}
+
+function pickRank(guaranteeSrPlus) {
+  const boost = document.getElementById('chkBoost').checked;
+  const wUr  = pools.UR.length ? (boost ? 1.0 : 0.25) : 0;
+  const wSsr = pools.SSR.length ? (boost ? 10.0 : 2.5) : 0;
+  const wSr  = pools.SR.length ? 7.25 : 0;
+
+  const entries = guaranteeSrPlus
+    ? [['UR', wUr], ['SSR', wSsr], ['SR', wSr]]
+    : [
+        ['UR', wUr],
+        ['SSR', wSsr],
+        ['SR', wSr],
+        ['R', pools.R.length ? 13.0 : 0],
+        ['UC', pools.UC.length ? 27.0 : 0],
+        ['C', pools.C.length ? (boost ? 41.75 : 50.0) : 0],
+      ];
+
+  let sum = entries.reduce((a, b) => a + b[1], 0);
+  let x = Math.random() * sum;
+  for (const [rk, w] of entries) {
+    x -= w;
+    if (x <= 0) return rk;
+  }
+  return 'C';
+}
+
+function roll(count) {
+  if (!allCards.length) return showToast('Chưa có dữ liệu thẻ.');
+  const results = [];
+  let hasSrPlus = false;
+
+  for (let i = 0; i < count; i++) {
+    let rank, isPity = false;
+    if (state.pity >= 49 && pools.SSR.length) {
+      rank = 'SSR';
+      isPity = true;
+      hasSrPlus = true;
+    } else if (count === 10 && i === 9 && !hasSrPlus) {
+      rank = pickRank(true);
+      hasSrPlus = true;
+    } else {
+      rank = pickRank(false);
+      if (['UR', 'SSR', 'SR'].includes(rank)) hasSrPlus = true;
+    }
+
+    const bucket = pools[rank].length ? pools[rank] : allCards;
+    const card = weightedPick(bucket);
+    const prevCount = state.owned[card.key] || 0;
+    state.owned[card.key] = prevCount + 1;
+    state.pulls++;
+    if (rank === 'SSR' || rank === 'UR') state.pity = 0;
+    else state.pity++;
+
+    results.push({ card, isNew: prevCount === 0, isPity });
+  }
+
+  saveState();
+  updateHeaderStats();
+  lastRoll = results;
+  renderRollResults(results);
+}
+
+function buildSleeveEl(card, opts = {}) {
+  const el = document.createElement('article');
+  el.className = `sleeve rank-${card.rank}`;
+  if (opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
+
+  const initial = (card.name || '?').slice(0, 2);
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  const subInfo = card.isUr
+    ? esc(card.seasonLabel || 'UR')
+    : `${fmtNum(card.score)} đ`;
+
+  el.innerHTML = `
+    <div class="sleeve-cover">
+      <div class="obi-bar">
+        <span class="obi-rank">${esc(rankLabel)}</span>
+        <span class="obi-no">${esc(card.cat)}</span>
+      </div>
+      <div class="cover-art">
+        ${card.img
+          ? `<img src="${esc(card.img)}" alt="${esc(card.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<div class=cover-fallback>${esc(initial)}</div>')">`
+          : `<div class="cover-fallback">${esc(initial)}</div>`
+        }
+        ${opts.isNew ? '<span class="tag-new">NEW</span>' : ''}
+      </div>
+    </div>
+    <div class="sleeve-meta">
+      <div class="sleeve-name" title="${esc(card.name)}">${esc(card.name)}</div>
+      <div class="sleeve-hit" title="${esc(card.hit || card.seasonLabel)}">${esc(card.hit || card.seasonLabel || '—')}</div>
+      <div class="sleeve-foot">
+        <span class="rank-text-${card.rank}">${esc(rankLabel)}</span>
+        <span class="mono">${opts.count ? '×' + opts.count : subInfo}</span>
+      </div>
+    </div>
+  `;
+  el.addEventListener('click', () => openModal(card));
+  return el;
+}
+
+function renderRollResults(results) {
+  const stage = document.getElementById('gridStage');
+  stage.className = results.length === 1 ? 'grid-stage single' : 'grid-stage';
+  stage.innerHTML = '';
+
+  const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
+  const newCnt = results.filter(r => r.isNew).length;
+  const hiCnt = results.filter(r => r.card.rank === 'UR' || r.card.rank === 'SSR').length;
+
+  document.getElementById('stageLabel').textContent = results.length === 10 ? 'Kết quả 10 đĩa' : 'Kết quả 1 đĩa';
+  document.getElementById('stageScore').textContent =
+    results.length === 1
+      ? results[0].card.name
+      : `${fmtNum(totalScore)} điểm`;
+
+  const parts = [`Mới: ${newCnt}`];
+  if (hiCnt > 0) parts.push(`UR/SSR: ${hiCnt}`);
+  document.getElementById('stageSub').textContent = parts.join('  —  ');
+  document.getElementById('btnCopy').style.display = 'inline-block';
+
+  results.forEach((r, idx) => {
+    stage.appendChild(buildSleeveEl(r.card, { isNew: r.isNew, delayMs: idx * 45 }));
+  });
+}
+
+// =====================================================================
+// ARCHIVE VIEW
+// =====================================================================
+function renderArchive() {
+  const q = (document.getElementById('archiveSearch').value || '').trim().toLowerCase();
+  const list = allCards.filter(c => {
+    const cnt = state.owned[c.key] || 0;
+    if (archiveFilter === 'OWNED' && cnt <= 0) return false;
+    if (!['OWNED', 'ALL'].includes(archiveFilter) && c.rank !== archiveFilter) return false;
+    if (q) {
+      const hay = `${c.name} ${c.hit} ${c.rawName || ''} ${c.cat}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('archiveGrid');
+  grid.innerHTML = '';
+  document.getElementById('archiveSummary').textContent =
+    `Hiển thị ${Math.min(archiveLimit, list.length)} / ${fmtNum(list.length)} đĩa`;
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state"><p>Không có đĩa nào phù hợp với bộ lọc hiện tại.</p></div>`;
+    document.getElementById('btnArchiveMore').style.display = 'none';
+    return;
+  }
+
+  list.slice(0, archiveLimit).forEach(c => {
+    grid.appendChild(buildSleeveEl(c, { count: state.owned[c.key] || 0 }));
+  });
+
+  document.getElementById('btnArchiveMore').style.display =
+    list.length > archiveLimit ? 'inline-block' : 'none';
+}
+
+// =====================================================================
+// VOCADB COMPOSER-STRICT MUSIC LOOKUP (VÁ LỖI EPOCH / YURRYCANON)
+// =====================================================================
+function isComposerOnSong(song, artistId) {
+  const artists = song.artists || [];
+  let matchedDirect = false;
+  for (const a of artists) {
+    const aid = a.artist && a.artist.id;
+    if (aid === artistId) {
+      matchedDirect = true;
+      if (a.isSupport) return false;
+      const roles = String(a.effectiveRoles || '').split(',').map(x => x.trim());
+      const cats = String(a.categories || '').split(',').map(x => x.trim());
+      if (roles.includes('Composer')) return true;
+      if (roles.includes('Default') && cats.includes('Producer')) return true;
+      return false;
+    }
+  }
+  if (!matchedDirect) {
+    for (const a of artists) {
+      if (a.isSupport) continue;
+      const roles = String(a.effectiveRoles || '').split(',').map(x => x.trim());
+      const cats = String(a.categories || '').split(',').map(x => x.trim());
+      if (cats.includes('Producer') && (roles.includes('Composer') || roles.includes('Default'))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function pickBestPvs(pvs) {
+  if (!Array.isArray(pvs)) return { yt: '', nico: '' };
+  const prio = { Original: 0, Reprint: 1, Other: 2 };
+  const yts = [], nicos = [];
+  for (const pv of pvs) {
+    if (!pv || pv.disabled || !pv.pvId) continue;
+    const p = prio[pv.pvType] ?? 3;
+    if (pv.service === 'Youtube') yts.push([p, pv.pvId]);
+    else if (pv.service === 'NicoNicoDouga') nicos.push([p, pv.pvId]);
+  }
+  yts.sort((a, b) => a[0] - b[0]);
+  nicos.sort((a, b) => a[0] - b[0]);
+  return { yt: yts[0]?.[1] || '', nico: nicos[0]?.[1] || '' };
+}
+
+async function resolveCardPv(card) {
+  // 1. Custom / cached PV
+  const cached = pvCache[card.key];
+  if (cached && (cached.yt || cached.nico)) return cached;
+
+  // 2. Embedded PV from CSV
+  if (card.ytId || card.nicoId) {
+    return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
+  }
+
+  // 3. Query VocaDB API strictly
+  try {
+    let chosen = null;
+
+    // Step 3A: Exact/Auto query by BaiNoiBat + artistId (Fixes Epoch getting YurryCanon's "If")
+    if (card.hit && card.vocadbId) {
+      const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&artistId[]=${card.vocadbId}&nameMatchMode=Auto&songTypes=Original&maxResults=10&fields=PVs,Artists`;
+      const res = await fetch(qUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.items || [];
+        const hitLower = card.hit.toLowerCase();
+        for (const s of items) {
+          const t = String(s.defaultName || s.name || '').trim();
+          const pv = pickBestPvs(s.pvs);
+          if ((pv.yt || pv.nico) && t.toLowerCase() === hitLower && isComposerOnSong(s, card.vocadbId)) {
+            chosen = { ...pv, title: t };
+            break;
+          }
+        }
+        if (!chosen) {
+          for (const s of items) {
+            const pv = pickBestPvs(s.pvs);
+            if ((pv.yt || pv.nico) && isComposerOnSong(s, card.vocadbId)) {
+              chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() };
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // Step 3B: UR card without vocadbId -> search by hit + artist name
+    if (!chosen && card.isUr && card.hit) {
+      const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&nameMatchMode=Auto&songTypes=Original&sort=RatingScore&maxResults=5&fields=PVs`;
+      const res = await fetch(qUrl);
+      if (res.ok) {
+        const data = await res.json();
+        for (const s of (data.items || [])) {
+          const pv = pickBestPvs(s.pvs);
+          if (pv.yt || pv.nico) {
+            chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() };
+            break;
+          }
+        }
+      }
+    }
+
+    // Step 3C: Fallback by artistId ONLY among Composer/Default songs (NEVER Instrumentalist/Arranger!)
+    if (!chosen && card.vocadbId) {
+      const fUrl = `https://vocadb.net/api/songs?artistId[]=${card.vocadbId}&songTypes=Original&sort=RatingScore&maxResults=50&fields=PVs,Artists`;
+      const res = await fetch(fUrl);
+      if (res.ok) {
+        const data = await res.json();
+        for (const s of (data.items || [])) {
+          if (!isComposerOnSong(s, card.vocadbId)) continue;
+          const pv = pickBestPvs(s.pvs);
+          if (pv.yt || pv.nico) {
+            chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() };
+            break;
+          }
+        }
+      }
+    }
+
+    if (chosen) {
+      pvCache[card.key] = chosen;
+      savePvCache();
+      return chosen;
+    }
+  } catch (e) {
+    console.warn('VocaDB lookup failed:', e);
+  }
+  return { yt: '', nico: '', title: card.hit || card.name };
+}
+
+// =====================================================================
+// MODAL & EMBEDDED PLAYER
+// =====================================================================
+function openModal(card) {
+  activeCard = card;
+  activePv = null;
+  stopPlayer();
+
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  document.getElementById('mCat').textContent = `CAT. ${card.cat}  /  ${card.isUr ? 'LIMITED' : 'ARCHIVE'}`;
+
+  const coverWrap = document.getElementById('mCoverWrap');
+  coverWrap.className = `liner-cover rank-${card.rank}`;
+  document.getElementById('mObiRank').textContent = rankLabel;
+  document.getElementById('mObiNo').textContent = card.cat;
+
+  const initial = (card.name || '?').slice(0, 2);
+  document.getElementById('mCoverArt').innerHTML = card.img
+    ? `<img src="${esc(card.img)}" alt="${esc(card.name)}" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<div class=cover-fallback>${esc(initial)}</div>')">`
+    : `<div class="cover-fallback">${esc(initial)}</div>`;
+
+  document.getElementById('mTitle').textContent = card.name;
+  document.getElementById('mSub').textContent = card.isUr ? (card.seasonLabel || 'Limited Edition') : 'Vocaloid Producer';
+  document.getElementById('mRank').innerHTML = `<span class="rank-text-${card.rank}">${esc(rankLabel)}</span>`;
+  document.getElementById('mHit').textContent = card.hit || '—';
+
+  document.getElementById('mScoreRow').style.display = card.isUr ? 'none' : 'flex';
+  document.getElementById('mYtRow').style.display = card.isUr ? 'none' : 'flex';
+  document.getElementById('mScore').textContent = `${fmtNum(card.score)} điểm`;
+  document.getElementById('mYt').textContent = fmtSub(card.sub);
+  document.getElementById('mOwned').textContent = `×${state.owned[card.key] || 0}`;
+
+  const linkEl = document.getElementById('mLink');
+  if (card.link && card.link.startsWith('http')) {
+    const label = card.link.includes('vocadb.net') ? 'VocaDB ↗' : 'YouTube ↗';
+    linkEl.innerHTML = `<a href="${esc(card.link)}" target="_blank" rel="noopener">${label}</a>`;
+  } else {
+    linkEl.textContent = '—';
+  }
+
+  document.getElementById('customPvRow').classList.remove('open');
+  document.getElementById('customPvInput').value = '';
+  document.getElementById('playerStatus').innerHTML = '';
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  stopPlayer();
+  document.getElementById('modalBackdrop').classList.remove('open');
+  activeCard = null;
+}
+
+function stopPlayer() {
+  isPlaying = false;
+  const wrap = document.getElementById('embedWrap');
+  wrap.innerHTML = '';
+  wrap.classList.remove('active');
+  document.getElementById('btnPlay').textContent = '▶ Nghe tác phẩm';
+}
+
+function renderEmbed(pv) {
+  const wrap = document.getElementById('embedWrap');
+  const status = document.getElementById('playerStatus');
+  const searchQuery = encodeURIComponent(`${activeCard.name} ${activeCard.hit || ''} vocaloid`.trim());
+  const ytSearchLink = `https://www.youtube.com/results?search_query=${searchQuery}`;
+
+  let src = preferredSrc;
+  if (src === 'yt' && !pv.yt && pv.nico) src = 'nico';
+  if (src === 'nico' && !pv.nico && pv.yt) src = 'yt';
+
+  // Sync active source button
+  document.querySelectorAll('#segSource .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.src === src);
+  });
+
+  if (src === 'yt' && pv.yt) {
+    wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.yt)}?autoplay=1&start=${startSec}&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    wrap.classList.add('active');
+    status.innerHTML = `<span>Đang phát từ YouTube — ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
+    isPlaying = true;
+    document.getElementById('btnPlay').textContent = '■ Dừng';
+  } else if (src === 'nico' && pv.nico) {
+    wrap.innerHTML = `<iframe src="https://embed.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}?from=${startSec}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    wrap.classList.add('active');
+    status.innerHTML = `<span>Đang phát từ NicoNico (${esc(pv.nico)}) — ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
+    isPlaying = true;
+    document.getElementById('btnPlay').textContent = '■ Dừng';
+  } else {
+    wrap.innerHTML = '';
+    wrap.classList.remove('active');
+    isPlaying = false;
+    document.getElementById('btnPlay').textContent = '▶ Nghe tác phẩm';
+    status.innerHTML = `<span>Chưa tìm thấy PV sáng tác gốc khớp trên VocaDB cho bài này.</span><a href="${ytSearchLink}" target="_blank" rel="noopener">Tìm trên YouTube ↗</a>`;
+  }
+}
+
+async function handlePlayToggle() {
+  if (!activeCard) return;
+  if (isPlaying) {
+    stopPlayer();
+    return;
+  }
+  const btn = document.getElementById('btnPlay');
+  const status = document.getElementById('playerStatus');
+  btn.disabled = true;
+  status.textContent = 'Đang dò đúng tác phẩm gốc trên VocaDB...';
+
+  const cardAtCall = activeCard;
+  const pv = activePv || await resolveCardPv(cardAtCall);
+  btn.disabled = false;
+  if (activeCard !== cardAtCall) return;
+
+  activePv = pv;
+  renderEmbed(pv);
+}
+
+// =====================================================================
+// EVENTS & BOOTSTRAP
+// =====================================================================
+function applyTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btnTheme').textContent = t === 'ink' ? 'Chế độ sáng' : 'Chế độ tối';
+  saveState();
+}
+
+document.querySelectorAll('.nav-link[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const view = btn.dataset.view;
+    document.querySelectorAll('.nav-link[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + view));
+    if (view === 'archive') { archiveLimit = 60; renderArchive(); }
+  });
+});
+
+document.getElementById('btnTheme').addEventListener('click', () => {
+  applyTheme(state.theme === 'paper' ? 'ink' : 'paper');
+});
+
+document.getElementById('btnRoll10').addEventListener('click', () => roll(10));
+document.getElementById('btnRoll1').addEventListener('click', () => roll(1));
+
+document.getElementById('btnCopy').addEventListener('click', () => {
+  if (!lastRoll.length) return;
+  const lines = lastRoll.map((r, i) => {
+    const rk = r.card.isUr ? r.card.urTag : r.card.rank;
+    return `${i + 1}. [${rk}] ${r.card.name}${r.isNew ? ' (NEW)' : ''}`;
+  });
+  navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Đã sao chép kết quả.'));
+});
+
+document.querySelectorAll('#filterTabs .ftab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    archiveFilter = btn.dataset.filter;
+    archiveLimit = 60;
+    document.querySelectorAll('#filterTabs .ftab').forEach(b => b.classList.toggle('active', b === btn));
+    renderArchive();
+  });
+});
+
+document.getElementById('archiveSearch').addEventListener('input', () => {
+  archiveLimit = 60;
+  renderArchive();
+});
+
+document.getElementById('btnArchiveMore').addEventListener('click', () => {
+  archiveLimit += 60;
+  renderArchive();
+});
+
+document.getElementById('mClose').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('btnPlay').addEventListener('click', handlePlayToggle);
+
+document.querySelectorAll('#segStart .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    startSec = Number(btn.dataset.start);
+    document.querySelectorAll('#segStart .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    if (isPlaying && activePv) renderEmbed(activePv);
+  });
+});
+
+document.querySelectorAll('#segSource .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    preferredSrc = btn.dataset.src;
+    document.querySelectorAll('#segSource .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    if (isPlaying && activePv) renderEmbed(activePv);
+  });
+});
+
+document.getElementById('btnToggleCustom').addEventListener('click', () => {
+  document.getElementById('customPvRow').classList.toggle('open');
+});
+
+document.getElementById('btnSaveCustomPv').addEventListener('click', () => {
+  if (!activeCard) return;
+  const val = document.getElementById('customPvInput').value.trim();
+  const yt = extractYtId(val);
+  const nico = extractNicoId(val);
+  if (!yt && !nico) return showToast('Link YouTube hoặc mã sm... không hợp lệ.');
+  const prev = pvCache[activeCard.key] || { yt: '', nico: '', title: activeCard.hit || activeCard.name };
+  activePv = { yt: yt || prev.yt, nico: nico || prev.nico, title: activeCard.hit || activeCard.name };
+  pvCache[activeCard.key] = activePv;
+  savePvCache();
+  if (yt) preferredSrc = 'yt';
+  else if (nico) preferredSrc = 'nico';
+  document.getElementById('customPvRow').classList.remove('open');
+  renderEmbed(activePv);
+  showToast('Đã lưu link nhạc cho đĩa này.');
+});
+
+// Manual CSV overrides
+let currentMasterList = [];
+let currentUrList = [];
+
+document.getElementById('fileMaster').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const parsed = parseMasterCsvText(await file.text());
+  if (!parsed.length) return showToast('Không đọc được dữ liệu từ file Master CSV.');
+  currentMasterList = parsed;
+  rebuildPools(currentMasterList, currentUrList);
+  showToast(`Đã nạp ${fmtNum(parsed.length)} Producer.`);
+});
+
+document.getElementById('fileUr').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const parsed = parseUrCsvText(await file.text());
+  if (!parsed.length) return showToast('Không đọc được dữ liệu từ file UR CSV.');
+  currentUrList = parsed;
+  rebuildPools(currentMasterList, currentUrList);
+  showToast(`Đã nạp ${fmtNum(parsed.length)} thẻ UR.`);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  const btn = document.getElementById('btnReset');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Nhấn lại để xác nhận xóa';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Xóa tiến độ'; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Xóa tiến độ';
+  state.pulls = 0; state.pity = 0; state.owned = {};
+  saveState();
+  updateHeaderStats();
+  showToast('Đã xóa tiến độ sưu tập.');
+});
+
+async function bootstrap() {
+  applyTheme(state.theme);
+
+  if (PRELOADED_MASTER.length || PRELOADED_UR.length) {
+    currentMasterList = loadMasterFromCompact(PRELOADED_MASTER);
+    currentUrList = loadUrFromCompact(PRELOADED_UR);
+    rebuildPools(currentMasterList, currentUrList);
+    return;
+  }
+
+  // Dynamic mode (GitHub Pages / Cloudflare Pages / Google Sheets CSV)
+  document.getElementById('dataSourceDesc').textContent =
+    'Chế độ nạp động từ file CSV cùng thư mục (hoặc link Google Sheets). Thay CSV mới là web tự cập nhật mà không cần sửa HTML.';
+  try {
+    const [mRes, uRes] = await Promise.all([
+      fetch(CONFIG.MASTER_CSV_URL),
+      fetch(CONFIG.UR_CSV_URL),
+    ]);
+    if (mRes.ok) currentMasterList = parseMasterCsvText(await mRes.text());
+    if (uRes.ok) currentUrList = parseUrCsvText(await uRes.text());
+    rebuildPools(currentMasterList, currentUrList);
+  } catch (e) {
+    console.warn('Auto-fetch CSV failed:', e);
+    showToast('Chưa tự tải được CSV (hãy chạy qua web server hoặc chọn file ở tab Dữ liệu).');
+  }
+}
+
+bootstrap();
+</script>
+</body>
+</html>
