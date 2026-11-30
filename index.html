@@ -1,51 +1,110 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="paper">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yomaigoto — Catalogue &amp; Gacha</title>
+<title>Yomaigoto — Vocaloid Catalogue &amp; Gacha</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #F5F4EF;
-    --surface: #FAF9F5;
-    --surface-hover: #EFECE4;
-    --ink: #161614;
-    --ink-2: #55534D;
-    --ink-3: #88857D;
-    --line: #DDDAD0;
-    --line-strong: #161614;
-    --btn-bg: #161614;
-    --btn-fg: #F5F4EF;
+  :root,
+  [data-theme="dark"] {
+    --bg: #131315;
+    --bg-elevated: #1B1B1E;
+    --bg-card: #1D1D21;
+    --bg-card-hover: #25252A;
+    --bg-glass: rgba(19, 19, 21, 0.82);
+    --bg-control: rgba(255, 255, 255, 0.06);
+    --bg-control-hover: rgba(255, 255, 255, 0.11);
 
-    --r-ur: #9E2A2B;
-    --r-ssr: #9A7228;
-    --r-sr: #4A4E69;
-    --r-r: #3B6078;
-    --r-uc: #4D6B57;
-    --r-c: #9A978E;
+    --ink: #F4F4F6;
+    --ink-2: #A1A1AA;
+    --ink-3: #71717A;
+
+    --border: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --art-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+    --btn-primary-bg: #F4F4F6;
+    --btn-primary-fg: #131315;
+    --btn-primary-hover: #FFFFFF;
+
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+    --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
+
+    --r-ur: #E85D63;
+    --r-ur-soft: rgba(232, 93, 99, 0.14);
+    --r-ur-border: rgba(232, 93, 99, 0.36);
+
+    --r-ssr: #E5B454;
+    --r-ssr-soft: rgba(229, 180, 84, 0.13);
+    --r-ssr-border: rgba(229, 180, 84, 0.34);
+
+    --r-sr: #A292FA;
+    --r-sr-soft: rgba(162, 146, 250, 0.12);
+    --r-sr-border: rgba(162, 146, 250, 0.26);
+
+    --r-r: #5AA9D6;
+    --r-r-soft: rgba(90, 169, 214, 0.12);
+    --r-r-border: rgba(90, 169, 214, 0.24);
+
+    --r-uc: #68BA8B;
+    --r-uc-soft: rgba(104, 186, 139, 0.11);
+    --r-uc-border: rgba(104, 186, 139, 0.2);
+
+    --r-c: #8E8E98;
+    --r-c-soft: rgba(142, 142, 152, 0.1);
   }
 
-  [data-theme="ink"] {
-    --bg: #111110;
-    --surface: #171715;
-    --surface-hover: #1E1E1B;
-    --ink: #EAE8E1;
-    --ink-2: #A6A39B;
-    --ink-3: #6F6D66;
-    --line: #282825;
-    --line-strong: #EAE8E1;
-    --btn-bg: #EAE8E1;
-    --btn-fg: #111110;
+  [data-theme="light"] {
+    --bg: #F5F5F7;
+    --bg-elevated: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #FBFBFC;
+    --bg-glass: rgba(245, 245, 247, 0.85);
+    --bg-control: rgba(0, 0, 0, 0.045);
+    --bg-control-hover: rgba(0, 0, 0, 0.085);
 
-    --r-ur: #D45D5E;
-    --r-ssr: #CFA24A;
-    --r-sr: #8A8FB5;
-    --r-r: #6E9AB5;
-    --r-uc: #769E84;
-    --r-c: #65635D;
+    --ink: #18181B;
+    --ink-2: #52525B;
+    --ink-3: #8E8E98;
+
+    --border: rgba(0, 0, 0, 0.075);
+    --border-strong: rgba(0, 0, 0, 0.16);
+    --art-ring: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+    --btn-primary-bg: #18181B;
+    --btn-primary-fg: #FFFFFF;
+    --btn-primary-hover: #2E2E33;
+
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --shadow-card-hover: 0 10px 26px rgba(0, 0, 0, 0.11);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.22);
+
+    --r-ur: #C9383E;
+    --r-ur-soft: rgba(201, 56, 62, 0.1);
+    --r-ur-border: rgba(201, 56, 62, 0.32);
+
+    --r-ssr: #B47E19;
+    --r-ssr-soft: rgba(180, 126, 25, 0.11);
+    --r-ssr-border: rgba(180, 126, 25, 0.34);
+
+    --r-sr: #6C56D6;
+    --r-sr-soft: rgba(108, 86, 214, 0.1);
+    --r-sr-border: rgba(108, 86, 214, 0.25);
+
+    --r-r: #2778A8;
+    --r-r-soft: rgba(39, 120, 168, 0.1);
+    --r-r-border: rgba(39, 120, 168, 0.24);
+
+    --r-uc: #3A8D5E;
+    --r-uc-soft: rgba(58, 141, 94, 0.1);
+    --r-uc-border: rgba(58, 141, 94, 0.2);
+
+    --r-c: #71717A;
+    --r-c-soft: rgba(113, 113, 122, 0.09);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,465 +114,658 @@
     color: var(--ink);
     font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.48;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button:focus { outline: none; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--ink-2);
+    outline-offset: 2px;
   }
 
   .mono {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Layout Container */
-  .wrap {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 24px 72px;
+  /* Sticky Translucent Music-App Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
   }
 
-  /* Top Masthead */
-  header.masthead {
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 20px 0 16px;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
   }
 
   .brand {
     display: flex;
-    align-items: baseline;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.9;
   }
   .brand-title {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
-  .brand-jp {
+  .brand-sub {
     font-size: 12px;
     color: var(--ink-3);
-    letter-spacing: 0.06em;
+    font-weight: 500;
   }
 
-  nav.top-nav {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-
-  .nav-link {
-    background: none;
-    border: none;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    padding: 2px 0;
-    border-bottom: 1px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .nav-link:hover, .nav-link.active {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
-
-  .nav-sep {
-    color: var(--line);
-    user-select: none;
-  }
-
-  /* Meta Bar (Quiet stats, no boxes) */
-  .status-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 12px;
-    color: var(--ink-2);
-    flex-wrap: wrap;
-  }
-  .status-group {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .status-item strong {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .toggle-inline {
+  /* Segmented Navigation */
+  .nav-seg {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    user-select: none;
-    color: var(--ink-2);
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
   }
-  .toggle-inline input {
-    accent-color: var(--ink);
+  .nav-btn {
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active {
+    background: var(--bg-elevated);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  .nav-count {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-left: 4px;
+  }
+  .nav-btn.active .nav-count { color: var(--ink-2); }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pity-pill {
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+  .pity-pill strong { color: var(--ink); font-weight: 600; }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-control);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--bg-control-hover);
+    color: var(--ink);
   }
 
-  /* Result Summary Header */
-  .stage-head {
+  /* Main Container */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 24px 80px;
+  }
+
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  /* Stage Header (Clean Album Shelf Header) */
+  .stage-bar {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 20px;
-    padding: 28px 0 18px;
+    margin-bottom: 22px;
     flex-wrap: wrap;
   }
-  .stage-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink-3);
-    margin-bottom: 4px;
-  }
-  .stage-score {
-    font-size: 30px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-  .stage-score-sub {
+  .stage-eyebrow {
     font-size: 12px;
-    color: var(--ink-2);
-    margin-top: 4px;
+    color: var(--ink-3);
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
+  .stage-heading {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .stage-meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .meta-dot { opacity: 0.4; }
 
-  .actions {
+  .stage-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
 
+  /* Buttons */
   .btn {
     appearance: none;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 10px 20px;
-    border: 1px solid var(--line-strong);
-    background: transparent;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-control);
     color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s, opacity 0.15s;
-    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
   }
-  .btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-  }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  .btn:hover:not(:disabled) { background: var(--bg-control-hover); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
   .btn-primary {
-    background: var(--btn-bg);
-    color: var(--btn-fg);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: transparent;
+    border-radius: 999px;
+    padding: 10px 22px;
   }
   .btn-primary:hover:not(:disabled) {
-    opacity: 0.86;
-    background: var(--btn-bg);
+    background: var(--btn-primary-hover);
+  }
+  .btn-pill {
+    border-radius: 999px;
+    padding: 10px 18px;
   }
   .btn-sm {
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: 8px;
   }
-  .btn-ghost {
-    border-color: var(--line);
+  .btn-subtle {
+    border-color: var(--border);
     color: var(--ink-2);
   }
-  .btn-ghost:hover:not(:disabled) {
-    border-color: var(--ink);
+  .btn-subtle:hover:not(:disabled) {
     color: var(--ink);
+    border-color: var(--border-strong);
   }
 
-  /* 2x5 Record Sleeve Grid */
-  .grid-stage {
+  /* Subtle Footer Toggle Strip below actions */
+  .sub-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px;
+    margin-bottom: 22px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    flex-wrap: wrap;
+  }
+  .sub-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .sub-strip strong { color: var(--ink); font-weight: 600; }
+
+  .switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+  .switch-label input {
+    appearance: none;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--bg-control-hover);
+    border: 1px solid var(--border-strong);
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .switch-label input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    transition: transform 0.2s, background-color 0.2s;
+  }
+  .switch-label input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .switch-label input:checked::after {
+    transform: translateX(14px);
+    background: var(--bg);
+  }
+
+  /* 2x5 Album Grid */
+  .album-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px 16px;
-    min-height: 360px;
+    gap: 16px;
   }
-  .grid-stage.single {
-    grid-template-columns: minmax(0, 220px);
+  .album-grid.single {
+    grid-template-columns: minmax(0, 248px);
     justify-content: center;
-    padding: 12px 0 20px;
+    padding: 16px 0 24px;
   }
 
-  .empty-state {
+  /* Empty State */
+  .empty-stage {
     grid-column: 1 / -1;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 72px 24px;
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 72px 16px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    color: var(--ink-2);
-    gap: 8px;
+    gap: 10px;
   }
-  .empty-state .jp-mark {
-    font-size: 20px;
-    letter-spacing: 0.25em;
+  .empty-kanji {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
     color: var(--ink);
-    font-weight: 500;
+    opacity: 0.9;
   }
-  .empty-state p {
-    font-size: 13px;
-    max-width: 420px;
-    color: var(--ink-3);
+  .empty-stage p {
+    color: var(--ink-2);
+    font-size: 13.5px;
+    max-width: 440px;
   }
 
-  /* Individual Record Sleeve */
-  .sleeve {
+  /* Album Card (Apple Music / Bandcamp Dark Aesthetic) */
+  .album-card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 10px 12px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease;
     opacity: 0;
-    transform: translateY(8px);
-    animation: fadeUp 0.28s ease forwards;
+    transform: translateY(10px);
+    animation: cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    overflow: hidden;
   }
-  @keyframes fadeUp {
+  @keyframes cardIn {
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .sleeve-cover {
+  .album-card:hover {
+    transform: translateY(-4px);
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Tasteful rarity borders & subtle top tint for high tiers */
+  .album-card.rank-UR {
+    border-color: var(--r-ur-border);
+    background: linear-gradient(180deg, var(--r-ur-soft) 0%, var(--bg-card) 46%);
+  }
+  .album-card.rank-SSR {
+    border-color: var(--r-ssr-border);
+    background: linear-gradient(180deg, var(--r-ssr-soft) 0%, var(--bg-card) 46%);
+  }
+  .album-card.rank-SR { border-color: var(--r-sr-border); }
+  .album-card.rank-R  { border-color: var(--r-r-border); }
+  .album-card.rank-UC { border-color: var(--r-uc-border); }
+
+  /* Subtle one-time sheen on UR/SSR pull */
+  .album-card.rare-pop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: sheenSweep 0.9s ease 0.25s forwards;
+    pointer-events: none;
+  }
+  @keyframes sheenSweep {
+    to { transform: translateX(130%); }
+  }
+
+  .art-wrap {
     position: relative;
+    width: 100%;
     aspect-ratio: 1 / 1;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    border-radius: 9px;
     overflow: hidden;
-    display: flex;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    background: var(--bg-control);
+    box-shadow: var(--art-ring);
   }
-  .sleeve:hover .sleeve-cover {
-    transform: translateY(-3px);
-    border-color: var(--ink);
-  }
-
-  /* Thin Vertical OBI Accent */
-  .obi-bar {
-    width: 18px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 0;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: #FAF9F5;
-    user-select: none;
-  }
-  .obi-bar .obi-rank {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-  .obi-bar .obi-no {
-    writing-mode: vertical-rl;
-    font-size: 8px;
-    opacity: 0.8;
-  }
-
-  .rank-UR .obi-bar  { background: var(--r-ur); }
-  .rank-SSR .obi-bar { background: var(--r-ssr); }
-  .rank-SR .obi-bar  { background: var(--r-sr); }
-  .rank-R .obi-bar   { background: var(--r-r); }
-  .rank-UC .obi-bar  { background: var(--r-uc); }
-  .rank-C .obi-bar   { background: var(--r-c); }
-
-  .cover-art {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    background: var(--surface-hover);
-  }
-  .cover-art img {
+  .art-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .cover-fallback {
+  .album-card:hover .art-wrap img {
+    transform: scale(1.04);
+  }
+
+  .art-fallback {
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    font-weight: 500;
+    gap: 4px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.07), transparent 68%), var(--bg-control);
+    color: var(--ink-2);
+    user-select: none;
+  }
+  .art-fallback-mono {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .art-fallback-tag {
+    font-size: 10px;
+    letter-spacing: 0.12em;
     color: var(--ink-3);
-    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  .tag-new {
+  /* Frosted badges over cover art */
+  .badge-new {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 9px;
-    font-weight: 500;
-    padding: 1px 5px;
-    letter-spacing: 0.08em;
+    top: 7px;
+    left: 7px;
+    background: rgba(18, 18, 20, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #F4F4F6;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .rank-UR .tag-new  { background: var(--r-ur); color: #fff; }
-  .rank-SSR .tag-new { background: var(--r-ssr); color: #fff; }
+  .rank-UR .badge-new  { background: var(--r-ur); border-color: transparent; color: #fff; }
+  .rank-SSR .badge-new { background: var(--r-ssr); border-color: transparent; color: #141416; }
 
-  .sleeve-meta {
-    padding: 8px 2px 0;
+  .play-hover {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(19, 19, 21, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
   }
-  .sleeve-name {
-    font-size: 13px;
+  .album-card:hover .play-hover {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Card Metadata */
+  .card-body {
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .card-name {
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .sleeve-hit {
-    font-size: 11.5px;
+  .card-hit {
+    font-size: 12px;
     color: var(--ink-2);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-top: 1px;
   }
-  .sleeve-foot {
+  .card-foot {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 4px;
-    padding-top: 4px;
-    border-top: 1px solid var(--line);
+    gap: 6px;
     font-size: 11px;
-    color: var(--ink-3);
   }
-  .rank-text-UR  { color: var(--r-ur); font-weight: 600; }
-  .rank-text-SSR { color: var(--r-ssr); font-weight: 600; }
-  .rank-text-SR  { color: var(--r-sr); font-weight: 600; }
-  .rank-text-R   { color: var(--r-r); font-weight: 600; }
-  .rank-text-UC  { color: var(--r-uc); font-weight: 500; }
-  .rank-text-C   { color: var(--ink-3); }
 
-  /* Archive View (Tab 2) */
-  .view-panel { display: none; }
-  .view-panel.active { display: block; }
+  .tier-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.03em;
+  }
+  .tier-UR  { color: var(--r-ur);  background: var(--r-ur-soft); }
+  .tier-SSR { color: var(--r-ssr); background: var(--r-ssr-soft); }
+  .tier-SR  { color: var(--r-sr);  background: var(--r-sr-soft); }
+  .tier-R   { color: var(--r-r);   background: var(--r-r-soft); }
+  .tier-UC  { color: var(--r-uc);  background: var(--r-uc-soft); }
+  .tier-C   { color: var(--r-c);   background: var(--r-c-soft); }
 
-  .archive-controls {
+  .card-stat {
+    color: var(--ink-3);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* Archive View */
+  .archive-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
+    gap: 14px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
   }
-  .filter-tabs {
+  .chip-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
     flex-wrap: wrap;
   }
-  .ftab {
-    background: none;
-    border: none;
-    font: inherit;
+  .fchip {
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-2);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .fchip:hover { color: var(--ink); border-color: var(--border-strong); }
+  .fchip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .search-box {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px 8px 34px;
+    font-size: 13px;
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--border-strong); }
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .archive-count {
     font-size: 12.5px;
     color: var(--ink-3);
-    cursor: pointer;
-    padding: 3px 0;
-    border-bottom: 1.5px solid transparent;
-  }
-  .ftab:hover { color: var(--ink); }
-  .ftab.active {
-    color: var(--ink);
-    font-weight: 600;
-    border-bottom-color: var(--ink);
-  }
-
-  .search-input {
-    font: inherit;
-    font-size: 13px;
-    padding: 6px 10px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    width: 240px;
-    outline: none;
-  }
-  .search-input:focus { border-color: var(--ink); }
-
-  .archive-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px 16px;
-    padding-top: 20px;
+    margin-bottom: 16px;
   }
   .archive-more {
     text-align: center;
-    padding-top: 24px;
+    padding-top: 28px;
   }
 
-  /* Data Panel (Tab 3) */
-  .data-section {
-    max-width: 680px;
-    padding: 24px 0;
+  /* Data Panel */
+  .data-card {
+    max-width: 720px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
   }
-  .data-section h2 {
-    font-size: 15px;
+  .data-card h2 {
+    font-size: 16px;
     font-weight: 600;
     margin-bottom: 6px;
   }
-  .data-section p {
+  .data-card > p {
     font-size: 13px;
     color: var(--ink-2);
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .data-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
+    padding: 15px 0;
+    border-top: 1px solid var(--border);
     flex-wrap: wrap;
   }
-  .data-row:last-of-type {
-    border-bottom: 1px solid var(--line);
-  }
-  .data-row-label strong {
+  .data-row-info strong {
     display: block;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
   }
-  .data-row-label span {
+  .data-row-info span {
     font-size: 12px;
     color: var(--ink-3);
   }
 
-  /* Liner Notes Modal (Flat, Typographic, Zero Box-Clutter) */
+  /* Album Detail Modal (Ambient Blurred Artwork Accent) */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(16, 16, 14, 0.56);
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -523,136 +775,198 @@
   .modal-backdrop.open { display: flex; }
 
   .modal-sheet {
+    position: relative;
     width: 100%;
-    max-width: 720px;
+    max-width: 700px;
     max-height: 92vh;
     overflow-y: auto;
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    padding: 24px 28px 26px;
-    position: relative;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: var(--shadow-modal);
+    overflow-x: hidden;
   }
 
-  .modal-top {
+  /* Blurred cover color ambient wash at top of modal */
+  .modal-ambient {
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    right: -40px;
+    height: 270px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(52px) saturate(1.45);
+    opacity: 0.24;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+  }
+  [data-theme="light"] .modal-ambient { opacity: 0.14; }
+
+  .modal-content {
+    position: relative;
+    z-index: 1;
+    padding: 24px 26px 26px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-glass);
+    color: var(--ink-2);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 20px;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .modal-close:hover {
+    background: var(--bg-control-hover);
+    color: var(--ink);
+  }
+
+  .album-hero {
+    display: grid;
+    grid-template-columns: 184px 1fr;
+    gap: 22px;
+    align-items: end;
+    padding-right: 28px;
+  }
+
+  .modal-art {
+    width: 184px;
+    height: 184px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-control);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), var(--art-ring);
+  }
+  .modal-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-cat {
     font-size: 11.5px;
     color: var(--ink-3);
   }
-  .modal-close {
-    background: none;
-    border: none;
-    color: var(--ink);
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 2px 6px;
-  }
 
-  .liner-grid {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-
-  .liner-cover {
-    aspect-ratio: 1 / 1;
-    border: 1px solid var(--line);
-    display: flex;
-    overflow: hidden;
-    background: var(--surface);
-  }
-  .liner-cover .obi-bar { width: 22px; font-size: 10px; }
-
-  .liner-title {
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.25;
-    margin-bottom: 2px;
-  }
-  .liner-sub {
-    font-size: 12.5px;
-    color: var(--ink-3);
-    margin-bottom: 14px;
-  }
-
-  .spec-list {
-    border-top: 1px solid var(--line);
-  }
-  .spec-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-  }
-  .spec-key {
-    color: var(--ink-3);
-    font-size: 12px;
-    flex-shrink: 0;
-  }
-  .spec-val {
-    color: var(--ink);
-    font-weight: 500;
-    text-align: right;
+  .hero-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 4px;
     word-break: break-word;
   }
-  .spec-val a {
+  .hero-hit {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+    word-break: break-word;
+  }
+
+  .hero-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .hero-specs span strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .hero-specs a {
     color: var(--ink);
     text-decoration: none;
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--border-strong);
   }
-  .spec-val a:hover { opacity: 0.7; }
+  .hero-specs a:hover { opacity: 0.72; }
 
-  /* Minimal Audio Strip */
-  .player-area {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
+  /* Player Strip */
+  .player-section {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
   }
-  .player-bar {
+  .player-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
   }
-  .player-controls {
+  .player-left, .player-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .seg-group {
+
+  .seg-mini {
     display: inline-flex;
-    border: 1px solid var(--line);
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
   }
-  .seg-btn {
-    background: none;
+  .seg-mini button {
     border: none;
-    border-right: 1px solid var(--line);
+    background: transparent;
     color: var(--ink-2);
-    font: inherit;
     font-size: 11.5px;
-    padding: 5px 10px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
   }
-  .seg-btn:last-child { border-right: none; }
-  .seg-btn.active {
-    background: var(--ink);
-    color: var(--bg);
+  .seg-mini button.active {
+    background: var(--bg-elevated);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   }
+
+  .custom-pv-row {
+    margin-top: 12px;
+    display: none;
+    gap: 8px;
+  }
+  .custom-pv-row.open { display: flex; }
+  .custom-pv-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .custom-pv-row input:focus { border-color: var(--border-strong); }
 
   .player-status {
     margin-top: 10px;
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--ink-2);
     display: flex;
     align-items: center;
@@ -663,271 +977,240 @@
   .player-status a {
     color: var(--ink);
     text-decoration: none;
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--border-strong);
   }
 
-  .embed-frame-wrap {
+  .embed-box {
     margin-top: 12px;
-    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
     background: #000;
+    border: 1px solid var(--border);
     aspect-ratio: 16 / 9;
     display: none;
-    overflow: hidden;
   }
-  .embed-frame-wrap.active { display: block; }
-  .embed-frame-wrap iframe {
+  .embed-box.active { display: block; }
+  .embed-box iframe {
     width: 100%;
     height: 100%;
     border: none;
     display: block;
   }
 
-  .custom-pv-row {
-    margin-top: 10px;
-    display: none;
-    gap: 8px;
-  }
-  .custom-pv-row.open { display: flex; }
-  .custom-pv-row input {
-    flex: 1;
-    font: inherit;
-    font-size: 12px;
-    padding: 6px 10px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-  }
-
   /* Toast */
   .toast {
     position: fixed;
-    bottom: 20px;
+    bottom: 24px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(8px);
     background: var(--ink);
     color: var(--bg);
-    font-size: 12.5px;
-    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 200;
   }
-  .toast.show { opacity: 1; }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 
   /* Responsive */
-  @media (max-width: 860px) {
-    .grid-stage, .archive-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  @media (max-width: 960px) {
+    .album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-width: 580px) {
-    .wrap { padding: 0 14px 56px; }
-    .grid-stage, .archive-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px 12px;
-    }
-    .liner-grid {
-      grid-template-columns: 1fr;
-    }
-    .liner-cover {
-      max-width: 200px;
-    }
-    .modal-sheet { padding: 18px 16px 20px; }
-    .search-input { width: 100%; }
+  @media (max-width: 720px) {
+    .topbar-inner { padding: 0 16px; height: auto; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+    .brand-sub, .pity-pill { display: none; }
+    .wrap { padding: 18px 16px 64px; }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .album-hero { grid-template-columns: 1fr; padding-right: 0; align-items: start; }
+    .modal-art { width: 156px; height: 156px; }
+    .modal-content { padding: 20px 18px 22px; }
+    .search-box { width: 100%; }
   }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header class="masthead">
+<header class="topbar">
+  <div class="topbar-inner">
     <div class="brand">
+      <span class="brand-dot"></span>
       <span class="brand-title">Yomaigoto</span>
-      <span class="brand-jp">世迷言 / Vocaloid Catalogue</span>
+      <span class="brand-sub">世迷言</span>
     </div>
-    <nav class="top-nav">
-      <button class="nav-link active" data-view="gacha">Quay thẻ</button>
-      <button class="nav-link" data-view="archive">Thư mục (<span id="navOwned" class="mono">0</span>)</button>
-      <button class="nav-link" data-view="data">Dữ liệu</button>
-      <span class="nav-sep">/</span>
-      <button class="nav-link" id="btnTheme">Chế độ tối</button>
+
+    <nav class="nav-seg" aria-label="Điều hướng chính">
+      <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
+      <button class="nav-btn" data-view="archive">Thư mục<span id="navOwned" class="nav-count mono">0</span></button>
+      <button class="nav-btn" data-view="data">Dữ liệu</button>
     </nav>
-  </header>
 
-  <div class="status-strip">
-    <div class="status-group">
-      <span class="status-item">Kho thẻ: <strong id="statPool" class="mono">—</strong></span>
-      <span class="status-item">Đã rút: <strong id="statPulls" class="mono">0</strong></span>
-      <span class="status-item">Bảo hiểm SSR: <strong id="statPity" class="mono">0/50</strong></span>
+    <div class="top-right">
+      <div class="pity-pill">Bảo hiểm <strong id="topPity" class="mono">0/50</strong></div>
+      <button class="icon-btn" id="btnTheme" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
     </div>
-    <label class="toggle-inline" title="Tăng tỷ lệ ra UR và SSR gấp 4 lần để thử nghiệm">
-      <input type="checkbox" id="chkBoost">
-      <span>Tỷ lệ thử nghiệm (×4 UR/SSR)</span>
-    </label>
   </div>
+</header>
 
+<main class="wrap">
   <!-- VIEW 1: GACHA -->
   <section id="view-gacha" class="view-panel active">
-    <div class="stage-head">
+    <div class="stage-bar">
       <div>
-        <div class="stage-label" id="stageLabel">Sẵn sàng</div>
-        <div class="stage-score mono" id="stageScore">—</div>
-        <div class="stage-score-sub" id="stageSub">Nhấn vào từng bìa đĩa sau khi rút để xem chi tiết và nghe thử tác phẩm tiêu biểu.</div>
+        <div class="stage-eyebrow" id="stageEyebrow">Vocaloid Producer Catalogue</div>
+        <h1 class="stage-heading mono" id="stageTitle">Sẵn sàng mở đĩa</h1>
+        <div class="stage-meta" id="stageMeta">Nhấn vào từng bìa để xem thông tin và nghe thử tác phẩm tiêu biểu.</div>
       </div>
-      <div class="actions">
+
+      <div class="stage-actions">
         <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
-        <button class="btn" id="btnRoll1">Rút 1 đĩa</button>
-        <button class="btn btn-ghost btn-sm" id="btnCopy" style="display:none;">Chép kết quả</button>
+        <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
+        <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
       </div>
     </div>
 
-    <div id="gridStage" class="grid-stage">
-      <div class="empty-state">
-        <div class="jp-mark">世迷言</div>
-        <p>Kho dữ liệu 2.523 Producer cùng 85 thẻ UR đã sẵn sàng. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.</p>
+    <div class="sub-strip">
+      <div class="sub-strip-left">
+        <span>Kho thẻ: <strong id="statPool" class="mono">—</strong></span>
+        <span>Đã rút: <strong id="statPulls" class="mono">0</strong></span>
+        <span>Bảo hiểm SSR: <strong id="statPity" class="mono">0/50</strong></span>
+      </div>
+      <label class="switch-label" title="Tăng tỷ lệ UR và SSR gấp 4 lần để thử nghiệm">
+        <input type="checkbox" id="chkBoost">
+        <span>Tỷ lệ thử nghiệm (×4 UR/SSR)</span>
+      </label>
+    </div>
+
+    <div id="gridStage" class="album-grid">
+      <div class="empty-stage">
+        <div class="empty-kanji">世迷言</div>
+        <p id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
       </div>
     </div>
   </section>
 
   <!-- VIEW 2: ARCHIVE -->
   <section id="view-archive" class="view-panel">
-    <div class="archive-controls">
-      <div class="filter-tabs" id="filterTabs">
-        <button class="ftab active" data-filter="OWNED">Đã mở</button>
-        <button class="ftab" data-filter="ALL">Tất cả</button>
-        <button class="ftab" data-filter="UR">UR</button>
-        <button class="ftab" data-filter="SSR">SSR</button>
-        <button class="ftab" data-filter="SR">SR</button>
-        <button class="ftab" data-filter="R">R</button>
-        <button class="ftab" data-filter="UC">UC</button>
-        <button class="ftab" data-filter="C">C</button>
+    <div class="archive-toolbar">
+      <div class="chip-row" id="filterChips">
+        <button class="fchip active" data-filter="OWNED">Đã mở</button>
+        <button class="fchip" data-filter="ALL">Tất cả</button>
+        <button class="fchip" data-filter="UR">UR</button>
+        <button class="fchip" data-filter="SSR">SSR</button>
+        <button class="fchip" data-filter="SR">SR</button>
+        <button class="fchip" data-filter="R">R</button>
+        <button class="fchip" data-filter="UC">UC</button>
+        <button class="fchip" data-filter="C">C</button>
       </div>
-      <input type="search" id="archiveSearch" class="search-input" placeholder="Tìm tên Producer hoặc bài hát...">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="archiveSearch" placeholder="Tìm Producer, bài hát, mã thẻ...">
+      </div>
     </div>
-    <div id="archiveSummary" style="padding-top:12px; font-size:12px; color:var(--ink-3);"></div>
-    <div id="archiveGrid" class="archive-grid"></div>
+    <div id="archiveSummary" class="archive-count"></div>
+    <div id="archiveGrid" class="album-grid"></div>
     <div class="archive-more">
-      <button class="btn btn-sm btn-ghost" id="btnArchiveMore" style="display:none;">Xem thêm</button>
+      <button class="btn btn-sm btn-subtle" id="btnArchiveMore" style="display:none;">Xem thêm</button>
     </div>
   </section>
 
   <!-- VIEW 3: DATA -->
   <section id="view-data" class="view-panel">
-    <div class="data-section">
-      <h2>Nguồn dữ liệu</h2>
-      <p id="dataSourceDesc">Đang sử dụng bộ dữ liệu tích hợp sẵn (2.523 Producer + 85 UR). Bạn có thể nạp đè file CSV mới từ máy bất cứ lúc nào để thử nghiệm.</p>
+    <div class="data-card">
+      <h2>Quản lý dữ liệu</h2>
+      <p id="dataSourceDesc">Web tự động đọc 2 file CSV đặt cùng thư mục. Khi cập nhật CSV mới trên GitHub Pages, dữ liệu sẽ tự làm mới mà không cần sửa code. Ảnh thẻ UR bị hết hạn link Discord sẽ tự động dùng ảnh gốc từ danh sách Producer.</p>
 
       <div class="data-row">
-        <div class="data-row-label">
-          <strong>Danh sách Producer thường (Master CSV)</strong>
-          <span id="dataMasterStatus" class="mono">—</span>
+        <div class="data-row-info">
+          <strong>Danh sách Producer (Master CSV)</strong>
+          <span id="dataMasterStatus" class="mono">Đang tải...</span>
         </div>
         <div>
           <input type="file" id="fileMaster" accept=".csv" hidden>
-          <button class="btn btn-sm" onclick="document.getElementById('fileMaster').click()">Chọn file CSV</button>
+          <button class="btn btn-sm" onclick="document.getElementById('fileMaster').click()">Nạp file CSV khác</button>
         </div>
       </div>
 
       <div class="data-row">
-        <div class="data-row-label">
+        <div class="data-row-info">
           <strong>Danh sách thẻ giới hạn (Data_Gacha_UR.csv)</strong>
-          <span id="dataUrStatus" class="mono">—</span>
+          <span id="dataUrStatus" class="mono">Đang tải...</span>
         </div>
         <div>
           <input type="file" id="fileUr" accept=".csv" hidden>
-          <button class="btn btn-sm" onclick="document.getElementById('fileUr').click()">Chọn file CSV</button>
+          <button class="btn btn-sm" onclick="document.getElementById('fileUr').click()">Nạp file CSV khác</button>
         </div>
       </div>
 
       <div class="data-row">
-        <div class="data-row-label">
+        <div class="data-row-info">
           <strong>Tiến độ sưu tập trên trình duyệt</strong>
-          <span>Lưu cục bộ bằng localStorage. Xóa tiến độ không ảnh hưởng tới file dữ liệu.</span>
+          <span>Lưu cục bộ bằng localStorage. Xóa tiến độ không ảnh hưởng đến file dữ liệu gốc.</span>
         </div>
         <div>
-          <button class="btn btn-sm btn-ghost" id="btnReset">Xóa tiến độ</button>
+          <button class="btn btn-sm btn-subtle" id="btnReset">Xóa tiến độ</button>
         </div>
       </div>
     </div>
   </section>
-</div>
+</main>
 
-<!-- LINER NOTES MODAL -->
+<!-- ALBUM DETAIL MODAL -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-sheet" role="dialog" aria-modal="true">
-    <div class="modal-top">
-      <span id="mCat" class="mono">—</span>
-      <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
-    </div>
+    <div class="modal-ambient" id="modalAmbient"></div>
+    <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
 
-    <div class="liner-grid">
-      <div class="liner-cover" id="mCoverWrap">
-        <div class="obi-bar">
-          <span class="obi-rank" id="mObiRank">SSR</span>
-          <span class="obi-no" id="mObiNo">0001</span>
-        </div>
-        <div class="cover-art" id="mCoverArt"></div>
-      </div>
+    <div class="modal-content">
+      <div class="album-hero">
+        <div class="modal-art" id="mArt"></div>
 
-      <div>
-        <div class="liner-title" id="mTitle">—</div>
-        <div class="liner-sub" id="mSub">—</div>
-
-        <div class="spec-list">
-          <div class="spec-row">
-            <span class="spec-key">Hạng</span>
-            <span class="spec-val" id="mRank">—</span>
+        <div>
+          <div class="hero-kicker">
+            <span class="tier-chip" id="mTierChip">SSR</span>
+            <span class="hero-cat mono" id="mCat">#0001</span>
           </div>
-          <div class="spec-row">
-            <span class="spec-key">Tác phẩm tiêu biểu</span>
-            <span class="spec-val" id="mHit">—</span>
-          </div>
-          <div class="spec-row" id="mScoreRow">
-            <span class="spec-key">Điểm đánh giá</span>
-            <span class="spec-val mono" id="mScore">—</span>
-          </div>
-          <div class="spec-row" id="mYtRow">
-            <span class="spec-key">YouTube</span>
-            <span class="spec-val mono" id="mYt">—</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">Sở hữu</span>
-            <span class="spec-val mono" id="mOwned">—</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-key">Liên kết</span>
-            <span class="spec-val" id="mLink">—</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="player-area">
-      <div class="player-bar">
-        <div class="player-controls">
-          <button class="btn btn-primary btn-sm" id="btnPlay">▶ Nghe tác phẩm</button>
-          <button class="btn btn-sm btn-ghost" id="btnToggleCustom">Gắn link thủ công</button>
-        </div>
-        <div class="player-controls">
-          <div class="seg-group" id="segStart">
-            <button class="seg-btn active" data-start="45">0:45</button>
-            <button class="seg-btn" data-start="0">0:00</button>
-          </div>
-          <div class="seg-group" id="segSource">
-            <button class="seg-btn active" data-src="yt">YouTube</button>
-            <button class="seg-btn" data-src="nico">NicoNico</button>
-          </div>
+          <h2 class="hero-title" id="mTitle">—</h2>
+          <div class="hero-hit" id="mHit">—</div>
+          <div class="hero-specs" id="mSpecs"></div>
         </div>
       </div>
 
-      <div class="custom-pv-row" id="customPvRow">
-        <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc NicoNico (sm...) cho thẻ này">
-        <button class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
-      </div>
+      <div class="player-section">
+        <div class="player-toolbar">
+          <div class="player-left">
+            <button class="btn btn-primary btn-sm" id="btnPlay">▶ Nghe tác phẩm</button>
+            <button class="btn btn-sm btn-subtle" id="btnToggleCustom">Gắn link nhạc</button>
+          </div>
+          <div class="player-right">
+            <div class="seg-mini" id="segStart">
+              <button class="active" data-start="45">0:45</button>
+              <button data-start="0">0:00</button>
+            </div>
+            <div class="seg-mini" id="segSource">
+              <button class="active" data-src="yt">YouTube</button>
+              <button data-src="nico">NicoNico</button>
+            </div>
+          </div>
+        </div>
 
-      <div class="player-status" id="playerStatus"></div>
-      <div class="embed-frame-wrap" id="embedWrap"></div>
+        <div class="custom-pv-row" id="customPvRow">
+          <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc mã NicoNico (sm...) cho đĩa này">
+          <button class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
+        </div>
+
+        <div class="player-status" id="playerStatus"></div>
+        <div class="embed-box" id="embedWrap"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -935,34 +1218,35 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// =====================================================================
-// CẤU HÌNH NGUỒN DỮ LIỆU ĐỘNG (Dùng khi host GitHub Pages / Google Sheets)
-// Nếu PRELOADED_MASTER trống, web tự động fetch 2 đường link CSV bên dưới.
-// Bạn có thể thay bằng link Google Sheets Publish-to-Web (.csv) để cập nhật
-// dữ liệu trực tiếp trên trang tính mà không cần sửa file HTML.
-// =====================================================================
 const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
 };
 
-const PRELOADED_MASTER = [];
-const PRELOADED_UR = [];
+// Ánh xạ nghệ danh giữa UR CSV và Master CSV để cứu ảnh Discord hết hạn + lấy VocaDB ID nghe nhạc
+const ARTIST_ALIASES = {
+  'marasy': 'まらしぃ',
+  'ukaroku': '卯花ロク',
+  'kz-livetune': 'kz',
+  'iroha': 'iroha(sasaki)',
+  'kuragep': '和田たけあき',
+  'kemu': 'kemu',
+  'wowaka': 'wowaka',
+  'ryo': 'ryo',
+};
 
-// =====================================================================
-// STATE & STORAGE
-// =====================================================================
-const STORE_KEY = 'yomaigoto_indie_v1';
+const STORE_KEY = 'yomaigoto_album_v2';
 const PV_CACHE_KEY = 'yomaigoto_pv_cache_v2';
 
+let currentMasterList = [];
+let currentUrList = [];
 let allCards = [];
-let urCards = [];
 let pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
 let lastRoll = [];
 let state = loadState();
 let pvCache = loadPvCache();
 
-// Modal player state
+// UI state
 let activeCard = null;
 let isPlaying = false;
 let startSec = 45;
@@ -979,10 +1263,10 @@ function loadState() {
       pulls: Number(raw.pulls || 0),
       pity: Number(raw.pity || 0),
       owned: raw.owned && typeof raw.owned === 'object' ? raw.owned : {},
-      theme: raw.theme === 'ink' ? 'ink' : 'paper',
+      theme: raw.theme === 'light' ? 'light' : 'dark',
     };
   } catch {
-    return { pulls: 0, pity: 0, owned: {}, theme: 'paper' };
+    return { pulls: 0, pity: 0, owned: {}, theme: 'dark' };
   }
 }
 function saveState() {
@@ -1001,11 +1285,9 @@ function savePvCache() {
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
-
 function fmtNum(n) {
   return Number(n || 0).toLocaleString('vi-VN');
 }
-
 function fmtSub(v) {
   const n = Number(v || 0);
   if (!n) return '—';
@@ -1013,11 +1295,17 @@ function fmtSub(v) {
   if (n >= 1e3) return (n >= 1e5 ? Math.round(n / 1e3) : (n / 1e3).toFixed(1).replace(/\.0$/, '')) + 'k';
   return String(n);
 }
-
 function pad4(n) {
   return String(n).padStart(4, '0');
 }
-
+function isUsableImgPath(s) {
+  if (!s) return false;
+  const v = s.trim();
+  return v.startsWith('http://') || v.startsWith('https://') || v.startsWith('./') || v.startsWith('/') || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(v);
+}
+function isExpiredDiscordCdn(url) {
+  return /https?:\/\/(?:media\.discordapp\.net|cdn\.discordapp\.com)\//i.test(url || '');
+}
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -1025,19 +1313,16 @@ function showToast(msg) {
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
-
 function extractYtId(url) {
   if (!url) return '';
   const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
   return m ? m[1] : '';
 }
-
 function extractNicoId(url) {
   if (!url) return '';
   const m = String(url).match(/\b((?:sm|nm|so)\d+)\b/i);
   return m ? m[1].toLowerCase() : '';
 }
-
 function parseUrDisplay(rawName) {
   const mTag = rawName.match(/^\s*\[([^\]]+)\]\s*/);
   const tag = mTag ? mTag[1].trim().toUpperCase() : 'UR';
@@ -1052,7 +1337,59 @@ function parseUrDisplay(rawName) {
 }
 
 // =====================================================================
-// DATA LOADING (PRELOADED + CSV PARSER + AUTO-FETCH)
+// SMART IMAGE MOUNT (HỖ TRỢ FALLBACK ẢNH MASTER + MONOGRAM KHÔNG BỊ TRẮNG)
+// =====================================================================
+function createArtFallback(card) {
+  const div = document.createElement('div');
+  div.className = 'art-fallback';
+  const init = (card.name || '?').slice(0, 2);
+  const tag = card.isUr ? card.urTag : card.rank;
+  div.innerHTML = `<span class="art-fallback-mono">${esc(init)}</span><span class="art-fallback-tag mono">${esc(tag)}</span>`;
+  return div;
+}
+
+function mountCardArtwork(container, card, { lazy = true, onResolvedUrl = null } = {}) {
+  container.innerHTML = '';
+
+  // Nếu link chính là Discord CDN đã hết hạn và có sẵn fallbackImg ổn định từ Master CSV, ưu tiên dùng thẳng fallback để tránh nháy lỗi
+  const candidates = [];
+  if (card.img && !isExpiredDiscordCdn(card.img)) candidates.push(card.img);
+  if (card.fallbackImg && card.fallbackImg !== card.img) candidates.push(card.fallbackImg);
+  if (card.img && isExpiredDiscordCdn(card.img)) candidates.push(card.img);
+
+  if (!candidates.length) {
+    container.appendChild(createArtFallback(card));
+    if (onResolvedUrl) onResolvedUrl('');
+    return;
+  }
+
+  let idx = 0;
+  const img = document.createElement('img');
+  img.alt = card.name || '';
+  img.referrerPolicy = 'no-referrer';
+  if (lazy) img.loading = 'lazy';
+
+  img.addEventListener('load', () => {
+    if (onResolvedUrl) onResolvedUrl(img.src);
+  });
+
+  img.addEventListener('error', () => {
+    idx++;
+    if (idx < candidates.length) {
+      img.src = candidates[idx];
+    } else {
+      container.innerHTML = '';
+      container.appendChild(createArtFallback(card));
+      if (onResolvedUrl) onResolvedUrl('');
+    }
+  });
+
+  img.src = candidates[0];
+  container.appendChild(img);
+}
+
+// =====================================================================
+// CSV PARSING & CROSS-ENRICHMENT (CỨU ẢNH VCU + NỐI VOCADB ID CHO UR)
 // =====================================================================
 function parseCsvRfc4180(text) {
   const rows = [];
@@ -1076,54 +1413,6 @@ function parseCsvRfc4180(text) {
   return rows.filter(r => r.some(c => c.trim() !== ''));
 }
 
-function loadMasterFromCompact(arr) {
-  return arr.map(r => ({
-    key: 'M:' + r[1],
-    isUr: false,
-    no: r[0],
-    cat: pad4(r[0]),
-    vocadbId: r[1],
-    name: r[2],
-    rank: r[3],
-    urTag: '',
-    seasonLabel: '',
-    score: r[4],
-    sub: r[5],
-    hit: r[6] || '',
-    img: r[7] || '',
-    link: 'https://vocadb.net/Ar/' + r[1],
-    weight: 10,
-    ytId: r[8] || '',
-    nicoId: r[9] || '',
-  }));
-}
-
-function loadUrFromCompact(arr) {
-  return arr.map(r => {
-    const info = parseUrDisplay(r[1]);
-    return {
-      key: 'U:' + r[1],
-      isUr: true,
-      no: r[0],
-      cat: info.tag + '-' + String(r[0]).padStart(2, '0'),
-      vocadbId: 0,
-      name: info.artist,
-      rawName: r[1],
-      rank: 'UR',
-      urTag: info.tag,
-      seasonLabel: r[3] || info.tag,
-      score: 0,
-      sub: 0,
-      hit: info.hit,
-      img: r[6] || '',
-      link: r[4] || '',
-      weight: Number(r[5] || 10),
-      ytId: extractYtId(r[4]),
-      nicoId: extractNicoId(r[4]),
-    };
-  });
-}
-
 function parseMasterCsvText(text) {
   const rows = parseCsvRfc4180(text);
   if (rows.length < 2) return [];
@@ -1138,6 +1427,7 @@ function parseMasterCsvText(text) {
     const stt = parseInt(r[idx('STT')] || i, 10) || i;
     const vid = parseInt(r[idx('VocaDB_ID')] || '0', 10) || 0;
     const imgRaw = (r[idx('AvatarURL')] || '').trim();
+    const tenGoc = idx('TenGoc') >= 0 ? (r[idx('TenGoc')] || '').trim() : '';
     const ytCol = idx('BestSong_YT_ID');
     const nicoCol = idx('BestSong_Nico_ID');
     out.push({
@@ -1147,13 +1437,15 @@ function parseMasterCsvText(text) {
       cat: pad4(stt),
       vocadbId: vid,
       name,
+      tenGoc,
       rank,
       urTag: '',
       seasonLabel: '',
       score: parseInt(r[idx('Top5_RatingScore')] || '0', 10) || 0,
       sub: parseInt(r[idx('SubYT')] || '0', 10) || 0,
       hit: (r[idx('BaiNoiBat')] || '').trim(),
-      img: imgRaw.startsWith('http') ? imgRaw : '',
+      img: isUsableImgPath(imgRaw) ? imgRaw : '',
+      fallbackImg: '',
       link: (r[idx('LinkVocaDB')] || '').trim() || (vid ? 'https://vocadb.net/Ar/' + vid : ''),
       weight: 10,
       ytId: ytCol >= 0 ? (r[ytCol] || '').trim() : '',
@@ -1189,7 +1481,8 @@ function parseUrCsvText(text) {
       score: 0,
       sub: 0,
       hit: info.hit,
-      img: img.startsWith('http') ? img : '',
+      img: isUsableImgPath(img) ? img : '',
+      fallbackImg: '',
       link,
       weight: w,
       ytId: extractYtId(link),
@@ -1199,17 +1492,57 @@ function parseUrCsvText(text) {
   return out;
 }
 
+function crossEnrichUrWithMaster(masterList, urList) {
+  const lookup = new Map();
+  for (const m of masterList) {
+    const k1 = m.name.toLowerCase();
+    if (!lookup.has(k1)) lookup.set(k1, m);
+    if (m.tenGoc) {
+      const k2 = m.tenGoc.toLowerCase();
+      if (!lookup.has(k2)) lookup.set(k2, m);
+    }
+  }
+
+  let rescued = 0;
+  for (const u of urList) {
+    const k = u.name.toLowerCase();
+    const alias = (ARTIST_ALIASES[k] || '').toLowerCase();
+    const match = lookup.get(k) || (alias ? lookup.get(alias) : null);
+    if (match) {
+      if (match.img) {
+        u.fallbackImg = match.img;
+        if (!u.img || isExpiredDiscordCdn(u.img)) rescued++;
+      }
+      if (!u.vocadbId && match.vocadbId) u.vocadbId = match.vocadbId;
+      if (!u.hit && match.hit) u.hit = match.hit;
+      if (!u.link && match.link) u.link = match.link;
+      if (!u.ytId && match.ytId) u.ytId = match.ytId;
+      if (!u.nicoId && match.nicoId) u.nicoId = match.nicoId;
+    }
+  }
+  return rescued;
+}
+
 function rebuildPools(masterList, urList) {
-  urCards = urList;
+  const rescued = crossEnrichUrWithMaster(masterList, urList);
   allCards = [...urList, ...masterList];
   pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
   for (const c of allCards) {
     if (pools[c.rank]) pools[c.rank].push(c);
   }
   updateHeaderStats();
+
   document.getElementById('dataMasterStatus').textContent =
-    `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} / SR ${pools.SR.length} / R ${pools.R.length} / UC ${pools.UC.length} / C ${pools.C.length})`;
-  document.getElementById('dataUrStatus').textContent = `${fmtNum(urList.length)} thẻ`;
+    `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} · SR ${pools.SR.length} · R ${pools.R.length} · UC ${pools.UC.length} · C ${pools.C.length})`;
+  document.getElementById('dataUrStatus').textContent =
+    `${fmtNum(urList.length)} thẻ${rescued ? ` (tự động khôi phục ảnh cho ${rescued} thẻ hết hạn link Discord)` : ''}`;
+
+  const emptyEl = document.getElementById('emptyMsg');
+  if (emptyEl) {
+    emptyEl.textContent = allCards.length
+      ? `Đã nạp ${fmtNum(masterList.length)} Producer và ${fmtNum(urList.length)} thẻ giới hạn. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.`
+      : 'Chưa tìm thấy file CSV. Hãy nạp thủ công tại mục Dữ liệu.';
+  }
   if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
 }
 
@@ -1219,6 +1552,7 @@ function updateHeaderStats() {
   document.getElementById('statPool').textContent = fmtNum(allCards.length);
   document.getElementById('statPulls').textContent = fmtNum(state.pulls);
   document.getElementById('statPity').textContent = `${state.pity}/50`;
+  document.getElementById('topPity').textContent = `${state.pity}/50`;
 }
 
 // =====================================================================
@@ -1297,66 +1631,81 @@ function roll(count) {
   renderRollResults(results);
 }
 
-function buildSleeveEl(card, opts = {}) {
+function buildAlbumCardEl(card, opts = {}) {
   const el = document.createElement('article');
-  el.className = `sleeve rank-${card.rank}`;
+  const isRare = card.rank === 'UR' || card.rank === 'SSR';
+  el.className = `album-card rank-${card.rank}${opts.animateRare && isRare ? ' rare-pop' : ''}`;
   if (opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
 
-  const initial = (card.name || '?').slice(0, 2);
   const rankLabel = card.isUr ? card.urTag : card.rank;
-  const subInfo = card.isUr
-    ? esc(card.seasonLabel || 'UR')
-    : `${fmtNum(card.score)} đ`;
+  const rightStat = opts.count
+    ? `×${opts.count}`
+    : (card.isUr ? (card.seasonLabel || 'LIMITED') : `${fmtNum(card.score)} đ`);
 
-  el.innerHTML = `
-    <div class="sleeve-cover">
-      <div class="obi-bar">
-        <span class="obi-rank">${esc(rankLabel)}</span>
-        <span class="obi-no">${esc(card.cat)}</span>
-      </div>
-      <div class="cover-art">
-        ${card.img
-          ? `<img src="${esc(card.img)}" alt="${esc(card.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<div class=cover-fallback>${esc(initial)}</div>')">`
-          : `<div class="cover-fallback">${esc(initial)}</div>`
-        }
-        ${opts.isNew ? '<span class="tag-new">NEW</span>' : ''}
-      </div>
-    </div>
-    <div class="sleeve-meta">
-      <div class="sleeve-name" title="${esc(card.name)}">${esc(card.name)}</div>
-      <div class="sleeve-hit" title="${esc(card.hit || card.seasonLabel)}">${esc(card.hit || card.seasonLabel || '—')}</div>
-      <div class="sleeve-foot">
-        <span class="rank-text-${card.rank}">${esc(rankLabel)}</span>
-        <span class="mono">${opts.count ? '×' + opts.count : subInfo}</span>
-      </div>
+  const artWrap = document.createElement('div');
+  artWrap.className = 'art-wrap';
+  mountCardArtwork(artWrap, card, { lazy: opts.lazy !== false });
+
+  if (opts.isNew) {
+    const b = document.createElement('span');
+    b.className = 'badge-new';
+    b.textContent = 'NEW';
+    artWrap.appendChild(b);
+  }
+
+  const playHover = document.createElement('span');
+  playHover.className = 'play-hover';
+  playHover.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  artWrap.appendChild(playHover);
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  body.innerHTML = `
+    <div class="card-name" title="${esc(card.name)}">${esc(card.name)}</div>
+    <div class="card-hit" title="${esc(card.hit || card.seasonLabel)}">${esc(card.hit || card.seasonLabel || '—')}</div>
+    <div class="card-foot">
+      <span class="tier-chip tier-${card.rank}">${esc(rankLabel)}</span>
+      <span class="card-stat mono">${esc(rightStat)}</span>
     </div>
   `;
+
+  el.appendChild(artWrap);
+  el.appendChild(body);
   el.addEventListener('click', () => openModal(card));
   return el;
 }
 
 function renderRollResults(results) {
   const stage = document.getElementById('gridStage');
-  stage.className = results.length === 1 ? 'grid-stage single' : 'grid-stage';
+  stage.className = results.length === 1 ? 'album-grid single' : 'album-grid';
   stage.innerHTML = '';
 
   const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
   const newCnt = results.filter(r => r.isNew).length;
-  const hiCnt = results.filter(r => r.card.rank === 'UR' || r.card.rank === 'SSR').length;
+  const urCnt = results.filter(r => r.card.rank === 'UR').length;
+  const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
+  const srCnt = results.filter(r => r.card.rank === 'SR').length;
 
-  document.getElementById('stageLabel').textContent = results.length === 10 ? 'Kết quả 10 đĩa' : 'Kết quả 1 đĩa';
-  document.getElementById('stageScore').textContent =
+  document.getElementById('stageEyebrow').textContent = results.length === 10 ? 'Kết quả 10 đĩa vừa mở' : 'Kết quả 1 đĩa vừa mở';
+  document.getElementById('stageTitle').textContent =
     results.length === 1
       ? results[0].card.name
       : `${fmtNum(totalScore)} điểm`;
 
-  const parts = [`Mới: ${newCnt}`];
-  if (hiCnt > 0) parts.push(`UR/SSR: ${hiCnt}`);
-  document.getElementById('stageSub').textContent = parts.join('  —  ');
-  document.getElementById('btnCopy').style.display = 'inline-block';
+  const metaParts = [`Mới: ${newCnt}`];
+  if (urCnt)  metaParts.push(`UR: ${urCnt}`);
+  if (ssrCnt) metaParts.push(`SSR: ${ssrCnt}`);
+  if (srCnt)  metaParts.push(`SR: ${srCnt}`);
+  document.getElementById('stageMeta').innerHTML = metaParts.join('<span class="meta-dot">•</span>');
+  document.getElementById('btnCopy').style.display = 'inline-flex';
 
   results.forEach((r, idx) => {
-    stage.appendChild(buildSleeveEl(r.card, { isNew: r.isNew, delayMs: idx * 45 }));
+    stage.appendChild(buildAlbumCardEl(r.card, {
+      isNew: r.isNew,
+      delayMs: idx * 38,
+      animateRare: true,
+      lazy: false,
+    }));
   });
 }
 
@@ -1370,7 +1719,7 @@ function renderArchive() {
     if (archiveFilter === 'OWNED' && cnt <= 0) return false;
     if (!['OWNED', 'ALL'].includes(archiveFilter) && c.rank !== archiveFilter) return false;
     if (q) {
-      const hay = `${c.name} ${c.hit} ${c.rawName || ''} ${c.cat}`.toLowerCase();
+      const hay = `${c.name} ${c.tenGoc || ''} ${c.hit} ${c.rawName || ''} ${c.cat} ${c.urTag}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1382,17 +1731,17 @@ function renderArchive() {
     `Hiển thị ${Math.min(archiveLimit, list.length)} / ${fmtNum(list.length)} đĩa`;
 
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state"><p>Không có đĩa nào phù hợp với bộ lọc hiện tại.</p></div>`;
+    grid.innerHTML = `<div class="empty-stage"><p>Chưa có đĩa nào khớp với bộ lọc hiện tại.</p></div>`;
     document.getElementById('btnArchiveMore').style.display = 'none';
     return;
   }
 
   list.slice(0, archiveLimit).forEach(c => {
-    grid.appendChild(buildSleeveEl(c, { count: state.owned[c.key] || 0 }));
+    grid.appendChild(buildAlbumCardEl(c, { count: state.owned[c.key] || 0 }));
   });
 
   document.getElementById('btnArchiveMore').style.display =
-    list.length > archiveLimit ? 'inline-block' : 'none';
+    list.length > archiveLimit ? 'inline-flex' : 'none';
 }
 
 // =====================================================================
@@ -1442,20 +1791,17 @@ function pickBestPvs(pvs) {
 }
 
 async function resolveCardPv(card) {
-  // 1. Custom / cached PV
   const cached = pvCache[card.key];
   if (cached && (cached.yt || cached.nico)) return cached;
 
-  // 2. Embedded PV from CSV
   if (card.ytId || card.nicoId) {
     return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
   }
 
-  // 3. Query VocaDB API strictly
   try {
     let chosen = null;
 
-    // Step 3A: Exact/Auto query by BaiNoiBat + artistId (Fixes Epoch getting YurryCanon's "If")
+    // 1. Tìm đích danh theo BaiNoiBat + artistId (không dính bài đánh đàn/phối khí hộ)
     if (card.hit && card.vocadbId) {
       const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&artistId[]=${card.vocadbId}&nameMatchMode=Auto&songTypes=Original&maxResults=10&fields=PVs,Artists`;
       const res = await fetch(qUrl);
@@ -1483,7 +1829,7 @@ async function resolveCardPv(card) {
       }
     }
 
-    // Step 3B: UR card without vocadbId -> search by hit + artist name
+    // 2. Thẻ UR có ghi tên bài riêng nhưng chưa nối được vocadbId
     if (!chosen && card.isUr && card.hit) {
       const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&nameMatchMode=Auto&songTypes=Original&sort=RatingScore&maxResults=5&fields=PVs`;
       const res = await fetch(qUrl);
@@ -1499,7 +1845,7 @@ async function resolveCardPv(card) {
       }
     }
 
-    // Step 3C: Fallback by artistId ONLY among Composer/Default songs (NEVER Instrumentalist/Arranger!)
+    // 3. Dự phòng: bài Original điểm cao nhất đúng vai trò Composer/Default
     if (!chosen && card.vocadbId) {
       const fUrl = `https://vocadb.net/api/songs?artistId[]=${card.vocadbId}&songTypes=Original&sort=RatingScore&maxResults=50&fields=PVs,Artists`;
       const res = await fetch(fUrl);
@@ -1528,44 +1874,49 @@ async function resolveCardPv(card) {
 }
 
 // =====================================================================
-// MODAL & EMBEDDED PLAYER
+// ALBUM DETAIL MODAL & PLAYER
 // =====================================================================
 function openModal(card) {
   activeCard = card;
   activePv = null;
   stopPlayer();
 
+  const ambient = document.getElementById('modalAmbient');
+  ambient.style.backgroundImage = 'none';
+
+  const artEl = document.getElementById('mArt');
+  mountCardArtwork(artEl, card, {
+    lazy: false,
+    onResolvedUrl: url => {
+      if (activeCard === card && url) {
+        ambient.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+      }
+    },
+  });
+
   const rankLabel = card.isUr ? card.urTag : card.rank;
-  document.getElementById('mCat').textContent = `CAT. ${card.cat}  /  ${card.isUr ? 'LIMITED' : 'ARCHIVE'}`;
+  const chip = document.getElementById('mTierChip');
+  chip.className = `tier-chip tier-${card.rank}`;
+  chip.textContent = rankLabel;
 
-  const coverWrap = document.getElementById('mCoverWrap');
-  coverWrap.className = `liner-cover rank-${card.rank}`;
-  document.getElementById('mObiRank').textContent = rankLabel;
-  document.getElementById('mObiNo').textContent = card.cat;
-
-  const initial = (card.name || '?').slice(0, 2);
-  document.getElementById('mCoverArt').innerHTML = card.img
-    ? `<img src="${esc(card.img)}" alt="${esc(card.name)}" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<div class=cover-fallback>${esc(initial)}</div>')">`
-    : `<div class="cover-fallback">${esc(initial)}</div>`;
+  document.getElementById('mCat').textContent = card.isUr
+    ? `${card.cat} · ${card.seasonLabel || 'LIMITED'}`
+    : `#${card.cat}`;
 
   document.getElementById('mTitle').textContent = card.name;
-  document.getElementById('mSub').textContent = card.isUr ? (card.seasonLabel || 'Limited Edition') : 'Vocaloid Producer';
-  document.getElementById('mRank').innerHTML = `<span class="rank-text-${card.rank}">${esc(rankLabel)}</span>`;
-  document.getElementById('mHit').textContent = card.hit || '—';
+  document.getElementById('mHit').textContent = card.hit || (card.isUr ? (card.seasonLabel || 'Phiên bản giới hạn') : 'Vocaloid Producer');
 
-  document.getElementById('mScoreRow').style.display = card.isUr ? 'none' : 'flex';
-  document.getElementById('mYtRow').style.display = card.isUr ? 'none' : 'flex';
-  document.getElementById('mScore').textContent = `${fmtNum(card.score)} điểm`;
-  document.getElementById('mYt').textContent = fmtSub(card.sub);
-  document.getElementById('mOwned').textContent = `×${state.owned[card.key] || 0}`;
-
-  const linkEl = document.getElementById('mLink');
+  const specParts = [];
+  if (!card.isUr) {
+    specParts.push(`<span>Điểm <strong class="mono">${fmtNum(card.score)}</strong></span>`);
+    specParts.push(`<span>YouTube <strong class="mono">${fmtSub(card.sub)}</strong></span>`);
+  }
+  specParts.push(`<span>Sở hữu <strong class="mono">×${state.owned[card.key] || 0}</strong></span>`);
   if (card.link && card.link.startsWith('http')) {
     const label = card.link.includes('vocadb.net') ? 'VocaDB ↗' : 'YouTube ↗';
-    linkEl.innerHTML = `<a href="${esc(card.link)}" target="_blank" rel="noopener">${label}</a>`;
-  } else {
-    linkEl.textContent = '—';
+    specParts.push(`<span><a href="${esc(card.link)}" target="_blank" rel="noopener">${label}</a></span>`);
   }
+  document.getElementById('mSpecs').innerHTML = specParts.join('');
 
   document.getElementById('customPvRow').classList.remove('open');
   document.getElementById('customPvInput').value = '';
@@ -1597,21 +1948,20 @@ function renderEmbed(pv) {
   if (src === 'yt' && !pv.yt && pv.nico) src = 'nico';
   if (src === 'nico' && !pv.nico && pv.yt) src = 'yt';
 
-  // Sync active source button
-  document.querySelectorAll('#segSource .seg-btn').forEach(b => {
+  document.querySelectorAll('#segSource button').forEach(b => {
     b.classList.toggle('active', b.dataset.src === src);
   });
 
   if (src === 'yt' && pv.yt) {
     wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.yt)}?autoplay=1&start=${startSec}&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     wrap.classList.add('active');
-    status.innerHTML = `<span>Đang phát từ YouTube — ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
+    status.innerHTML = `<span>YouTube · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
     isPlaying = true;
     document.getElementById('btnPlay').textContent = '■ Dừng';
   } else if (src === 'nico' && pv.nico) {
     wrap.innerHTML = `<iframe src="https://embed.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}?from=${startSec}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     wrap.classList.add('active');
-    status.innerHTML = `<span>Đang phát từ NicoNico (${esc(pv.nico)}) — ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
+    status.innerHTML = `<span>NicoNico (${esc(pv.nico)}) · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
     isPlaying = true;
     document.getElementById('btnPlay').textContent = '■ Dừng';
   } else {
@@ -1619,20 +1969,18 @@ function renderEmbed(pv) {
     wrap.classList.remove('active');
     isPlaying = false;
     document.getElementById('btnPlay').textContent = '▶ Nghe tác phẩm';
-    status.innerHTML = `<span>Chưa tìm thấy PV sáng tác gốc khớp trên VocaDB cho bài này.</span><a href="${ytSearchLink}" target="_blank" rel="noopener">Tìm trên YouTube ↗</a>`;
+    status.innerHTML = `<span>Chưa tìm thấy PV sáng tác gốc khớp trên VocaDB cho đĩa này.</span><a href="${ytSearchLink}" target="_blank" rel="noopener">Tìm trên YouTube ↗</a>`;
   }
 }
 
 async function handlePlayToggle() {
   if (!activeCard) return;
-  if (isPlaying) {
-    stopPlayer();
-    return;
-  }
+  if (isPlaying) { stopPlayer(); return; }
+
   const btn = document.getElementById('btnPlay');
   const status = document.getElementById('playerStatus');
   btn.disabled = true;
-  status.textContent = 'Đang dò đúng tác phẩm gốc trên VocaDB...';
+  status.textContent = 'Đang tìm đúng tác phẩm gốc trên VocaDB...';
 
   const cardAtCall = activeCard;
   const pv = activePv || await resolveCardPv(cardAtCall);
@@ -1649,21 +1997,24 @@ async function handlePlayToggle() {
 function applyTheme(t) {
   state.theme = t;
   document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('btnTheme').textContent = t === 'ink' ? 'Chế độ sáng' : 'Chế độ tối';
+  const icon = document.getElementById('themeIcon');
+  icon.innerHTML = t === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
   saveState();
 }
 
-document.querySelectorAll('.nav-link[data-view]').forEach(btn => {
+document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
     const view = btn.dataset.view;
-    document.querySelectorAll('.nav-link[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b === btn));
     document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + view));
     if (view === 'archive') { archiveLimit = 60; renderArchive(); }
   });
 });
 
 document.getElementById('btnTheme').addEventListener('click', () => {
-  applyTheme(state.theme === 'paper' ? 'ink' : 'paper');
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
 });
 
 document.getElementById('btnRoll10').addEventListener('click', () => roll(10));
@@ -1678,11 +2029,11 @@ document.getElementById('btnCopy').addEventListener('click', () => {
   navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Đã sao chép kết quả.'));
 });
 
-document.querySelectorAll('#filterTabs .ftab').forEach(btn => {
+document.querySelectorAll('#filterChips .fchip').forEach(btn => {
   btn.addEventListener('click', () => {
     archiveFilter = btn.dataset.filter;
     archiveLimit = 60;
-    document.querySelectorAll('#filterTabs .ftab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#filterChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
     renderArchive();
   });
 });
@@ -1707,18 +2058,18 @@ document.addEventListener('keydown', e => {
 
 document.getElementById('btnPlay').addEventListener('click', handlePlayToggle);
 
-document.querySelectorAll('#segStart .seg-btn').forEach(btn => {
+document.querySelectorAll('#segStart button').forEach(btn => {
   btn.addEventListener('click', () => {
     startSec = Number(btn.dataset.start);
-    document.querySelectorAll('#segStart .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#segStart button').forEach(b => b.classList.toggle('active', b === btn));
     if (isPlaying && activePv) renderEmbed(activePv);
   });
 });
 
-document.querySelectorAll('#segSource .seg-btn').forEach(btn => {
+document.querySelectorAll('#segSource button').forEach(btn => {
   btn.addEventListener('click', () => {
     preferredSrc = btn.dataset.src;
-    document.querySelectorAll('#segSource .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#segSource button').forEach(b => b.classList.toggle('active', b === btn));
     if (isPlaying && activePv) renderEmbed(activePv);
   });
 });
@@ -1744,15 +2095,11 @@ document.getElementById('btnSaveCustomPv').addEventListener('click', () => {
   showToast('Đã lưu link nhạc cho đĩa này.');
 });
 
-// Manual CSV overrides
-let currentMasterList = [];
-let currentUrList = [];
-
 document.getElementById('fileMaster').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
   const parsed = parseMasterCsvText(await file.text());
-  if (!parsed.length) return showToast('Không đọc được dữ liệu từ file Master CSV.');
+  if (!parsed.length) return showToast('Không đọc được dữ liệu từ Master CSV.');
   currentMasterList = parsed;
   rebuildPools(currentMasterList, currentUrList);
   showToast(`Đã nạp ${fmtNum(parsed.length)} Producer.`);
@@ -1762,7 +2109,7 @@ document.getElementById('fileUr').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
   const parsed = parseUrCsvText(await file.text());
-  if (!parsed.length) return showToast('Không đọc được dữ liệu từ file UR CSV.');
+  if (!parsed.length) return showToast('Không đọc được dữ liệu từ UR CSV.');
   currentUrList = parsed;
   rebuildPools(currentMasterList, currentUrList);
   showToast(`Đã nạp ${fmtNum(parsed.length)} thẻ UR.`);
@@ -1781,33 +2128,27 @@ document.getElementById('btnReset').addEventListener('click', () => {
   state.pulls = 0; state.pity = 0; state.owned = {};
   saveState();
   updateHeaderStats();
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
   showToast('Đã xóa tiến độ sưu tập.');
 });
 
 async function bootstrap() {
   applyTheme(state.theme);
 
-  if (PRELOADED_MASTER.length || PRELOADED_UR.length) {
-    currentMasterList = loadMasterFromCompact(PRELOADED_MASTER);
-    currentUrList = loadUrFromCompact(PRELOADED_UR);
-    rebuildPools(currentMasterList, currentUrList);
-    return;
-  }
-
-  // Dynamic mode (GitHub Pages / Cloudflare Pages / Google Sheets CSV)
-  document.getElementById('dataSourceDesc').textContent =
-    'Chế độ nạp động từ file CSV cùng thư mục (hoặc link Google Sheets). Thay CSV mới là web tự cập nhật mà không cần sửa HTML.';
+  const bust = '?v=' + Math.floor(Date.now() / 60000);
   try {
     const [mRes, uRes] = await Promise.all([
-      fetch(CONFIG.MASTER_CSV_URL),
-      fetch(CONFIG.UR_CSV_URL),
+      fetch(CONFIG.MASTER_CSV_URL + bust, { cache: 'no-store' }),
+      fetch(CONFIG.UR_CSV_URL + bust, { cache: 'no-store' }),
     ]);
     if (mRes.ok) currentMasterList = parseMasterCsvText(await mRes.text());
     if (uRes.ok) currentUrList = parseUrCsvText(await uRes.text());
     rebuildPools(currentMasterList, currentUrList);
   } catch (e) {
     console.warn('Auto-fetch CSV failed:', e);
-    showToast('Chưa tự tải được CSV (hãy chạy qua web server hoặc chọn file ở tab Dữ liệu).');
+    document.getElementById('emptyMsg').textContent =
+      'Không thể tự tải file CSV (hãy mở qua GitHub Pages hoặc chọn file trong tab Dữ liệu).';
+    showToast('Chưa tự tải được CSV.');
   }
 }
 
