@@ -1721,6 +1721,134 @@
     100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
   }
 
+
+  /* =========================================================
+     DISCORD SERVER INVITE POPUP (KHI CHƯA VÀO SERVER)
+     ========================================================= */
+  .invite-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 150;
+  }
+  .invite-backdrop.open { display: flex; }
+
+  .invite-card {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    padding: 30px 26px 24px;
+    text-align: center;
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    animation: invitePopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes invitePopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .invite-card::before {
+    content: "";
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 160px;
+    background: radial-gradient(circle, rgba(88, 101, 242, 0.28) 0%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .invite-icon-wrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: rgba(88, 101, 242, 0.14);
+    border: 1px solid rgba(88, 101, 242, 0.38);
+    color: #818CF8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(88, 101, 242, 0.2);
+  }
+  [data-theme="light"] .invite-icon-wrap { color: var(--discord); }
+
+  .invite-pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--r-ur);
+    background: var(--r-ur-soft);
+    border: 1px solid var(--r-ur-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .invite-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .invite-desc {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+  .invite-desc strong { color: var(--ink); font-weight: 600; }
+
+  .invite-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .invite-join-btn {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgba(88, 101, 242, 0.32);
+  }
+  .invite-sub-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .invite-sub-row .btn {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+
+  .invite-footnote {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 480px) {
+    .invite-sub-row { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -1981,6 +2109,32 @@
   </div>
 </div>
 
+<!-- DISCORD SERVER INVITE MODAL -->
+<div class="invite-backdrop" id="inviteModalBackdrop">
+  <div class="invite-card" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <button class="modal-close" id="inviteClose" aria-label="Đóng">&times;</button>
+    <div class="invite-icon-wrap" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+    </div>
+    <div class="invite-pill">CHƯA THAM GIA SERVER</div>
+    <h2 class="invite-title" id="inviteTitle">Gia nhập server để đồng bộ</h2>
+    <p class="invite-desc">
+      Tài khoản Discord của bạn chưa có mặt trong <strong id="inviteServerName">Yomaigoto Discord</strong>.
+      Hãy tham gia server để nhận điểm cày chat và mở khóa đồng bộ tủ đĩa 2 chiều nhé!
+    </p>
+    <div class="invite-actions">
+      <a class="btn-discord invite-join-btn" id="btnJoinServer" href="#" target="_blank" rel="noopener">
+        <span>Vào Server Discord ↗</span>
+      </a>
+      <div class="invite-sub-row">
+        <button class="btn btn-sm" id="btnRetryLogin" type="button">Đã vào · Đăng nhập lại</button>
+        <button class="btn btn-sm btn-subtle" id="btnContinueGuest" type="button">Chơi thử (Khách)</button>
+      </div>
+    </div>
+    <div class="invite-footnote">Vừa bấm tham gia server? Chờ vài giây rồi nhấn <strong>Đăng nhập lại</strong>.</div>
+  </div>
+</div>
+
 <!-- GACHA OPENING OVERLAY -->
 <div class="gacha-overlay" id="gachaOverlay" aria-hidden="true">
   <button class="ov-skip" id="ovSkipBtn" type="button">Bỏ qua ⏭</button>
@@ -2013,6 +2167,8 @@ const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
   API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
+  DISCORD_INVITE_URL: 'https://discord.gg/THAY_MA_MOI_CUA_BAN',
+  DISCORD_SERVER_NAME: 'Yomaigoto Discord',
 };
 
 const ARTIST_ALIASES = {
@@ -3499,9 +3655,55 @@ document.getElementById('btnArchiveMore').addEventListener('click', () => { SFX.
 
 document.getElementById('mClose').addEventListener('click', () => closeModal());
 document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+function isInviteModalOpen() {
+  return document.getElementById('inviteModalBackdrop')?.classList.contains('open');
+}
+
+function openInviteModal() {
+  const nameEl = document.getElementById('inviteServerName');
+  const joinBtn = document.getElementById('btnJoinServer');
+  const inviteUrl = (CONFIG.DISCORD_INVITE_URL || '').trim();
+  const isValidInvite = /^https?:\/\/(discord\.gg|discord\.com\/invite)\//i.test(inviteUrl) && !inviteUrl.includes('THAY_MA_MOI');
+
+  nameEl.textContent = CONFIG.DISCORD_SERVER_NAME || 'Yomaigoto Discord';
+  joinBtn.innerHTML = `${DISCORD_SVG}<span>Vào Server Discord ↗</span>`;
+  joinBtn.href = isValidInvite ? inviteUrl : '#';
+  joinBtn.dataset.valid = isValidInvite ? '1' : '0';
+
+  SFX.error();
+  document.getElementById('inviteModalBackdrop').classList.add('open');
+}
+
+function closeInviteModal(silent = false) {
+  const el = document.getElementById('inviteModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+document.getElementById('inviteClose').addEventListener('click', () => closeInviteModal());
+document.getElementById('btnContinueGuest').addEventListener('click', () => closeInviteModal());
+document.getElementById('inviteModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'inviteModalBackdrop') closeInviteModal();
+});
+document.getElementById('btnJoinServer').addEventListener('click', e => {
+  if (e.currentTarget.dataset.valid !== '1') {
+    e.preventDefault();
+    SFX.error();
+    showToast('Chưa gắn link mời Discord hợp lệ trong CONFIG.DISCORD_INVITE_URL.');
+    return;
+  }
+  SFX.click();
+});
+document.getElementById('btnRetryLogin').addEventListener('click', () => {
+  closeInviteModal(true);
+  startDiscordLogin();
+});
+
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (activeOverlaySkipper) { SFX.click(); activeOverlaySkipper(); }
+    else if (isInviteModalOpen()) closeInviteModal();
     else if (activeCard) closeModal();
   }
 });
@@ -3631,6 +3833,10 @@ function handleOAuthHash() {
     showToast('Đăng nhập Discord thành công!');
   } else if (authErr) {
     history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (authErr === 'not_in_server') {
+      openInviteModal();
+      return;
+    }
     const errMap = {
       access_denied: 'Bạn đã hủy đăng nhập Discord.',
       not_in_server: 'Tài khoản này chưa tham gia server Discord của CLB.',
@@ -3670,6 +3876,7 @@ async function bootstrap() {
   }
 }
 
+window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
 </script>
 </body>
