@@ -1,0 +1,3229 @@
+// =====================================================================
+// CẤU HÌNH: Đã điền sẵn Cloudflare Worker che IP cho Yomaigoto
+// =====================================================================
+const CONFIG = {
+  MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
+  UR_CSV_URL: './Data_Gacha_UR.csv',
+  CSV_VERSION: '20261201', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
+  API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
+  DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
+  DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
+};
+
+const ARTIST_ALIASES = {
+  'marasy': 'まらしぃ',
+  'ukaroku': '卯花ロク',
+  'kz-livetune': 'kz',
+  'iroha': 'iroha(sasaki)',
+  'kuragep': '和田たけあき',
+  'kemu': 'kemu',
+  'wowaka': 'wowaka',
+  'ryo': 'ryo',
+};
+
+const STORE_KEY = 'yomaigoto_album_v2';
+const PV_CACHE_KEY = 'yomaigoto_pv_cache_v2';
+const SESSION_KEY = 'yomaigoto_discord_session_v1';
+const API_URL_KEY = 'yomaigoto_api_url_v1';
+const SFX_KEY = 'yomaigoto_sfx_v1';
+const SKIP_ANIM_KEY = 'yomaigoto_skip_anim_v1';
+const PENDING_REF_KEY = 'yomaigoto_pending_ref_v1';
+
+const DISCORD_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
+
+// =====================================================================
+// WEB AUDIO API PROCEDURAL SFX ENGINE (KHÔNG CẦN FILE MP3 NGOÀI)
+// =====================================================================
+const SFX = (() => {
+  let ctx = null;
+  let enabled = localStorage.getItem(SFX_KEY) !== '0';
+
+  function getCtx() {
+    if (!enabled) return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!ctx) ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function tone(freq, dur, { type = 'sine', gain = 0.08, delay = 0, slideTo = null } = {}) {
+    const c = getCtx();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + Math.min(0.012, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function noiseBurst(dur, { cutoff = 1800, gain = 0.045, delay = 0 } = {}) {
+    const c = getCtx();
+    if (!c) return;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const flt = c.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = cutoff;
+    flt.Q.value = 1.4;
+
+    const g = c.createGain();
+    const t0 = c.currentTime + delay;
+    g.gain.setValueAtTime(gain, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(c.destination);
+    src.start(t0);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle() {
+      enabled = !enabled;
+      localStorage.setItem(SFX_KEY, enabled ? '1' : '0');
+      if (enabled) this.click();
+      return enabled;
+    },
+    click() {
+      tone(760, 0.045, { type: 'triangle', gain: 0.045, slideTo: 520 });
+      noiseBurst(0.02, { cutoff: 2600, gain: 0.025 });
+    },
+    caseOpen() {
+      // Tiếng tách nhẹ khi bật vỏ hộp CD nhựa
+      noiseBurst(0.04, { cutoff: 2400, gain: 0.05 });
+      tone(420, 0.075, { type: 'triangle', gain: 0.055, slideTo: 680 });
+      tone(880, 0.09, { type: 'sine', gain: 0.035, delay: 0.03 });
+    },
+    caseClose() {
+      tone(520, 0.055, { type: 'triangle', gain: 0.04, slideTo: 290 });
+      noiseBurst(0.025, { cutoff: 1400, gain: 0.03 });
+    },
+    rollStart() {
+      // Tiếng khay đĩa trượt + chốt cơ
+      noiseBurst(0.11, { cutoff: 1100, gain: 0.05 });
+      tone(280, 0.09, { type: 'triangle', gain: 0.05, slideTo: 560 });
+      tone(620, 0.08, { type: 'sine', gain: 0.045, delay: 0.055, slideTo: 820 });
+    },
+    dealTick(rank, delaySec) {
+      if (rank === 'UR') {
+        tone(1046.5, 0.24, { type: 'triangle', gain: 0.075, delay: delaySec });
+        tone(1567.98, 0.32, { type: 'sine', gain: 0.055, delay: delaySec + 0.04 });
+      } else if (rank === 'SSR') {
+        tone(880, 0.18, { type: 'triangle', gain: 0.065, delay: delaySec });
+        tone(1318.5, 0.24, { type: 'sine', gain: 0.045, delay: delaySec + 0.03 });
+      } else if (rank === 'SR') {
+        tone(740, 0.11, { type: 'sine', gain: 0.05, delay: delaySec });
+      } else {
+        tone(480 + Math.random() * 90, 0.05, { type: 'triangle', gain: 0.03, delay: delaySec });
+        noiseBurst(0.022, { cutoff: 2200, gain: 0.018, delay: delaySec });
+      }
+    },
+    fanfare(bestRank, baseDelay = 0.22) {
+      if (bestRank === 'UR') {
+        // Hợp âm lung linh UR (C5 -> E5 -> G5 -> B5 -> D6 -> G6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        notes.forEach((f, idx) => {
+          tone(f, 0.55, { type: idx % 2 === 0 ? 'triangle' : 'sine', gain: 0.068, delay: baseDelay + idx * 0.065 });
+        });
+        tone(261.63, 0.85, { type: 'sine', gain: 0.05, delay: baseDelay });
+      } else if (bestRank === 'SSR') {
+        // Hợp âm ấm áp SSR (C5 -> E5 -> G5 -> B5)
+        const notes = [523.25, 659.25, 783.99, 987.77];
+        notes.forEach((f, idx) => {
+          tone(f, 0.42, { type: 'triangle', gain: 0.06, delay: baseDelay + idx * 0.06 });
+        });
+      } else if (bestRank === 'SR') {
+        tone(587.33, 0.18, { type: 'sine', gain: 0.05, delay: baseDelay });
+        tone(880.0, 0.24, { type: 'sine', gain: 0.05, delay: baseDelay + 0.07 });
+      }
+    },
+    playDisc() {
+      // Tiếng đầu đọc CD nhận đĩa êm nhẹ
+      noiseBurst(0.05, { cutoff: 1200, gain: 0.03 });
+      tone(523.25, 0.14, { type: 'sine', gain: 0.05 });
+      tone(783.99, 0.2, { type: 'sine', gain: 0.045, delay: 0.06 });
+    },
+    copy() {
+      tone(720, 0.06, { type: 'sine', gain: 0.045 });
+      tone(1080, 0.09, { type: 'sine', gain: 0.045, delay: 0.05 });
+    },
+    spinUp(rank) {
+      // Tiếng động cơ đĩa CD tăng tốc + đầu đọc khóa tín hiệu
+      noiseBurst(0.22, { cutoff: 950, gain: 0.04 });
+      const topFreq = rank === 'UR' ? 880 : (rank === 'SSR' ? 740 : (rank === 'SR' ? 620 : 480));
+      tone(190, 0.34, { type: 'triangle', gain: 0.055, slideTo: topFreq });
+      tone(topFreq * 1.5, 0.18, { type: 'sine', gain: 0.04, delay: 0.24 });
+    },
+    fakeOut(targetRank) {
+      // Hiệu ứng "lật kèo": tiếng tách tín hiệu + dải hợp âm vút cao đột ngột
+      noiseBurst(0.14, { cutoff: 3200, gain: 0.07 });
+      tone(340, 0.09, { type: 'sawtooth', gain: 0.04, slideTo: 180 });
+      const scale = targetRank === 'UR'
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+        : [440, 554.37, 659.25, 880, 1108.73];
+      scale.forEach((f, i) => {
+        tone(f, 0.36, { type: i % 2 === 0 ? 'triangle' : 'sine', gain: 0.065, delay: 0.08 + i * 0.045 });
+      });
+    },
+    sealFlip(rank) {
+      // Tiếng xé seal vỏ đĩa + fanfare riêng khi tự tay lật SSR / UR
+      noiseBurst(0.065, { cutoff: 2600, gain: 0.065 });
+      tone(520, 0.08, { type: 'triangle', gain: 0.055, slideTo: 920 });
+      this.fanfare(rank, 0.08);
+    },
+    error() {
+      tone(220, 0.1, { type: 'sawtooth', gain: 0.035, slideTo: 180 });
+      tone(175, 0.14, { type: 'sawtooth', gain: 0.035, delay: 0.11, slideTo: 140 });
+    },
+  };
+})();
+
+let currentMasterList = [];
+let currentUrList = [];
+let allCards = [];
+let cardByKey = new Map();
+let cardByRankName = new Map();
+let pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
+let lastRoll = [];
+
+let guestState = loadGuestState();
+let pvCache = loadPvCache();
+
+let discordAuth = {
+  token: localStorage.getItem(SESSION_KEY) || '',
+  user: null,
+  balance: 0,
+  pity: 0,
+  totalCards: 0,
+  cost1x: 0.25,
+  cost10x: 5,
+  ownedByKey: {},
+  bias: '',
+  profileStats: null,
+  referral: {
+    redeemed: false,
+    invitedCount: 0,
+    newbieReward: 10,
+    referrerReward: 5,
+  },
+};
+
+let activeCard = null;
+let isPlaying = false;
+let isRolling = false;
+let startSec = 45;
+let preferredSrc = 'yt';
+let activePv = null;
+let archiveFilter = 'OWNED';
+let archiveLimit = 60;
+let resetArmed = false;
+
+function getApiBase() {
+  const saved = (localStorage.getItem(API_URL_KEY) || '').trim();
+  const base = saved || (CONFIG.API_BASE_URL || '').trim();
+  return base.replace(/\/+$/, '');
+}
+function isLoggedIn() {
+  return Boolean(discordAuth.user && discordAuth.token && getApiBase());
+}
+function getActiveOwnedMap() {
+  return isLoggedIn() ? discordAuth.ownedByKey : guestState.owned;
+}
+function getOwnedCount(card) {
+  return Number(getActiveOwnedMap()[card.key] || 0);
+}
+
+function loadGuestState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      pulls: Number(raw.pulls || 0),
+      pity: Number(raw.pity || 0),
+      owned: raw.owned && typeof raw.owned === 'object' ? raw.owned : {},
+      bias: typeof raw.bias === 'string' ? raw.bias : '',
+      theme: raw.theme === 'light' ? 'light' : 'dark',
+    };
+  } catch {
+    return { pulls: 0, pity: 0, owned: {}, bias: '', theme: 'dark' };
+  }
+}
+function saveGuestState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(guestState)); } catch {}
+}
+function loadPvCache() {
+  try { return JSON.parse(localStorage.getItem(PV_CACHE_KEY) || '{}'); } catch { return {}; }
+}
+function savePvCache() {
+  try { localStorage.setItem(PV_CACHE_KEY, JSON.stringify(pvCache)); } catch {}
+}
+
+// =====================================================================
+// HELPERS
+// =====================================================================
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function fmtNum(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+function fmtSub(v) {
+  const n = Number(v || 0);
+  if (!n) return '—';
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (n >= 1e3) return (n >= 1e5 ? Math.round(n / 1e3) : (n / 1e3).toFixed(1).replace(/\.0$/, '')) + 'k';
+  return String(n);
+}
+function pad4(n) { return String(n).padStart(4, '0'); }
+function catalogCode(card) {
+  return card.isUr ? card.cat : `YMG-${card.cat}`;
+}
+function isUsableImgPath(s) {
+  if (!s) return false;
+  const v = s.trim();
+  return v.startsWith('http://') || v.startsWith('https://') || v.startsWith('./') || v.startsWith('/') || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(v);
+}
+function isExpiredDiscordCdn(url) {
+  return /https?:\/\/(?:media\.discordapp\.net|cdn\.discordapp\.com)\//i.test(url || '');
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function extractYtId(url) {
+  if (!url) return '';
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function extractNicoId(url) {
+  if (!url) return '';
+  const m = String(url).match(/\b((?:sm|nm|so)\d+)\b/i);
+  return m ? m[1].toLowerCase() : '';
+}
+function parseUrDisplay(rawName) {
+  const mTag = rawName.match(/^\s*\[([^\]]+)\]\s*/);
+  const tag = mTag ? mTag[1].trim().toUpperCase() : 'UR';
+  const body = rawName.replace(/^\s*\[([^\]]+)\]\s*/, '').trim();
+  let artist = body, hit = '';
+  const mPar = body.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  if (mPar) { artist = mPar[1].trim(); hit = mPar[2].trim(); }
+  return { tag, artist, hit };
+}
+
+function syncResultDockVisibility() {
+  const dock = document.getElementById('resultDock');
+  const gachaView = document.getElementById('view-gacha');
+  if (!dock || !gachaView) return;
+  const shouldShow =
+    gachaView.classList.contains('active') &&
+    !gachaView.classList.contains('is-home') &&
+    lastRoll.length > 0;
+  dock.classList.toggle('show', shouldShow);
+  document.body.classList.toggle('dock-visible', shouldShow);
+}
+
+function switchView(viewName) {
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
+  if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
+  syncResultDockVisibility();
+}
+
+function getInitialEmptyMsg() {
+  return allCards.length
+    ? `Đã nạp ${fmtNum(currentMasterList.length)} Producer và ${fmtNum(currentUrList.length)} thẻ giới hạn. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.`
+    : 'Chưa tìm thấy file CSV. Hãy nạp thủ công tại mục Dữ liệu.';
+}
+
+function setHomeMode(flag) {
+  const view = document.getElementById('view-gacha');
+  if (view) view.classList.toggle('is-home', Boolean(flag));
+  syncResultDockVisibility();
+}
+
+function buildFeaturedShowcase() {
+  const grid = document.getElementById('featuredGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const hasValidImg = c => Boolean((c.img && !isExpiredDiscordCdn(c.img)) || c.fallbackImg);
+  const pickRandom = (arr, n) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, n);
+  };
+
+  const urPool = pools.UR.filter(hasValidImg);
+  const ssrPool = pools.SSR.filter(hasValidImg);
+  const srPool = pools.SR.filter(hasValidImg);
+
+  const chosen = [
+    ...pickRandom(urPool.length ? urPool : pools.UR, 2),
+    ...pickRandom(ssrPool.length ? ssrPool : pools.SSR, 2),
+    ...pickRandom(srPool.length ? srPool : pools.SR, 1),
+  ];
+
+  // Bù thêm nếu kho ít thẻ
+  if (chosen.length < 5 && allCards.length) {
+    const used = new Set(chosen.map(c => c.key));
+    for (const c of pickRandom(allCards, 10)) {
+      if (!used.has(c.key)) {
+        chosen.push(c);
+        used.add(c.key);
+        if (chosen.length >= 5) break;
+      }
+    }
+  }
+
+  if (!chosen.length) {
+    grid.innerHTML = '<div class="empty-stage"><p>Chưa nạp được danh sách thẻ. Kiểm tra file CSV tại tab Dữ liệu.</p></div>';
+    return;
+  }
+
+  const ownedMap = getActiveOwnedMap();
+  chosen.forEach((card, idx) => {
+    grid.appendChild(buildAlbumCardEl(card, {
+      count: Number(ownedMap[card.key] || 0),
+      delayMs: idx * 38,
+      lazy: false,
+    }));
+  });
+}
+
+function updateHeroRates() {
+  const boosted = !isLoggedIn() && Boolean(document.getElementById('chkBoost')?.checked);
+  const urEl = document.getElementById('ratePillUr');
+  const ssrEl = document.getElementById('ratePillSsr');
+  const cEl = document.getElementById('ratePillC');
+  if (!urEl || !ssrEl || !cEl) return;
+
+  urEl.innerHTML = `<b>UR</b> ${boosted ? '1%' : '0.25%'}`;
+  ssrEl.innerHTML = `<b>SSR</b> ${boosted ? '10%' : '2.5%'}`;
+  cEl.innerHTML = `<b>C</b> ${boosted ? '41.75%' : '50%'}`;
+  urEl.classList.toggle('boosted', boosted);
+  ssrEl.classList.toggle('boosted', boosted);
+}
+
+function setRollButtonsDisabled(disabled) {
+  ['btnRoll10', 'btnRoll1', 'heroRoll10', 'heroRoll1', 'dockRoll10', 'dockRoll1'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = Boolean(disabled);
+  });
+}
+
+function resetToHomeStage() {
+  if (activeOverlaySkipper) activeOverlaySkipper();
+  if (activeCard) closeModal(true);
+  if (isInviteModalOpen()) closeInviteModal(true);
+
+  lastRoll = [];
+  sealedEntries = [];
+  currentDisplayedScore = 0;
+  if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+
+  switchView('gacha');
+  setHomeMode(true);
+
+  document.getElementById('btnCopy').style.display = 'none';
+  document.getElementById('btnRevealAll').style.display = 'none';
+  const dockRev = document.getElementById('dockRevealAll');
+  if (dockRev) dockRev.style.display = 'none';
+  const sealPill = document.getElementById('stageSealPill');
+  if (sealPill) sealPill.className = 'stage-seal-pill';
+  const sBar = document.getElementById('singlePullBar');
+  if (sBar) { sBar.innerHTML = ''; sBar.classList.remove('show'); }
+  document.getElementById('gridStage').innerHTML = '';
+
+  const emptyEl = document.getElementById('emptyMsg');
+  if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
+  syncResultDockVisibility();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =====================================================================
+// ARTWORK LOADER
+// =====================================================================
+function createArtFallback(card) {
+  const div = document.createElement('div');
+  div.className = 'art-fallback';
+  const init = (card.name || '?').slice(0, 2);
+  const tag = card.isUr ? card.urTag : card.rank;
+  div.innerHTML = `<span class="art-fallback-mono">${esc(init)}</span><span class="art-fallback-tag mono">${esc(tag)}</span>`;
+  return div;
+}
+
+function mountCardArtwork(container, card, { lazy = true, onResolvedUrl = null } = {}) {
+  container.innerHTML = '';
+  const candidates = [];
+  if (card.img && !isExpiredDiscordCdn(card.img)) candidates.push(card.img);
+  if (card.fallbackImg && card.fallbackImg !== card.img) candidates.push(card.fallbackImg);
+  if (card.img && isExpiredDiscordCdn(card.img)) candidates.push(card.img);
+
+  if (!candidates.length) {
+    container.appendChild(createArtFallback(card));
+    if (onResolvedUrl) onResolvedUrl('');
+    return;
+  }
+
+  let idx = 0;
+  const img = document.createElement('img');
+  img.alt = card.name || '';
+  img.referrerPolicy = 'no-referrer';
+  if (lazy) img.loading = 'lazy';
+  img.addEventListener('load', () => { if (onResolvedUrl) onResolvedUrl(img.src); });
+  img.addEventListener('error', () => {
+    idx++;
+    if (idx < candidates.length) img.src = candidates[idx];
+    else {
+      container.innerHTML = '';
+      container.appendChild(createArtFallback(card));
+      if (onResolvedUrl) onResolvedUrl('');
+    }
+  });
+  img.src = candidates[0];
+  container.appendChild(img);
+}
+
+// =====================================================================
+// CSV PARSING & INDEXING
+// =====================================================================
+function parseCsvRfc4180(text) {
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  const clean = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], next = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function parseMasterCsvText(text) {
+  const rows = parseCsvRfc4180(text);
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map(h => h.trim());
+  const idx = name => hdr.indexOf(name);
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = (r[idx('TenVocaDB')] || '').trim();
+    const rank = (r[idx('Rank')] || '').trim().toUpperCase();
+    if (!name || !['SSR','SR','R','UC','C'].includes(rank)) continue;
+    const stt = parseInt(r[idx('STT')] || i, 10) || i;
+    const vid = parseInt(r[idx('VocaDB_ID')] || '0', 10) || 0;
+    const imgRaw = (r[idx('AvatarURL')] || '').trim();
+    const tenGoc = idx('TenGoc') >= 0 ? (r[idx('TenGoc')] || '').trim() : '';
+    const ytCol = idx('BestSong_YT_ID');
+    const nicoCol = idx('BestSong_Nico_ID');
+    out.push({
+      key: 'M:' + (vid || name),
+      botName: name,
+      isUr: false,
+      no: stt,
+      cat: pad4(stt),
+      vocadbId: vid,
+      name,
+      tenGoc,
+      rank,
+      urTag: '',
+      seasonLabel: '',
+      score: parseInt(r[idx('Top5_RatingScore')] || '0', 10) || 0,
+      sub: parseInt(r[idx('SubYT')] || '0', 10) || 0,
+      hit: (r[idx('BaiNoiBat')] || '').trim(),
+      img: isUsableImgPath(imgRaw) ? imgRaw : '',
+      fallbackImg: '',
+      link: (r[idx('LinkVocaDB')] || '').trim() || (vid ? 'https://vocadb.net/Ar/' + vid : ''),
+      weight: 10,
+      ytId: ytCol >= 0 ? (r[ytCol] || '').trim() : '',
+      nicoId: nicoCol >= 0 ? (r[nicoCol] || '').trim() : '',
+    });
+  }
+  return out;
+}
+
+function parseUrCsvText(text) {
+  const rows = parseCsvRfc4180(text);
+  const out = [];
+  let seq = 0;
+  for (const r of rows) {
+    const ten = (r[0] || '').trim();
+    if (!ten || ten.includes('TenProducer') || ten.includes('Tên Producer')) continue;
+    seq++;
+    const info = parseUrDisplay(ten);
+    const link = (r[2] || '').trim();
+    const w = parseFloat((r[3] || '').trim()) || 10;
+    const img = (r[4] || '').trim();
+    out.push({
+      key: 'U:' + ten,
+      botName: ten,
+      isUr: true,
+      no: seq,
+      cat: info.tag + '-' + String(seq).padStart(2, '0'),
+      vocadbId: 0,
+      name: info.artist,
+      rawName: ten,
+      rank: 'UR',
+      urTag: info.tag,
+      seasonLabel: (r[1] || '').trim() || info.tag,
+      score: 0,
+      sub: 0,
+      hit: info.hit,
+      img: isUsableImgPath(img) ? img : '',
+      fallbackImg: '',
+      link,
+      weight: w,
+      ytId: extractYtId(link),
+      nicoId: extractNicoId(link),
+    });
+  }
+  return out;
+}
+
+function crossEnrichUrWithMaster(masterList, urList) {
+  const lookup = new Map();
+  for (const m of masterList) {
+    const k1 = m.name.toLowerCase();
+    if (!lookup.has(k1)) lookup.set(k1, m);
+    if (m.tenGoc) {
+      const k2 = m.tenGoc.toLowerCase();
+      if (!lookup.has(k2)) lookup.set(k2, m);
+    }
+  }
+  for (const u of urList) {
+    const k = u.name.toLowerCase();
+    const alias = (ARTIST_ALIASES[k] || '').toLowerCase();
+    const match = lookup.get(k) || (alias ? lookup.get(alias) : null);
+    if (match) {
+      if (match.img) u.fallbackImg = match.img;
+      if (!u.vocadbId && match.vocadbId) u.vocadbId = match.vocadbId;
+      if (!u.hit && match.hit) u.hit = match.hit;
+      if (!u.link && match.link) u.link = match.link;
+      if (!u.ytId && match.ytId) u.ytId = match.ytId;
+      if (!u.nicoId && match.nicoId) u.nicoId = match.nicoId;
+    }
+  }
+}
+
+function rebuildPools(masterList, urList) {
+  crossEnrichUrWithMaster(masterList, urList);
+  allCards = [...urList, ...masterList];
+  cardByKey = new Map();
+  cardByRankName = new Map();
+  pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
+
+  for (const c of allCards) {
+    if (pools[c.rank]) pools[c.rank].push(c);
+    cardByKey.set(c.key, c);
+    cardByRankName.set(`${c.rank}::${c.botName.toLowerCase()}`, c);
+    if (c.name) cardByRankName.set(`${c.rank}::${c.name.toLowerCase()}`, c);
+  }
+
+  if (discordAuth._rawOwnedByRank) {
+    discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
+  }
+
+  updateUIState();
+  document.getElementById('dataMasterStatus').textContent =
+    `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} · SR ${pools.SR.length} · R ${pools.R.length} · UC ${pools.UC.length} · C ${pools.C.length})`;
+  document.getElementById('dataUrStatus').textContent = `${fmtNum(urList.length)} thẻ`;
+
+  buildFeaturedShowcase();
+  const emptyEl = document.getElementById('emptyMsg');
+  if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+}
+
+function mapBotInventoryToKeys(ownedByRank) {
+  const mapped = {};
+  for (const [rank, dict] of Object.entries(ownedByRank || {})) {
+    for (const [name, qty] of Object.entries(dict || {})) {
+      if (qty <= 0) continue;
+      const card = cardByRankName.get(`${rank}::${name.toLowerCase()}`);
+      if (card) mapped[card.key] = (mapped[card.key] || 0) + Number(qty);
+    }
+  }
+  return mapped;
+}
+
+// =====================================================================
+// DISCORD OAUTH2 CLIENT
+// =====================================================================
+function startDiscordLogin() {
+  SFX.click();
+  const api = getApiBase();
+  if (!api) {
+    switchView('data');
+    document.getElementById('apiUrlInput').focus();
+    showToast('Nhập địa chỉ máy chủ Bot (HTTPS) trước khi đăng nhập.');
+    return;
+  }
+  window.location.href = `${api}/auth/login`;
+}
+
+async function logoutDiscord() {
+  SFX.click();
+  const api = getApiBase();
+  const tok = discordAuth.token;
+  discordAuth.token = '';
+  discordAuth.user = null;
+  discordAuth.ownedByKey = {};
+  discordAuth._rawOwnedByRank = null;
+  discordAuth.bias = '';
+  discordAuth.profileStats = null;
+  discordAuth.referral = { redeemed: false, invitedCount: 0, newbieReward: 10, referrerReward: 5 };
+  closeProfilePopover();
+  localStorage.removeItem(SESSION_KEY);
+  updateUIState();
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+  showToast('Đã đăng xuất Discord — chuyển về chế độ Khách.');
+  if (api && tok) {
+    fetch(`${api}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${tok}` } }).catch(() => {});
+  }
+}
+
+async function fetchDiscordProfile(silent = false) {
+  const api = getApiBase();
+  if (!api || !discordAuth.token) return false;
+  try {
+    const res = await fetch(`${api}/api/me`, {
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+    });
+    if (res.status === 401) {
+      discordAuth.token = '';
+      discordAuth.user = null;
+      localStorage.removeItem(SESSION_KEY);
+      updateUIState();
+      if (!silent) showToast('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+      return false;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    discordAuth.user = data.user;
+    discordAuth.balance = Number(data.balance || 0);
+    discordAuth.pity = Number(data.pity || 0);
+    discordAuth.totalCards = Number(data.totalCards || 0);
+    discordAuth.cost1x = Number(data.cost1x ?? 0.25);
+    discordAuth.cost10x = Number(data.cost10x ?? 5);
+    discordAuth._rawOwnedByRank = data.ownedByRank || {};
+    discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
+    discordAuth.bias = typeof data.bias === 'string' ? data.bias.trim() : '';
+    discordAuth.profileStats = (data.profileStats && typeof data.profileStats === 'object') ? data.profileStats : null;
+    if (data.referral && typeof data.referral === 'object') {
+      discordAuth.referral = {
+        redeemed: Boolean(data.referral.redeemed),
+        invitedCount: Number(data.referral.invitedCount || 0),
+        newbieReward: Number(data.referral.newbieReward ?? 10),
+        referrerReward: Number(data.referral.referrerReward ?? 5),
+      };
+    }
+    updateUIState();
+    if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+    if (allCards.length && document.getElementById('view-gacha').classList.contains('is-home')) buildFeaturedShowcase();
+    if (isRefModalOpen()) renderRefModalBody();
+    maybePromptPendingRef();
+    return true;
+  } catch (e) {
+    console.warn('API /api/me failed:', e);
+    if (!silent) showToast('Không kết nối được tới máy chủ Bot trên Azure.');
+    return false;
+  }
+}
+
+async function checkApiHealth() {
+  const api = getApiBase();
+  const line = document.getElementById('apiStatusLine');
+  if (!api) {
+    line.textContent = 'Chưa cấu hình máy chủ API — đang chạy ở chế độ Khách cục bộ.';
+    return;
+  }
+  line.textContent = `Đang kiểm tra kết nối tới ${api}...`;
+  try {
+    const res = await fetch(`${api}/health`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+    const total = Object.values(d.pools || {}).reduce((a, b) => a + b, 0);
+    line.textContent = `Đã kết nối (${fmtNum(total)} thẻ trên Bot · OAuth2: ${d.oauthConfigured ? 'Sẵn sàng' : 'Thiếu Client Secret'} · Ví điểm: ${d.economyLinked ? 'Thật' : 'Test'})`;
+  } catch (e) {
+    line.textContent = `Không kết nối được tới ${api}. Kiểm tra Caddy HTTPS / tường lửa cổng 443 hoặc CORS.`;
+  }
+}
+
+function updateUIState() {
+  const slot = document.getElementById('authSlot');
+  const logged = isLoggedIn();
+  const ownedMap = getActiveOwnedMap();
+  const ownedUnique = Object.values(ownedMap).filter(v => v > 0).length;
+  const totalPool = allCards.length;
+
+  document.getElementById('navOwned').textContent = ownedUnique;
+  document.getElementById('statPool').textContent = fmtNum(totalPool);
+
+  // Cập nhật thanh tiến độ sưu tầm & số đĩa trên sân khấu Kệ đĩa
+  const pct = totalPool ? Math.min(100, (ownedUnique / totalPool) * 100) : 0;
+  const elOwn = document.getElementById('heroOwnedNum');
+  const elTot = document.getElementById('heroTotalNum');
+  const elPct = document.getElementById('heroOwnedPct');
+  const elFill = document.getElementById('heroProgressFill');
+  const elTag = document.getElementById('heroPoolTag');
+  if (elOwn) elOwn.textContent = fmtNum(ownedUnique);
+  if (elTot) elTot.textContent = fmtNum(totalPool);
+  if (elPct) elPct.textContent = `${pct.toFixed(pct >= 10 || pct === 0 ? 1 : 2).replace(/\.0$/, '')}%`;
+  if (elFill) elFill.style.width = `${pct}%`;
+  if (elTag) elTag.textContent = totalPool ? `${fmtNum(totalPool)} DISCS` : '— DISCS';
+
+  const badge = document.getElementById('syncBadge');
+  const syncText = document.getElementById('syncText');
+  const boostWrap = document.getElementById('boostWrap');
+  const btn10 = document.getElementById('btnRoll10');
+  const btn1 = document.getElementById('btnRoll1');
+  const hero10 = document.getElementById('heroRoll10');
+  const hero1 = document.getElementById('heroRoll1');
+  const dock10 = document.getElementById('dockRoll10');
+  const dock1 = document.getElementById('dockRoll1');
+
+  const pityVal = logged ? discordAuth.pity : guestState.pity;
+  document.getElementById('statPity').textContent = `${pityVal}/50`;
+  document.getElementById('pityFill').style.width = `${Math.min(100, (pityVal / 50) * 100)}%`;
+
+  if (logged) {
+    const u = discordAuth.user;
+    const popOpen = isProfilePopoverOpen();
+    slot.innerHTML = `
+      <button type="button" class="user-pill-btn${popOpen ? ' open' : ''}" id="btnProfileMenu" aria-haspopup="menu" aria-expanded="${popOpen ? 'true' : 'false'}" title="Mở hồ sơ tài khoản">
+        <img src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
+        <span class="user-pill-name">${esc(u.displayName)}</span>
+        <span class="user-pill-bal mono">${fmtNum(discordAuth.balance)} đ</span>
+        <span class="user-pill-caret" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+    `;
+    document.getElementById('btnProfileMenu').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleProfilePopover();
+    });
+    if (popOpen) renderProfilePopover();
+
+    badge.classList.add('live');
+    syncText.textContent = 'Đồng bộ Discord';
+    document.getElementById('statPullsWrap').innerHTML = `Tổng thẻ: <strong class="mono">${fmtNum(discordAuth.totalCards)}</strong>`;
+    boostWrap.style.display = 'none';
+    const html10 = `Rút 10 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
+    const html1 = `Rút 1 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+    btn10.innerHTML = html10;
+    btn1.innerHTML = html1;
+    if (hero10) hero10.innerHTML = html10;
+    if (hero1) hero1.innerHTML = html1;
+    if (dock10) dock10.innerHTML = `Rút tiếp 10 <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
+    if (dock1) dock1.innerHTML = `Rút tiếp 1 <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+  } else {
+    closeProfilePopover();
+    slot.innerHTML = `<button class="btn-discord" id="btnDiscordLogin">${DISCORD_SVG}<span>Đăng nhập Discord</span></button>`;
+    document.getElementById('btnDiscordLogin').addEventListener('click', startDiscordLogin);
+
+    badge.classList.remove('live');
+    syncText.textContent = 'Chế độ Khách (chơi thử)';
+    document.getElementById('statPullsWrap').innerHTML = `Đã rút: <strong class="mono">${fmtNum(guestState.pulls)}</strong>`;
+    boostWrap.style.display = 'inline-flex';
+    btn10.textContent = 'Rút 10 đĩa';
+    btn1.textContent = 'Rút 1 đĩa';
+    if (hero10) hero10.textContent = 'Rút 10 đĩa';
+    if (hero1) hero1.textContent = 'Rút 1 đĩa';
+    if (dock10) dock10.textContent = 'Rút tiếp 10';
+    if (dock1) dock1.textContent = 'Rút tiếp 1';
+  }
+  updateHeroRates();
+  updateRefBadge();
+  if (isProfileModalOpen()) renderProfileModal();
+}
+
+// =====================================================================
+// GACHA ENGINE (REMOTE SERVER KHI ĐĂNG NHẬP / LOCAL KHI KHÁCH)
+// =====================================================================
+function weightedPick(list) {
+  let total = 0;
+  for (const item of list) total += (item.weight || 10);
+  let r = Math.random() * total;
+  for (const item of list) {
+    r -= (item.weight || 10);
+    if (r <= 0) return item;
+  }
+  return list[list.length - 1];
+}
+
+function pickRank(guaranteeSrPlus) {
+  const boost = document.getElementById('chkBoost').checked;
+  const wUr  = pools.UR.length ? (boost ? 1.0 : 0.25) : 0;
+  const wSsr = pools.SSR.length ? (boost ? 10.0 : 2.5) : 0;
+  const wSr  = pools.SR.length ? 7.25 : 0;
+
+  const entries = guaranteeSrPlus
+    ? [['UR', wUr], ['SSR', wSsr], ['SR', wSr]]
+    : [
+        ['UR', wUr],
+        ['SSR', wSsr],
+        ['SR', wSr],
+        ['R', pools.R.length ? 13.0 : 0],
+        ['UC', pools.UC.length ? 27.0 : 0],
+        ['C', pools.C.length ? (boost ? 41.75 : 50.0) : 0],
+      ];
+
+  let sum = entries.reduce((a, b) => a + b[1], 0);
+  let x = Math.random() * sum;
+  for (const [rk, w] of entries) {
+    x -= w;
+    if (x <= 0) return rk;
+  }
+  return 'C';
+}
+
+const RANK_PRIO = { UR: 5, SSR: 4, SR: 3, R: 2, UC: 1, C: 0 };
+let activeOverlaySkipper = null;
+let sealedEntries = [];
+
+function isSkipAnim() {
+  return document.getElementById('chkSkipAnim')?.checked || false;
+}
+
+function getBestRank(results) {
+  let best = 'C';
+  for (const r of results) {
+    const rk = r.card.rank;
+    if ((RANK_PRIO[rk] ?? 0) > (RANK_PRIO[best] ?? 0)) best = rk;
+  }
+  return best;
+}
+
+function playRollSounds(results, { suppressRareFanfare = false } = {}) {
+  const best = getBestRank(results);
+  results.forEach((r, idx) => {
+    const rk = r.card.rank;
+    if (suppressRareFanfare && (rk === 'UR' || rk === 'SSR')) {
+      SFX.dealTick('SR', idx * 0.042);
+    } else {
+      SFX.dealTick(rk, idx * 0.042);
+    }
+  });
+  if (!suppressRareFanfare || !['UR', 'SSR'].includes(best)) {
+    const fanfareDelay = results.length === 1 ? 0.06 : 0.36;
+    SFX.fanfare(best, fanfareDelay);
+  }
+}
+
+function triggerOverlayFlash() {
+  const flash = document.getElementById('ovFlash');
+  flash.classList.remove('burst');
+  void flash.offsetWidth;
+  flash.classList.add('burst');
+}
+
+function runOpeningAnimation(results) {
+  return new Promise(resolve => {
+    const ov = document.getElementById('gachaOverlay');
+    const stage = document.getElementById('ovStage');
+    const label = document.getElementById('ovLabel');
+    const skipBtn = document.getElementById('ovSkipBtn');
+
+    const bestRank = getBestRank(results);
+    let initialAura = bestRank;
+    let isFakeout = false;
+
+    // Cơ chế lật kèo (Fake-out): bắt đầu ở màu thấp hơn rồi đổi tín hiệu bất ngờ
+    if (bestRank === 'UR' && Math.random() < 0.35) {
+      initialAura = Math.random() < 0.55 ? 'SR' : 'SSR';
+      isFakeout = true;
+    } else if (bestRank === 'SSR' && Math.random() < 0.32) {
+      initialAura = Math.random() < 0.6 ? 'SR' : 'R';
+      isFakeout = true;
+    } else if (bestRank === 'SR' && Math.random() < 0.16) {
+      initialAura = 'R';
+      isFakeout = true;
+    }
+
+    const rankText = rk => rk === 'UR' ? '✦ LIMITED UR ✦' : (rk === 'SSR' ? '★ SSR DISC ★' : `HẠNG ${rk}`);
+
+    let done = false;
+    const timers = [];
+    const openedAt = Date.now();
+
+    function cleanup(skipped) {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      activeOverlaySkipper = null;
+      ov.removeEventListener('click', onOverlayClick);
+      skipBtn.removeEventListener('click', onSkipClick);
+      ov.classList.add('closing');
+      setTimeout(() => {
+        ov.className = 'gacha-overlay';
+        ov.setAttribute('aria-hidden', 'true');
+        stage.classList.remove('fakeout-hit');
+        resolve({ skipped });
+      }, skipped ? 110 : 210);
+    }
+
+    function onSkipClick(e) {
+      e.stopPropagation();
+      SFX.click();
+      cleanup(true);
+    }
+    function onOverlayClick() {
+      if (Date.now() - openedAt < 220) return;
+      SFX.click();
+      cleanup(true);
+    }
+
+    activeOverlaySkipper = () => cleanup(true);
+    ov.addEventListener('click', onOverlayClick);
+    skipBtn.addEventListener('click', onSkipClick);
+
+    stage.classList.remove('fakeout-hit');
+    ov.className = `gacha-overlay open aura-${initialAura}`;
+    ov.setAttribute('aria-hidden', 'false');
+    label.textContent = results.length === 10 ? 'ĐANG ĐỌC 10 ĐĨA...' : 'ĐANG ĐỌC ĐĨA...';
+
+    SFX.spinUp(initialAura);
+
+    if (isFakeout) {
+      timers.push(setTimeout(() => {
+        ov.className = `gacha-overlay open aura-${bestRank}`;
+        stage.classList.add('fakeout-hit');
+        triggerOverlayFlash();
+        label.textContent = bestRank === 'UR'
+          ? '✦ LẬT KÈO · LIMITED UR ✦'
+          : (bestRank === 'SSR' ? '✦ LẬT KÈO · SSR ✦' : '✦ ĐỔI TÍN HIỆU · SR ✦');
+        SFX.fakeOut(bestRank);
+      }, 660));
+
+      const totalDur = bestRank === 'UR' ? 1850 : (bestRank === 'SSR' ? 1680 : 1420);
+      timers.push(setTimeout(() => cleanup(false), totalDur));
+    } else {
+      const revealAt = (bestRank === 'UR' || bestRank === 'SSR') ? 520 : 380;
+      timers.push(setTimeout(() => {
+        if (bestRank === 'UR' || bestRank === 'SSR') triggerOverlayFlash();
+        label.textContent = rankText(bestRank);
+      }, revealAt));
+
+      const totalDur = bestRank === 'UR' ? 1480 : (bestRank === 'SSR' ? 1320 : (bestRank === 'SR' ? 1050 : 880));
+      timers.push(setTimeout(() => cleanup(false), totalDur));
+    }
+  });
+}
+
+async function presentRollOutcome(results) {
+  lastRoll = results;
+  if (isSkipAnim()) {
+    renderRollResults(results, { interactiveSeal: false });
+    playRollSounds(results);
+    return;
+  }
+
+  setRollButtonsDisabled(true);
+  try {
+    const { skipped } = await runOpeningAnimation(results);
+    const useSeal = !skipped;
+    renderRollResults(results, { interactiveSeal: useSeal });
+    playRollSounds(results, { suppressRareFanfare: useSeal });
+  } finally {
+    setRollButtonsDisabled(false);
+  }
+}
+
+async function roll(count) {
+  if (isRolling) return;
+  if (!allCards.length) { SFX.error(); return showToast('Chưa có dữ liệu thẻ.'); }
+
+  SFX.rollStart();
+
+  if (isLoggedIn()) {
+    await rollViaDiscordApi(count);
+    return;
+  }
+
+  isRolling = true;
+  try {
+    const results = [];
+    let hasSrPlus = false;
+    for (let i = 0; i < count; i++) {
+      let rank, isPity = false;
+      if (guestState.pity >= 49 && pools.SSR.length) {
+        rank = 'SSR'; isPity = true; hasSrPlus = true;
+      } else if (count === 10 && i === 9 && !hasSrPlus) {
+        rank = pickRank(true); hasSrPlus = true;
+      } else {
+        rank = pickRank(false);
+        if (['UR', 'SSR', 'SR'].includes(rank)) hasSrPlus = true;
+      }
+      const bucket = pools[rank].length ? pools[rank] : allCards;
+      const card = weightedPick(bucket);
+      const prevCount = guestState.owned[card.key] || 0;
+      guestState.owned[card.key] = prevCount + 1;
+      guestState.pulls++;
+      if (rank === 'SSR' || rank === 'UR') guestState.pity = 0;
+      else guestState.pity++;
+      results.push({ card, isNew: prevCount === 0, isPity });
+    }
+    saveGuestState();
+    updateUIState();
+    await presentRollOutcome(results);
+  } finally {
+    isRolling = false;
+  }
+}
+
+async function rollViaDiscordApi(count) {
+  const api = getApiBase();
+  isRolling = true;
+  setRollButtonsDisabled(true);
+  try {
+    const res = await fetch(`${api}/api/roll`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${discordAuth.token}`,
+      },
+      body: JSON.stringify({ count }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      SFX.error();
+      await logoutDiscord();
+      showToast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.');
+      return;
+    }
+    if (!res.ok) {
+      SFX.error();
+      showToast(data.message || 'Không thể thực hiện lượt quay.');
+      if (typeof data.balance === 'number') {
+        discordAuth.balance = data.balance;
+        updateUIState();
+      }
+      return;
+    }
+
+    discordAuth.balance = Number(data.balance ?? discordAuth.balance);
+    discordAuth.pity = Number(data.pity ?? discordAuth.pity);
+    discordAuth.totalCards = Number(data.totalCards ?? discordAuth.totalCards);
+    discordAuth._rawOwnedByRank = data.ownedByRank || discordAuth._rawOwnedByRank;
+    discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
+
+    const mapped = (data.results || []).map(r => {
+      const card =
+        cardByKey.get(r.key) ||
+        cardByRankName.get(`${r.rank}::${String(r.name || '').toLowerCase()}`) ||
+        {
+          key: r.key,
+          botName: r.name,
+          isUr: r.rank === 'UR',
+          cat: r.rank,
+          vocadbId: 0,
+          name: r.name,
+          rank: r.rank,
+          urTag: r.rank,
+          seasonLabel: r.rank === 'UR' ? 'UR' : '',
+          score: r.score || 0,
+          sub: 0,
+          hit: r.hit || '',
+          img: '',
+          fallbackImg: '',
+          link: '',
+        };
+      return { card, isNew: Boolean(r.isNew), isPity: Boolean(r.isPity) };
+    });
+
+    updateUIState();
+    await presentRollOutcome(mapped);
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    isRolling = false;
+    setRollButtonsDisabled(false);
+  }
+}
+
+let currentDisplayedScore = 0;
+let scoreAnimRaf = 0;
+
+// =====================================================================
+// CONFETTI ENGINE NHẸ (PHÁO GIẤY KIM LOẠI KHI NỔ SSR / UR)
+// =====================================================================
+const Confetti = (() => {
+  let particles = [];
+  let rafId = 0;
+  let lastTs = 0;
+
+  const PALETTES = {
+    UR:  ['#FB7185', '#FDE047', '#38BDF8', '#C084FC', '#FFFFFF'],
+    SSR: ['#F5B841', '#FDE68A', '#FEF3C7', '#D97706', '#FFFFFF'],
+  };
+
+  function getCanvas() {
+    const c = document.getElementById('confettiCanvas');
+    if (!c) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) {
+      c.width = Math.floor(w * dpr);
+      c.height = Math.floor(h * dpr);
+    }
+    return { c, dpr, w, h };
+  }
+
+  function step(ts) {
+    const info = getCanvas();
+    if (!info) { rafId = 0; return; }
+    const dt = Math.min(0.04, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+
+    const ctx = info.c.getContext('2d');
+    ctx.setTransform(info.dpr, 0, 0, info.dpr, 0, 0);
+    ctx.clearRect(0, 0, info.w, info.h);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life || p.y > info.h + 40) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy += p.g * dt;
+      p.vx *= 0.985;
+      p.vy *= 0.992;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+
+      const fade = p.age > p.life * 0.65
+        ? Math.max(0, 1 - (p.age - p.life * 0.65) / (p.life * 0.35))
+        : 1;
+
+      ctx.save();
+      ctx.globalAlpha = fade * p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.cos(p.age * p.flipSpeed + p.phase));
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, info.w, info.h);
+      rafId = 0;
+    }
+  }
+
+  function burst({ rank = 'SSR', x = null, y = null, count = 34 } = {}) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = PALETTES[rank] || PALETTES.SSR;
+    const ox = x ?? window.innerWidth * 0.5;
+    const oy = y ?? window.innerHeight * 0.32;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (-Math.PI * 0.88) + Math.random() * (Math.PI * 0.76);
+      const speed = 220 + Math.random() * 440;
+      particles.push({
+        x: ox + (Math.random() - 0.5) * 32,
+        y: oy + (Math.random() - 0.5) * 18,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (60 + Math.random() * 110),
+        g: 760 + Math.random() * 260,
+        w: 5 + Math.random() * 5,
+        h: 3 + Math.random() * 4.5,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 9,
+        flipSpeed: 6 + Math.random() * 6,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.92,
+        age: 0,
+        life: 1.05 + Math.random() * 0.65,
+      });
+    }
+
+    if (particles.length > 180) particles.splice(0, particles.length - 180);
+    if (!rafId) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(step);
+    }
+  }
+
+  function burstFromElement(el, rank) {
+    if (!el) { burst({ rank, count: rank === 'UR' ? 48 : 30 }); return; }
+    const r = el.getBoundingClientRect();
+    burst({
+      rank,
+      x: r.left + r.width / 2,
+      y: r.top + r.height * 0.42,
+      count: rank === 'UR' ? 46 : 30,
+    });
+  }
+
+  return { burst, burstFromElement };
+})();
+
+function animateStageScore(targetScore, { fromZero = false, bump = false } = {}) {
+  const titleEl = document.getElementById('stageTitle');
+  if (!titleEl) return;
+  if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+
+  const startVal = fromZero ? 0 : currentDisplayedScore;
+  const endVal = Math.max(0, Math.round(targetScore || 0));
+
+  if (bump) {
+    titleEl.classList.remove('score-bump');
+    void titleEl.offsetWidth;
+    titleEl.classList.add('score-bump');
+  }
+
+  if (startVal === endVal) {
+    currentDisplayedScore = endVal;
+    titleEl.textContent = `${fmtNum(endVal)} P`;
+    return;
+  }
+
+  const dur = fromZero ? 560 : 420;
+  const t0 = performance.now();
+
+  function tick(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const cur = Math.round(startVal + (endVal - startVal) * eased);
+    currentDisplayedScore = cur;
+    titleEl.textContent = `${fmtNum(cur)} P`;
+    if (p < 1) {
+      scoreAnimRaf = requestAnimationFrame(tick);
+    } else {
+      currentDisplayedScore = endVal;
+      scoreAnimRaf = 0;
+    }
+  }
+  scoreAnimRaf = requestAnimationFrame(tick);
+}
+
+function renderSinglePullBar(results, remaining) {
+  const bar = document.getElementById('singlePullBar');
+  if (!bar) return;
+  if (results.length !== 1 || remaining > 0) {
+    bar.innerHTML = '';
+    bar.classList.remove('show');
+    return;
+  }
+  const card = results[0].card;
+  bar.innerHTML = '';
+
+  const btnListen = document.createElement('button');
+  btnListen.type = 'button';
+  btnListen.className = 'btn btn-primary btn-sm';
+  btnListen.textContent = '▶ Nghe thử ngay';
+  btnListen.addEventListener('click', () => {
+    openModal(card);
+    setTimeout(() => handlePlayToggle(), 140);
+  });
+
+  const btnDetail = document.createElement('button');
+  btnDetail.type = 'button';
+  btnDetail.className = 'btn btn-sm';
+  btnDetail.textContent = 'Xem hộp đĩa & thông số';
+  btnDetail.addEventListener('click', () => openModal(card));
+
+  bar.appendChild(btnListen);
+  bar.appendChild(btnDetail);
+
+  if (card.link && card.link.startsWith('http')) {
+    const ext = document.createElement('a');
+    ext.className = 'btn btn-sm btn-subtle';
+    ext.style.textDecoration = 'none';
+    ext.href = card.link;
+    ext.target = '_blank';
+    ext.rel = 'noopener';
+    ext.textContent = card.link.includes('vocadb.net') ? 'VocaDB ↗' : 'YouTube ↗';
+    bar.appendChild(ext);
+  }
+  bar.classList.add('show');
+}
+
+function updateStageHeaderForResults(results, { fromZero = false, bump = false } = {}) {
+  const remaining = sealedEntries.length;
+  const sealedSet = new Set(sealedEntries.map(x => x.resultIndex));
+  const btnReveal = document.getElementById('btnRevealAll');
+  const dockReveal = document.getElementById('dockRevealAll');
+  const btnCopy = document.getElementById('btnCopy');
+  const sealPill = document.getElementById('stageSealPill');
+
+  document.getElementById('stageEyebrow').textContent =
+    (isLoggedIn() ? 'Đồng bộ Discord · ' : '') + (results.length === 10 ? 'Kết quả 10 đĩa vừa khui' : 'Kết quả 1 đĩa vừa khui');
+
+  const revealedResults = results.filter((_, i) => !sealedSet.has(i));
+  const revealedScore = revealedResults.reduce((s, r) => s + (r.card.score || 0), 0);
+
+  if (remaining > 0) {
+    const hasSealedUr = sealedEntries.some(x => x.card.rank === 'UR');
+    if (results.length === 1) {
+      if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+      document.getElementById('stageTitle').textContent = hasSealedUr ? 'Đĩa Limited UR đang niêm phong' : 'Đĩa SSR đang niêm phong';
+      if (sealPill) sealPill.className = 'stage-seal-pill';
+    } else {
+      animateStageScore(revealedScore, { fromZero, bump });
+      if (sealPill) {
+        sealPill.textContent = `+ ${remaining} đĩa hiếm chờ khui`;
+        sealPill.className = `stage-seal-pill show${hasSealedUr ? ' has-ur' : ''}`;
+      }
+    }
+    document.getElementById('stageMeta').innerHTML = 'Chạm vào vỏ đĩa đang phát sáng để xé seal, hoặc bấm <strong>Lật tất cả</strong>.';
+    btnReveal.textContent = `Lật tất cả (${remaining})`;
+    btnReveal.style.display = 'inline-flex';
+    if (dockReveal) {
+      dockReveal.textContent = `Lật tất cả (${remaining})`;
+      dockReveal.style.display = 'inline-flex';
+    }
+    btnCopy.style.display = 'none';
+    renderSinglePullBar(results, remaining);
+    syncResultDockVisibility();
+    return;
+  }
+
+  btnReveal.style.display = 'none';
+  if (dockReveal) dockReveal.style.display = 'none';
+  if (sealPill) sealPill.className = 'stage-seal-pill';
+  btnCopy.style.display = 'inline-flex';
+
+  const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
+  const newCnt = results.filter(r => r.isNew).length;
+  const urCnt = results.filter(r => r.card.rank === 'UR').length;
+  const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
+  const srCnt = results.filter(r => r.card.rank === 'SR').length;
+
+  if (results.length === 1) {
+    if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+    document.getElementById('stageTitle').textContent = results[0].card.name;
+  } else {
+    animateStageScore(totalScore, { fromZero, bump });
+  }
+
+  const metaParts = [`Mới: ${newCnt}`];
+  if (urCnt)  metaParts.push(`UR: ${urCnt}`);
+  if (ssrCnt) metaParts.push(`SSR: ${ssrCnt}`);
+  if (srCnt)  metaParts.push(`SR: ${srCnt}`);
+  document.getElementById('stageMeta').innerHTML = metaParts.join('<span class="meta-dot">•</span>');
+
+  renderSinglePullBar(results, 0);
+  syncResultDockVisibility();
+}
+
+function flipSealedCard(el, card, resultsRef, { playSound = true, confetti = true } = {}) {
+  if (!el.classList.contains('is-sealed') || el.dataset.flipping === '1') return;
+  el.dataset.flipping = '1';
+  resetCardTilt(el);
+  if (playSound) SFX.sealFlip(card.rank);
+
+  el.classList.add('flipping-half');
+  setTimeout(() => {
+    const cover = el.querySelector('.seal-cover');
+    if (cover) cover.remove();
+    el.classList.remove('is-sealed', 'flipping-half', 'card-enter');
+    el.classList.add('flipping-done', 'rare-pop');
+    delete el.dataset.flipping;
+
+    if (confetti && (card.rank === 'UR' || card.rank === 'SSR')) {
+      Confetti.burstFromElement(el, card.rank);
+    }
+
+    setTimeout(() => {
+      el.classList.remove('flipping-done');
+    }, 340);
+
+    sealedEntries = sealedEntries.filter(item => item.el !== el);
+    if (lastRoll === resultsRef) updateStageHeaderForResults(resultsRef, { fromZero: false, bump: true });
+  }, 150);
+}
+
+function buildAlbumCardEl(card, opts = {}) {
+  const el = document.createElement('article');
+  const isRare = card.rank === 'UR' || card.rank === 'SSR';
+  const isSealed = Boolean(opts.sealed && isRare);
+  const isPreview = Boolean(opts.previewOnly);
+
+  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
+  if (!isPreview && opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
+
+  if (!isPreview) {
+    const settleEnter = () => {
+      el.classList.remove('card-enter');
+      el.style.animationDelay = '';
+    };
+    el.addEventListener('animationend', e => {
+      if (e.animationName === 'cardIn') settleEnter();
+    });
+    setTimeout(settleEnter, (opts.delayMs || 0) + 460);
+  }
+
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  const catText = catalogCode(card);
+  const scoreText = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
+
+  const strip = document.createElement('div');
+  strip.className = 'ed-strip';
+
+  const artWrap = document.createElement('div');
+  artWrap.className = 'ed-art-wrap';
+  mountCardArtwork(artWrap, card, {
+    lazy: opts.lazy !== false,
+    onResolvedUrl: opts.onResolvedUrl || null,
+  });
+
+  if (!isPreview) {
+    const playHover = document.createElement('span');
+    playHover.className = 'play-hover';
+    playHover.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    artWrap.appendChild(playHover);
+  }
+
+  const metaBadges = [];
+  if (opts.isOshi) {
+    metaBadges.push('<span class="ed-oshi-tag">★ OSHI</span>');
+  }
+  if (opts.isNew) {
+    metaBadges.push('<span class="ed-new-tag">NEW</span>');
+  } else if (opts.count > 0) {
+    metaBadges.push(`<span class="ed-qty-tag">×${fmtNum(opts.count)}</span>`);
+  }
+  const rightMetaHtml = metaBadges.length ? `<span class="ed-meta-right">${metaBadges.join('')}</span>` : '';
+
+  const body = document.createElement('div');
+  body.className = 'ed-body';
+  body.innerHTML = `
+    <div class="ed-meta-row">
+      <span class="ed-cat">${esc(catText)}</span>
+      ${rightMetaHtml}
+    </div>
+    <div class="ed-name" title="${esc(card.name)}">${esc(card.name)}</div>
+    <div class="ed-foot">
+      <span class="ed-rank-badge">${esc(rankLabel)}</span>
+      <span class="ed-score">${esc(scoreText)}</span>
+    </div>
+  `;
+
+  el.appendChild(strip);
+  el.appendChild(artWrap);
+  el.appendChild(body);
+
+  if (card.rank === 'UR' || card.rank === 'SSR' || card.rank === 'SR') {
+    const foil = document.createElement('div');
+    foil.className = 'card-foil';
+    foil.setAttribute('aria-hidden', 'true');
+    el.appendChild(foil);
+  }
+  const glare = document.createElement('div');
+  glare.className = 'card-glare';
+  glare.setAttribute('aria-hidden', 'true');
+  el.appendChild(glare);
+
+  if (isSealed) {
+    // Ẩn tuyệt đối mã số & phân hạng phụ (10M/NNL/VCU) tránh lộ trước khi khui
+    const cover = document.createElement('div');
+    cover.className = 'seal-cover';
+    cover.innerHTML = `
+      <div class="seal-top-bar"></div>
+      <div class="seal-inner">
+        <span class="seal-top-tag">NIÊM PHONG · ???</span>
+        <div class="seal-emblem">
+          <div class="seal-kanji">世迷言</div>
+          <span class="seal-rank-pill">${card.rank === 'UR' ? 'LIMITED UR' : 'SSR DISC'}</span>
+        </div>
+        <span class="seal-cta">CHẠM ĐỂ KHUI</span>
+      </div>
+    `;
+    el.appendChild(cover);
+  }
+
+  if (!isPreview) {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('is-sealed')) {
+        flipSealedCard(el, card, opts.resultsRef || lastRoll);
+        return;
+      }
+      openModal(card);
+    });
+  }
+  return el;
+}
+
+function renderRollResults(results, { interactiveSeal = false } = {}) {
+  setHomeMode(false);
+  const stage = document.getElementById('gridStage');
+  stage.className = results.length === 1 ? 'album-grid single' : 'album-grid';
+  stage.innerHTML = '';
+  sealedEntries = [];
+  currentDisplayedScore = 0;
+
+  results.forEach((r, idx) => {
+    const shouldSeal = interactiveSeal && (r.card.rank === 'UR' || r.card.rank === 'SSR');
+    const cardEl = buildAlbumCardEl(r.card, {
+      isNew: r.isNew,
+      delayMs: idx * 42,
+      animateRare: true,
+      lazy: false,
+      sealed: shouldSeal,
+      resultsRef: results,
+    });
+    if (shouldSeal) sealedEntries.push({ el: cardEl, card: r.card, resultIndex: idx });
+    stage.appendChild(cardEl);
+  });
+
+  updateStageHeaderForResults(results, { fromZero: true, bump: false });
+
+  // Nếu mở nhanh (không úp seal) mà nổ UR / SSR thì bắn pháo giấy nhẹ chúc mừng
+  if (!interactiveSeal) {
+    const best = getBestRank(results);
+    if (best === 'UR' || best === 'SSR') {
+      setTimeout(() => Confetti.burst({ rank: best, count: best === 'UR' ? 54 : 36 }), 240);
+    }
+  }
+}
+
+// =====================================================================
+// ARCHIVE VIEW
+// =====================================================================
+function renderArchive() {
+  const q = (document.getElementById('archiveSearch').value || '').trim().toLowerCase();
+  const ownedMap = getActiveOwnedMap();
+  const oshiCard = getActiveBiasCard();
+
+  const list = allCards.filter(c => {
+    const cnt = Number(ownedMap[c.key] || 0);
+    if (archiveFilter === 'OWNED' && cnt <= 0) return false;
+    if (!['OWNED', 'ALL'].includes(archiveFilter) && c.rank !== archiveFilter) return false;
+    if (q) {
+      const hay = `${c.name} ${c.tenGoc || ''} ${c.hit} ${c.rawName || ''} ${catalogCode(c)} ${c.urTag}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Ghim thẻ Oshi lên vị trí đầu tiên trong Bộ sưu tập (giống !tui / !khoe trên Discord)
+  if (oshiCard && archiveFilter === 'OWNED' && !q) {
+    const idx = list.findIndex(c => c.key === oshiCard.key);
+    if (idx > 0) {
+      const [item] = list.splice(idx, 1);
+      list.unshift(item);
+    }
+  }
+
+  const grid = document.getElementById('archiveGrid');
+  grid.innerHTML = '';
+  document.getElementById('archiveSummary').textContent =
+    `Hiển thị ${Math.min(archiveLimit, list.length)} / ${fmtNum(list.length)} đĩa` +
+    (isLoggedIn() ? ` · Bộ sưu tập của ${discordAuth.user.displayName}` : ' · Chế độ Khách');
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-stage"><p>Chưa có đĩa nào khớp với bộ lọc hiện tại.</p></div>`;
+    document.getElementById('btnArchiveMore').style.display = 'none';
+    return;
+  }
+
+  list.slice(0, archiveLimit).forEach(c => {
+    grid.appendChild(buildAlbumCardEl(c, {
+      count: Number(ownedMap[c.key] || 0),
+      isOshi: Boolean(oshiCard && oshiCard.key === c.key),
+    }));
+  });
+
+  document.getElementById('btnArchiveMore').style.display =
+    list.length > archiveLimit ? 'inline-flex' : 'none';
+}
+
+// =====================================================================
+// VOCADB COMPOSER-STRICT MUSIC LOOKUP
+// =====================================================================
+function isComposerOnSong(song, artistId) {
+  const artists = song.artists || [];
+  let matchedDirect = false;
+  for (const a of artists) {
+    const aid = a.artist && a.artist.id;
+    if (aid === artistId) {
+      matchedDirect = true;
+      if (a.isSupport) return false;
+      const roles = String(a.effectiveRoles || '').split(',').map(x => x.trim());
+      const cats = String(a.categories || '').split(',').map(x => x.trim());
+      if (roles.includes('Composer')) return true;
+      if (roles.includes('Default') && cats.includes('Producer')) return true;
+      return false;
+    }
+  }
+  if (!matchedDirect) {
+    for (const a of artists) {
+      if (a.isSupport) continue;
+      const roles = String(a.effectiveRoles || '').split(',').map(x => x.trim());
+      const cats = String(a.categories || '').split(',').map(x => x.trim());
+      if (cats.includes('Producer') && (roles.includes('Composer') || roles.includes('Default'))) return true;
+    }
+  }
+  return false;
+}
+
+function pickBestPvs(pvs) {
+  if (!Array.isArray(pvs)) return { yt: '', nico: '' };
+  const prio = { Original: 0, Reprint: 1, Other: 2 };
+  const yts = [], nicos = [];
+  for (const pv of pvs) {
+    if (!pv || pv.disabled || !pv.pvId) continue;
+    const p = prio[pv.pvType] ?? 3;
+    if (pv.service === 'Youtube') yts.push([p, pv.pvId]);
+    else if (pv.service === 'NicoNicoDouga') nicos.push([p, pv.pvId]);
+  }
+  yts.sort((a, b) => a[0] - b[0]);
+  nicos.sort((a, b) => a[0] - b[0]);
+  return { yt: yts[0]?.[1] || '', nico: nicos[0]?.[1] || '' };
+}
+
+async function resolveCardPv(card) {
+  const cached = pvCache[card.key];
+  if (cached && (cached.yt || cached.nico)) return cached;
+  if (card.ytId || card.nicoId) return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
+
+  try {
+    let chosen = null;
+    if (card.hit && card.vocadbId) {
+      const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&artistId[]=${card.vocadbId}&nameMatchMode=Auto&songTypes=Original&maxResults=10&fields=PVs,Artists`;
+      const res = await fetch(qUrl);
+      if (res.ok) {
+        const items = (await res.json()).items || [];
+        const hitLower = card.hit.toLowerCase();
+        for (const s of items) {
+          const t = String(s.defaultName || s.name || '').trim();
+          const pv = pickBestPvs(s.pvs);
+          if ((pv.yt || pv.nico) && t.toLowerCase() === hitLower && isComposerOnSong(s, card.vocadbId)) {
+            chosen = { ...pv, title: t }; break;
+          }
+        }
+        if (!chosen) {
+          for (const s of items) {
+            const pv = pickBestPvs(s.pvs);
+            if ((pv.yt || pv.nico) && isComposerOnSong(s, card.vocadbId)) {
+              chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() }; break;
+            }
+          }
+        }
+      }
+    }
+
+    if (!chosen && card.isUr && card.hit) {
+      const qUrl = `https://vocadb.net/api/songs?query=${encodeURIComponent(card.hit)}&nameMatchMode=Auto&songTypes=Original&sort=RatingScore&maxResults=5&fields=PVs`;
+      const res = await fetch(qUrl);
+      if (res.ok) {
+        for (const s of ((await res.json()).items || [])) {
+          const pv = pickBestPvs(s.pvs);
+          if (pv.yt || pv.nico) { chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() }; break; }
+        }
+      }
+    }
+
+    if (!chosen && card.vocadbId) {
+      const fUrl = `https://vocadb.net/api/songs?artistId[]=${card.vocadbId}&songTypes=Original&sort=RatingScore&maxResults=50&fields=PVs,Artists`;
+      const res = await fetch(fUrl);
+      if (res.ok) {
+        for (const s of ((await res.json()).items || [])) {
+          if (!isComposerOnSong(s, card.vocadbId)) continue;
+          const pv = pickBestPvs(s.pvs);
+          if (pv.yt || pv.nico) { chosen = { ...pv, title: String(s.defaultName || s.name || '').trim() }; break; }
+        }
+      }
+    }
+
+    if (chosen) { pvCache[card.key] = chosen; savePvCache(); return chosen; }
+  } catch (e) { console.warn('VocaDB lookup failed:', e); }
+  return { yt: '', nico: '', title: card.hit || card.name };
+}
+
+// =====================================================================
+// MODAL & SPINNING DISC + LIVE EQ PLAYER
+// =====================================================================
+function bindModalCardTilt(cardEl) {
+  if (!cardEl) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dragging = false;
+
+  const updateAt = (clientX, clientY) => {
+    const r = cardEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+    const dx = (px - 0.5) * 2;
+    const dy = (py - 0.5) * 2;
+
+    const rx = (-dy * 12).toFixed(2);
+    const ry = (dx * 14).toFixed(2);
+    cardEl.classList.add('is-tilting');
+    cardEl.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--foil-x', ((1 - px) * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--foil-y', ((1 - py) * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--ang', (115 + dx * 30 - dy * 18).toFixed(1) + 'deg');
+    cardEl.style.setProperty('--glare-op', '1');
+    if (!reducedMotion) {
+      cardEl.style.transform = `perspective(860px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+    }
+  };
+
+  const reset = () => {
+    dragging = false;
+    cardEl.classList.remove('is-tilting');
+    cardEl.style.transform = '';
+    cardEl.style.setProperty('--glare-op', '0');
+  };
+
+  cardEl.addEventListener('pointerdown', e => {
+    dragging = true;
+    try { cardEl.setPointerCapture(e.pointerId); } catch {}
+    updateAt(e.clientX, e.clientY);
+  });
+  cardEl.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || dragging) updateAt(e.clientX, e.clientY);
+  });
+  cardEl.addEventListener('pointerup', reset);
+  cardEl.addEventListener('pointercancel', reset);
+  cardEl.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && !dragging) reset();
+  });
+}
+
+function openModal(card) {
+  SFX.caseOpen();
+  activeCard = card;
+  activePv = null;
+  stopPlayer();
+
+  const sheet = document.getElementById('modalSheet');
+  sheet.className = `modal-sheet rank-${card.rank}`;
+
+  const mobToggleBtn = document.getElementById('btnMobToggleCard');
+  if (mobToggleBtn) mobToggleBtn.textContent = '🔍 Xem thẻ lớn (nghiêng 3D)';
+
+  const ambient = document.getElementById('modalAmbient');
+  ambient.style.backgroundImage = 'none';
+
+  const ownedCnt = getOwnedCount(card);
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  const catText = catalogCode(card);
+
+  // Left Column: Render exact Editorial Card preview with 3D mouse/touch tilt
+  const cardSlot = document.getElementById('mCardSlot');
+  cardSlot.innerHTML = '';
+  const oshiCard = getActiveBiasCard();
+  const previewCard = buildAlbumCardEl(card, {
+    previewOnly: true,
+    count: ownedCnt,
+    isOshi: Boolean(oshiCard && oshiCard.key === card.key),
+    lazy: false,
+    onResolvedUrl: url => {
+      if (activeCard === card && url) {
+        ambient.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+      }
+    },
+  });
+  cardSlot.appendChild(previewCard);
+  bindModalCardTilt(previewCard);
+
+  // Mobile Compact Header
+  const mobThumb = document.getElementById('mMobThumb');
+  if (mobThumb) mountCardArtwork(mobThumb, card, { lazy: false });
+  const mobTitle = document.getElementById('mMobTitle');
+  if (mobTitle) mobTitle.textContent = card.name;
+  const mobTier = document.getElementById('mMobTier');
+  if (mobTier) {
+    mobTier.className = `tier-chip tier-${card.rank}`;
+    mobTier.textContent = rankLabel;
+  }
+  const mobScore = document.getElementById('mMobScore');
+  if (mobScore) mobScore.textContent = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
+
+  // Right Column Details
+  document.getElementById('mCat').textContent = catText;
+  const chip = document.getElementById('mTierChip');
+  chip.className = `tier-chip tier-${card.rank}`;
+  chip.textContent = rankLabel;
+  document.getElementById('mOwnedPill').textContent = `Sở hữu: ×${fmtNum(ownedCnt)}`;
+
+  document.getElementById('mTitle').textContent = card.name;
+  document.getElementById('mSub').textContent = card.isUr
+    ? `Phiên bản giới hạn · ${card.seasonLabel || card.urTag}`
+    : 'Vocaloid Producer';
+
+  if (card.isUr) {
+    document.getElementById('mStat1Label').textContent = 'PHÂN HẠNG';
+    document.getElementById('mStat1Val').textContent = `${rankLabel} Limited`;
+    document.getElementById('mStat2Label').textContent = 'CHỦ ĐỀ / MÙA';
+    document.getElementById('mStat2Val').textContent = card.seasonLabel || 'Special';
+  } else {
+    document.getElementById('mStat1Label').textContent = 'TOP 5 RATING VOCADB';
+    document.getElementById('mStat1Val').textContent = `${fmtNum(card.score)} P`;
+    document.getElementById('mStat2Label').textContent = 'SUB YOUTUBE';
+    document.getElementById('mStat2Val').textContent = card.sub ? `${fmtSub(card.sub)} Subs` : '—';
+  }
+
+  document.getElementById('mHit').textContent = card.hit || (card.isUr ? (card.seasonLabel || 'Phiên bản giới hạn') : 'Chưa cập nhật track');
+
+  const extBtn = document.getElementById('mExtLink');
+  if (card.link && card.link.startsWith('http')) {
+    extBtn.href = card.link;
+    extBtn.textContent = card.link.includes('vocadb.net') ? 'Mở trang VocaDB ↗' : 'Mở trang YouTube ↗';
+    extBtn.style.display = 'inline-flex';
+  } else {
+    extBtn.style.display = 'none';
+  }
+  syncModalOshiButton(card, ownedCnt);
+
+  document.getElementById('customPvRow').classList.remove('open');
+  document.getElementById('customPvInput').value = '';
+  document.getElementById('playerStatus').innerHTML = '';
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal(silent = false) {
+  if (!silent && activeCard) SFX.caseClose();
+  stopPlayer();
+  document.getElementById('modalBackdrop').classList.remove('open');
+  activeCard = null;
+}
+
+function stopPlayer() {
+  isPlaying = false;
+  const eq = document.getElementById('mEqPill');
+  if (eq) eq.classList.remove('active');
+  const wrap = document.getElementById('embedWrap');
+  wrap.innerHTML = '';
+  wrap.classList.remove('active');
+  document.getElementById('btnPlay').textContent = '▶ Nghe tác phẩm';
+}
+
+function renderEmbed(pv) {
+  const wrap = document.getElementById('embedWrap');
+  const status = document.getElementById('playerStatus');
+  const searchQuery = encodeURIComponent(`${activeCard.name} ${activeCard.hit || ''} vocaloid`.trim());
+  const ytSearchLink = `https://www.youtube.com/results?search_query=${searchQuery}`;
+
+  let src = preferredSrc;
+  if (src === 'yt' && !pv.yt && pv.nico) src = 'nico';
+  if (src === 'nico' && !pv.nico && pv.yt) src = 'yt';
+
+  document.querySelectorAll('#segSource button').forEach(b => b.classList.toggle('active', b.dataset.src === src));
+
+  if (src === 'yt' && pv.yt) {
+    wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.yt)}?autoplay=1&start=${startSec}&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    wrap.classList.add('active');
+    status.innerHTML = `<span>YouTube · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
+    isPlaying = true;
+    const eq = document.getElementById('mEqPill');
+    if (eq) eq.classList.add('active');
+    document.getElementById('btnPlay').textContent = '■ Dừng';
+    SFX.playDisc();
+  } else if (src === 'nico' && pv.nico) {
+    wrap.innerHTML = `<iframe src="https://embed.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}?from=${startSec}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    wrap.classList.add('active');
+    status.innerHTML = `<span>NicoNico (${esc(pv.nico)}) · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
+    isPlaying = true;
+    const eq = document.getElementById('mEqPill');
+    if (eq) eq.classList.add('active');
+    document.getElementById('btnPlay').textContent = '■ Dừng';
+    SFX.playDisc();
+  } else {
+    stopPlayer();
+    SFX.error();
+    status.innerHTML = `<span>Chưa tìm thấy PV sáng tác gốc khớp trên VocaDB cho đĩa này.</span><a href="${ytSearchLink}" target="_blank" rel="noopener">Tìm trên YouTube ↗</a>`;
+  }
+}
+
+async function handlePlayToggle() {
+  if (!activeCard) return;
+  if (isPlaying) { SFX.click(); stopPlayer(); return; }
+  SFX.click();
+  const btn = document.getElementById('btnPlay');
+  const status = document.getElementById('playerStatus');
+  btn.disabled = true;
+  status.textContent = 'Đang tìm đúng tác phẩm gốc trên VocaDB...';
+  const cardAtCall = activeCard;
+  const pv = activePv || await resolveCardPv(cardAtCall);
+  btn.disabled = false;
+  if (activeCard !== cardAtCall) return;
+  activePv = pv;
+  renderEmbed(pv);
+}
+
+// =====================================================================
+// EVENTS & BOOTSTRAP
+// =====================================================================
+function updateSfxIcon() {
+  const on = SFX.isEnabled();
+  const btn = document.getElementById('btnSfx');
+  btn.classList.toggle('sfx-off', !on);
+  btn.title = on ? 'Âm thanh hiệu ứng: Đang bật (nhấn để tắt)' : 'Âm thanh hiệu ứng: Đang tắt (nhấn để bật)';
+  document.getElementById('sfxIcon').innerHTML = on
+    ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+    : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+}
+
+function applyTheme(t) {
+  guestState.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeIcon').innerHTML = t === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  saveGuestState();
+}
+
+document.getElementById('btnBrandHome').addEventListener('click', () => {
+  SFX.click();
+  resetToHomeStage();
+});
+document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => { SFX.click(); switchView(btn.dataset.view); });
+});
+document.getElementById('btnSfx').addEventListener('click', () => {
+  const on = SFX.toggle();
+  updateSfxIcon();
+  showToast(on ? 'Đã bật âm thanh hiệu ứng.' : 'Đã tắt âm thanh hiệu ứng.');
+});
+document.getElementById('btnTheme').addEventListener('click', () => {
+  SFX.click();
+  applyTheme(guestState.theme === 'dark' ? 'light' : 'dark');
+});
+document.getElementById('btnRoll10').addEventListener('click', () => roll(10));
+document.getElementById('btnRoll1').addEventListener('click', () => roll(1));
+document.getElementById('heroRoll10').addEventListener('click', () => roll(10));
+document.getElementById('heroRoll1').addEventListener('click', () => roll(1));
+document.getElementById('heroOpenArchive').addEventListener('click', () => {
+  SFX.click();
+  switchView('archive');
+});
+document.getElementById('chkBoost').addEventListener('change', () => {
+  SFX.click();
+  updateHeroRates();
+});
+
+document.getElementById('btnShuffleFeatured').addEventListener('click', () => {
+  SFX.click();
+  buildFeaturedShowcase();
+});
+
+document.getElementById('btnMobToggleCard').addEventListener('click', () => {
+  SFX.click();
+  const sheet = document.getElementById('modalSheet');
+  const btn = document.getElementById('btnMobToggleCard');
+  const open = sheet.classList.toggle('mob-card-open');
+  btn.textContent = open ? '✕ Thu gọn thẻ' : '🔍 Xem thẻ lớn (nghiêng 3D)';
+});
+
+document.getElementById('btnCopy').addEventListener('click', () => {
+  if (!lastRoll.length) return;
+  const lines = lastRoll.map((r, i) => `${i + 1}. [${r.card.isUr ? r.card.urTag : r.card.rank}] ${r.card.name}${r.isNew ? ' (NEW)' : ''}`);
+  navigator.clipboard?.writeText(lines.join('\n')).then(() => { SFX.copy(); showToast('Đã sao chép kết quả.'); });
+});
+
+document.querySelectorAll('#filterChips .fchip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    archiveFilter = btn.dataset.filter;
+    archiveLimit = 60;
+    document.querySelectorAll('#filterChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
+    renderArchive();
+  });
+});
+document.getElementById('archiveSearch').addEventListener('input', () => { archiveLimit = 60; renderArchive(); });
+document.getElementById('btnArchiveMore').addEventListener('click', () => { SFX.click(); archiveLimit += 60; renderArchive(); });
+
+document.getElementById('mClose').addEventListener('click', () => closeModal());
+document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+function isInviteModalOpen() {
+  return document.getElementById('inviteModalBackdrop')?.classList.contains('open');
+}
+
+function openInviteModal() {
+  const nameEl = document.getElementById('inviteServerName');
+  const joinBtn = document.getElementById('btnJoinServer');
+  const footEl = document.querySelector('#inviteModalBackdrop .invite-footnote');
+  const inviteUrl = (CONFIG.DISCORD_INVITE_URL || '').trim();
+  const isValidInvite = /^https?:\/\/(discord\.gg|discord\.com\/invite)\//i.test(inviteUrl) && !inviteUrl.includes('THAY_MA_MOI');
+  const pendingRef = getPendingRef();
+
+  nameEl.textContent = CONFIG.DISCORD_SERVER_NAME || 'Yomaigoto Discord';
+  joinBtn.innerHTML = `${DISCORD_SVG}<span>Vào Server Discord ↗</span>`;
+  joinBtn.href = isValidInvite ? inviteUrl : '#';
+  joinBtn.dataset.valid = isValidInvite ? '1' : '0';
+
+  if (footEl) {
+    footEl.innerHTML = pendingRef
+      ? `Đã lưu sẵn mã mời <strong class="mono">${esc(pendingRef)}</strong> — vào server rồi bấm <strong>Đăng nhập lại</strong> để nhận +10 điểm nhé!`
+      : 'Vừa bấm tham gia server? Chờ vài giây rồi nhấn <strong>Đăng nhập lại</strong>.';
+  }
+
+  SFX.error();
+  document.getElementById('inviteModalBackdrop').classList.add('open');
+}
+
+function closeInviteModal(silent = false) {
+  const el = document.getElementById('inviteModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+document.getElementById('inviteClose').addEventListener('click', () => closeInviteModal());
+document.getElementById('btnContinueGuest').addEventListener('click', () => closeInviteModal());
+document.getElementById('inviteModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'inviteModalBackdrop') closeInviteModal();
+});
+document.getElementById('btnJoinServer').addEventListener('click', e => {
+  if (e.currentTarget.dataset.valid !== '1') {
+    e.preventDefault();
+    SFX.error();
+    showToast('Chưa gắn link mời Discord hợp lệ trong CONFIG.DISCORD_INVITE_URL.');
+    return;
+  }
+  SFX.click();
+});
+document.getElementById('btnRetryLogin').addEventListener('click', () => {
+  closeInviteModal(true);
+  startDiscordLogin();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (activeOverlaySkipper) { SFX.click(); activeOverlaySkipper(); }
+    else if (isOshiModalOpen()) closeOshiModal();
+    else if (isProfileModalOpen()) closeProfileModal();
+    else if (isRefModalOpen()) closeRefModal();
+    else if (isInviteModalOpen()) closeInviteModal();
+    else if (activeCard) closeModal();
+    else if (isProfilePopoverOpen()) closeProfilePopover();
+  }
+});
+
+document.getElementById('chkSkipAnim').addEventListener('change', e => {
+  SFX.click();
+  localStorage.setItem(SKIP_ANIM_KEY, e.target.checked ? '1' : '0');
+});
+
+function revealAllSealed() {
+  const snapshot = [...sealedEntries];
+  if (!snapshot.length) return;
+  const resultsRef = lastRoll;
+  let best = 'SSR';
+  if (snapshot.some(x => x.card.rank === 'UR')) best = 'UR';
+  snapshot.forEach((item, idx) => {
+    setTimeout(() => {
+      flipSealedCard(item.el, item.card, resultsRef, { playSound: false, confetti: true });
+      SFX.dealTick(item.card.rank, 0);
+    }, idx * 130);
+  });
+  SFX.fanfare(best, Math.min(0.4, snapshot.length * 0.1));
+}
+
+document.getElementById('btnRevealAll').addEventListener('click', revealAllSealed);
+document.getElementById('dockRevealAll').addEventListener('click', revealAllSealed);
+document.getElementById('dockRoll10').addEventListener('click', () => roll(10));
+document.getElementById('dockRoll1').addEventListener('click', () => roll(1));
+document.getElementById('dockClose').addEventListener('click', () => {
+  SFX.click();
+  resetToHomeStage();
+});
+
+document.getElementById('btnPlay').addEventListener('click', handlePlayToggle);
+document.querySelectorAll('#segStart button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    startSec = Number(btn.dataset.start);
+    document.querySelectorAll('#segStart button').forEach(b => b.classList.toggle('active', b === btn));
+    if (isPlaying && activePv) renderEmbed(activePv);
+  });
+});
+document.querySelectorAll('#segSource button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    preferredSrc = btn.dataset.src;
+    document.querySelectorAll('#segSource button').forEach(b => b.classList.toggle('active', b === btn));
+    if (isPlaying && activePv) renderEmbed(activePv);
+  });
+});
+document.getElementById('btnToggleCustom').addEventListener('click', () => {
+  SFX.click();
+  document.getElementById('customPvRow').classList.toggle('open');
+});
+document.getElementById('btnSaveCustomPv').addEventListener('click', () => {
+  if (!activeCard) return;
+  const val = document.getElementById('customPvInput').value.trim();
+  const yt = extractYtId(val), nico = extractNicoId(val);
+  if (!yt && !nico) { SFX.error(); return showToast('Link YouTube hoặc mã sm... không hợp lệ.'); }
+  const prev = pvCache[activeCard.key] || { yt: '', nico: '', title: activeCard.hit || activeCard.name };
+  activePv = { yt: yt || prev.yt, nico: nico || prev.nico, title: activeCard.hit || activeCard.name };
+  pvCache[activeCard.key] = activePv;
+  savePvCache();
+  if (yt) preferredSrc = 'yt'; else if (nico) preferredSrc = 'nico';
+  document.getElementById('customPvRow').classList.remove('open');
+  renderEmbed(activePv);
+  showToast('Đã lưu link nhạc cho đĩa này.');
+});
+
+document.getElementById('btnSaveApi').addEventListener('click', async () => {
+  SFX.click();
+  const val = document.getElementById('apiUrlInput').value.trim().replace(/\/+$/, '');
+  if (!val) return showToast('Hãy nhập đường dẫn máy chủ Bot.');
+  localStorage.setItem(API_URL_KEY, val);
+  await checkApiHealth();
+  if (discordAuth.token) await fetchDiscordProfile();
+});
+
+document.getElementById('btnClearApi').addEventListener('click', async () => {
+  SFX.click();
+  localStorage.removeItem(API_URL_KEY);
+  document.getElementById('apiUrlInput').value = CONFIG.API_BASE_URL || '';
+  await logoutDiscord();
+  checkApiHealth();
+});
+
+document.getElementById('fileMaster').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const parsed = parseMasterCsvText(await file.text());
+  if (!parsed.length) { SFX.error(); return showToast('Không đọc được Master CSV.'); }
+  currentMasterList = parsed;
+  rebuildPools(currentMasterList, currentUrList);
+  SFX.copy();
+  showToast(`Đã nạp ${fmtNum(parsed.length)} Producer.`);
+});
+
+document.getElementById('fileUr').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const parsed = parseUrCsvText(await file.text());
+  if (!parsed.length) { SFX.error(); return showToast('Không đọc được UR CSV.'); }
+  currentUrList = parsed;
+  rebuildPools(currentMasterList, currentUrList);
+  SFX.copy();
+  showToast(`Đã nạp ${fmtNum(parsed.length)} thẻ UR.`);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  SFX.click();
+  const btn = document.getElementById('btnReset');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Nhấn lại để xác nhận';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Xóa dữ liệu Khách'; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Xóa dữ liệu Khách';
+  guestState.pulls = 0; guestState.pity = 0; guestState.owned = {}; guestState.bias = '';
+  saveGuestState();
+  updateUIState();
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+  showToast('Đã xóa dữ liệu chơi thử của Khách.');
+});
+
+function handleOAuthHash() {
+  const hash = window.location.hash || '';
+  if (!hash) return;
+  const params = new URLSearchParams(hash.slice(1));
+  const sessTok = params.get('session');
+  const authErr = params.get('auth_error');
+
+  if (sessTok) {
+    discordAuth.token = sessTok;
+    localStorage.setItem(SESSION_KEY, sessTok);
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    showToast('Đăng nhập Discord thành công!');
+  } else if (authErr) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (authErr === 'not_in_server') {
+      openInviteModal();
+      return;
+    }
+    const errMap = {
+      access_denied: 'Bạn đã hủy đăng nhập Discord.',
+      not_in_server: 'Tài khoản này chưa tham gia server Discord của CLB.',
+      invalid_state: 'Phiên xác thực hết hạn, vui lòng thử đăng nhập lại.',
+      token_exchange_failed: 'Lỗi trao đổi token với Discord (kiểm tra lại Client Secret & Redirect URI).',
+    };
+    showToast(errMap[authErr] || `Lỗi đăng nhập Discord: ${authErr}`);
+  }
+}
+
+async function bootstrap() {
+  applyTheme(guestState.theme);
+  updateSfxIcon();
+  document.getElementById('chkSkipAnim').checked = localStorage.getItem(SKIP_ANIM_KEY) === '1';
+  captureRefFromUrl();
+  handleOAuthHash();
+  document.getElementById('apiUrlInput').value = getApiBase();
+  updateUIState();
+
+  // Chỉ hiện tab "Dữ liệu" khi mở link kèm ?admin=1
+  const urlParams = new URLSearchParams(window.location.search || '');
+  if (urlParams.get('admin') === '1') {
+    const navData = document.getElementById('navDataBtn');
+    if (navData) navData.style.display = '';
+  }
+
+  const bust = '?v=' + encodeURIComponent(CONFIG.CSV_VERSION || '1');
+  try {
+    const [mRes, uRes] = await Promise.all([
+      fetch(CONFIG.MASTER_CSV_URL + bust),
+      fetch(CONFIG.UR_CSV_URL + bust),
+    ]);
+    if (mRes.ok) currentMasterList = parseMasterCsvText(await mRes.text());
+    if (uRes.ok) currentUrList = parseUrCsvText(await uRes.text());
+    rebuildPools(currentMasterList, currentUrList);
+  } catch (e) {
+    console.warn('Auto-fetch CSV failed:', e);
+    document.getElementById('emptyMsg').textContent =
+      'Chưa tự tải được CSV (hãy mở qua GitHub Pages hoặc chọn file trong tab Dữ liệu).';
+  }
+
+  checkApiHealth();
+  if (discordAuth.token && getApiBase()) {
+    await fetchDiscordProfile(true);
+  }
+}
+
+
+// =====================================================================
+// MỨC 1: NGHIÊNG 3D & BẮT SÁNG FOIL / SPECULAR GLARE THEO CHUỘT TRÊN LƯỚI
+// =====================================================================
+let activeTiltedCard = null;
+
+function resetCardTilt(card) {
+  if (!card) return;
+  card.classList.remove('is-tilting');
+  card.style.transform = '';
+  card.style.setProperty('--glare-op', '0');
+  card.style.setProperty('--dx', '0');
+  card.style.setProperty('--dy', '0');
+  if (activeTiltedCard === card) activeTiltedCard = null;
+}
+
+function attachGridCardTilt(gridEl) {
+  if (!gridEl) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rafId = 0;
+  let pendingEvt = null;
+
+  function applyTiltFrame() {
+    rafId = 0;
+    const e = pendingEvt;
+    if (!e) return;
+    pendingEvt = null;
+
+    const card = e.target.closest('.album-card');
+    if (!card || !gridEl.contains(card) || card.dataset.flipping === '1' || card.classList.contains('flipping-done')) {
+      if (activeTiltedCard) resetCardTilt(activeTiltedCard);
+      return;
+    }
+
+    if (activeTiltedCard && activeTiltedCard !== card) {
+      resetCardTilt(activeTiltedCard);
+    }
+    activeTiltedCard = card;
+
+    // Xóa khóa entrance nếu người dùng rê chuột ngay lúc thẻ vừa xuất hiện
+    if (card.classList.contains('card-enter')) {
+      card.classList.remove('card-enter');
+      card.style.animationDelay = '';
+    }
+
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    const dx = (px - 0.5) * 2; // -1 .. 1
+    const dy = (py - 0.5) * 2; // -1 .. 1
+
+    const maxTiltX = 10.5;
+    const maxTiltY = 12.0;
+    const rx = (-dy * maxTiltX).toFixed(2);
+    const ry = (dx * maxTiltY).toFixed(2);
+
+    const mx = (px * 100).toFixed(1) + '%';
+    const my = (py * 100).toFixed(1) + '%';
+    const foilX = ((1 - px) * 100).toFixed(1) + '%';
+    const foilY = ((1 - py) * 100).toFixed(1) + '%';
+    const ang = (115 + dx * 28 - dy * 16).toFixed(1) + 'deg';
+
+    card.classList.add('is-tilting');
+    card.style.setProperty('--mx', mx);
+    card.style.setProperty('--my', my);
+    card.style.setProperty('--dx', dx.toFixed(3));
+    card.style.setProperty('--dy', dy.toFixed(3));
+    card.style.setProperty('--foil-x', foilX);
+    card.style.setProperty('--foil-y', foilY);
+    card.style.setProperty('--ang', ang);
+    card.style.setProperty('--glare-op', '1');
+
+    if (!reducedMotion) {
+      card.style.transform = `perspective(840px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -5px, 0) scale(1.018)`;
+    }
+  }
+
+  gridEl.addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    pendingEvt = e;
+    if (!rafId) rafId = requestAnimationFrame(applyTiltFrame);
+  });
+
+  gridEl.addEventListener('pointerout', e => {
+    const leftCard = e.target.closest('.album-card');
+    if (!leftCard) return;
+    const toCard = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.album-card') : null;
+    if (toCard !== leftCard) {
+      if (pendingEvt && pendingEvt.target.closest('.album-card') === leftCard) pendingEvt = null;
+      resetCardTilt(leftCard);
+    }
+  });
+
+  gridEl.addEventListener('pointerleave', () => {
+    pendingEvt = null;
+    if (activeTiltedCard && gridEl.contains(activeTiltedCard)) {
+      resetCardTilt(activeTiltedCard);
+    }
+  });
+}
+
+attachGridCardTilt(document.getElementById('gridStage'));
+attachGridCardTilt(document.getElementById('archiveGrid'));
+attachGridCardTilt(document.getElementById('featuredGrid'));
+
+
+// =====================================================================
+// HỆ THỐNG MỜI BẠN BÈ (LÙA GÀ) — ĐỒNG BỘ 2 CHIỀU VỚI BOT DISCORD
+// =====================================================================
+function getPendingRef() {
+  const v = (localStorage.getItem(PENDING_REF_KEY) || '').trim();
+  return /^\d{17,20}$/.test(v) ? v : '';
+}
+
+function clearPendingRef() {
+  localStorage.removeItem(PENDING_REF_KEY);
+  updateRefBadge();
+}
+
+function captureRefFromUrl() {
+  const params = new URLSearchParams(window.location.search || '');
+  const ref = (params.get('ref') || '').trim();
+  if (!ref) return;
+
+  if (/^\d{17,20}$/.test(ref)) {
+    localStorage.setItem(PENDING_REF_KEY, ref);
+    if (!discordAuth.token) {
+      showToast('Đã lưu mã giới thiệu! Đăng nhập Discord để nhận +10 điểm Tân thủ.');
+    }
+  }
+  params.delete('ref');
+  const qs = params.toString();
+  const cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
+  history.replaceState(null, '', cleanUrl);
+  updateRefBadge();
+}
+
+function updateRefBadge() {
+  const btn = document.getElementById('btnReferral');
+  if (!btn) return;
+  const pending = getPendingRef();
+  const showDot = Boolean(
+    pending &&
+    (!isLoggedIn() || (!discordAuth.referral.redeemed && pending !== discordAuth.user?.id))
+  );
+  btn.classList.toggle('has-badge', showDot);
+}
+
+function isRefModalOpen() {
+  return document.getElementById('refModalBackdrop')?.classList.contains('open');
+}
+
+function getPersonalInviteLink() {
+  if (!isLoggedIn()) return '';
+  const base = window.location.origin + window.location.pathname;
+  return `${base}?ref=${encodeURIComponent(discordAuth.user.id)}`;
+}
+
+function renderRefModalBody(statusMsg = '', statusKind = '') {
+  const slot = document.getElementById('refBodySlot');
+  if (!slot) return;
+
+  const refInfo = discordAuth.referral || { redeemed: false, invitedCount: 0, newbieReward: 10, referrerReward: 5 };
+  document.getElementById('refNewbieVal').textContent = `+${fmtNum(refInfo.newbieReward)} điểm`;
+  document.getElementById('refHostVal').textContent = `+${fmtNum(refInfo.referrerReward)} điểm`;
+
+  const pending = getPendingRef();
+
+  if (!isLoggedIn()) {
+    slot.innerHTML = `
+      <div class="ref-box">
+        <div class="ref-guest-box">
+          ${pending ? `<div class="ref-pending-tag">Mã giới thiệu đã lưu: ${esc(pending)}</div>` : ''}
+          <p>Đăng nhập tài khoản Discord đã vào server CLB để nhập mã nhận <strong>+${fmtNum(refInfo.newbieReward)} điểm Tân thủ</strong> hoặc lấy link mời riêng đi lùa gà.</p>
+          <button type="button" class="btn-discord" id="refLoginBtn">${DISCORD_SVG}<span>Đăng nhập Discord ngay</span></button>
+        </div>
+      </div>
+    `;
+    document.getElementById('refLoginBtn').addEventListener('click', () => {
+      closeRefModal(true);
+      startDiscordLogin();
+    });
+    return;
+  }
+
+  const myUid = discordAuth.user.id;
+  const myLink = getPersonalInviteLink();
+  const prefillCode = (pending && pending !== myUid) ? pending : '';
+
+  const claimSectionHtml = refInfo.redeemed
+    ? `<div class="ref-done-banner"><span>✓</span><span>Bạn đã nhận phần thưởng Tân thủ (+${fmtNum(refInfo.newbieReward)} điểm) rồi.</span></div>`
+    : `
+      <div class="ref-input-row">
+        <input type="text" id="refCodeInput" class="mono" inputmode="numeric" autocomplete="off"
+               placeholder="Dán ID Discord người mời (17–20 số)..." value="${esc(prefillCode)}">
+        <button type="button" class="btn btn-primary btn-sm" id="btnSubmitRef">Nhận ${fmtNum(refInfo.newbieReward)}đ</button>
+      </div>
+      <div class="ref-msg ${esc(statusKind)}" id="refSubmitMsg">${esc(statusMsg || (prefillCode ? 'Đã tự điền mã từ link mời của bạn bè — bấm nút để nhận ngay!' : ''))}</div>
+    `;
+
+  slot.innerHTML = `
+    <div class="ref-box">
+      <div class="ref-box-head">
+        <span class="ref-box-title">🎟️ Nhập mã giới thiệu</span>
+      </div>
+      ${claimSectionHtml}
+    </div>
+
+    <div class="ref-box">
+      <div class="ref-box-head">
+        <span class="ref-box-title">🔗 Link &amp; Mã mời của bạn</span>
+        <span class="ref-count-pill">Đã mời: <strong>${fmtNum(refInfo.invitedCount)}</strong></span>
+      </div>
+      <div class="ref-field-group">
+        <span class="ref-mini-label">Link mời 1 chạm (gửi qua Messenger / Facebook)</span>
+        <div class="ref-input-row">
+          <input type="text" class="mono" id="refMyLink" value="${esc(myLink)}" readonly>
+          <button type="button" class="btn btn-sm" id="btnCopyRefLink">Chép link</button>
+        </div>
+        <span class="ref-mini-label">Mã ID Discord (dùng cho lệnh !gt trên Discord)</span>
+        <div class="ref-input-row">
+          <input type="text" class="mono" id="refMyId" value="${esc(myUid)}" readonly>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnCopyRefId">Chép ID</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (!refInfo.redeemed) {
+    const inp = document.getElementById('refCodeInput');
+    const subBtn = document.getElementById('btnSubmitRef');
+    subBtn.addEventListener('click', submitReferralCode);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submitReferralCode(); }
+    });
+  }
+
+  document.getElementById('btnCopyRefLink').addEventListener('click', () => {
+    navigator.clipboard?.writeText(myLink).then(() => {
+      SFX.copy();
+      showToast('Đã sao chép link mời 1 chạm!');
+    });
+  });
+  document.getElementById('btnCopyRefId').addEventListener('click', () => {
+    navigator.clipboard?.writeText(myUid).then(() => {
+      SFX.copy();
+      showToast('Đã sao chép ID Discord của bạn.');
+    });
+  });
+}
+
+function openRefModal() {
+  SFX.caseOpen();
+  renderRefModalBody();
+  document.getElementById('refModalBackdrop').classList.add('open');
+}
+
+function closeRefModal(silent = false) {
+  const el = document.getElementById('refModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function maybePromptPendingRef() {
+  const pending = getPendingRef();
+  if (!pending || !isLoggedIn()) return;
+  if (pending === discordAuth.user.id || discordAuth.referral.redeemed) {
+    clearPendingRef();
+    return;
+  }
+  if (!isRefModalOpen()) {
+    setTimeout(() => {
+      if (isLoggedIn() && !discordAuth.referral.redeemed && getPendingRef()) {
+        openRefModal();
+      }
+    }, 350);
+  }
+}
+
+async function submitReferralCode() {
+  const inp = document.getElementById('refCodeInput');
+  const btn = document.getElementById('btnSubmitRef');
+  const msgEl = document.getElementById('refSubmitMsg');
+  if (!inp || !btn || !msgEl) return;
+
+  const code = inp.value.trim();
+  if (!/^\d{17,20}$/.test(code)) {
+    SFX.error();
+    msgEl.className = 'ref-msg err';
+    msgEl.textContent = 'Mã giới thiệu phải là ID Discord gồm 17–20 chữ số.';
+    inp.focus();
+    return;
+  }
+
+  const api = getApiBase();
+  btn.disabled = true;
+  msgEl.className = 'ref-msg';
+  msgEl.textContent = 'Đang xác nhận mã với máy chủ Bot...';
+
+  try {
+    const res = await fetch(`${api}/api/referral`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${discordAuth.token}`,
+      },
+      body: JSON.stringify({ referrerId: code }),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 401) {
+      SFX.error();
+      await logoutDiscord();
+      renderRefModalBody();
+      showToast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.');
+      return;
+    }
+
+    if (!res.ok) {
+      SFX.error();
+      btn.disabled = false;
+      msgEl.className = 'ref-msg err';
+      msgEl.textContent = data.message || 'Không thể nhập mã giới thiệu.';
+      if (data.error === 'already_redeemed') {
+        discordAuth.referral.redeemed = true;
+        clearPendingRef();
+        renderRefModalBody();
+      }
+      return;
+    }
+
+    discordAuth.balance = Number(data.balance ?? discordAuth.balance);
+    if (data.referral) {
+      discordAuth.referral = {
+        redeemed: Boolean(data.referral.redeemed),
+        invitedCount: Number(data.referral.invitedCount || 0),
+        newbieReward: Number(data.referral.newbieReward ?? 10),
+        referrerReward: Number(data.referral.referrerReward ?? 5),
+      };
+    } else {
+      discordAuth.referral.redeemed = true;
+    }
+    clearPendingRef();
+    updateUIState();
+    renderRefModalBody();
+
+    SFX.fanfare('SSR', 0.05);
+    Confetti.burst({ rank: 'SSR', count: 44 });
+    showToast(`Nhận thành công +${fmtNum(data.newbieReward ?? 10)} điểm từ ${data.referrerName || 'người mời'}!`);
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    btn.disabled = false;
+    msgEl.className = 'ref-msg err';
+    msgEl.textContent = 'Mất kết nối tới máy chủ Bot. Thử lại sau nhé.';
+  }
+}
+
+document.getElementById('btnReferral').addEventListener('click', openRefModal);
+document.getElementById('refClose').addEventListener('click', () => closeRefModal());
+document.getElementById('refModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'refModalBackdrop') closeRefModal();
+});
+
+
+// =====================================================================
+// HỒ SƠ (CHROME-STYLE DROPDOWN + MODAL THỐNG KÊ) & ĐỔI OSHI (BIAS)
+// =====================================================================
+let oshiPickerRank = 'ALL';
+
+function getActiveBiasName() {
+  return isLoggedIn() ? (discordAuth.bias || '').trim() : (guestState.bias || '').trim();
+}
+
+function getActiveBiasCard() {
+  const b = getActiveBiasName();
+  if (!b) return null;
+  const lower = b.toLowerCase();
+  for (const r of ['UR', 'SSR', 'SR', 'R', 'UC', 'C']) {
+    const hit = cardByRankName.get(`${r}::${lower}`);
+    if (hit) return hit;
+  }
+  return allCards.find(c =>
+    c.botName.toLowerCase() === lower ||
+    c.name.toLowerCase() === lower ||
+    (c.rawName && c.rawName.toLowerCase() === lower)
+  ) || null;
+}
+
+function getCardThumbUrl(card) {
+  if (!card) return '';
+  if (card.img && !isExpiredDiscordCdn(card.img)) return card.img;
+  if (card.fallbackImg) return card.fallbackImg;
+  return card.img || '';
+}
+
+function syncModalOshiButton(card, ownedCnt) {
+  const btn = document.getElementById('btnModalOshi');
+  if (!btn) return;
+  if (!card || ownedCnt <= 0) {
+    btn.style.display = 'none';
+    return;
+  }
+  const oshiCard = getActiveBiasCard();
+  const isCurrent = Boolean(oshiCard && oshiCard.key === card.key);
+  btn.style.display = 'inline-flex';
+  btn.disabled = false;
+  btn.classList.toggle('active', isCurrent);
+  btn.textContent = isCurrent ? '★ Đang là Oshi' : '★ Đặt làm Oshi';
+}
+
+async function setUserBias(cardOrNull) {
+  const clearing = !cardOrNull;
+  const targetName = clearing ? '' : cardOrNull.botName;
+
+  if (!isLoggedIn()) {
+    guestState.bias = targetName;
+    saveGuestState();
+    SFX.copy();
+    showToast(clearing ? 'Đã gỡ thẻ Oshi (chế độ Khách).' : `Đã ghim ${cardOrNull.name} làm Oshi!`);
+    refreshAfterBiasChange();
+    return true;
+  }
+
+  const api = getApiBase();
+  try {
+    const res = await fetch(`${api}/api/bias`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${discordAuth.token}`,
+      },
+      body: JSON.stringify(clearing ? { clear: true } : { cardName: targetName }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      SFX.error();
+      await logoutDiscord();
+      showToast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.');
+      return false;
+    }
+    if (!res.ok) {
+      SFX.error();
+      showToast(data.message || 'Không thể cập nhật Oshi.');
+      return false;
+    }
+
+    discordAuth.bias = typeof data.bias === 'string' ? data.bias : targetName;
+    SFX.copy();
+    showToast(clearing ? 'Đã gỡ thẻ Oshi của bạn.' : `Đã ghim ${cardOrNull.name} làm Oshi · Đồng bộ Discord!`);
+    refreshAfterBiasChange();
+    return true;
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+    return false;
+  }
+}
+
+function refreshAfterBiasChange() {
+  if (isProfilePopoverOpen()) renderProfilePopover();
+  if (isProfileModalOpen()) renderProfileModal();
+  if (isOshiModalOpen()) renderOshiList();
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+  if (activeCard) {
+    syncModalOshiButton(activeCard, getOwnedCount(activeCard));
+    const oshiCard = getActiveBiasCard();
+    const cardSlot = document.getElementById('mCardSlot');
+    if (cardSlot) {
+      cardSlot.innerHTML = '';
+      const preview = buildAlbumCardEl(activeCard, {
+        previewOnly: true,
+        count: getOwnedCount(activeCard),
+        isOshi: Boolean(oshiCard && oshiCard.key === activeCard.key),
+        lazy: false,
+      });
+      cardSlot.appendChild(preview);
+      bindModalCardTilt(preview);
+    }
+  }
+}
+
+/* ---- Chrome-style Profile Popover ---- */
+function isProfilePopoverOpen() {
+  return document.getElementById('profilePopover')?.classList.contains('open');
+}
+
+function closeProfilePopover() {
+  const pop = document.getElementById('profilePopover');
+  const btn = document.getElementById('btnProfileMenu');
+  if (pop) pop.classList.remove('open');
+  if (btn) {
+    btn.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function toggleProfilePopover() {
+  if (isProfilePopoverOpen()) {
+    SFX.click();
+    closeProfilePopover();
+  } else {
+    SFX.click();
+    renderProfilePopover();
+    const pop = document.getElementById('profilePopover');
+    const btn = document.getElementById('btnProfileMenu');
+    if (pop) pop.classList.add('open');
+    if (btn) {
+      btn.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+}
+
+function renderProfilePopover() {
+  const pop = document.getElementById('profilePopover');
+  if (!pop || !isLoggedIn()) return;
+
+  const u = discordAuth.user;
+  const oshiCard = getActiveBiasCard();
+  const oshiRaw = getActiveBiasName();
+  const oshiImg = getCardThumbUrl(oshiCard);
+  const ownedUnique = Object.values(getActiveOwnedMap()).filter(v => v > 0).length;
+
+  const oshiThumbHtml = oshiImg
+    ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">`
+    : (oshiRaw ? '★' : '♪');
+
+  pop.innerHTML = `
+    <div class="pop-header-card">
+      <img class="pop-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
+      <div class="pop-name">${esc(u.displayName)}</div>
+      <div class="pop-handle mono">@${esc(u.username || u.id)}</div>
+      <div class="pop-stats-row">
+        <span class="pop-stat-chip bal">${fmtNum(discordAuth.balance)} đ</span>
+        <span class="pop-stat-chip">Pity ${discordAuth.pity}/50</span>
+      </div>
+    </div>
+
+    <div class="pop-oshi-bar">
+      <div class="pop-oshi-thumb">${oshiThumbHtml}</div>
+      <div class="pop-oshi-text">
+        <div class="pop-oshi-kicker">★ Oshi đang ghim</div>
+        <div class="pop-oshi-name">${esc(oshiCard ? oshiCard.name : (oshiRaw || 'Chưa chọn Oshi'))}</div>
+      </div>
+      <button type="button" class="pop-oshi-edit" id="popBtnEditOshi">${oshiRaw ? 'Đổi' : 'Chọn'}</button>
+    </div>
+
+    <div class="pop-menu">
+      <button type="button" class="pop-item" id="popBtnProfile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Hồ sơ &amp; Thống kê</span>
+        <span class="pop-item-sub">${esc(discordAuth.profileStats?.rankCards || '')}</span>
+      </button>
+      <button type="button" class="pop-item" id="popBtnOshi">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Đổi thẻ Oshi</span>
+      </button>
+      <button type="button" class="pop-item" id="popBtnCollection">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Bộ sưu tập của tôi</span>
+        <span class="pop-item-sub">${fmtNum(ownedUnique)}</span>
+      </button>
+      <button type="button" class="pop-item" id="popBtnReferral">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span>Mời bạn bè (Lùa gà)</span>
+        <span class="pop-item-sub">+10đ</span>
+      </button>
+      <div class="pop-sep"></div>
+      <button type="button" class="pop-item danger" id="popBtnLogout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Đăng xuất Discord</span>
+      </button>
+    </div>
+  `;
+
+  document.getElementById('popBtnEditOshi').addEventListener('click', () => { closeProfilePopover(); openOshiModal(); });
+  document.getElementById('popBtnProfile').addEventListener('click', () => { closeProfilePopover(); openProfileModal(); });
+  document.getElementById('popBtnOshi').addEventListener('click', () => { closeProfilePopover(); openOshiModal(); });
+  document.getElementById('popBtnCollection').addEventListener('click', () => {
+    SFX.click();
+    closeProfilePopover();
+    switchView('archive');
+  });
+  document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
+  document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
+}
+
+/* ---- Profile & Stats Modal ---- */
+function isProfileModalOpen() {
+  return document.getElementById('profileModalBackdrop')?.classList.contains('open');
+}
+
+function openProfileModal() {
+  SFX.caseOpen();
+  renderProfileModal();
+  document.getElementById('profileModalBackdrop').classList.add('open');
+}
+
+function closeProfileModal(silent = false) {
+  const el = document.getElementById('profileModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function renderProfileModal() {
+  const body = document.getElementById('profModalBody');
+  if (!body) return;
+
+  const logged = isLoggedIn();
+  const ownedMap = getActiveOwnedMap();
+  const oshiCard = getActiveBiasCard();
+  const oshiRaw = getActiveBiasName();
+  const oshiImg = getCardThumbUrl(oshiCard);
+
+  const ranks = ['UR', 'SSR', 'SR', 'R', 'UC', 'C'];
+  const tierStats = {};
+  let totalUniqueOwned = 0;
+  let totalCopies = 0;
+  let totalPower = 0;
+  let urCopies = 0;
+  let ssrCopies = 0;
+
+  for (const r of ranks) {
+    const bucket = pools[r] || [];
+    let uOwned = 0;
+    for (const c of bucket) {
+      const cnt = Number(ownedMap[c.key] || 0);
+      if (cnt > 0) {
+        uOwned++;
+        totalUniqueOwned++;
+        totalCopies += cnt;
+        totalPower += (c.score || 0);
+        if (r === 'UR') urCopies += cnt;
+        if (r === 'SSR') ssrCopies += cnt;
+      }
+    }
+    tierStats[r] = { owned: uOwned, total: bucket.length };
+  }
+
+  const u = logged ? discordAuth.user : {
+    id: 'guest',
+    username: 'guest',
+    displayName: 'Khách (Chơi thử)',
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+  };
+  const balText = logged ? `${fmtNum(discordAuth.balance)} đ` : 'Miễn phí';
+  const stats = logged && discordAuth.profileStats ? discordAuth.profileStats : null;
+  const cardsTotal = logged ? discordAuth.totalCards : totalCopies;
+
+  const oshiStripCls = oshiCard ? `rank-${oshiCard.rank}` : '';
+  const oshiScoreText = oshiCard ? (oshiCard.isUr ? 'LIMITED' : `${fmtNum(oshiCard.score)} P`) : '';
+  const oshiTierHtml = oshiCard ? `<span class="tier-chip tier-${oshiCard.rank}">${esc(oshiCard.isUr ? oshiCard.urTag : oshiCard.rank)}</span>` : '';
+
+  const tierRowsHtml = ranks.map(r => {
+    const st = tierStats[r];
+    const pct = st.total ? Math.min(100, (st.owned / st.total) * 100) : 0;
+    return `
+      <div class="prof-tier-row rank-${r}" data-jump-rank="${r}" title="Bấm để lọc hạng ${r} trong Bộ sưu tập">
+        <span class="tier-chip tier-${r}" style="text-align:center;">${r}</span>
+        <div class="prof-tier-bar"><div class="prof-tier-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <span class="prof-tier-num"><strong>${fmtNum(st.owned)}</strong> / ${fmtNum(st.total)}</span>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="prof-top">
+      <img class="prof-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
+      <div class="prof-id-col">
+        <h2 class="prof-title" id="profTitle">${esc(u.displayName)}</h2>
+        <div class="prof-sub mono">
+          <span>@${esc(u.username || u.id)}</span>
+          <span>•</span>
+          <span>Bảo hiểm SSR: ${logged ? discordAuth.pity : guestState.pity}/50</span>
+          ${logged ? `<span>•</span><span>Đã mời: ${fmtNum(discordAuth.referral?.invitedCount || 0)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="prof-oshi-box ${oshiStripCls}">
+      <div class="prof-oshi-cover">
+        <div class="prof-oshi-strip"></div>
+        <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
+      </div>
+      <div class="prof-oshi-meta">
+        <div class="prof-oshi-label">★ Idol Ruột (Oshi)</div>
+        <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (oshiRaw || 'Chưa ghim thẻ Oshi nào'))}</div>
+        <div class="prof-oshi-sub">
+          ${oshiTierHtml}
+          ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : '<span>Chọn 1 thẻ bạn sở hữu để trưng bày lên Hồ sơ</span>'}
+        </div>
+      </div>
+      <div class="prof-oshi-actions">
+        ${oshiCard ? '<button type="button" class="btn btn-sm btn-subtle" id="profViewOshi">Xem thẻ</button>' : ''}
+        <button type="button" class="btn btn-sm" id="profChangeOshi">${oshiRaw ? 'Đổi Oshi' : 'Chọn Oshi'}</button>
+      </div>
+    </div>
+
+    <div class="prof-kpi-grid">
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Tài chính</div>
+        <div class="prof-kpi-v mono" style="color:var(--r-ssr);">${esc(balText)}</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankMoney || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Tổng số đĩa</div>
+        <div class="prof-kpi-v mono">${fmtNum(cardsTotal)}</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankCards || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Nhân phẩm</div>
+        <div class="prof-kpi-v mono">${fmtNum(urCopies)} UR · ${fmtNum(ssrCopies)} SSR</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankVip || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Quiz âm nhạc</div>
+        <div class="prof-kpi-v mono">${fmtNum(stats?.quizWins || 0)} bài</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankQuiz || '—')}</div>
+      </div>
+    </div>
+
+    <div class="prof-section-head">
+      <span class="prof-section-title">Tiến độ Bộ sưu tập (${fmtNum(totalUniqueOwned)} / ${fmtNum(allCards.length)})</span>
+      <span class="prof-power">Tổng lực chiến: ${fmtNum(totalPower)} P</span>
+    </div>
+    <div class="prof-tier-list">${tierRowsHtml}</div>
+  `;
+
+  const viewOshiBtn = document.getElementById('profViewOshi');
+  if (viewOshiBtn && oshiCard) {
+    viewOshiBtn.addEventListener('click', () => {
+      closeProfileModal(true);
+      openModal(oshiCard);
+    });
+  }
+  document.getElementById('profChangeOshi').addEventListener('click', () => {
+    openOshiModal();
+  });
+  body.querySelectorAll('.prof-tier-row[data-jump-rank]').forEach(row => {
+    row.addEventListener('click', () => {
+      SFX.click();
+      const rk = row.dataset.jumpRank;
+      closeProfileModal(true);
+      archiveFilter = rk;
+      archiveLimit = 60;
+      document.querySelectorAll('#filterChips .fchip').forEach(b => b.classList.toggle('active', b.dataset.filter === rk));
+      switchView('archive');
+    });
+  });
+}
+
+/* ---- Oshi Picker Modal ---- */
+function isOshiModalOpen() {
+  return document.getElementById('oshiModalBackdrop')?.classList.contains('open');
+}
+
+function openOshiModal() {
+  SFX.caseOpen();
+  oshiPickerRank = 'ALL';
+  const search = document.getElementById('oshiSearch');
+  if (search) search.value = '';
+  document.querySelectorAll('#oshiFilterChips .fchip').forEach(b => b.classList.toggle('active', b.dataset.rank === 'ALL'));
+  renderOshiList();
+  document.getElementById('oshiModalBackdrop').classList.add('open');
+  if (search) setTimeout(() => search.focus(), 80);
+}
+
+function closeOshiModal(silent = false) {
+  const el = document.getElementById('oshiModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function renderOshiList() {
+  const listEl = document.getElementById('oshiList');
+  const countLine = document.getElementById('oshiCountLine');
+  const clearBtn = document.getElementById('btnClearOshi');
+  if (!listEl) return;
+
+  const q = (document.getElementById('oshiSearch')?.value || '').trim().toLowerCase();
+  const ownedMap = getActiveOwnedMap();
+  const oshiCard = getActiveBiasCard();
+  const oshiRaw = getActiveBiasName();
+
+  if (clearBtn) clearBtn.style.display = oshiRaw ? 'inline-flex' : 'none';
+
+  const ownedCards = allCards.filter(c => {
+    if (Number(ownedMap[c.key] || 0) <= 0) return false;
+    if (oshiPickerRank !== 'ALL' && c.rank !== oshiPickerRank) return false;
+    if (q) {
+      const hay = `${c.name} ${c.tenGoc || ''} ${c.hit} ${c.rawName || ''} ${catalogCode(c)} ${c.urTag}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (oshiCard) {
+    const idx = ownedCards.findIndex(c => c.key === oshiCard.key);
+    if (idx > 0) {
+      const [item] = ownedCards.splice(idx, 1);
+      ownedCards.unshift(item);
+    }
+  }
+
+  if (countLine) countLine.textContent = `${fmtNum(ownedCards.length)} thẻ khả dụng`;
+  listEl.innerHTML = '';
+
+  if (!ownedCards.length) {
+    listEl.innerHTML = '<div style="text-align:center;padding:34px 12px;color:var(--ink-3);font-size:13px;">Chưa tìm thấy thẻ nào trong Bộ sưu tập của bạn khớp bộ lọc này.</div>';
+    return;
+  }
+
+  ownedCards.slice(0, 80).forEach(card => {
+    const isCur = Boolean(oshiCard && oshiCard.key === card.key);
+    const cnt = Number(ownedMap[card.key] || 0);
+    const rankLabel = card.isUr ? card.urTag : card.rank;
+    const scoreTxt = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
+    const thumb = getCardThumbUrl(card);
+
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = `oshi-row${isCur ? ' is-current' : ''}`;
+    row.innerHTML = `
+      <div class="oshi-row-art">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="oshi-row-main">
+        <div class="oshi-row-name">${esc(card.name)}</div>
+        <div class="oshi-row-sub mono">
+          <span>${esc(catalogCode(card))}</span>
+          <span>•</span>
+          <span>${esc(scoreTxt)}</span>
+          <span>•</span>
+          <span>×${fmtNum(cnt)}</span>
+        </div>
+      </div>
+      <div class="oshi-row-right">
+        ${isCur ? '<span class="ed-oshi-tag">★ ĐANG GHIM</span>' : ''}
+        <span class="tier-chip tier-${card.rank}">${esc(rankLabel)}</span>
+      </div>
+    `;
+    row.addEventListener('click', async () => {
+      if (isCur) {
+        closeOshiModal();
+        return;
+      }
+      row.disabled = true;
+      const ok = await setUserBias(card);
+      row.disabled = false;
+      if (ok) closeOshiModal(true);
+    });
+    listEl.appendChild(row);
+  });
+
+  if (ownedCards.length > 80) {
+    const note = document.createElement('div');
+    note.style.cssText = 'text-align:center;padding:8px;font-size:11.5px;color:var(--ink-3);';
+    note.textContent = `Đang hiện 80 / ${fmtNum(ownedCards.length)} thẻ — gõ tên vào ô tìm kiếm để lọc nhanh hơn.`;
+    listEl.appendChild(note);
+  }
+}
+
+/* ---- Event Bindings for Profile & Oshi ---- */
+document.addEventListener('click', e => {
+  if (!isProfilePopoverOpen()) return;
+  const anchor = document.getElementById('authAnchor');
+  if (anchor && !anchor.contains(e.target)) closeProfilePopover();
+});
+
+document.getElementById('profClose').addEventListener('click', () => closeProfileModal());
+document.getElementById('profileModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'profileModalBackdrop') closeProfileModal();
+});
+
+document.getElementById('oshiClose').addEventListener('click', () => closeOshiModal());
+document.getElementById('oshiModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'oshiModalBackdrop') closeOshiModal();
+});
+document.getElementById('oshiSearch').addEventListener('input', renderOshiList);
+document.querySelectorAll('#oshiFilterChips .fchip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    oshiPickerRank = btn.dataset.rank;
+    document.querySelectorAll('#oshiFilterChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
+    renderOshiList();
+  });
+});
+document.getElementById('btnClearOshi').addEventListener('click', async () => {
+  const ok = await setUserBias(null);
+  if (ok) closeOshiModal(true);
+});
+
+document.getElementById('btnModalOshi').addEventListener('click', async () => {
+  if (!activeCard) return;
+  const btn = document.getElementById('btnModalOshi');
+  const oshiCard = getActiveBiasCard();
+  const isCurrent = Boolean(oshiCard && oshiCard.key === activeCard.key);
+  btn.disabled = true;
+  await setUserBias(isCurrent ? null : activeCard);
+  btn.disabled = false;
+});
+
+window.addEventListener('hashchange', handleOAuthHash);
+bootstrap();
