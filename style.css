@@ -160,7 +160,7 @@
   .topbar {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 70;
     background: var(--bg-glass);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
@@ -4365,4 +4365,53 @@
   .btn-oshi-pin,
   .btn-lock-pin,
   .btn-share-pin { flex: 1; padding: 9px 10px; font-size: 12.5px; }
+}
+
+/* Mobile fix: prevent Chrome-style profile popover from clipping off left edge */
+@media (max-width: 760px) {
+  .topbar-inner {
+    position: relative;
+  }
+  .auth-anchor {
+    position: static;
+  }
+  .profile-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 390px;
+    margin: 0 auto;
+    max-height: calc(100dvh - 165px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform-origin: top center;
+  }
+  .pop-header-card {
+    padding: 12px 12px 10px;
+  }
+  .pop-avatar {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 6px;
+  }
+  .pop-handle {
+    margin-bottom: 7px;
+  }
+  .pop-item {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 580px) {
+  .top-right {
+    width: 100%;
+  }
+  .auth-anchor {
+    margin-right: auto;
+    min-width: 0;
+  }
+  .user-pill-btn {
+    max-width: 100%;
+  }
 }
