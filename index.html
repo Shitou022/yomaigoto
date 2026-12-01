@@ -552,15 +552,19 @@
   .switch-label input:checked::after { transform: translateX(14px); background: var(--bg); }
 
   /* =========================================================
-     ALBUM GRID & TACTILE CD JEWEL CASE CARDS
+     ALBUM GRID & JAPANESE EDITORIAL PRINT CARDS (HƯỚNG 2)
      ========================================================= */
+  :root {
+    --strip-h: 7px;
+  }
+
   .album-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
   }
   .album-grid.single {
-    grid-template-columns: minmax(0, 256px);
+    grid-template-columns: minmax(0, 260px);
     justify-content: center;
     padding: 18px 0 26px;
   }
@@ -569,7 +573,7 @@
     grid-column: 1 / -1;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 10px;
     padding: 72px 24px;
     text-align: center;
     display: flex;
@@ -587,31 +591,79 @@
   }
   .empty-stage p { color: var(--ink-2); font-size: 13.5px; max-width: 460px; }
 
-  /* Tier Color Inheritance per Card */
-  .rank-UR  { --tier-c: var(--r-ur);  --tier-fg: var(--r-ur-fg);  --tier-soft: var(--r-ur-soft);  --tier-border: var(--r-ur-border); }
-  .rank-SSR { --tier-c: var(--r-ssr); --tier-fg: var(--r-ssr-fg); --tier-soft: var(--r-ssr-soft); --tier-border: var(--r-ssr-border); }
-  .rank-SR  { --tier-c: var(--r-sr);  --tier-fg: var(--r-sr-fg);  --tier-soft: var(--r-sr-soft);  --tier-border: var(--r-sr-border); }
-  .rank-R   { --tier-c: var(--r-r);   --tier-fg: var(--r-r-fg);   --tier-soft: var(--r-r-soft);   --tier-border: var(--r-r-border); }
-  .rank-UC  { --tier-c: var(--r-uc);  --tier-fg: var(--r-uc-fg);  --tier-soft: var(--r-uc-soft);  --tier-border: var(--r-uc-border); }
-  .rank-C   { --tier-c: var(--r-c);   --tier-fg: var(--r-c-fg);   --tier-soft: var(--r-c-soft);   --tier-border: var(--r-c-border); }
+  /* Tier Color Tokens per Card */
+  .rank-UR  {
+    --tier-c: var(--r-ur);
+    --tier-fg: var(--r-ur-fg);
+    --tier-soft: var(--r-ur-soft);
+    --tier-border: var(--r-ur-border);
+    --strip-bg: linear-gradient(90deg, #E11D48 0%, #F59E0B 50%, #F43F5E 100%);
+    --badge-bg: linear-gradient(90deg, #E11D48 0%, #D97706 100%);
+    --badge-fg: #FFFFFF;
+  }
+  .rank-SSR {
+    --tier-c: var(--r-ssr);
+    --tier-fg: var(--r-ssr-fg);
+    --tier-soft: var(--r-ssr-soft);
+    --tier-border: var(--r-ssr-border);
+    --strip-bg: linear-gradient(90deg, #B47812 0%, #FDE68A 48%, #D97706 100%);
+    --badge-bg: var(--r-ssr);
+    --badge-fg: var(--r-ssr-fg);
+  }
+  .rank-SR  {
+    --tier-c: var(--r-sr);
+    --tier-fg: var(--r-sr-fg);
+    --tier-soft: var(--r-sr-soft);
+    --tier-border: var(--r-sr-border);
+    --strip-bg: var(--r-sr);
+    --badge-bg: var(--r-sr);
+    --badge-fg: var(--r-sr-fg);
+  }
+  .rank-R   {
+    --tier-c: var(--r-r);
+    --tier-fg: var(--r-r-fg);
+    --tier-soft: var(--r-r-soft);
+    --tier-border: var(--r-r-border);
+    --strip-bg: var(--r-r);
+    --badge-bg: var(--r-r);
+    --badge-fg: var(--r-r-fg);
+  }
+  .rank-UC  {
+    --tier-c: var(--r-uc);
+    --tier-fg: var(--r-uc-fg);
+    --tier-soft: var(--r-uc-soft);
+    --tier-border: var(--r-uc-border);
+    --strip-bg: var(--r-uc);
+    --badge-bg: var(--r-uc);
+    --badge-fg: var(--r-uc-fg);
+  }
+  .rank-C   {
+    --tier-c: var(--r-c);
+    --tier-fg: var(--r-c-fg);
+    --tier-soft: var(--r-c-soft);
+    --tier-border: var(--r-c-border);
+    --strip-bg: var(--r-c);
+    --badge-bg: var(--r-c);
+    --badge-fg: var(--r-c-fg);
+  }
 
   .album-card {
     position: relative;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px 12px 13px;
+    border-radius: 7px;
+    padding: 0;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-card);
-    transform: perspective(840px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+    transform: perspective(860px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
     transform-style: preserve-3d;
     transition:
       transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       background-color 0.2s ease,
       border-color 0.2s ease,
-      box-shadow 0.28s ease;
+      box-shadow 0.26s ease;
     opacity: 1;
     overflow: hidden;
     isolation: isolate;
@@ -633,22 +685,18 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes foilFlow {
-    0%   { background-position: 0% 0%, 0% 50%; }
-    50%  { background-position: 0% 0%, 100% 50%; }
-    100% { background-position: 0% 0%, 0% 50%; }
-  }
-  @keyframes rareAuraBreath {
-    0%, 100% { opacity: 0.72; }
-    50%      { opacity: 1; }
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
 
   .album-card:hover {
     background: var(--bg-card-hover);
     border-color: var(--tier-border);
-    box-shadow: var(--shadow-card-hover), 0 0 0 1px var(--tier-soft);
+    box-shadow: var(--shadow-card-hover);
   }
   .album-card:not(.is-tilting):hover {
-    transform: perspective(840px) translateY(-4px);
+    transform: perspective(860px) translateY(-4px);
   }
   .album-card.is-tilting {
     will-change: transform;
@@ -660,12 +708,237 @@
       box-shadow 0.22s ease;
   }
 
+  /* Subtle Outer Collector Aura for Rare Cards (Clean Interior!) */
+  .album-card.rank-SR {
+    border-color: var(--r-sr-border);
+  }
+  .album-card.rank-SSR {
+    border-color: var(--r-ssr-border);
+    box-shadow: var(--shadow-card), 0 0 18px rgba(245, 184, 65, 0.15);
+  }
+  .album-card.rank-SSR:hover {
+    box-shadow: var(--shadow-card-hover), 0 0 26px rgba(245, 184, 65, 0.26);
+  }
+  .album-card.rank-UR {
+    border-color: var(--r-ur-border);
+    box-shadow: var(--shadow-card), 0 0 20px rgba(244, 63, 94, 0.18), 0 0 28px rgba(245, 158, 11, 0.10);
+  }
+  .album-card.rank-UR:hover {
+    box-shadow: var(--shadow-card-hover), 0 0 28px rgba(244, 63, 94, 0.28), 0 0 36px rgba(245, 158, 11, 0.16);
+  }
+  [data-theme="light"] .album-card.rank-SSR {
+    box-shadow: 0 3px 14px rgba(200, 138, 18, 0.13), 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  [data-theme="light"] .album-card.rank-SSR:hover {
+    box-shadow: 0 12px 26px rgba(200, 138, 18, 0.20), 0 2px 6px rgba(15, 23, 42, 0.07);
+  }
+  [data-theme="light"] .album-card.rank-UR {
+    box-shadow: 0 4px 16px rgba(225, 29, 72, 0.13), 0 2px 10px rgba(245, 158, 11, 0.09);
+  }
+  [data-theme="light"] .album-card.rank-UR:hover {
+    box-shadow: 0 14px 28px rgba(225, 29, 72, 0.20), 0 4px 16px rgba(245, 158, 11, 0.14);
+  }
+
+  /* Thick Top Rarity Band (7px) */
+  .ed-strip {
+    height: var(--strip-h, 7px);
+    width: 100%;
+    flex-shrink: 0;
+    background: var(--strip-bg);
+    position: relative;
+    z-index: 3;
+  }
+  .album-card.rank-UR .ed-strip,
+  .album-card.rank-SSR .ed-strip {
+    background-size: 200% 100%;
+    animation: foilFlow 7s ease-in-out infinite;
+  }
+
+  /* Full-bleed 1:1 Square Artwork */
+  .ed-art-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #0F131D;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="light"] .ed-art-wrap {
+    background: #E2E8F0;
+  }
+  .ed-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.015);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .album-card:hover .ed-art-wrap img {
+    transform: scale(1.06);
+  }
+
+  .art-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.08), transparent 68%), #131824;
+    color: #CBD5E1;
+    user-select: none;
+  }
+  .art-fallback-mono { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .art-fallback-tag { font-size: 10px; letter-spacing: 0.14em; opacity: 0.65; text-transform: uppercase; }
+
+  .play-hover {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 3;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(13, 16, 23, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
+  }
+  .album-card:hover .play-hover { opacity: 1; transform: translateY(0); }
+
+  /* Clean Print Card Info Body */
+  .ed-body {
+    padding: 10px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-card);
+    transition: background-color 0.2s ease;
+  }
+  .album-card:hover .ed-body {
+    background: var(--bg-card-hover);
+  }
+
+  .ed-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+    min-height: 18px;
+  }
+  .ed-cat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ed-new-tag {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: var(--bg);
+    line-height: 1.2;
+  }
+  .rank-UR .ed-new-tag  { background: var(--r-ur); color: #FFFFFF; }
+  .rank-SSR .ed-new-tag { background: var(--r-ssr); color: var(--r-ssr-fg); }
+
+  .ed-qty-tag {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.3;
+  }
+
+  /* Enlarged Producer Name — No Hit Song line on card */
+  .ed-name {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.24;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 12px;
+  }
+
+  .ed-foot {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* High-Contrast Solid Rank Block */
+  .ed-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--badge-bg);
+    color: var(--badge-fg);
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  /* Score / LIMITED Display */
+  .ed-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .rank-SSR .ed-score { color: var(--r-ssr); }
+  .rank-UR  .ed-score {
+    color: var(--r-ur);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
   /* Specular plastic glare & reactive collector foil overlays */
   .card-foil,
   .card-glare {
     position: absolute;
     inset: 0;
-    border-radius: 14.5px;
+    border-radius: 6px;
     pointer-events: none;
     transition: opacity 0.26s ease;
   }
@@ -682,14 +955,14 @@
     background:
       radial-gradient(
         circle at var(--mx, 50%) var(--my, 50%),
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.06) 26%,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.05) 26%,
         transparent 58%
       ),
       linear-gradient(
         var(--ang, 125deg),
         transparent 34%,
-        rgba(255, 255, 255, 0.09) 49%,
+        rgba(255, 255, 255, 0.08) 49%,
         transparent 64%
       );
     mix-blend-mode: screen;
@@ -699,32 +972,18 @@
     background:
       radial-gradient(
         circle at var(--mx, 50%) var(--my, 50%),
-        rgba(255, 255, 255, 0.44) 0%,
-        rgba(255, 255, 255, 0.12) 28%,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.10) 28%,
         transparent 58%
       ),
       linear-gradient(
         var(--ang, 125deg),
         transparent 34%,
-        rgba(255, 255, 255, 0.24) 49%,
+        rgba(255, 255, 255, 0.20) 49%,
         transparent 64%
       );
   }
 
-  /* SR: tinh tế với viền tím mảnh + ánh ngọc trai tím theo góc nghiêng */
-  .album-card.rank-SR {
-    border-color: var(--r-sr-border);
-    box-shadow: var(--shadow-card), 0 0 18px rgba(167, 139, 250, 0.12);
-  }
-  .album-card.rank-SR:hover {
-    box-shadow: var(--shadow-card-hover), 0 0 24px rgba(167, 139, 250, 0.24);
-  }
-  [data-theme="light"] .album-card.rank-SR {
-    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-  }
-  [data-theme="light"] .album-card.rank-SR:hover {
-    box-shadow: 0 12px 26px rgba(124, 58, 237, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
-  }
   .album-card.rank-SR .card-foil {
     background-image: linear-gradient(
       var(--ang, 122deg),
@@ -750,166 +1009,56 @@
       transparent 80%
     );
   }
-
-  /* Collector Edition: UR — Ruột thẻ SẠCH + viền 1.5px lăng kính đổi góc theo tay + hologram foil */
-  .album-card.rank-UR {
-    border: 1.5px solid transparent;
-    padding: 11.5px 11.5px 12.5px;
-    background:
-      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
-    background-size: 100% 100%, 260% 260%;
-    box-shadow:
-      0 8px 22px rgba(0, 0, 0, 0.36),
-      0 0 20px rgba(244, 63, 94, 0.22),
-      0 0 32px rgba(56, 189, 248, 0.12);
-    animation: foilFlow 7.5s ease-in-out infinite;
-  }
-  .album-card.rank-UR.card-enter {
-    animation:
-      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both,
-      foilFlow 7.5s ease-in-out infinite;
-  }
-  .album-card.rank-UR:hover {
-    border-color: transparent;
-    background:
-      linear-gradient(var(--bg-card-hover), var(--bg-card-hover)) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
-    background-size: 100% 100%, 260% 260%;
-    box-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.50),
-      0 0 28px rgba(244, 63, 94, 0.32),
-      0 0 42px rgba(56, 189, 248, 0.20);
-  }
-  .album-card.rank-UR.is-tilting {
-    animation: none;
-    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
-  }
-  [data-theme="light"] .album-card.rank-UR {
-    background:
-      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-      linear-gradient(125deg, #E11D48 0%, #F59E0B 26%, #0EA5E9 54%, #8B5CF6 80%, #E11D48 100%) border-box;
-    background-size: 100% 100%, 260% 260%;
-    box-shadow:
-      0 6px 20px rgba(225, 29, 72, 0.14),
-      0 2px 14px rgba(14, 165, 233, 0.12);
-  }
-  [data-theme="light"] .album-card.rank-UR:hover {
-    background:
-      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-      linear-gradient(125deg, #E11D48 0%, #F59E0B 26%, #0EA5E9 54%, #8B5CF6 80%, #E11D48 100%) border-box;
-    background-size: 100% 100%, 260% 260%;
-    box-shadow:
-      0 14px 30px rgba(225, 29, 72, 0.20),
-      0 4px 22px rgba(139, 92, 246, 0.18);
-  }
-  [data-theme="light"] .album-card.rank-UR.is-tilting {
-    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
-  }
   .album-card.rank-UR .card-foil {
     background-image: repeating-linear-gradient(
       var(--ang, 118deg),
-      rgba(244, 63, 94, 0.34) 0%,
-      rgba(253, 224, 71, 0.30) 14%,
-      rgba(52, 211, 153, 0.26) 28%,
-      rgba(56, 189, 248, 0.34) 42%,
-      rgba(192, 132, 252, 0.34) 56%,
-      rgba(244, 63, 94, 0.34) 70%
+      rgba(244, 63, 94, 0.30) 0%,
+      rgba(253, 224, 71, 0.26) 14%,
+      rgba(52, 211, 153, 0.22) 28%,
+      rgba(56, 189, 248, 0.30) 42%,
+      rgba(192, 132, 252, 0.30) 56%,
+      rgba(244, 63, 94, 0.30) 70%
     );
     background-size: 260% 260%;
     background-position: var(--foil-x, 50%) var(--foil-y, 50%);
     mix-blend-mode: color-dodge;
-    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 44%, transparent 76%);
-    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 44%, transparent 76%);
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.38) 44%, transparent 76%);
+    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.38) 44%, transparent 76%);
   }
   [data-theme="light"] .album-card.rank-UR .card-foil {
     mix-blend-mode: normal;
     background-image: repeating-linear-gradient(
       var(--ang, 118deg),
-      rgba(225, 29, 72, 0.16) 0%,
-      rgba(245, 158, 11, 0.14) 16%,
-      rgba(14, 165, 233, 0.18) 34%,
-      rgba(139, 92, 246, 0.17) 52%,
-      rgba(225, 29, 72, 0.16) 70%
+      rgba(225, 29, 72, 0.13) 0%,
+      rgba(245, 158, 11, 0.12) 16%,
+      rgba(14, 165, 233, 0.14) 34%,
+      rgba(139, 92, 246, 0.13) 52%,
+      rgba(225, 29, 72, 0.13) 70%
     );
-  }
-
-  /* Collector Edition: SSR — Ruột thẻ SẠCH + viền 1.5px vàng kim lăn theo góc nghiêng + gold foil */
-  .album-card.rank-SSR {
-    border: 1.5px solid transparent;
-    padding: 11.5px 11.5px 12.5px;
-    background:
-      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow:
-      0 8px 22px rgba(0, 0, 0, 0.34),
-      0 0 20px rgba(245, 184, 65, 0.20);
-    animation: foilFlow 8.5s ease-in-out infinite;
-  }
-  .album-card.rank-SSR.card-enter {
-    animation:
-      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both,
-      foilFlow 8.5s ease-in-out infinite;
-  }
-  .album-card.rank-SSR:hover {
-    border-color: transparent;
-    background:
-      linear-gradient(var(--bg-card-hover), var(--bg-card-hover)) padding-box,
-      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.48),
-      0 0 28px rgba(245, 184, 65, 0.32);
-  }
-  .album-card.rank-SSR.is-tilting {
-    animation: none;
-    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
-  }
-  [data-theme="light"] .album-card.rank-SSR {
-    background:
-      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-      linear-gradient(125deg, #B4750C 0%, #F5C75B 28%, #D98A0F 54%, #FDE68A 78%, #B4750C 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow:
-      0 6px 18px rgba(200, 138, 18, 0.15),
-      0 1px 4px rgba(15, 23, 42, 0.05);
-  }
-  [data-theme="light"] .album-card.rank-SSR:hover {
-    background:
-      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-      linear-gradient(125deg, #B4750C 0%, #F5C75B 28%, #D98A0F 54%, #FDE68A 78%, #B4750C 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow:
-      0 14px 28px rgba(200, 138, 18, 0.24),
-      0 3px 10px rgba(15, 23, 42, 0.07);
-  }
-  [data-theme="light"] .album-card.rank-SSR.is-tilting {
-    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
   }
   .album-card.rank-SSR .card-foil {
     background-image: linear-gradient(
       var(--ang, 122deg),
       transparent 14%,
-      rgba(245, 184, 65, 0.26) 32%,
-      rgba(254, 243, 199, 0.42) 48%,
-      rgba(234, 179, 8, 0.28) 64%,
+      rgba(245, 184, 65, 0.24) 32%,
+      rgba(254, 243, 199, 0.38) 48%,
+      rgba(234, 179, 8, 0.24) 64%,
       transparent 82%
     );
     background-size: 240% 240%;
     background-position: var(--foil-x, 50%) var(--foil-y, 50%);
     mix-blend-mode: color-dodge;
-    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.4) 46%, transparent 78%);
-    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.4) 46%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.38) 46%, transparent 78%);
+    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.38) 46%, transparent 78%);
   }
   [data-theme="light"] .album-card.rank-SSR .card-foil {
     mix-blend-mode: normal;
     background-image: linear-gradient(
       var(--ang, 122deg),
       transparent 14%,
-      rgba(217, 138, 15, 0.14) 34%,
-      rgba(253, 224, 71, 0.26) 49%,
-      rgba(202, 138, 4, 0.15) 64%,
+      rgba(217, 138, 15, 0.12) 34%,
+      rgba(253, 224, 71, 0.22) 49%,
+      rgba(202, 138, 4, 0.12) 64%,
       transparent 82%
     );
   }
@@ -927,259 +1076,26 @@
   @keyframes sheenSweep { to { transform: translateX(130%); } }
 
   @media (prefers-reduced-motion: reduce) {
-    .album-card.is-tilting { transform: perspective(840px) translateY(-4px) !important; }
+    .album-card.is-tilting { transform: perspective(860px) translateY(-4px) !important; }
   }
 
-  /* Card CD Jewel Case Stage (Sleeve + Peeking Mini Disc) */
-  .card-cd-stage {
-    position: relative;
-    width: 100%;
-    padding-right: 17px; /* Breathing room for disc peek & hover slide */
-  }
-
-  .card-mini-disc {
-    position: absolute;
-    top: 5.5%;
-    right: 7px;
-    width: 80%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at center,
-        var(--bg-card) 0 11%,
-        var(--tier-c) 11.5% 28%,
-        rgba(255,255,255,0.12) 28.5% 29.5%,
-        #11141D 30%,
-        #1A202E 52%,
-        #10131C 53.5%,
-        #1C2332 76%,
-        #0B0E15 100%);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: 0;
-    pointer-events: none;
-  }
-  .album-card.rank-SSR .card-mini-disc,
-  .album-card.rank-UR .card-mini-disc {
-    background:
-      radial-gradient(circle at center,
-        var(--bg-card) 0 11%,
-        var(--tier-c) 11.5% 28%,
-        rgba(255,255,255,0.28) 28.5% 30%,
-        #1B1E29 30.5%,
-        #2B2F3F 54%,
-        #161923 55.5%,
-        #2D3244 78%,
-        #0E1017 100%);
-  }
-  .card-mini-disc::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 30deg,
-      rgba(255,255,255,0.14) 0deg 28deg,
-      transparent 52deg 180deg,
-      rgba(255,255,255,0.08) 205deg 232deg,
-      transparent 255deg 360deg
-    );
-  }
-  .album-card:hover .card-mini-disc {
-    transform: translateX(7px) rotate(36deg);
-  }
-  .album-card.is-tilting .card-mini-disc {
-    transition: transform 0.12s ease-out;
-    transform:
-      translateX(calc(8px + var(--dx, 0) * 4px))
-      translateY(calc(var(--dy, 0) * 3px))
-      rotate(calc(32deg + var(--dx, 0) * 16deg));
-  }
-
-  /* Jewel Case Outer Shell on Card */
-  .cd-jewel {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    background: #0B0E14;
-    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.09);
-  }
-  [data-theme="light"] .cd-jewel {
-    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.15);
-  }
-
-  /* Ribbed translucent left CD spine */
-  .cd-spine {
-    width: 8px;
-    flex-shrink: 0;
-    background:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.18) 0px,
-        rgba(255, 255, 255, 0.18) 1.5px,
-        rgba(10, 12, 18, 0.72) 1.5px,
-        rgba(10, 12, 18, 0.72) 3.5px
-      );
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: inset -1px 0 3px rgba(0, 0, 0, 0.55);
-  }
-
-  /* Slim Japanese OBI Strip */
-  .cd-obi {
-    width: 16px;
-    flex-shrink: 0;
-    background: var(--tier-c);
-    color: var(--tier-fg);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 5px 0 4px;
-    border-right: 1px solid rgba(0, 0, 0, 0.25);
-    user-select: none;
-    position: relative;
-    z-index: 2;
-  }
-  .cd-obi-tier {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8.5px;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: 0.04em;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-  .cd-obi-cat {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7px;
-    font-weight: 700;
-    opacity: 0.88;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    letter-spacing: 0.04em;
-  }
-
-  .art-wrap {
-    position: relative;
-    flex: 1;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg-control);
-  }
-  /* Diagonal plastic jewel-case reflection */
-  .cd-jewel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(132deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 50%);
-    opacity: 0.55;
-    transition: opacity 0.22s ease;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .album-card:hover .cd-jewel::after { opacity: 0.95; }
-
-  .art-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .album-card:hover .art-wrap img { transform: scale(1.045); }
-
-  .art-fallback {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.08), transparent 68%), #131824;
-    color: #CBD5E1;
-    user-select: none;
-  }
-  .art-fallback-mono { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
-  .art-fallback-tag { font-size: 10px; letter-spacing: 0.12em; opacity: 0.65; text-transform: uppercase; }
-
-  .badge-new {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    z-index: 3;
-    background: rgba(13, 16, 23, 0.84);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #F8FAFC;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 2px 6px;
-    border-radius: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .rank-UR .badge-new  { background: var(--r-ur); border-color: transparent; color: #fff; }
-  .rank-SSR .badge-new { background: var(--r-ssr); border-color: transparent; color: #14120B; }
-
-  .play-hover {
-    position: absolute;
-    right: 7px;
-    bottom: 7px;
-    z-index: 3;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: rgba(13, 16, 23, 0.84);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    pointer-events: none;
-  }
-  .album-card:hover .play-hover { opacity: 1; transform: translateY(0); }
-
-  .card-body { padding-top: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .card-name { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card-hit { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card-foot {
-    margin-top: 8px;
-    padding-top: 7px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 11px;
-  }
-
+  /* Reusable Tier Chip (for modal pills) */
   .tier-chip {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    letter-spacing: 0.04em;
-    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    border: none;
+    line-height: 1.2;
   }
-  .tier-UR  { color: var(--r-ur);  background: var(--r-ur-soft);  border-color: var(--r-ur-border); }
-  .tier-SSR { color: var(--r-ssr); background: var(--r-ssr-soft); border-color: var(--r-ssr-border); }
-  .tier-SR  { color: var(--r-sr);  background: var(--r-sr-soft);  border-color: var(--r-sr-border); }
-  .tier-R   { color: var(--r-r);   background: var(--r-r-soft);   border-color: var(--r-r-border); }
-  .tier-UC  { color: var(--r-uc);  background: var(--r-uc-soft);  border-color: var(--r-uc-border); }
-  .tier-C   { color: var(--r-c);   background: var(--r-c-soft);   border-color: var(--r-c-border); }
-  .card-stat { color: var(--ink-3); font-size: 11px; white-space: nowrap; }
+  .tier-UR  { background: linear-gradient(90deg, #E11D48 0%, #D97706 100%); color: #FFFFFF; }
+  .tier-SSR { background: var(--r-ssr); color: var(--r-ssr-fg); }
+  .tier-SR  { background: var(--r-sr);  color: var(--r-sr-fg); }
+  .tier-R   { background: var(--r-r);   color: var(--r-r-fg); }
+  .tier-UC  { background: var(--r-uc);  color: var(--r-uc-fg); }
+  .tier-C   { background: var(--r-c);   color: var(--r-c-fg); }
 
   /* =========================================================
      ARCHIVE & DATA VIEWS
@@ -1262,14 +1178,14 @@
   .api-status-line { font-size: 12px; color: var(--ink-3); }
 
   /* =========================================================
-     ALBUM DETAIL MODAL (JEWEL CASE + OBI + DISC + LIVE EQ)
+     ALBUM DETAIL MODAL (2-COL EDITORIAL CARD + MOBILE BOTTOM SHEET)
      ========================================================= */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 15, 0.74);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(5, 8, 15, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1281,32 +1197,23 @@
   .modal-sheet {
     position: relative;
     width: 100%;
-    max-width: 780px;
+    max-width: 840px;
     max-height: 92vh;
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--bg-elevated);
     border: 1px solid var(--border-strong);
-    border-radius: 22px;
+    border-radius: 16px;
     box-shadow: var(--shadow-modal);
+    animation: invitePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .modal-sheet.rank-UR {
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow: var(--shadow-modal), 0 0 36px rgba(244, 63, 94, 0.18), 0 0 44px rgba(56, 189, 248, 0.14);
-    animation: foilFlow 8s ease-in-out infinite;
+    border-color: var(--r-ur-border);
+    box-shadow: var(--shadow-modal), 0 0 38px rgba(244, 63, 94, 0.16);
   }
   .modal-sheet.rank-SSR {
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
-      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
-    background-size: 100% 100%, 240% 240%;
-    box-shadow: var(--shadow-modal), 0 0 36px rgba(245, 184, 65, 0.20);
-    animation: foilFlow 9s ease-in-out infinite;
+    border-color: var(--r-ssr-border);
+    box-shadow: var(--shadow-modal), 0 0 36px rgba(245, 184, 65, 0.16);
   }
 
   .modal-ambient {
@@ -1314,28 +1221,39 @@
     top: -40px;
     left: -40px;
     right: -40px;
-    height: 280px;
+    height: 240px;
     background-size: cover;
     background-position: center;
-    filter: blur(56px) saturate(1.4);
-    opacity: 0.22;
+    filter: blur(60px) saturate(1.35);
+    opacity: 0.18;
     pointer-events: none;
-    mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 18%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 18%, transparent 100%);
   }
-  [data-theme="light"] .modal-ambient { opacity: 0.13; }
+  [data-theme="light"] .modal-ambient { opacity: 0.10; }
+
+  .modal-grab-bar {
+    display: none;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 10px auto 2px;
+    position: relative;
+    z-index: 3;
+  }
 
   .modal-content {
     position: relative;
     z-index: 1;
-    padding: 28px 28px 26px;
+    padding: 26px 26px 24px;
   }
 
   .modal-close {
     position: absolute;
-    top: 18px;
-    right: 18px;
-    z-index: 5;
+    top: 16px;
+    right: 16px;
+    z-index: 6;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -1352,146 +1270,171 @@
   }
   .modal-close:hover { background: var(--bg-control-hover); color: var(--ink); }
 
-  .album-hero {
+  /* Mobile Compact Summary Bar (hidden on Desktop) */
+  .modal-mob-head {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding-right: 40px;
+    margin-bottom: 14px;
+  }
+  .mob-thumb {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #0F131D;
+    display: flex;
+    flex-direction: column;
+  }
+  .mob-thumb-strip {
+    height: 5px;
+    width: 100%;
+    flex-shrink: 0;
+    background: var(--strip-bg);
+  }
+  .mob-thumb-img {
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+  .mob-thumb-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .mob-head-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .mob-head-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 5px;
+  }
+  .mob-head-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .mob-toggle-card-btn {
+    margin-top: 8px;
+    display: none;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-control);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  /* 2-Column Editorial Detail Layout */
+  .modal-grid {
     display: grid;
-    grid-template-columns: 274px 1fr;
+    grid-template-columns: 266px 1fr;
     gap: 28px;
     align-items: start;
   }
 
-  /* Left Column: Big Jewel Case + Spinning Disc + Live EQ Pill */
-  .modal-left-col {
+  /* Left Column: Actual Interactive Editorial Card */
+  .modal-card-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
+  }
+  .modal-card-slot {
+    width: 100%;
+    max-width: 266px;
+  }
+  .modal-card-slot .album-card {
+    cursor: grab;
+    touch-action: none;
+  }
+  .modal-card-slot .album-card:active {
+    cursor: grabbing;
+  }
+  .modal-card-slot .ed-name {
+    font-size: 18px;
+  }
+  .modal-card-hint {
+    font-size: 11px;
+    color: var(--ink-3);
+    text-align: center;
   }
 
-  .disc-stage {
-    position: relative;
-    width: 274px;
-    height: 204px;
+  /* Right Column: Full Details + Music Preview */
+  .modal-info-col {
+    min-width: 0;
+    padding-right: 26px;
   }
 
-  .vinyl-disc {
-    position: absolute;
-    top: 10px;
-    left: 72px;
-    width: 184px;
-    height: 184px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at center,
-        transparent 0 28px,
-        rgba(255,255,255,0.08) 29px,
-        #111520 30px,
-        #1B2130 48px,
-        #10131C 49.5px,
-        #1E2636 68px,
-        #111520 69.5px,
-        #222B3D 86px,
-        #0B0E16 91px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  .pill-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: discSpin 7.5s linear infinite;
-    animation-play-state: paused;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 11px;
   }
-  .vinyl-disc::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 25deg,
-      rgba(255,255,255,0.12) 0deg 28deg,
-      transparent 52deg 180deg,
-      rgba(255,255,255,0.08) 200deg 228deg,
-      transparent 255deg 360deg
-    );
-    pointer-events: none;
+  .meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--bg-control);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
   }
-  .vinyl-label {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: var(--tier-c, #27272A);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    z-index: 1;
-  }
-  .vinyl-spindle {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--bg-elevated);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22);
-  }
-  .disc-stage.spinning .vinyl-disc {
-    left: 90px;
-    animation-play-state: running;
-  }
-  @keyframes discSpin { to { transform: rotate(360deg); } }
 
-  /* Modal Jewel Case */
-  .modal-jewel {
-    position: relative;
-    z-index: 2;
-    width: 204px;
-    height: 204px;
-    border-radius: 10px;
-    overflow: hidden;
-    display: flex;
-    background: #0B0E14;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), var(--art-ring);
-  }
-  .modal-jewel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(132deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.03) 34%, transparent 50%);
-    pointer-events: none;
-    z-index: 3;
-  }
-  .modal-jewel .cd-spine { width: 12px; }
-  .modal-jewel .cd-obi { width: 22px; padding: 9px 0 8px; }
-  .modal-jewel .cd-obi-tier { font-size: 10.5px; letter-spacing: 0.08em; }
-  .modal-jewel .cd-obi-cat { font-size: 8.5px; letter-spacing: 0.06em; }
-  .modal-art { flex: 1; height: 100%; overflow: hidden; background: var(--bg-control); }
-  .modal-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  /* Live EQ Bar Indicator Pill (calm when paused, dances smoothly when playing) */
+  /* Compact Inline EQ Badge (lights up when music plays) */
   .eq-pill {
     display: inline-flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 3.5px;
-    height: 36px;
-    padding: 7px 14px;
-    border-radius: 10px;
+    gap: 2.5px;
+    height: 22px;
+    padding: 4px 8px;
+    border-radius: 5px;
     background: var(--bg-tile);
     border: 1px solid var(--border);
-    align-self: flex-start;
-    margin-left: 34px;
+    opacity: 0;
+    transform: scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .eq-pill.active {
+    opacity: 1;
+    transform: scale(1);
   }
   .eq-bar {
-    width: 3px;
-    height: var(--h, 25%);
-    min-height: 4px;
+    width: 2.5px;
+    height: var(--h, 40%);
+    min-height: 3px;
     border-radius: 999px;
-    background: linear-gradient(to top, #38BDF8 0%, #F59E0B 65%, #F97316 100%);
-    opacity: 0.35;
+    background: linear-gradient(to top, #38BDF8 0%, #F59E0B 68%, #F43F5E 100%);
     transform-origin: bottom;
-    transition: opacity 0.25s ease, transform 0.25s ease;
   }
   .eq-pill.active .eq-bar {
-    opacity: 1;
-    animation: eqPulse var(--d, 0.85s) ease-in-out infinite alternate;
+    animation: eqPulse var(--d, 0.72s) ease-in-out infinite alternate;
     animation-delay: var(--dl, 0s);
   }
   @keyframes eqPulse {
@@ -1499,30 +1442,8 @@
     100% { transform: scaleY(1.0); }
   }
 
-  /* Right Column: Pills + Title + Stat Tiles + VocaDB Button */
-  .modal-right-col {
-    min-width: 0;
-    padding-right: 24px;
-  }
-  .pill-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .meta-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 11px;
-    border-radius: 999px;
-    background: var(--bg-control);
-    border: 1px solid var(--border-strong);
-    color: var(--ink);
-  }
   .hero-title {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1.18;
@@ -1530,9 +1451,9 @@
     word-break: break-word;
   }
   .hero-sub {
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--ink-2);
-    margin-bottom: 16px;
+    margin-bottom: 15px;
   }
 
   .stat-grid {
@@ -1544,14 +1465,14 @@
   .info-tile {
     background: var(--bg-tile);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 14px;
+    border-radius: 9px;
+    padding: 10px 13px;
     min-width: 0;
   }
   .info-tile-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--ink-3);
     margin-bottom: 4px;
@@ -1560,7 +1481,7 @@
     gap: 5px;
   }
   .info-tile-val {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--ink);
     word-break: break-word;
@@ -1568,37 +1489,37 @@
   .info-tile-val.accent { color: var(--tier-c, var(--ink)); }
 
   .modal-ext-btn {
-    margin-top: 12px;
+    margin-top: 10px;
     width: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 11px 16px;
-    border-radius: 11px;
-    border: 1px solid rgba(56, 189, 248, 0.34);
-    background: rgba(56, 189, 248, 0.08);
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-control);
     color: var(--ink);
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
   }
   .modal-ext-btn:hover {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: rgba(56, 189, 248, 0.56);
+    background: var(--bg-control-hover);
+    border-color: var(--ink-3);
   }
   .modal-ext-btn:active { transform: scale(0.99); }
 
-  /* Player Section inside Modal */
-  .player-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
-  .player-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .player-left, .player-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  /* Music Preview Player inside Right Column */
+  .player-section { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--border); }
+  .player-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .player-left, .player-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .seg-mini {
     display: inline-flex;
     background: var(--bg-control);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 7px;
     padding: 2px;
   }
   .seg-mini button {
@@ -1607,42 +1528,43 @@
     color: var(--ink-2);
     font-size: 11.5px;
     font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 6px;
+    padding: 4px 9px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .seg-mini button.active {
     background: var(--bg-elevated);
     color: var(--ink);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
   }
 
-  .custom-pv-row { margin-top: 12px; display: none; gap: 8px; }
+  .custom-pv-row { margin-top: 10px; display: none; gap: 8px; }
   .custom-pv-row.open { display: flex; }
   .custom-pv-row input {
     flex: 1;
+    min-width: 0;
     background: var(--bg);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
     padding: 7px 11px;
     font-size: 12.5px;
   }
 
   .player-status {
-    margin-top: 10px;
-    font-size: 12.5px;
+    margin-top: 9px;
+    font-size: 12px;
     color: var(--ink-2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .player-status a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
 
   .embed-box {
-    margin-top: 12px;
-    border-radius: 12px;
+    margin-top: 11px;
+    border-radius: 10px;
     overflow: hidden;
     background: #000;
     border: 1px solid var(--border);
@@ -1678,20 +1600,51 @@
     .album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (max-width: 760px) {
-    .topbar-inner { padding: 10px 16px; height: auto; flex-wrap: wrap; }
+    .topbar-inner { padding: 8px 14px; height: auto; flex-wrap: wrap; gap: 8px; }
+    .brand-logo { height: 34px; }
     .brand-sub { display: none; }
-    .wrap { padding: 18px 16px 64px; }
-    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .album-hero { grid-template-columns: 1fr; gap: 20px; }
-    .modal-right-col { padding-right: 0; }
-    .modal-left-col { align-items: flex-start; }
-    .eq-pill { margin-left: 16px; }
-    .disc-stage { width: 236px; height: 176px; }
-    .modal-jewel { width: 176px; height: 176px; }
-    .vinyl-disc { width: 158px; height: 158px; top: 9px; left: 58px; }
-    .disc-stage.spinning .vinyl-disc { left: 76px; }
-    .modal-content { padding: 22px 18px 22px; }
+    .nav-seg { order: 3; width: 100%; justify-content: space-between; }
+    .nav-btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 12.5px; }
+    .user-pill-name { max-width: 78px; }
+    .wrap { padding: 14px 14px 72px; }
+    .sub-strip { padding: 9px 12px; gap: 10px; font-size: 12px; margin-bottom: 16px; }
+    .sub-strip-left { gap: 10px; }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .ed-body { padding: 8px 10px 9px; }
+    .ed-name { font-size: 14.5px; margin-bottom: 9px; }
+    .ed-rank-badge { font-size: 9.5px; padding: 2px 7px; }
+    .ed-score { font-size: 11.5px; }
     .search-box { width: 100%; }
+
+    /* Mobile Bottom Sheet Detail Modal */
+    .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal-sheet {
+      max-width: 100%;
+      max-height: 91dvh;
+      border-radius: 20px 20px 0 0;
+      border-bottom: none;
+      animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetSlideUp {
+      from { opacity: 0.6; transform: translateY(42px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal-grab-bar { display: block; }
+    .modal-content { padding: 10px 16px 26px; }
+    .modal-close { top: 14px; right: 14px; width: 32px; height: 32px; }
+    .modal-mob-head { display: flex; }
+    .mob-toggle-card-btn { display: inline-flex; }
+    .modal-grid { grid-template-columns: 1fr; gap: 14px; }
+    .modal-card-col { display: none; padding-bottom: 4px; }
+    .modal-sheet.mob-card-open .modal-card-col { display: flex; }
+    .modal-card-slot { max-width: 224px; }
+    .modal-info-col { padding-right: 0; }
+    .modal-info-col .hero-title,
+    .modal-info-col .hero-sub { display: none; }
+    .info-tile-val { font-size: 14px; }
   }
 
   /* =========================================================
@@ -1948,34 +1901,35 @@
     color: rgba(148, 163, 184, 0.78);
   }
 
-  /* Sealed High-Rarity Collector Sleeve (Úp mở bí hiểm - Click để xé seal) */
+  /* Sealed High-Rarity Collector Sleeve (Tạp chí Nhật tối giản · Ẩn kín mã số) */
   .album-card.is-sealed {
-    border-color: transparent;
-    overflow: visible;
+    border-color: var(--tier-border);
+    overflow: hidden;
   }
   .album-card.is-sealed.rank-SSR {
     box-shadow:
-      0 10px 26px rgba(0, 0, 0, 0.36),
-      0 0 28px rgba(245, 184, 65, 0.34);
+      0 10px 26px rgba(0, 0, 0, 0.34),
+      0 0 24px rgba(245, 184, 65, 0.28);
   }
   .album-card.is-sealed.rank-UR {
     box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.40),
-      0 0 28px rgba(244, 63, 94, 0.36),
-      0 0 42px rgba(56, 189, 248, 0.22);
+      0 10px 28px rgba(0, 0, 0, 0.38),
+      0 0 26px rgba(244, 63, 94, 0.30),
+      0 0 36px rgba(245, 158, 11, 0.16);
   }
   [data-theme="light"] .album-card.is-sealed.rank-SSR {
     box-shadow:
-      0 10px 26px rgba(200, 138, 18, 0.26),
-      0 0 22px rgba(245, 184, 65, 0.28);
+      0 8px 22px rgba(200, 138, 18, 0.22),
+      0 0 18px rgba(245, 184, 65, 0.22);
   }
   [data-theme="light"] .album-card.is-sealed.rank-UR {
     box-shadow:
-      0 10px 28px rgba(225, 29, 72, 0.24),
-      0 0 26px rgba(14, 165, 233, 0.22);
+      0 8px 24px rgba(225, 29, 72, 0.22),
+      0 0 22px rgba(245, 158, 11, 0.18);
   }
-  .album-card.is-sealed > .card-cd-stage,
-  .album-card.is-sealed > .card-body {
+  .album-card.is-sealed > .ed-strip,
+  .album-card.is-sealed > .ed-art-wrap,
+  .album-card.is-sealed > .ed-body {
     opacity: 0;
     pointer-events: none;
   }
@@ -1983,113 +1937,109 @@
     position: absolute;
     inset: 0;
     z-index: 6;
-    border-radius: 14.5px;
-    padding: 15px 12px 14px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(165deg, #171D2B 0%, #0E121B 58%, #0A0D14 100%);
+    overflow: hidden;
+  }
+  .seal-top-bar {
+    height: var(--strip-h, 7px);
+    width: 100%;
+    flex-shrink: 0;
+    background: var(--strip-bg);
+    background-size: 200% 100%;
+    animation: foilFlow 7s ease-in-out infinite;
+  }
+  .seal-inner {
+    position: relative;
+    flex: 1;
+    margin: 9px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 10px 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    background:
-      radial-gradient(circle at 50% 42%, var(--tier-soft) 0%, transparent 62%),
-      linear-gradient(160deg, #171E2E 0%, #0D111A 55%, #090C13 100%);
-    overflow: hidden;
-  }
-  [data-theme="light"] .seal-cover {
-    background:
-      radial-gradient(circle at 50% 42%, var(--tier-soft) 0%, transparent 66%),
-      linear-gradient(160deg, #1E2538 0%, #111622 65%, #0B0F18 100%);
+    background: radial-gradient(circle at 50% 48%, var(--tier-soft) 0%, transparent 66%);
   }
   .seal-cover::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.16) 49%, transparent 74%);
+    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.13) 49%, transparent 74%);
     transform: translateX(-130%);
-    animation: sealIdleSheen 2.9s ease-in-out infinite;
+    animation: sealIdleSheen 3.2s ease-in-out infinite;
     pointer-events: none;
-  }
-  .seal-cover::after {
-    content: "";
-    position: absolute;
-    inset: 7px;
-    border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    pointer-events: none;
+    z-index: 2;
   }
   @keyframes sealIdleSheen {
-    0%, 25% { transform: translateX(-130%); }
-    58%, 100% { transform: translateX(130%); }
-  }
-  .seal-spine-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    background: var(--tier-c);
-    opacity: 0.95;
-  }
-  .album-card.rank-UR .seal-spine-bar {
-    background: linear-gradient(to bottom, #FB7185, #F5B841, #38BDF8, #C084FC);
+    0%, 28% { transform: translateX(-130%); }
+    60%, 100% { transform: translateX(130%); }
   }
   .seal-top-tag {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     font-family: 'JetBrains Mono', monospace;
     font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--tier-c);
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--tier-border);
-    background: rgba(13, 16, 23, 0.72);
+    letter-spacing: 0.14em;
+    color: rgba(148, 163, 184, 0.85);
   }
   .seal-emblem {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-  }
-  .seal-disc-icon {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    border: 1.5px solid var(--tier-c);
-    background: radial-gradient(circle, #0D111A 0 16%, var(--tier-c) 17% 31%, #131826 33%, #1F283D 70%, #0A0E16 100%);
-    box-shadow: 0 0 24px var(--tier-soft), inset 0 0 12px rgba(255, 255, 255, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: discSpin 9s linear infinite;
+    gap: 11px;
   }
   .seal-kanji {
-    font-size: 14px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: 0.28em;
-    padding-left: 0.28em;
-    color: #E2E8F0;
-    opacity: 0.86;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    color: #F8FAFC;
+    opacity: 0.94;
+  }
+  .seal-rank-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--tier-c);
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--tier-border);
+    background: rgba(13, 16, 23, 0.72);
+    box-shadow: 0 0 18px var(--tier-soft);
   }
   .seal-cta {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--tier-fg);
-    background: var(--tier-c);
-    padding: 4px 12px;
-    border-radius: 999px;
-    box-shadow: 0 4px 16px var(--tier-soft);
-    transition: transform 0.18s ease;
+    letter-spacing: 0.12em;
+    color: #E2E8F0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 14px;
+    border-radius: 5px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   }
   .album-card.is-sealed:hover .seal-cta {
-    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--tier-c);
+    transform: translateY(-1px);
+  }
+  @media (max-width: 760px) {
+    .seal-inner { margin: 7px; padding: 10px 8px; }
+    .seal-kanji { font-size: 18px; }
+    .seal-rank-pill { font-size: 9px; padding: 4px 9px; }
+    .seal-cta { font-size: 9px; padding: 5px 10px; }
   }
 
   .album-card.flipping-half {
@@ -2097,7 +2047,7 @@
     transition: transform 0.15s ease-in !important;
   }
   .album-card.flipping-done {
-    animation: cardFlipReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards, foilFlow 7.5s ease-in-out infinite !important;
+    animation: cardFlipReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
   @keyframes cardFlipReveal {
     0%   { opacity: 1; transform: perspective(900px) rotateY(-88deg) scale(1.05); }
@@ -2234,482 +2184,164 @@
 
 
   /* =========================================================
-     HOME HERO STAGE — KỆ ĐĨA BĂNG CHUYỀN (CONVEYOR SHOWCASE)
+     HOME EDITORIAL EXHIBITION STAGE (KHÔNG HỘP PARODY)
      ========================================================= */
   #view-gacha.is-home .stage-bar,
-  #view-gacha.is-home #gridStage {
+  #view-gacha.is-home #gridStage,
+  #view-gacha.is-home #singlePullBar {
     display: none;
   }
   #view-gacha:not(.is-home) #homeHeroStage {
     display: none;
   }
 
-  .hero-stage {
+  .ed-home {
     position: relative;
-    min-height: 520px;
-    border-radius: 24px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-elevated);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 24px 36px;
-    box-shadow: var(--shadow-card);
-    isolation: isolate;
-  }
-  [data-theme="light"] .hero-stage {
-    background: #F8FAFC;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    padding-top: 6px;
   }
 
-  /* 3-Row Conveyor Belt of Real Album Covers */
-  .hero-conveyor {
+  .ed-masthead {
+    position: relative;
+    padding: 26px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .ed-watermark {
     position: absolute;
-    inset: -44px -60px;
+    right: -6px;
+    top: -12px;
+    font-size: clamp(92px, 13vw, 152px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    color: var(--ink);
+    opacity: 0.045;
+    pointer-events: none;
+    user-select: none;
     z-index: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 14px;
-    transform: rotate(-4deg) scale(1.06);
-    pointer-events: none;
-    opacity: 0.34;
-    filter: blur(1.2px) saturate(1.1);
   }
-  [data-theme="light"] .hero-conveyor {
-    opacity: 0.24;
-    filter: blur(1px) saturate(1.05);
+  [data-theme="light"] .ed-watermark {
+    opacity: 0.055;
   }
 
-  .conveyor-row {
-    display: flex;
-    width: max-content;
-    gap: 14px;
-    will-change: transform;
-  }
-  .conveyor-row.dir-l {
-    animation: conveyorLeft var(--spd, 56s) linear infinite;
-  }
-  .conveyor-row.dir-r {
-    animation: conveyorRight var(--spd, 64s) linear infinite;
-  }
-  @keyframes conveyorLeft {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
-  @keyframes conveyorRight {
-    from { transform: translate3d(-50%, 0, 0); }
-    to   { transform: translate3d(0, 0, 0); }
-  }
-
-  .conv-tile {
-    width: 108px;
-    height: 108px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+  .ed-mast-grid {
     position: relative;
-  }
-  .conv-tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .conv-tile-ph {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 18px;
-    color: var(--ink-3);
-    background: linear-gradient(145deg, var(--bg-card), var(--bg));
-  }
-
-  /* Soft Vignette Scrim so Centerpiece & Text stay ultra-crisp */
-  .hero-scrim {
-    position: absolute;
-    inset: 0;
     z-index: 1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 64% 68% at 50% 48%, rgba(16, 21, 32, 0.90) 0%, rgba(16, 21, 32, 0.72) 56%, rgba(13, 16, 23, 0.88) 100%);
-  }
-  [data-theme="light"] .hero-scrim {
-    background:
-      radial-gradient(ellipse 64% 68% at 50% 48%, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.78) 58%, rgba(242, 244, 248, 0.90) 100%);
-  }
-
-  .hero-fg {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 560px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
   }
 
-  .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
+  .ed-mast-left {
+    max-width: 600px;
+    min-width: 0;
+  }
+  .ed-mast-kicker {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--ink-2);
-    background: var(--bg-control);
-    border: 1px solid var(--border-strong);
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 22px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  .hero-eyebrow-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--r-r);
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
-  }
-
-  /* 3D Floating Collector CD Centerpiece */
-  .hero-cd-wrap {
-    perspective: 960px;
-    margin-bottom: 24px;
-  }
-  .hero-cd-showcase {
-    position: relative;
-    width: 248px;
-    height: 186px;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: heroFloat 5.2s ease-in-out infinite;
-    user-select: none;
-  }
-  @keyframes heroFloat {
-    0%, 100% { transform: translateY(0px); }
-    50%      { transform: translateY(-7px); }
-  }
-  .hero-cd-showcase.tilting {
-    animation: none;
-  }
-
-  .hero-cd-aura {
-    position: absolute;
-    inset: -24px -18px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 42% 50%, rgba(244, 63, 94, 0.22) 0%, transparent 55%),
-      radial-gradient(circle at 68% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 56%);
-    filter: blur(22px);
-    pointer-events: none;
-    z-index: 0;
-  }
-  [data-theme="light"] .hero-cd-aura {
-    opacity: 0.65;
-  }
-
-  .hero-cd-disc {
-    position: absolute;
-    top: 8px;
-    left: 68px;
-    width: 170px;
-    height: 170px;
-    border-radius: 50%;
-    z-index: 1;
-    background:
-      radial-gradient(circle at center,
-        transparent 0 24px,
-        rgba(255, 255, 255, 0.22) 25px,
-        #121622 26px,
-        #1F273B 45px,
-        #0F131E 47px,
-        #252F47 68px,
-        #0B0E17 85px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: discSpin 11s linear infinite;
-  }
-  .hero-cd-disc::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 15deg,
-      rgba(244, 63, 94, 0.35),
-      rgba(245, 184, 65, 0.26),
-      rgba(56, 189, 248, 0.38),
-      rgba(167, 139, 250, 0.30),
-      rgba(244, 63, 94, 0.35)
-    );
-    mix-blend-mode: screen;
-    opacity: 0.68;
-  }
-  .hero-cd-disc-hub {
-    position: relative;
-    z-index: 2;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #FB7185, #38BDF8);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .hero-cd-disc-hole {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: #0B0E16;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
-  }
-  .hero-cd-showcase:hover .hero-cd-disc {
-    left: 82px;
-  }
-  .hero-cd-showcase.nudge .hero-cd-disc {
-    left: 92px;
-    animation-duration: 1.2s;
-  }
-
-  .hero-jewel {
-    position: relative;
-    z-index: 2;
-    width: 186px;
-    height: 186px;
-    border-radius: 11px;
-    overflow: hidden;
-    display: flex;
-    background: #0D111B;
-    box-shadow:
-      0 20px 44px rgba(0, 0, 0, 0.50),
-      0 0 0 1px rgba(255, 255, 255, 0.16);
-  }
-  [data-theme="light"] .hero-jewel {
-    box-shadow:
-      0 18px 40px rgba(15, 23, 42, 0.22),
-      0 0 0 1px rgba(15, 23, 42, 0.16);
-  }
-  .hero-jewel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(132deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 52%);
-    pointer-events: none;
-    z-index: 4;
-  }
-  .hero-jewel .cd-spine { width: 11px; }
-  .hero-obi {
-    width: 22px;
-    flex-shrink: 0;
-    background: linear-gradient(to bottom, #FB7185 0%, #F5B841 34%, #38BDF8 68%, #A78BFA 100%);
-    color: #0D1017;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 0 7px;
-    border-right: 1px solid rgba(0, 0, 0, 0.3);
-    position: relative;
-    z-index: 2;
-  }
-  .hero-obi-top {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    font-weight: 800;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    letter-spacing: 0.06em;
-  }
-  .hero-obi-bot {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7.5px;
-    font-weight: 700;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    letter-spacing: 0.06em;
-    opacity: 0.85;
-  }
-  .hero-cover {
-    position: relative;
-    flex: 1;
-    height: 100%;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    background:
-      radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.20) 0%, transparent 58%),
-      radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.20) 0%, transparent 58%),
-      linear-gradient(155deg, #161D2F 0%, #0C101A 65%, #090C14 100%);
-    overflow: hidden;
-  }
-  .hero-cover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.16) 50%, transparent 74%);
-    transform: translateX(-130%);
-    animation: sealIdleSheen 4.2s ease-in-out infinite;
-    pointer-events: none;
-  }
-  .hero-cover-top {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(241, 245, 249, 0.58);
-  }
-  .hero-cover-kanji {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    padding-left: 0.16em;
-    color: #F8FAFC;
-    text-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
-    line-height: 1.1;
-  }
-  .hero-cover-sub {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8.5px;
-    letter-spacing: 0.18em;
-    padding-left: 0.18em;
-    color: rgba(148, 163, 184, 0.82);
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-  .hero-cover-bot {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8px;
-    color: rgba(148, 163, 184, 0.65);
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .hero-heading {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.18;
-    margin-bottom: 6px;
-  }
-  .hero-caption {
-    font-size: 13.5px;
-    color: var(--ink-2);
-    max-width: 450px;
-    margin-bottom: 20px;
-  }
-
-  /* Collection Progress Bar Card */
-  .hero-progress {
-    width: 100%;
-    max-width: 420px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-  }
-  [data-theme="light"] .hero-progress {
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  }
-  .hero-progress-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--ink-2);
+    color: var(--ink-3);
     margin-bottom: 8px;
   }
-  .hero-progress-head strong {
+  .ed-mast-title {
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
     color: var(--ink);
-    font-weight: 700;
+    margin-bottom: 8px;
   }
-  .hero-progress-track {
-    width: 100%;
-    height: 7px;
+  .ed-mast-sub {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .ed-mast-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .ed-mast-actions .btn-primary {
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 13.5px;
+  }
+  .ed-mast-actions .btn-pill {
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 13.5px;
+  }
+  .ed-mast-actions .btn-subtle {
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  /* Compact Progress + Rates Strip right under Masthead */
+  .ed-mast-stats {
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .ed-prog-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ed-prog-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .ed-prog-label strong { color: var(--ink); font-weight: 700; }
+  .ed-prog-track {
+    width: 150px;
+    height: 6px;
     border-radius: 999px;
     background: var(--bg-control-hover);
     overflow: hidden;
   }
-  .hero-progress-fill {
+  .ed-prog-fill {
     height: 100%;
     width: 0%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #38BDF8 0%, #A78BFA 52%, #F43F5E 100%);
+    background: linear-gradient(90deg, #E11D48 0%, #F59E0B 55%, #38BDF8 100%);
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Hero CTA Row */
-  .hero-actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .hero-actions .btn-primary {
-    padding: 12px 26px;
-    font-size: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  }
-  [data-theme="light"] .hero-actions .btn-primary {
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
-  }
-  .hero-actions .btn-pill {
-    padding: 12px 20px;
-    font-size: 14px;
-  }
-
-  /* Compact Rate Pills */
   .hero-rates {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .rate-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--ink-2);
+    color: var(--ink-3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
   }
   .rate-pill b { font-weight: 800; }
   .rate-pill.r-ur  b { color: var(--r-ur); }
@@ -2724,21 +2356,41 @@
     color: var(--ink);
   }
 
-  @media (max-width: 760px) {
-    .hero-stage {
-      min-height: 460px;
-      padding: 28px 16px 26px;
-      border-radius: 18px;
-    }
-    .conv-tile { width: 84px; height: 84px; }
-    .hero-cd-showcase { width: 214px; height: 162px; }
-    .hero-jewel { width: 162px; height: 162px; }
-    .hero-cd-disc { width: 148px; height: 148px; top: 7px; left: 58px; }
-    .hero-cd-showcase:hover .hero-cd-disc { left: 68px; }
-    .hero-cover-kanji { font-size: 24px; }
-    .hero-heading { font-size: 22px; }
+  /* Featured Real Cards Showcase Section on Home */
+  .ed-featured-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .ed-featured-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .ed-featured-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
+  @media (max-width: 760px) {
+    .ed-masthead { padding: 14px 0 20px; margin-bottom: 18px; }
+    .ed-watermark { font-size: 76px; top: -4px; opacity: 0.04; }
+    .ed-mast-title { font-size: 22px; }
+    .ed-mast-actions { width: 100%; }
+    .ed-mast-actions .btn-primary,
+    .ed-mast-actions .btn-pill { flex: 1; padding: 10px 12px; font-size: 13px; }
+    .ed-mast-stats { margin-top: 16px; padding-top: 12px; gap: 12px; }
+    .ed-prog-track { width: 110px; }
+    .hero-rates { gap: 6px; }
+    .rate-pill { font-size: 10px; padding: 2px 4px; }
+  }
 
   /* =========================================================
      BƯỚC 3: LIVE SCORE COUNTER, CONFETTI & FLOATING ACTION DOCK
@@ -3213,75 +2865,53 @@
       </div>
     </div>
 
-    <!-- KỆ ĐĨA BĂNG CHUYỀN (SÂN KHẤU KHỞI ĐẦU) -->
-    <div id="homeHeroStage" class="hero-stage">
-      <div class="hero-conveyor" id="heroConveyor" aria-hidden="true"></div>
-      <div class="hero-scrim" aria-hidden="true"></div>
+    <!-- SẢNH TRIỂN LÃM TẠP CHÍ ĐĨA NHẬT (HƯỚNG 2) -->
+    <div id="homeHeroStage" class="ed-home">
+      <div class="ed-masthead">
+        <div class="ed-watermark" aria-hidden="true">世迷言</div>
 
-      <div class="hero-fg">
-        <div class="hero-eyebrow">
-          <span class="hero-eyebrow-dot"></span>
-          <span>Vocaloid Producer Discography</span>
+        <div class="ed-mast-grid">
+          <div class="ed-mast-left">
+            <div class="ed-mast-kicker">Vocaloid Producer Discography · Archive</div>
+            <h1 class="ed-mast-title">Yomaigoto — Tủ đĩa Vocaloid Producer</h1>
+            <p class="ed-mast-sub" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
+          </div>
+
+          <div class="ed-mast-actions">
+            <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
+            <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
+            <button class="btn btn-sm btn-subtle" id="heroOpenArchive">Thư mục ↗</button>
+          </div>
         </div>
 
-        <div class="hero-cd-wrap">
-          <div class="hero-cd-showcase" id="heroCdShowcase" title="Nhấn nhẹ để xoay đĩa">
-            <div class="hero-cd-aura"></div>
-            <div class="hero-cd-disc">
-              <div class="hero-cd-disc-hub"><div class="hero-cd-disc-hole"></div></div>
-            </div>
-            <div class="hero-jewel">
-              <div class="cd-spine"></div>
-              <div class="hero-obi">
-                <span class="hero-obi-top">YMG</span>
-                <span class="hero-obi-bot">EDITION</span>
-              </div>
-              <div class="hero-cover">
-                <div class="hero-cover-top">
-                  <span>STEREO</span>
-                  <span>24-BIT</span>
-                </div>
-                <div>
-                  <div class="hero-cover-kanji">世迷言</div>
-                  <div class="hero-cover-sub">Yomaigoto</div>
-                </div>
-                <div class="hero-cover-bot">
-                  <span>VOCALOID P</span>
-                  <span id="heroPoolTag">— DISCS</span>
-                </div>
-              </div>
+        <div class="ed-mast-stats">
+          <div class="ed-prog-wrap">
+            <span class="ed-prog-label">
+              Tiến độ: <strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> đĩa (<span id="heroOwnedPct">0%</span>)
+            </span>
+            <div class="ed-prog-track">
+              <div class="ed-prog-fill" id="heroProgressFill"></div>
             </div>
           </div>
-        </div>
 
-        <h1 class="hero-heading">Kệ đĩa Vocaloid Yomaigoto</h1>
-        <p class="hero-caption" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
-
-        <div class="hero-progress">
-          <div class="hero-progress-head">
-            <span>Tiến độ sưu tầm</span>
-            <span class="mono"><strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> đĩa (<span id="heroOwnedPct">0%</span>)</span>
+          <div class="hero-rates" id="heroRates">
+            <span class="rate-pill r-ur" id="ratePillUr"><b>UR</b> 0.25%</span>
+            <span class="rate-pill r-ssr" id="ratePillSsr"><b>SSR</b> 2.5%</span>
+            <span class="rate-pill r-sr"><b>SR</b> 7.25%</span>
+            <span class="rate-pill r-r"><b>R</b> 13%</span>
+            <span class="rate-pill r-uc"><b>UC</b> 27%</span>
+            <span class="rate-pill r-c" id="ratePillC"><b>C</b> 50%</span>
           </div>
-          <div class="hero-progress-track">
-            <div class="hero-progress-fill" id="heroProgressFill"></div>
-          </div>
-        </div>
-
-        <div class="hero-actions">
-          <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
-          <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
-          <button class="btn btn-sm btn-subtle" id="heroOpenArchive">Tủ đĩa ↗</button>
-        </div>
-
-        <div class="hero-rates" id="heroRates">
-          <span class="rate-pill r-ur" id="ratePillUr"><b>UR</b> 0.25%</span>
-          <span class="rate-pill r-ssr" id="ratePillSsr"><b>SSR</b> 2.5%</span>
-          <span class="rate-pill r-sr"><b>SR</b> 7.25%</span>
-          <span class="rate-pill r-r"><b>R</b> 13%</span>
-          <span class="rate-pill r-uc"><b>UC</b> 27%</span>
-          <span class="rate-pill r-c" id="ratePillC"><b>C</b> 50%</span>
         </div>
       </div>
+
+      <div class="ed-featured-head">
+        <span class="ed-featured-label">Tiêu điểm trong kho · Limited &amp; Featured</span>
+        <div class="ed-featured-actions">
+          <button type="button" class="btn btn-sm btn-subtle" id="btnShuffleFeatured">↻ Đổi mẫu</button>
+        </div>
+      </div>
+      <div id="featuredGrid" class="album-grid"></div>
     </div>
 
     <div class="stage-bar">
@@ -3389,47 +3019,46 @@
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true">
     <div class="modal-ambient" id="modalAmbient"></div>
+    <div class="modal-grab-bar" aria-hidden="true"></div>
     <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
 
     <div class="modal-content">
-      <div class="album-hero">
-        <div class="modal-left-col">
-          <div class="disc-stage" id="mDiscStage">
-            <div class="vinyl-disc">
-              <div class="vinyl-label"><div class="vinyl-spindle"></div></div>
-            </div>
-            <div class="modal-jewel">
-              <div class="cd-spine"></div>
-              <div class="cd-obi">
-                <span class="cd-obi-tier" id="mObiTier">SSR</span>
-                <span class="cd-obi-cat" id="mObiCat">YMG-0001</span>
-              </div>
-              <div class="modal-art" id="mArt"></div>
-            </div>
-          </div>
-
-          <div class="eq-pill" id="mEqPill" aria-hidden="true">
-            <span class="eq-bar" style="--h:32%;--d:0.68s;--dl:0.00s"></span>
-            <span class="eq-bar" style="--h:50%;--d:0.54s;--dl:0.12s"></span>
-            <span class="eq-bar" style="--h:76%;--d:0.76s;--dl:0.05s"></span>
-            <span class="eq-bar" style="--h:92%;--d:0.60s;--dl:0.20s"></span>
-            <span class="eq-bar" style="--h:68%;--d:0.72s;--dl:0.14s"></span>
-            <span class="eq-bar" style="--h:100%;--d:0.50s;--dl:0.28s"></span>
-            <span class="eq-bar" style="--h:82%;--d:0.66s;--dl:0.08s"></span>
-            <span class="eq-bar" style="--h:44%;--d:0.80s;--dl:0.18s"></span>
-            <span class="eq-bar" style="--h:36%;--d:0.62s;--dl:0.32s"></span>
-            <span class="eq-bar" style="--h:56%;--d:0.70s;--dl:0.10s"></span>
-            <span class="eq-bar" style="--h:86%;--d:0.56s;--dl:0.24s"></span>
-            <span class="eq-bar" style="--h:95%;--d:0.64s;--dl:0.04s"></span>
-            <span class="eq-bar" style="--h:52%;--d:0.74s;--dl:0.16s"></span>
+      <!-- Mobile Compact Header (only shown <= 760px) -->
+      <div class="modal-mob-head" id="mMobHead">
+        <div class="mob-thumb">
+          <div class="mob-thumb-strip"></div>
+          <div class="mob-thumb-img" id="mMobThumb"></div>
+        </div>
+        <div class="mob-head-info">
+          <div class="mob-head-title" id="mMobTitle">—</div>
+          <div class="mob-head-meta">
+            <span class="tier-chip" id="mMobTier">SSR</span>
+            <span class="mono" id="mMobScore">—</span>
           </div>
         </div>
+      </div>
+      <button type="button" class="mob-toggle-card-btn" id="btnMobToggleCard">🔍 Xem thẻ lớn (nghiêng 3D)</button>
 
-        <div class="modal-right-col">
+      <div class="modal-grid">
+        <!-- Left Column: Full Editorial Card (interactive 3D tilt) -->
+        <div class="modal-card-col">
+          <div class="modal-card-slot" id="mCardSlot"></div>
+          <div class="modal-card-hint">Rê chuột hoặc vuốt nhẹ để nghiêng thẻ 3D</div>
+        </div>
+
+        <!-- Right Column: Producer Info & Music Preview -->
+        <div class="modal-info-col">
           <div class="pill-row">
             <span class="meta-pill" id="mCat">YMG-0001</span>
             <span class="tier-chip" id="mTierChip">SSR</span>
             <span class="meta-pill" id="mOwnedPill">Sở hữu: ×0</span>
+            <div class="eq-pill" id="mEqPill" aria-hidden="true">
+              <span class="eq-bar" style="--h:42%;--d:0.60s;--dl:0.00s"></span>
+              <span class="eq-bar" style="--h:88%;--d:0.52s;--dl:0.10s"></span>
+              <span class="eq-bar" style="--h:64%;--d:0.68s;--dl:0.04s"></span>
+              <span class="eq-bar" style="--h:100%;--d:0.48s;--dl:0.16s"></span>
+              <span class="eq-bar" style="--h:56%;--d:0.64s;--dl:0.08s"></span>
+            </div>
           </div>
 
           <h2 class="hero-title" id="mTitle">—</h2>
@@ -3455,34 +3084,34 @@
           </div>
 
           <a class="modal-ext-btn" id="mExtLink" href="#" target="_blank" rel="noopener" style="display:none;">Mở trang VocaDB ↗</a>
-        </div>
-      </div>
 
-      <div class="player-section">
-        <div class="player-toolbar">
-          <div class="player-left">
-            <button class="btn btn-primary btn-sm" id="btnPlay">▶ Nghe tác phẩm</button>
-            <button class="btn btn-sm btn-subtle" id="btnToggleCustom">Gắn link nhạc</button>
-          </div>
-          <div class="player-right">
-            <div class="seg-mini" id="segStart">
-              <button class="active" data-start="45">0:45</button>
-              <button data-start="0">0:00</button>
+          <div class="player-section">
+            <div class="player-toolbar">
+              <div class="player-left">
+                <button class="btn btn-primary btn-sm" id="btnPlay">▶ Nghe tác phẩm</button>
+                <button class="btn btn-sm btn-subtle" id="btnToggleCustom">Gắn link nhạc</button>
+              </div>
+              <div class="player-right">
+                <div class="seg-mini" id="segStart">
+                  <button class="active" data-start="45">0:45</button>
+                  <button data-start="0">0:00</button>
+                </div>
+                <div class="seg-mini" id="segSource">
+                  <button class="active" data-src="yt">YouTube</button>
+                  <button data-src="nico">NicoNico</button>
+                </div>
+              </div>
             </div>
-            <div class="seg-mini" id="segSource">
-              <button class="active" data-src="yt">YouTube</button>
-              <button data-src="nico">NicoNico</button>
+
+            <div class="custom-pv-row" id="customPvRow">
+              <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc mã NicoNico (sm...) cho đĩa này">
+              <button class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
             </div>
+
+            <div class="player-status" id="playerStatus"></div>
+            <div class="embed-box" id="embedWrap"></div>
           </div>
         </div>
-
-        <div class="custom-pv-row" id="customPvRow">
-          <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc mã NicoNico (sm...) cho đĩa này">
-          <button class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
-        </div>
-
-        <div class="player-status" id="playerStatus"></div>
-        <div class="embed-box" id="embedWrap"></div>
       </div>
     </div>
   </div>
@@ -3933,63 +3562,55 @@ function setHomeMode(flag) {
   syncResultDockVisibility();
 }
 
-function buildHeroConveyor() {
-  const container = document.getElementById('heroConveyor');
-  if (!container) return;
+function buildFeaturedShowcase() {
+  const grid = document.getElementById('featuredGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
 
-  // Ưu tiên chọn các bìa đĩa thật có URL ảnh hợp lệ (đặc biệt UR / SSR / SR / R)
-  const withImg = allCards.filter(c => {
-    const u = (c.img && !isExpiredDiscordCdn(c.img)) ? c.img : c.fallbackImg;
-    return Boolean(u);
-  });
+  const hasValidImg = c => Boolean((c.img && !isExpiredDiscordCdn(c.img)) || c.fallbackImg);
+  const pickRandom = (arr, n) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, n);
+  };
 
-  // Trộn ngẫu nhiên lấy mẫu nhẹ cho 3 hàng băng chuyền
-  const pool = [...withImg];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  const urPool = pools.UR.filter(hasValidImg);
+  const ssrPool = pools.SSR.filter(hasValidImg);
+  const srPool = pools.SR.filter(hasValidImg);
+
+  const chosen = [
+    ...pickRandom(urPool.length ? urPool : pools.UR, 2),
+    ...pickRandom(ssrPool.length ? ssrPool : pools.SSR, 2),
+    ...pickRandom(srPool.length ? srPool : pools.SR, 1),
+  ];
+
+  // Bù thêm nếu kho ít thẻ
+  if (chosen.length < 5 && allCards.length) {
+    const used = new Set(chosen.map(c => c.key));
+    for (const c of pickRandom(allCards, 10)) {
+      if (!used.has(c.key)) {
+        chosen.push(c);
+        used.add(c.key);
+        if (chosen.length >= 5) break;
+      }
+    }
   }
 
-  container.innerHTML = '';
-  const rowConfigs = [
-    { dir: 'dir-l', speed: '54s', offset: 0 },
-    { dir: 'dir-r', speed: '64s', offset: 12 },
-    { dir: 'dir-l', speed: '58s', offset: 24 },
-  ];
-  const perRow = 12;
+  if (!chosen.length) {
+    grid.innerHTML = '<div class="empty-stage"><p>Chưa nạp được danh sách thẻ. Kiểm tra file CSV tại tab Dữ liệu.</p></div>';
+    return;
+  }
 
-  rowConfigs.forEach(cfg => {
-    const row = document.createElement('div');
-    row.className = `conveyor-row ${cfg.dir}`;
-    row.style.setProperty('--spd', cfg.speed);
-
-    const items = [];
-    for (let i = 0; i < perRow; i++) {
-      items.push(pool.length ? pool[(cfg.offset + i) % pool.length] : null);
-    }
-
-    // Nhân đôi 2 lần để trượt vòng tròn liền mạch (-50%) không bị giật
-    [...items, ...items].forEach(card => {
-      const tile = document.createElement('div');
-      tile.className = 'conv-tile';
-      if (card) {
-        const src = (card.img && !isExpiredDiscordCdn(card.img)) ? card.img : card.fallbackImg;
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.referrerPolicy = 'no-referrer';
-        img.addEventListener('error', () => {
-          tile.innerHTML = `<div class="conv-tile-ph">${esc((card.name || '♪').slice(0, 2))}</div>`;
-        });
-        tile.appendChild(img);
-      } else {
-        tile.innerHTML = '<div class="conv-tile-ph">世</div>';
-      }
-      row.appendChild(tile);
-    });
-
-    container.appendChild(row);
+  const ownedMap = getActiveOwnedMap();
+  chosen.forEach((card, idx) => {
+    grid.appendChild(buildAlbumCardEl(card, {
+      count: Number(ownedMap[card.key] || 0),
+      delayMs: idx * 38,
+      lazy: false,
+    }));
   });
 }
 
@@ -4241,7 +3862,7 @@ function rebuildPools(masterList, urList) {
     `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} · SR ${pools.SR.length} · R ${pools.R.length} · UC ${pools.UC.length} · C ${pools.C.length})`;
   document.getElementById('dataUrStatus').textContent = `${fmtNum(urList.length)} thẻ`;
 
-  buildHeroConveyor();
+  buildFeaturedShowcase();
   const emptyEl = document.getElementById('emptyMsg');
   if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
   if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
@@ -4327,6 +3948,7 @@ async function fetchDiscordProfile(silent = false) {
     }
     updateUIState();
     if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+    if (allCards.length && document.getElementById('view-gacha').classList.contains('is-home')) buildFeaturedShowcase();
     if (isRefModalOpen()) renderRefModalBody();
     maybePromptPendingRef();
     return true;
@@ -5046,76 +4668,66 @@ function buildAlbumCardEl(card, opts = {}) {
   const el = document.createElement('article');
   const isRare = card.rank === 'UR' || card.rank === 'SSR';
   const isSealed = Boolean(opts.sealed && isRare);
+  const isPreview = Boolean(opts.previewOnly);
 
-  el.className = `album-card card-enter rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
-  if (opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
+  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
+  if (!isPreview && opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
 
-  const settleEnter = () => {
-    el.classList.remove('card-enter');
-    el.style.animationDelay = '';
-  };
-  el.addEventListener('animationend', e => {
-    if (e.animationName === 'cardIn') settleEnter();
-  });
-  setTimeout(settleEnter, (opts.delayMs || 0) + 460);
+  if (!isPreview) {
+    const settleEnter = () => {
+      el.classList.remove('card-enter');
+      el.style.animationDelay = '';
+    };
+    el.addEventListener('animationend', e => {
+      if (e.animationName === 'cardIn') settleEnter();
+    });
+    setTimeout(settleEnter, (opts.delayMs || 0) + 460);
+  }
 
   const rankLabel = card.isUr ? card.urTag : card.rank;
   const catText = catalogCode(card);
-  const rightStat = opts.count
-    ? `×${opts.count}`
-    : (card.isUr ? (card.seasonLabel || 'LIMITED') : `${fmtNum(card.score)} đ`);
+  const scoreText = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} đ`;
 
-  const cdStage = document.createElement('div');
-  cdStage.className = 'card-cd-stage';
-
-  const miniDisc = document.createElement('div');
-  miniDisc.className = 'card-mini-disc';
-
-  const jewel = document.createElement('div');
-  jewel.className = 'cd-jewel';
-
-  const spine = document.createElement('div');
-  spine.className = 'cd-spine';
-
-  const obi = document.createElement('div');
-  obi.className = 'cd-obi';
-  obi.innerHTML = `<span class="cd-obi-tier">${esc(rankLabel)}</span><span class="cd-obi-cat">${esc(catText)}</span>`;
+  const strip = document.createElement('div');
+  strip.className = 'ed-strip';
 
   const artWrap = document.createElement('div');
-  artWrap.className = 'art-wrap';
-  mountCardArtwork(artWrap, card, { lazy: opts.lazy !== false });
+  artWrap.className = 'ed-art-wrap';
+  mountCardArtwork(artWrap, card, {
+    lazy: opts.lazy !== false,
+    onResolvedUrl: opts.onResolvedUrl || null,
+  });
 
-  if (opts.isNew) {
-    const b = document.createElement('span');
-    b.className = 'badge-new';
-    b.textContent = 'NEW';
-    artWrap.appendChild(b);
+  if (!isPreview) {
+    const playHover = document.createElement('span');
+    playHover.className = 'play-hover';
+    playHover.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    artWrap.appendChild(playHover);
   }
 
-  const playHover = document.createElement('span');
-  playHover.className = 'play-hover';
-  playHover.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-  artWrap.appendChild(playHover);
-
-  jewel.appendChild(spine);
-  jewel.appendChild(obi);
-  jewel.appendChild(artWrap);
-
-  cdStage.appendChild(miniDisc);
-  cdStage.appendChild(jewel);
+  let rightMetaHtml = '';
+  if (opts.isNew) {
+    rightMetaHtml = '<span class="ed-new-tag">NEW</span>';
+  } else if (opts.count > 0) {
+    rightMetaHtml = `<span class="ed-qty-tag">×${fmtNum(opts.count)}</span>`;
+  }
 
   const body = document.createElement('div');
-  body.className = 'card-body';
+  body.className = 'ed-body';
   body.innerHTML = `
-    <div class="card-name" title="${esc(card.name)}">${esc(card.name)}</div>
-    <div class="card-hit" title="${esc(card.hit || card.seasonLabel)}">${esc(card.hit || card.seasonLabel || '—')}</div>
-    <div class="card-foot">
-      <span class="tier-chip tier-${card.rank}">${esc(rankLabel)}</span>
-      <span class="card-stat mono">${esc(rightStat)}</span>
+    <div class="ed-meta-row">
+      <span class="ed-cat">${esc(catText)}</span>
+      ${rightMetaHtml}
+    </div>
+    <div class="ed-name" title="${esc(card.name)}">${esc(card.name)}</div>
+    <div class="ed-foot">
+      <span class="ed-rank-badge">${esc(rankLabel)}</span>
+      <span class="ed-score">${esc(scoreText)}</span>
     </div>
   `;
 
-  el.appendChild(cdStage);
+  el.appendChild(strip);
+  el.appendChild(artWrap);
   el.appendChild(body);
 
   if (card.rank === 'UR' || card.rank === 'SSR' || card.rank === 'SR') {
@@ -5130,27 +4742,32 @@ function buildAlbumCardEl(card, opts = {}) {
   el.appendChild(glare);
 
   if (isSealed) {
+    // Ẩn tuyệt đối mã số & phân hạng phụ (10M/NNL/VCU) tránh lộ trước khi khui
     const cover = document.createElement('div');
     cover.className = 'seal-cover';
     cover.innerHTML = `
-      <div class="seal-spine-bar"></div>
-      <span class="seal-top-tag">${card.rank === 'UR' ? '✦ LIMITED UR ✦' : '★ SSR DISC ★'}</span>
-      <div class="seal-emblem">
-        <div class="seal-disc-icon"></div>
-        <div class="seal-kanji">世迷言</div>
+      <div class="seal-top-bar"></div>
+      <div class="seal-inner">
+        <span class="seal-top-tag">NIÊM PHONG · ???</span>
+        <div class="seal-emblem">
+          <div class="seal-kanji">世迷言</div>
+          <span class="seal-rank-pill">${card.rank === 'UR' ? 'LIMITED UR' : 'SSR DISC'}</span>
+        </div>
+        <span class="seal-cta">CHẠM ĐỂ KHUI</span>
       </div>
-      <span class="seal-cta">CHẠM ĐỂ KHUI</span>
     `;
     el.appendChild(cover);
   }
 
-  el.addEventListener('click', () => {
-    if (el.classList.contains('is-sealed')) {
-      flipSealedCard(el, card, opts.resultsRef || lastRoll);
-      return;
-    }
-    openModal(card);
-  });
+  if (!isPreview) {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('is-sealed')) {
+        flipSealedCard(el, card, opts.resultsRef || lastRoll);
+        return;
+      }
+      openModal(card);
+    });
+  }
   return el;
 }
 
@@ -5331,6 +4948,55 @@ async function resolveCardPv(card) {
 // =====================================================================
 // MODAL & SPINNING DISC + LIVE EQ PLAYER
 // =====================================================================
+function bindModalCardTilt(cardEl) {
+  if (!cardEl) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dragging = false;
+
+  const updateAt = (clientX, clientY) => {
+    const r = cardEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+    const dx = (px - 0.5) * 2;
+    const dy = (py - 0.5) * 2;
+
+    const rx = (-dy * 12).toFixed(2);
+    const ry = (dx * 14).toFixed(2);
+    cardEl.classList.add('is-tilting');
+    cardEl.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--foil-x', ((1 - px) * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--foil-y', ((1 - py) * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--ang', (115 + dx * 30 - dy * 18).toFixed(1) + 'deg');
+    cardEl.style.setProperty('--glare-op', '1');
+    if (!reducedMotion) {
+      cardEl.style.transform = `perspective(860px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+    }
+  };
+
+  const reset = () => {
+    dragging = false;
+    cardEl.classList.remove('is-tilting');
+    cardEl.style.transform = '';
+    cardEl.style.setProperty('--glare-op', '0');
+  };
+
+  cardEl.addEventListener('pointerdown', e => {
+    dragging = true;
+    try { cardEl.setPointerCapture(e.pointerId); } catch {}
+    updateAt(e.clientX, e.clientY);
+  });
+  cardEl.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || dragging) updateAt(e.clientX, e.clientY);
+  });
+  cardEl.addEventListener('pointerup', reset);
+  cardEl.addEventListener('pointercancel', reset);
+  cardEl.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && !dragging) reset();
+  });
+}
+
 function openModal(card) {
   SFX.caseOpen();
   activeCard = card;
@@ -5340,30 +5006,51 @@ function openModal(card) {
   const sheet = document.getElementById('modalSheet');
   sheet.className = `modal-sheet rank-${card.rank}`;
 
-  const discStage = document.getElementById('mDiscStage');
-  discStage.className = `disc-stage rank-${card.rank}`;
+  const mobToggleBtn = document.getElementById('btnMobToggleCard');
+  if (mobToggleBtn) mobToggleBtn.textContent = '🔍 Xem thẻ lớn (nghiêng 3D)';
 
   const ambient = document.getElementById('modalAmbient');
   ambient.style.backgroundImage = 'none';
 
-  mountCardArtwork(document.getElementById('mArt'), card, {
-    lazy: false,
-    onResolvedUrl: url => {
-      if (activeCard === card && url) ambient.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
-    },
-  });
-
+  const ownedCnt = getOwnedCount(card);
   const rankLabel = card.isUr ? card.urTag : card.rank;
   const catText = catalogCode(card);
 
-  document.getElementById('mObiTier').textContent = rankLabel;
-  document.getElementById('mObiCat').textContent = catText;
+  // Left Column: Render exact Editorial Card preview with 3D mouse/touch tilt
+  const cardSlot = document.getElementById('mCardSlot');
+  cardSlot.innerHTML = '';
+  const previewCard = buildAlbumCardEl(card, {
+    previewOnly: true,
+    count: ownedCnt,
+    lazy: false,
+    onResolvedUrl: url => {
+      if (activeCard === card && url) {
+        ambient.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+      }
+    },
+  });
+  cardSlot.appendChild(previewCard);
+  bindModalCardTilt(previewCard);
 
+  // Mobile Compact Header
+  const mobThumb = document.getElementById('mMobThumb');
+  if (mobThumb) mountCardArtwork(mobThumb, card, { lazy: false });
+  const mobTitle = document.getElementById('mMobTitle');
+  if (mobTitle) mobTitle.textContent = card.name;
+  const mobTier = document.getElementById('mMobTier');
+  if (mobTier) {
+    mobTier.className = `tier-chip tier-${card.rank}`;
+    mobTier.textContent = rankLabel;
+  }
+  const mobScore = document.getElementById('mMobScore');
+  if (mobScore) mobScore.textContent = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} điểm`;
+
+  // Right Column Details
   document.getElementById('mCat').textContent = catText;
   const chip = document.getElementById('mTierChip');
   chip.className = `tier-chip tier-${card.rank}`;
   chip.textContent = rankLabel;
-  document.getElementById('mOwnedPill').textContent = `Sở hữu: ×${getOwnedCount(card)}`;
+  document.getElementById('mOwnedPill').textContent = `Sở hữu: ×${fmtNum(ownedCnt)}`;
 
   document.getElementById('mTitle').textContent = card.name;
   document.getElementById('mSub').textContent = card.isUr
@@ -5408,8 +5095,8 @@ function closeModal(silent = false) {
 
 function stopPlayer() {
   isPlaying = false;
-  document.getElementById('mDiscStage').classList.remove('spinning');
-  document.getElementById('mEqPill').classList.remove('active');
+  const eq = document.getElementById('mEqPill');
+  if (eq) eq.classList.remove('active');
   const wrap = document.getElementById('embedWrap');
   wrap.innerHTML = '';
   wrap.classList.remove('active');
@@ -5433,8 +5120,8 @@ function renderEmbed(pv) {
     wrap.classList.add('active');
     status.innerHTML = `<span>YouTube · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
     isPlaying = true;
-    document.getElementById('mDiscStage').classList.add('spinning');
-    document.getElementById('mEqPill').classList.add('active');
+    const eq = document.getElementById('mEqPill');
+    if (eq) eq.classList.add('active');
     document.getElementById('btnPlay').textContent = '■ Dừng';
     SFX.playDisc();
   } else if (src === 'nico' && pv.nico) {
@@ -5442,8 +5129,8 @@ function renderEmbed(pv) {
     wrap.classList.add('active');
     status.innerHTML = `<span>NicoNico (${esc(pv.nico)}) · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
     isPlaying = true;
-    document.getElementById('mDiscStage').classList.add('spinning');
-    document.getElementById('mEqPill').classList.add('active');
+    const eq = document.getElementById('mEqPill');
+    if (eq) eq.classList.add('active');
     document.getElementById('btnPlay').textContent = '■ Dừng';
     SFX.playDisc();
   } else {
@@ -5520,28 +5207,18 @@ document.getElementById('chkBoost').addEventListener('change', () => {
   updateHeroRates();
 });
 
-// Tương tác nghiêng 3D + xoay nhẹ đĩa CD trung tâm trên kệ đĩa
-(() => {
-  const el = document.getElementById('heroCdShowcase');
-  if (!el) return;
-  el.addEventListener('mousemove', e => {
-    const r = el.getBoundingClientRect();
-    const rx = (((e.clientY - r.top) / r.height) - 0.5) * -14;
-    const ry = (((e.clientX - r.left) / r.width) - 0.5) * 16;
-    el.classList.add('tilting');
-    el.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateY(-4px)`;
-  });
-  el.addEventListener('mouseleave', () => {
-    el.classList.remove('tilting');
-    el.style.transform = '';
-  });
-  el.addEventListener('click', () => {
-    SFX.caseOpen();
-    el.classList.add('nudge');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('nudge'), 520);
-  });
-})();
+document.getElementById('btnShuffleFeatured').addEventListener('click', () => {
+  SFX.click();
+  buildFeaturedShowcase();
+});
+
+document.getElementById('btnMobToggleCard').addEventListener('click', () => {
+  SFX.click();
+  const sheet = document.getElementById('modalSheet');
+  const btn = document.getElementById('btnMobToggleCard');
+  const open = sheet.classList.toggle('mob-card-open');
+  btn.textContent = open ? '✕ Thu gọn thẻ' : '🔍 Xem thẻ lớn (nghiêng 3D)';
+});
 
 document.getElementById('btnCopy').addEventListener('click', () => {
   if (!lastRoll.length) return;
@@ -5908,6 +5585,7 @@ function attachGridCardTilt(gridEl) {
 
 attachGridCardTilt(document.getElementById('gridStage'));
 attachGridCardTilt(document.getElementById('archiveGrid'));
+attachGridCardTilt(document.getElementById('featuredGrid'));
 
 
 // =====================================================================
