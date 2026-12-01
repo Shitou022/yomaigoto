@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
 
@@ -25,7 +25,7 @@
 
     <nav class="nav-seg" aria-label="Điều hướng chính">
       <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
-      <button class="nav-btn" data-view="archive">Bộ sưu tập<span id="navOwned" class="nav-count mono">0</span></button>
+      <button class="nav-btn" data-view="leaderboard">Bảng xếp hạng</button>
       <button class="nav-btn" data-view="data" id="navDataBtn" style="display:none;">Dữ liệu</button>
     </nav>
 
@@ -55,6 +55,7 @@
         <span class="sync-badge" id="syncBadge"><span class="sync-dot"></span><span id="syncText">Chế độ Khách (chơi thử)</span></span>
         <span>Kho đĩa: <strong id="statPool" class="mono">—</strong></span>
         <span id="statPullsWrap">Đã rút: <strong id="statPulls" class="mono">0</strong></span>
+        <span>Lực chiến: <strong id="statPower" class="mono">0 P</strong></span>
         <span class="pity-inline">
           <span>Bảo hiểm SSR: <strong id="statPity" class="mono">0/50</strong></span>
           <span class="pity-bar"><span class="pity-fill" id="pityFill"></span></span>
@@ -87,12 +88,11 @@
           <div class="ed-mast-actions">
             <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
             <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
-            <button class="btn btn-sm btn-subtle" id="heroOpenArchive">Bộ sưu tập ↗</button>
           </div>
         </div>
 
         <div class="ed-mast-stats">
-          <div class="ed-prog-wrap">
+          <div class="ed-prog-wrap" id="heroProgLink" role="button" tabindex="0" title="Mở Bộ sưu tập của bạn">
             <span class="ed-prog-label">
               Tiến độ: <strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> đĩa (<span id="heroOwnedPct">0%</span>)
             </span>
@@ -143,8 +143,18 @@
     <div id="singlePullBar" class="single-pull-bar"></div>
   </section>
 
-  <!-- VIEW 2: ARCHIVE -->
+  <!-- VIEW 2: ARCHIVE (MỞ TỪ MENU HỒ SƠ) -->
   <section id="view-archive" class="view-panel">
+    <div class="subview-head">
+      <div>
+        <div class="stage-eyebrow">Personal Collection</div>
+        <h1 class="subview-title">Bộ sưu tập của tôi</h1>
+      </div>
+      <div class="subview-head-right">
+        <span class="subview-power-pill mono" id="archivePowerPill">Lực chiến: 0 P</span>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnBackFromArchive">← Quay thẻ</button>
+      </div>
+    </div>
     <div class="archive-toolbar">
       <div class="chip-row" id="filterChips">
         <button class="fchip active" data-filter="OWNED">Đã mở</button>
@@ -166,6 +176,30 @@
     <div class="archive-more">
       <button class="btn btn-sm btn-subtle" id="btnArchiveMore" style="display:none;">Xem thêm</button>
     </div>
+  </section>
+
+  <!-- VIEW: LEADERBOARD (TOP MONEY / TOP GACHA / TOP LỰC CHIẾN / NHÂN PHẨM) -->
+  <section id="view-leaderboard" class="view-panel">
+    <div class="subview-head">
+      <div>
+        <div class="stage-eyebrow">Yomaigoto Server Ranking</div>
+        <h1 class="subview-title">Bảng xếp hạng CLB</h1>
+      </div>
+      <div class="subview-head-right">
+        <span class="lb-meta-pill mono" id="lbTotalMembers">— thành viên</span>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnRefreshLb">↻ Làm mới</button>
+      </div>
+    </div>
+
+    <div class="lb-tabs" id="lbTabs" role="tablist">
+      <button type="button" class="lb-tab active" data-board="money">💰 Top Tài chính</button>
+      <button type="button" class="lb-tab" data-board="gacha">🃏 Top Gacha</button>
+      <button type="button" class="lb-tab" data-board="power">⚡ Top Lực chiến</button>
+      <button type="button" class="lb-tab" data-board="vip">✨ Top Nhân phẩm</button>
+    </div>
+
+    <div id="lbMeSlot"></div>
+    <div id="lbListSlot" class="lb-list"></div>
   </section>
 
   <!-- VIEW 3: DATA & DISCORD BRIDGE -->
@@ -441,11 +475,16 @@
 
 <!-- FLOATING ROLL ACTION DOCK -->
 <div class="result-dock" id="resultDock" aria-label="Thao tác quay nhanh">
+  <div class="dock-score-box" id="dockScoreBox" title="Tổng điểm lực chiến bộ sưu tập">
+    <span class="dock-score-lbl">LỰC CHIẾN</span>
+    <span class="dock-score-val mono" id="dockPowerVal">0 P</span>
+  </div>
+  <span class="dock-divider dock-score-div" aria-hidden="true"></span>
   <button class="btn btn-sm btn-reveal-all dock-reveal" id="dockRevealAll" type="button" style="display:none;">Lật tất cả</button>
   <button class="btn btn-primary" id="dockRoll10" type="button">Rút tiếp 10</button>
   <button class="btn btn-pill" id="dockRoll1" type="button">Rút tiếp 1</button>
   <span class="dock-divider" aria-hidden="true"></span>
-  <button class="dock-close" id="dockClose" type="button" title="Về Kệ đĩa" aria-label="Về Kệ đĩa">&times;</button>
+  <button class="dock-close" id="dockClose" type="button" title="Về màn hình chính" aria-label="Về màn hình chính">&times;</button>
 </div>
 
 <!-- CELEBRATION CONFETTI LAYER -->
@@ -453,6 +492,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 </body>
 </html>

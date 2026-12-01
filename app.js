@@ -337,10 +337,22 @@ function syncResultDockVisibility() {
   document.body.classList.toggle('dock-visible', shouldShow);
 }
 
+function computeActivePower() {
+  const ownedMap = getActiveOwnedMap();
+  let total = 0;
+  for (const c of allCards) {
+    if (Number(ownedMap[c.key] || 0) > 0) {
+      total += (c.score || 0);
+    }
+  }
+  return total;
+}
+
 function switchView(viewName) {
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
+  if (viewName === 'leaderboard') { loadLeaderboard(); }
   syncResultDockVisibility();
 }
 
@@ -784,8 +796,20 @@ function updateUIState() {
   const ownedUnique = Object.values(ownedMap).filter(v => v > 0).length;
   const totalPool = allCards.length;
 
-  document.getElementById('navOwned').textContent = ownedUnique;
+  const navOwnedEl = document.getElementById('navOwned');
+  if (navOwnedEl) navOwnedEl.textContent = ownedUnique;
   document.getElementById('statPool').textContent = fmtNum(totalPool);
+
+  const localPower = computeActivePower();
+  const powerVal = (logged && !allCards.length && discordAuth.profileStats?.power)
+    ? Number(discordAuth.profileStats.power)
+    : localPower;
+  const statPowerEl = document.getElementById('statPower');
+  if (statPowerEl) statPowerEl.textContent = `${fmtNum(powerVal)} P`;
+  const dockPowerEl = document.getElementById('dockPowerVal');
+  if (dockPowerEl) dockPowerEl.textContent = `${fmtNum(powerVal)} P`;
+  const archPowerEl = document.getElementById('archivePowerPill');
+  if (archPowerEl) archPowerEl.textContent = `Lực chiến: ${fmtNum(powerVal)} P`;
 
   // Cập nhật thanh tiến độ sưu tầm & số đĩa trên sân khấu Kệ đĩa
   const pct = totalPool ? Math.min(100, (ownedUnique / totalPool) * 100) : 0;
@@ -2026,10 +2050,16 @@ document.getElementById('btnRoll10').addEventListener('click', () => roll(10));
 document.getElementById('btnRoll1').addEventListener('click', () => roll(1));
 document.getElementById('heroRoll10').addEventListener('click', () => roll(10));
 document.getElementById('heroRoll1').addEventListener('click', () => roll(1));
-document.getElementById('heroOpenArchive').addEventListener('click', () => {
-  SFX.click();
-  switchView('archive');
-});
+const heroProgLink = document.getElementById('heroProgLink');
+if (heroProgLink) {
+  const openCol = () => { SFX.click(); switchView('archive'); };
+  heroProgLink.addEventListener('click', openCol);
+  heroProgLink.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCol(); } });
+}
+const btnBackFromArchive = document.getElementById('btnBackFromArchive');
+if (btnBackFromArchive) {
+  btnBackFromArchive.addEventListener('click', () => { SFX.click(); switchView('gacha'); });
+}
 document.getElementById('chkBoost').addEventListener('change', () => {
   SFX.click();
   updateHeroRates();
@@ -2885,6 +2915,10 @@ function renderProfilePopover() {
         <span>Bộ sưu tập của tôi</span>
         <span class="pop-item-sub">${fmtNum(ownedUnique)}</span>
       </button>
+      <button type="button" class="pop-item" id="popBtnLeaderboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M5 4h2v3a3 3 0 0 1-3-3z"/><path d="M19 4h-2v3a3 3 0 0 0 3-3z"/></svg>
+        <span>Bảng xếp hạng CLB</span>
+      </button>
       <button type="button" class="pop-item" id="popBtnReferral">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         <span>Mời bạn bè (Lùa gà)</span>
@@ -2905,6 +2939,11 @@ function renderProfilePopover() {
     SFX.click();
     closeProfilePopover();
     switchView('archive');
+  });
+  document.getElementById('popBtnLeaderboard').addEventListener('click', () => {
+    SFX.click();
+    closeProfilePopover();
+    switchView('leaderboard');
   });
   document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
   document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
@@ -3047,7 +3086,7 @@ function renderProfileModal() {
 
     <div class="prof-section-head">
       <span class="prof-section-title">Tiến độ Bộ sưu tập (${fmtNum(totalUniqueOwned)} / ${fmtNum(allCards.length)})</span>
-      <span class="prof-power">Tổng lực chiến: ${fmtNum(totalPower)} P</span>
+      <span class="prof-power">Tổng lực chiến: ${fmtNum(totalPower)} P${stats?.rankPower && stats.rankPower !== "—" ? ` (Rank ${esc(stats.rankPower)})` : ""}</span>
     </div>
     <div class="prof-tier-list">${tierRowsHtml}</div>
   `;
@@ -3223,6 +3262,176 @@ document.getElementById('btnModalOshi').addEventListener('click', async () => {
   btn.disabled = true;
   await setUserBias(isCurrent ? null : activeCard);
   btn.disabled = false;
+});
+
+
+// =====================================================================
+// BẢNG XẾP HẠNG CLB (TOP MONEY · TOP GACHA · TOP LỰC CHIẾN · NHÂN PHẨM)
+// =====================================================================
+let activeLbBoard = 'money';
+let lbDataCache = null;
+let lbLoading = false;
+
+async function loadLeaderboard(force = false) {
+  const listSlot = document.getElementById('lbListSlot');
+  const meSlot = document.getElementById('lbMeSlot');
+  if (!listSlot) return;
+
+  if (lbDataCache && !force && (Date.now() - lbDataCache._fetchedAt < 20000)) {
+    renderLeaderboard();
+    return;
+  }
+
+  const api = getApiBase();
+  if (!api) {
+    if (meSlot) meSlot.innerHTML = '';
+    listSlot.innerHTML = '<div class="lb-empty">Chưa kết nối tới máy chủ Bot để tải Bảng xếp hạng.</div>';
+    return;
+  }
+
+  if (lbLoading) return;
+  lbLoading = true;
+  if (!lbDataCache) {
+    listSlot.innerHTML = '<div class="lb-empty">Đang tải Bảng xếp hạng từ máy chủ Bot...</div>';
+  }
+
+  try {
+    const headers = discordAuth.token ? { Authorization: `Bearer ${discordAuth.token}` } : {};
+    const res = await fetch(`${api}/api/leaderboard`, { headers, cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    lbDataCache = { ...data, _fetchedAt: Date.now() };
+    const memEl = document.getElementById('lbTotalMembers');
+    if (memEl) memEl.textContent = `${fmtNum(data.totalMembers || 0)} thành viên`;
+    renderLeaderboard();
+  } catch (e) {
+    console.warn('Leaderboard fetch failed:', e);
+    if (!lbDataCache) {
+      listSlot.innerHTML = '<div class="lb-empty">Không tải được Bảng xếp hạng. Kiểm tra xem máy chủ Bot trên Azure đã cập nhật bản <code>web_auth_bridge.py</code> mới nhất chưa nhé.</div>';
+    } else {
+      showToast('Không thể làm mới Bảng xếp hạng lúc này.');
+    }
+  } finally {
+    lbLoading = false;
+  }
+}
+
+function formatLbMetrics(item, board) {
+  if (board === 'money') {
+    return {
+      main: `${fmtNum(item.balance)} đ`,
+      mainCls: 'gold',
+      sub: `${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.power)} P`,
+      desc: `${fmtNum(item.uniqueCards)} đĩa khác nhau`,
+    };
+  }
+  if (board === 'gacha') {
+    return {
+      main: `${fmtNum(item.totalCards)} thẻ`,
+      mainCls: '',
+      sub: `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
+      desc: `${fmtNum(item.urCount)} UR · ${fmtNum(item.ssrCount)} SSR · ${fmtNum(item.power)} P`,
+    };
+  }
+  if (board === 'power') {
+    return {
+      main: `${fmtNum(item.power)} P`,
+      mainCls: '',
+      sub: `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
+      desc: `Tổng ${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.urCount)} UR`,
+    };
+  }
+  return {
+    main: `${fmtNum(item.urCount)} UR · ${fmtNum(item.ssrCount)} SSR`,
+    mainCls: 'ur',
+    sub: `${fmtNum(item.power)} P`,
+    desc: `Tổng ${fmtNum(item.totalCards)} thẻ (${fmtNum(item.uniqueCards)} duy nhất)`,
+  };
+}
+
+function renderLeaderboard() {
+  const listSlot = document.getElementById('lbListSlot');
+  const meSlot = document.getElementById('lbMeSlot');
+  if (!listSlot || !lbDataCache) return;
+
+  const board = activeLbBoard;
+  const rows = (lbDataCache.boards && lbDataCache.boards[board]) || [];
+  const myUid = discordAuth.user?.id || '';
+
+  // Render sticky "My Rank" summary if logged in
+  if (meSlot) {
+    const me = lbDataCache.me;
+    if (me) {
+      const myRank = me.ranks?.[board] || 0;
+      const m = formatLbMetrics(me, board);
+      meSlot.innerHTML = `
+        <div class="lb-me-card">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <span class="lb-rank" style="min-width:36px;color:var(--r-ssr);">${myRank ? `#${myRank}` : '—'}</span>
+            <img class="lb-avatar" src="${esc(me.avatarUrl)}" alt="" referrerpolicy="no-referrer">
+            <div class="lb-user">
+              <div class="lb-name-line">
+                <span class="lb-name">${esc(me.displayName)}</span>
+                <span class="lb-me-badge">BẠN</span>
+              </div>
+              <div class="lb-sub mono">${esc(m.desc)}</div>
+            </div>
+          </div>
+          <div class="lb-val-col">
+            <div class="lb-val-main ${m.mainCls}">${esc(m.main)}</div>
+            <div class="lb-val-sub">${esc(m.sub)}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      meSlot.innerHTML = '';
+    }
+  }
+
+  if (!rows.length) {
+    listSlot.innerHTML = '<div class="lb-empty">Chưa có dữ liệu xếp hạng cho mục này.</div>';
+    return;
+  }
+
+  listSlot.innerHTML = rows.map(item => {
+    const m = formatLbMetrics(item, board);
+    const isMe = Boolean(myUid && item.uid === myUid);
+    const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
+    const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+    const oshiHtml = item.bias ? `<span class="lb-oshi-chip" title="Oshi: ${esc(item.bias)}">★ ${esc(item.bias)}</span>` : '';
+
+    return `
+      <div class="lb-row${topCls}${isMe ? ' is-me' : ''}">
+        <div class="lb-rank">${rankIcon}</div>
+        <img class="lb-avatar" src="${esc(item.avatarUrl)}" alt="${esc(item.displayName)}" loading="lazy" referrerpolicy="no-referrer">
+        <div class="lb-user">
+          <div class="lb-name-line">
+            <span class="lb-name">${esc(item.displayName)}</span>
+            ${oshiHtml}
+          </div>
+          <div class="lb-sub mono">${esc(m.desc)}</div>
+        </div>
+        <div class="lb-val-col">
+          <div class="lb-val-main ${m.mainCls}">${esc(m.main)}</div>
+          <div class="lb-val-sub">${esc(m.sub)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    activeLbBoard = btn.dataset.board;
+    document.querySelectorAll('#lbTabs .lb-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderLeaderboard();
+  });
+});
+
+document.getElementById('btnRefreshLb').addEventListener('click', () => {
+  SFX.click();
+  loadLeaderboard(true);
 });
 
 window.addEventListener('hashchange', handleOAuthHash);
