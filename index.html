@@ -605,19 +605,32 @@
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-card);
+    transform: perspective(840px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+    transform-style: preserve-3d;
     transition:
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       background-color 0.2s ease,
       border-color 0.2s ease,
-      box-shadow 0.26s ease;
-    opacity: 0;
-    transform: translateY(10px);
-    animation: cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow 0.28s ease;
+    opacity: 1;
     overflow: hidden;
     isolation: isolate;
+    --mx: 50%;
+    --my: 50%;
+    --dx: 0;
+    --dy: 0;
+    --ang: 125deg;
+    --glare-op: 0;
+    --foil-x: 50%;
+    --foil-y: 50%;
+  }
+  .album-card.card-enter {
+    opacity: 0;
+    animation: cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes cardIn {
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes foilFlow {
     0%   { background-position: 0% 0%, 0% 50%; }
@@ -630,13 +643,75 @@
   }
 
   .album-card:hover {
-    transform: translateY(-4px);
     background: var(--bg-card-hover);
     border-color: var(--tier-border);
     box-shadow: var(--shadow-card-hover), 0 0 0 1px var(--tier-soft);
   }
+  .album-card:not(.is-tilting):hover {
+    transform: perspective(840px) translateY(-4px);
+  }
+  .album-card.is-tilting {
+    will-change: transform;
+    z-index: 5;
+    transition:
+      transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.22s ease;
+  }
 
-  /* SR: tinh tế với viền tím mảnh và ánh tỏa nhẹ khi hover */
+  /* Specular plastic glare & reactive collector foil overlays */
+  .card-foil,
+  .card-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: 14.5px;
+    pointer-events: none;
+    transition: opacity 0.26s ease;
+  }
+  .card-foil {
+    z-index: 5;
+    opacity: 0;
+  }
+  .album-card.is-tilting:not(.is-sealed) .card-foil {
+    opacity: 1;
+  }
+  .card-glare {
+    z-index: 7;
+    opacity: var(--glare-op, 0);
+    background:
+      radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.06) 26%,
+        transparent 58%
+      ),
+      linear-gradient(
+        var(--ang, 125deg),
+        transparent 34%,
+        rgba(255, 255, 255, 0.09) 49%,
+        transparent 64%
+      );
+    mix-blend-mode: screen;
+  }
+  [data-theme="light"] .card-glare {
+    mix-blend-mode: normal;
+    background:
+      radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.12) 28%,
+        transparent 58%
+      ),
+      linear-gradient(
+        var(--ang, 125deg),
+        transparent 34%,
+        rgba(255, 255, 255, 0.24) 49%,
+        transparent 64%
+      );
+  }
+
+  /* SR: tinh tế với viền tím mảnh + ánh ngọc trai tím theo góc nghiêng */
   .album-card.rank-SR {
     border-color: var(--r-sr-border);
     box-shadow: var(--shadow-card), 0 0 18px rgba(167, 139, 250, 0.12);
@@ -650,8 +725,33 @@
   [data-theme="light"] .album-card.rank-SR:hover {
     box-shadow: 0 12px 26px rgba(124, 58, 237, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
   }
+  .album-card.rank-SR .card-foil {
+    background-image: linear-gradient(
+      var(--ang, 122deg),
+      transparent 18%,
+      rgba(167, 139, 250, 0.24) 44%,
+      rgba(221, 214, 254, 0.30) 52%,
+      rgba(139, 92, 246, 0.18) 62%,
+      transparent 82%
+    );
+    background-size: 240% 240%;
+    background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+  }
+  [data-theme="light"] .album-card.rank-SR .card-foil {
+    mix-blend-mode: normal;
+    background-image: linear-gradient(
+      var(--ang, 122deg),
+      transparent 20%,
+      rgba(124, 58, 237, 0.11) 46%,
+      rgba(196, 181, 253, 0.18) 54%,
+      transparent 80%
+    );
+  }
 
-  /* Collector Edition: UR — Ruột thẻ SẠCH TUYỆT ĐỐI + viền 1.5px lăng kính + quầng sáng tỏa ngoài */
+  /* Collector Edition: UR — Ruột thẻ SẠCH + viền 1.5px lăng kính đổi góc theo tay + hologram foil */
   .album-card.rank-UR {
     border: 1.5px solid transparent;
     padding: 11.5px 11.5px 12.5px;
@@ -663,8 +763,11 @@
       0 8px 22px rgba(0, 0, 0, 0.36),
       0 0 20px rgba(244, 63, 94, 0.22),
       0 0 32px rgba(56, 189, 248, 0.12);
+    animation: foilFlow 7.5s ease-in-out infinite;
+  }
+  .album-card.rank-UR.card-enter {
     animation:
-      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both,
       foilFlow 7.5s ease-in-out infinite;
   }
   .album-card.rank-UR:hover {
@@ -677,6 +780,10 @@
       0 14px 32px rgba(0, 0, 0, 0.50),
       0 0 28px rgba(244, 63, 94, 0.32),
       0 0 42px rgba(56, 189, 248, 0.20);
+  }
+  .album-card.rank-UR.is-tilting {
+    animation: none;
+    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
   }
   [data-theme="light"] .album-card.rank-UR {
     background:
@@ -696,29 +803,38 @@
       0 14px 30px rgba(225, 29, 72, 0.20),
       0 4px 22px rgba(139, 92, 246, 0.18);
   }
-  /* Tia sáng lăng kính cực nhẹ lướt qua vỏ thẻ UR khi hover */
-  .album-card.rank-UR:not(.is-sealed)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      118deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.14) 44%,
-      rgba(56, 189, 248, 0.10) 52%,
-      rgba(244, 63, 94, 0.08) 58%,
-      transparent 80%
-    );
-    transform: translateX(-110%);
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-    z-index: 3;
+  [data-theme="light"] .album-card.rank-UR.is-tilting {
+    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
   }
-  .album-card.rank-UR:not(.is-sealed):hover::before {
-    transform: translateX(110%);
+  .album-card.rank-UR .card-foil {
+    background-image: repeating-linear-gradient(
+      var(--ang, 118deg),
+      rgba(244, 63, 94, 0.34) 0%,
+      rgba(253, 224, 71, 0.30) 14%,
+      rgba(52, 211, 153, 0.26) 28%,
+      rgba(56, 189, 248, 0.34) 42%,
+      rgba(192, 132, 252, 0.34) 56%,
+      rgba(244, 63, 94, 0.34) 70%
+    );
+    background-size: 260% 260%;
+    background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+    mix-blend-mode: color-dodge;
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 44%, transparent 76%);
+    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.42) 44%, transparent 76%);
+  }
+  [data-theme="light"] .album-card.rank-UR .card-foil {
+    mix-blend-mode: normal;
+    background-image: repeating-linear-gradient(
+      var(--ang, 118deg),
+      rgba(225, 29, 72, 0.16) 0%,
+      rgba(245, 158, 11, 0.14) 16%,
+      rgba(14, 165, 233, 0.18) 34%,
+      rgba(139, 92, 246, 0.17) 52%,
+      rgba(225, 29, 72, 0.16) 70%
+    );
   }
 
-  /* Collector Edition: SSR — Ruột thẻ SẠCH + viền 1.5px vàng kim + quầng sáng ấm tỏa ngoài */
+  /* Collector Edition: SSR — Ruột thẻ SẠCH + viền 1.5px vàng kim lăn theo góc nghiêng + gold foil */
   .album-card.rank-SSR {
     border: 1.5px solid transparent;
     padding: 11.5px 11.5px 12.5px;
@@ -729,8 +845,11 @@
     box-shadow:
       0 8px 22px rgba(0, 0, 0, 0.34),
       0 0 20px rgba(245, 184, 65, 0.20);
+    animation: foilFlow 8.5s ease-in-out infinite;
+  }
+  .album-card.rank-SSR.card-enter {
     animation:
-      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both,
       foilFlow 8.5s ease-in-out infinite;
   }
   .album-card.rank-SSR:hover {
@@ -742,6 +861,10 @@
     box-shadow:
       0 14px 32px rgba(0, 0, 0, 0.48),
       0 0 28px rgba(245, 184, 65, 0.32);
+  }
+  .album-card.rank-SSR.is-tilting {
+    animation: none;
+    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
   }
   [data-theme="light"] .album-card.rank-SSR {
     background:
@@ -761,6 +884,35 @@
       0 14px 28px rgba(200, 138, 18, 0.24),
       0 3px 10px rgba(15, 23, 42, 0.07);
   }
+  [data-theme="light"] .album-card.rank-SSR.is-tilting {
+    background-position: 0% 0%, var(--foil-x, 50%) var(--foil-y, 50%);
+  }
+  .album-card.rank-SSR .card-foil {
+    background-image: linear-gradient(
+      var(--ang, 122deg),
+      transparent 14%,
+      rgba(245, 184, 65, 0.26) 32%,
+      rgba(254, 243, 199, 0.42) 48%,
+      rgba(234, 179, 8, 0.28) 64%,
+      transparent 82%
+    );
+    background-size: 240% 240%;
+    background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+    mix-blend-mode: color-dodge;
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.4) 46%, transparent 78%);
+    mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.4) 46%, transparent 78%);
+  }
+  [data-theme="light"] .album-card.rank-SSR .card-foil {
+    mix-blend-mode: normal;
+    background-image: linear-gradient(
+      var(--ang, 122deg),
+      transparent 14%,
+      rgba(217, 138, 15, 0.14) 34%,
+      rgba(253, 224, 71, 0.26) 49%,
+      rgba(202, 138, 4, 0.15) 64%,
+      transparent 82%
+    );
+  }
 
   .album-card.rare-pop::after {
     content: "";
@@ -770,9 +922,13 @@
     transform: translateX(-130%);
     animation: sheenSweep 0.9s ease 0.16s forwards;
     pointer-events: none;
-    z-index: 4;
+    z-index: 8;
   }
   @keyframes sheenSweep { to { transform: translateX(130%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .album-card.is-tilting { transform: perspective(840px) translateY(-4px) !important; }
+  }
 
   /* Card CD Jewel Case Stage (Sleeve + Peeking Mini Disc) */
   .card-cd-stage {
@@ -831,6 +987,13 @@
   }
   .album-card:hover .card-mini-disc {
     transform: translateX(7px) rotate(36deg);
+  }
+  .album-card.is-tilting .card-mini-disc {
+    transition: transform 0.12s ease-out;
+    transform:
+      translateX(calc(8px + var(--dx, 0) * 4px))
+      translateY(calc(var(--dy, 0) * 3px))
+      rotate(calc(32deg + var(--dx, 0) * 16deg));
   }
 
   /* Jewel Case Outer Shell on Card */
@@ -4109,15 +4272,20 @@ function updateStageHeaderForResults(results) {
 function flipSealedCard(el, card, resultsRef, { playSound = true } = {}) {
   if (!el.classList.contains('is-sealed') || el.dataset.flipping === '1') return;
   el.dataset.flipping = '1';
+  resetCardTilt(el);
   if (playSound) SFX.sealFlip(card.rank);
 
   el.classList.add('flipping-half');
   setTimeout(() => {
     const cover = el.querySelector('.seal-cover');
     if (cover) cover.remove();
-    el.classList.remove('is-sealed', 'flipping-half');
+    el.classList.remove('is-sealed', 'flipping-half', 'card-enter');
     el.classList.add('flipping-done', 'rare-pop');
     delete el.dataset.flipping;
+
+    setTimeout(() => {
+      el.classList.remove('flipping-done');
+    }, 340);
 
     sealedEntries = sealedEntries.filter(item => item.el !== el);
     if (lastRoll === resultsRef) updateStageHeaderForResults(resultsRef);
@@ -4129,8 +4297,17 @@ function buildAlbumCardEl(card, opts = {}) {
   const isRare = card.rank === 'UR' || card.rank === 'SSR';
   const isSealed = Boolean(opts.sealed && isRare);
 
-  el.className = `album-card rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
+  el.className = `album-card card-enter rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
   if (opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
+
+  const settleEnter = () => {
+    el.classList.remove('card-enter');
+    el.style.animationDelay = '';
+  };
+  el.addEventListener('animationend', e => {
+    if (e.animationName === 'cardIn') settleEnter();
+  });
+  setTimeout(settleEnter, (opts.delayMs || 0) + 460);
 
   const rankLabel = card.isUr ? card.urTag : card.rank;
   const catText = catalogCode(card);
@@ -4190,6 +4367,17 @@ function buildAlbumCardEl(card, opts = {}) {
 
   el.appendChild(cdStage);
   el.appendChild(body);
+
+  if (card.rank === 'UR' || card.rank === 'SSR' || card.rank === 'SR') {
+    const foil = document.createElement('div');
+    foil.className = 'card-foil';
+    foil.setAttribute('aria-hidden', 'true');
+    el.appendChild(foil);
+  }
+  const glare = document.createElement('div');
+  glare.className = 'card-glare';
+  glare.setAttribute('aria-hidden', 'true');
+  el.appendChild(glare);
 
   if (isSealed) {
     const cover = document.createElement('div');
@@ -4836,6 +5024,112 @@ async function bootstrap() {
     await fetchDiscordProfile(true);
   }
 }
+
+
+// =====================================================================
+// MỨC 1: NGHIÊNG 3D & BẮT SÁNG FOIL / SPECULAR GLARE THEO CHUỘT TRÊN LƯỚI
+// =====================================================================
+let activeTiltedCard = null;
+
+function resetCardTilt(card) {
+  if (!card) return;
+  card.classList.remove('is-tilting');
+  card.style.transform = '';
+  card.style.setProperty('--glare-op', '0');
+  card.style.setProperty('--dx', '0');
+  card.style.setProperty('--dy', '0');
+  if (activeTiltedCard === card) activeTiltedCard = null;
+}
+
+function attachGridCardTilt(gridEl) {
+  if (!gridEl) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rafId = 0;
+  let pendingEvt = null;
+
+  function applyTiltFrame() {
+    rafId = 0;
+    const e = pendingEvt;
+    if (!e) return;
+    pendingEvt = null;
+
+    const card = e.target.closest('.album-card');
+    if (!card || !gridEl.contains(card) || card.dataset.flipping === '1' || card.classList.contains('flipping-done')) {
+      if (activeTiltedCard) resetCardTilt(activeTiltedCard);
+      return;
+    }
+
+    if (activeTiltedCard && activeTiltedCard !== card) {
+      resetCardTilt(activeTiltedCard);
+    }
+    activeTiltedCard = card;
+
+    // Xóa khóa entrance nếu người dùng rê chuột ngay lúc thẻ vừa xuất hiện
+    if (card.classList.contains('card-enter')) {
+      card.classList.remove('card-enter');
+      card.style.animationDelay = '';
+    }
+
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    const dx = (px - 0.5) * 2; // -1 .. 1
+    const dy = (py - 0.5) * 2; // -1 .. 1
+
+    const maxTiltX = 10.5;
+    const maxTiltY = 12.0;
+    const rx = (-dy * maxTiltX).toFixed(2);
+    const ry = (dx * maxTiltY).toFixed(2);
+
+    const mx = (px * 100).toFixed(1) + '%';
+    const my = (py * 100).toFixed(1) + '%';
+    const foilX = ((1 - px) * 100).toFixed(1) + '%';
+    const foilY = ((1 - py) * 100).toFixed(1) + '%';
+    const ang = (115 + dx * 28 - dy * 16).toFixed(1) + 'deg';
+
+    card.classList.add('is-tilting');
+    card.style.setProperty('--mx', mx);
+    card.style.setProperty('--my', my);
+    card.style.setProperty('--dx', dx.toFixed(3));
+    card.style.setProperty('--dy', dy.toFixed(3));
+    card.style.setProperty('--foil-x', foilX);
+    card.style.setProperty('--foil-y', foilY);
+    card.style.setProperty('--ang', ang);
+    card.style.setProperty('--glare-op', '1');
+
+    if (!reducedMotion) {
+      card.style.transform = `perspective(840px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -5px, 0) scale(1.018)`;
+    }
+  }
+
+  gridEl.addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    pendingEvt = e;
+    if (!rafId) rafId = requestAnimationFrame(applyTiltFrame);
+  });
+
+  gridEl.addEventListener('pointerout', e => {
+    const leftCard = e.target.closest('.album-card');
+    if (!leftCard) return;
+    const toCard = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.album-card') : null;
+    if (toCard !== leftCard) {
+      if (pendingEvt && pendingEvt.target.closest('.album-card') === leftCard) pendingEvt = null;
+      resetCardTilt(leftCard);
+    }
+  });
+
+  gridEl.addEventListener('pointerleave', () => {
+    pendingEvt = null;
+    if (activeTiltedCard && gridEl.contains(activeTiltedCard)) {
+      resetCardTilt(activeTiltedCard);
+    }
+  });
+}
+
+attachGridCardTilt(document.getElementById('gridStage'));
+attachGridCardTilt(document.getElementById('archiveGrid'));
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
