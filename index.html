@@ -599,17 +599,22 @@
     position: relative;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 12px 12px 12px;
+    border-radius: 16px;
+    padding: 12px 12px 13px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-card);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.24s ease;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.26s ease;
     opacity: 0;
     transform: translateY(10px);
     animation: cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     overflow: hidden;
+    isolation: isolate;
   }
   @keyframes cardIn {
     to { opacity: 1; transform: translateY(0); }
@@ -619,96 +624,111 @@
     50%  { background-position: 0% 0%, 100% 50%; }
     100% { background-position: 0% 0%, 0% 50%; }
   }
+  @keyframes rareAuraBreath {
+    0%, 100% { opacity: 0.72; }
+    50%      { opacity: 1; }
+  }
 
   .album-card:hover {
     transform: translateY(-4px);
     background: var(--bg-card-hover);
     border-color: var(--tier-border);
-    box-shadow: var(--shadow-card-hover);
+    box-shadow: var(--shadow-card-hover), 0 0 0 1px var(--tier-soft);
   }
 
-  /* SR: subtle refined violet edge; R/UC/C stay clean neutral at rest & glow on hover */
+  /* SR: tinh tế với viền tím mảnh và ánh tỏa nhẹ khi hover */
   .album-card.rank-SR {
     border-color: var(--r-sr-border);
+    box-shadow: var(--shadow-card), 0 0 18px rgba(167, 139, 250, 0.12);
+  }
+  .album-card.rank-SR:hover {
+    box-shadow: var(--shadow-card-hover), 0 0 24px rgba(167, 139, 250, 0.24);
+  }
+  [data-theme="light"] .album-card.rank-SR {
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  [data-theme="light"] .album-card.rank-SR:hover {
+    box-shadow: 0 12px 26px rgba(124, 58, 237, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
   }
 
-  /* Collector Edition: UR Holographic Prism Foil Border */
+  /* Collector Edition: UR — Ruột thẻ SẠCH TUYỆT ĐỐI + viền 1.5px lăng kính + quầng sáng tỏa ngoài */
   .album-card.rank-UR {
-    border: 2px solid transparent;
-    padding: 11px 11px 11px;
+    border: 1.5px solid transparent;
+    padding: 11.5px 11.5px 12.5px;
     background:
-      linear-gradient(160deg, rgba(244, 63, 94, 0.10) 0%, rgba(56, 189, 248, 0.05) 38%, var(--bg-card) 70%) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #FDE047 22%, #38BDF8 46%, #C084FC 72%, #F43F5E 100%) border-box;
+      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
     background-size: 100% 100%, 260% 260%;
     box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.42),
-      0 0 18px rgba(244, 63, 94, 0.18),
-      0 0 12px rgba(56, 189, 248, 0.12);
+      0 8px 22px rgba(0, 0, 0, 0.36),
+      0 0 20px rgba(244, 63, 94, 0.22),
+      0 0 32px rgba(56, 189, 248, 0.12);
     animation:
       cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-      foilFlow 7s ease-in-out infinite;
+      foilFlow 7.5s ease-in-out infinite;
   }
   .album-card.rank-UR:hover {
     border-color: transparent;
     background:
-      linear-gradient(160deg, rgba(244, 63, 94, 0.14) 0%, rgba(56, 189, 248, 0.08) 40%, var(--bg-card-hover) 72%) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #FDE047 22%, #38BDF8 46%, #C084FC 72%, #F43F5E 100%) border-box;
+      linear-gradient(var(--bg-card-hover), var(--bg-card-hover)) padding-box,
+      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
     background-size: 100% 100%, 260% 260%;
     box-shadow:
-      0 16px 34px rgba(0, 0, 0, 0.56),
-      0 0 26px rgba(244, 63, 94, 0.30),
-      0 0 18px rgba(56, 189, 248, 0.22);
+      0 14px 32px rgba(0, 0, 0, 0.50),
+      0 0 28px rgba(244, 63, 94, 0.32),
+      0 0 42px rgba(56, 189, 248, 0.20);
   }
   [data-theme="light"] .album-card.rank-UR {
     background:
-      linear-gradient(160deg, rgba(225, 29, 72, 0.045) 0%, rgba(14, 165, 233, 0.04) 38%, #FFFFFF 68%) padding-box,
-      linear-gradient(125deg, #E11D48 0%, #F59E0B 24%, #0EA5E9 50%, #8B5CF6 75%, #E11D48 100%) border-box;
+      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+      linear-gradient(125deg, #E11D48 0%, #F59E0B 26%, #0EA5E9 54%, #8B5CF6 80%, #E11D48 100%) border-box;
     background-size: 100% 100%, 260% 260%;
     box-shadow:
-      0 4px 16px rgba(225, 29, 72, 0.12),
-      0 2px 10px rgba(14, 165, 233, 0.10);
+      0 6px 20px rgba(225, 29, 72, 0.14),
+      0 2px 14px rgba(14, 165, 233, 0.12);
   }
   [data-theme="light"] .album-card.rank-UR:hover {
     background:
-      linear-gradient(160deg, rgba(225, 29, 72, 0.07) 0%, rgba(14, 165, 233, 0.06) 40%, #FFFFFF 70%) padding-box,
-      linear-gradient(125deg, #E11D48 0%, #F59E0B 24%, #0EA5E9 50%, #8B5CF6 75%, #E11D48 100%) border-box;
+      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+      linear-gradient(125deg, #E11D48 0%, #F59E0B 26%, #0EA5E9 54%, #8B5CF6 80%, #E11D48 100%) border-box;
     background-size: 100% 100%, 260% 260%;
     box-shadow:
-      0 14px 30px rgba(225, 29, 72, 0.19),
-      0 6px 18px rgba(139, 92, 246, 0.16);
+      0 14px 30px rgba(225, 29, 72, 0.20),
+      0 4px 22px rgba(139, 92, 246, 0.18);
   }
-  /* Subtle holographic surface glint on UR hover */
+  /* Tia sáng lăng kính cực nhẹ lướt qua vỏ thẻ UR khi hover */
   .album-card.rank-UR:not(.is-sealed)::before {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
-      125deg,
-      rgba(244, 63, 94, 0.09) 0%,
-      rgba(253, 224, 71, 0.07) 30%,
-      rgba(56, 189, 248, 0.10) 60%,
-      rgba(192, 132, 252, 0.09) 100%
+      118deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.14) 44%,
+      rgba(56, 189, 248, 0.10) 52%,
+      rgba(244, 63, 94, 0.08) 58%,
+      transparent 80%
     );
-    opacity: 0;
-    transition: opacity 0.28s ease;
+    transform: translateX(-110%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
     z-index: 3;
   }
   .album-card.rank-UR:not(.is-sealed):hover::before {
-    opacity: 1;
+    transform: translateX(110%);
   }
 
-  /* Collector Edition: SSR Brushed Metallic Gold Foil Border */
+  /* Collector Edition: SSR — Ruột thẻ SẠCH + viền 1.5px vàng kim + quầng sáng ấm tỏa ngoài */
   .album-card.rank-SSR {
-    border: 2px solid transparent;
-    padding: 11px 11px 11px;
+    border: 1.5px solid transparent;
+    padding: 11.5px 11.5px 12.5px;
     background:
-      linear-gradient(165deg, rgba(245, 184, 65, 0.11) 0%, var(--bg-card) 56%) padding-box,
-      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
     background-size: 100% 100%, 240% 240%;
     box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.40),
-      0 0 16px rgba(245, 184, 65, 0.18);
+      0 8px 22px rgba(0, 0, 0, 0.34),
+      0 0 20px rgba(245, 184, 65, 0.20);
     animation:
       cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
       foilFlow 8.5s ease-in-out infinite;
@@ -716,39 +736,39 @@
   .album-card.rank-SSR:hover {
     border-color: transparent;
     background:
-      linear-gradient(165deg, rgba(245, 184, 65, 0.15) 0%, var(--bg-card-hover) 58%) padding-box,
-      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+      linear-gradient(var(--bg-card-hover), var(--bg-card-hover)) padding-box,
+      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
     background-size: 100% 100%, 240% 240%;
     box-shadow:
-      0 16px 34px rgba(0, 0, 0, 0.54),
-      0 0 24px rgba(245, 184, 65, 0.30);
+      0 14px 32px rgba(0, 0, 0, 0.48),
+      0 0 28px rgba(245, 184, 65, 0.32);
   }
   [data-theme="light"] .album-card.rank-SSR {
     background:
-      linear-gradient(165deg, rgba(245, 184, 65, 0.08) 0%, #FFFFFF 54%) padding-box,
-      linear-gradient(125deg, #B4750C 0%, #F5C75B 26%, #D98A0F 52%, #FCE396 76%, #B4750C 100%) border-box;
+      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+      linear-gradient(125deg, #B4750C 0%, #F5C75B 28%, #D98A0F 54%, #FDE68A 78%, #B4750C 100%) border-box;
     background-size: 100% 100%, 240% 240%;
     box-shadow:
-      0 4px 16px rgba(200, 138, 18, 0.14),
-      0 1px 4px rgba(15, 23, 42, 0.06);
+      0 6px 18px rgba(200, 138, 18, 0.15),
+      0 1px 4px rgba(15, 23, 42, 0.05);
   }
   [data-theme="light"] .album-card.rank-SSR:hover {
     background:
-      linear-gradient(165deg, rgba(245, 184, 65, 0.12) 0%, #FFFFFF 58%) padding-box,
-      linear-gradient(125deg, #B4750C 0%, #F5C75B 26%, #D98A0F 52%, #FCE396 76%, #B4750C 100%) border-box;
+      linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+      linear-gradient(125deg, #B4750C 0%, #F5C75B 28%, #D98A0F 54%, #FDE68A 78%, #B4750C 100%) border-box;
     background-size: 100% 100%, 240% 240%;
     box-shadow:
-      0 14px 28px rgba(200, 138, 18, 0.23),
-      0 4px 10px rgba(15, 23, 42, 0.08);
+      0 14px 28px rgba(200, 138, 18, 0.24),
+      0 3px 10px rgba(15, 23, 42, 0.07);
   }
 
   .album-card.rare-pop::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 50%, transparent 72%);
+    background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.24) 50%, transparent 72%);
     transform: translateX(-130%);
-    animation: sheenSweep 0.95s ease 0.2s forwards;
+    animation: sheenSweep 0.9s ease 0.16s forwards;
     pointer-events: none;
     z-index: 4;
   }
@@ -826,7 +846,7 @@
     box-shadow: 0 7px 18px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.09);
   }
   [data-theme="light"] .cd-jewel {
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.15);
   }
 
   /* Ribbed translucent left CD spine */
@@ -1111,16 +1131,18 @@
     border: 1.5px solid transparent;
     background:
       linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
-      linear-gradient(125deg, #FB7185 0%, #FDE047 25%, #38BDF8 50%, #C084FC 75%, #F43F5E 100%) border-box;
+      linear-gradient(125deg, #FB7185 0%, #F5B841 26%, #38BDF8 54%, #C084FC 80%, #FB7185 100%) border-box;
     background-size: 100% 100%, 240% 240%;
+    box-shadow: var(--shadow-modal), 0 0 36px rgba(244, 63, 94, 0.18), 0 0 44px rgba(56, 189, 248, 0.14);
     animation: foilFlow 8s ease-in-out infinite;
   }
   .modal-sheet.rank-SSR {
     border: 1.5px solid transparent;
     background:
       linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
-      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+      linear-gradient(125deg, #B87B14 0%, #FDE68A 30%, #EAB308 55%, #FEF3C7 78%, #B87B14 100%) border-box;
     background-size: 100% 100%, 240% 240%;
+    box-shadow: var(--shadow-modal), 0 0 36px rgba(245, 184, 65, 0.20);
     animation: foilFlow 9s ease-in-out infinite;
   }
 
@@ -1763,10 +1785,31 @@
     color: rgba(148, 163, 184, 0.78);
   }
 
-  /* Sealed High-Rarity Collector Sleeve (Click to Flip/Reveal) */
+  /* Sealed High-Rarity Collector Sleeve (Úp mở bí hiểm - Click để xé seal) */
   .album-card.is-sealed {
     border-color: transparent;
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 22px var(--tier-soft);
+    overflow: visible;
+  }
+  .album-card.is-sealed.rank-SSR {
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.36),
+      0 0 28px rgba(245, 184, 65, 0.34);
+  }
+  .album-card.is-sealed.rank-UR {
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.40),
+      0 0 28px rgba(244, 63, 94, 0.36),
+      0 0 42px rgba(56, 189, 248, 0.22);
+  }
+  [data-theme="light"] .album-card.is-sealed.rank-SSR {
+    box-shadow:
+      0 10px 26px rgba(200, 138, 18, 0.26),
+      0 0 22px rgba(245, 184, 65, 0.28);
+  }
+  [data-theme="light"] .album-card.is-sealed.rank-UR {
+    box-shadow:
+      0 10px 28px rgba(225, 29, 72, 0.24),
+      0 0 26px rgba(14, 165, 233, 0.22);
   }
   .album-card.is-sealed > .card-cd-stage,
   .album-card.is-sealed > .card-body {
@@ -1777,92 +1820,113 @@
     position: absolute;
     inset: 0;
     z-index: 6;
-    border-radius: 13px;
-    padding: 14px 12px;
+    border-radius: 14.5px;
+    padding: 15px 12px 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     text-align: center;
     background:
-      radial-gradient(circle at 50% 38%, var(--tier-soft) 0%, transparent 68%),
-      linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(12, 16, 25, 0.96) 52%, rgba(9, 12, 19, 0.99) 100%);
+      radial-gradient(circle at 50% 42%, var(--tier-soft) 0%, transparent 62%),
+      linear-gradient(160deg, #171E2E 0%, #0D111A 55%, #090C13 100%);
     overflow: hidden;
   }
   [data-theme="light"] .seal-cover {
     background:
-      radial-gradient(circle at 50% 38%, var(--tier-soft) 0%, transparent 72%),
-      linear-gradient(155deg, #FFFFFF 0%, #F1F5F9 100%);
+      radial-gradient(circle at 50% 42%, var(--tier-soft) 0%, transparent 66%),
+      linear-gradient(160deg, #1E2538 0%, #111622 65%, #0B0F18 100%);
   }
   .seal-cover::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.2) 48%, transparent 74%);
+    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.16) 49%, transparent 74%);
     transform: translateX(-130%);
-    animation: sealIdleSheen 2.6s ease-in-out infinite;
+    animation: sealIdleSheen 2.9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .seal-cover::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     pointer-events: none;
   }
   @keyframes sealIdleSheen {
-    0%, 20% { transform: translateX(-130%); }
-    55%, 100% { transform: translateX(130%); }
+    0%, 25% { transform: translateX(-130%); }
+    58%, 100% { transform: translateX(130%); }
   }
   .seal-spine-bar {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 7px;
+    width: 6px;
     background: var(--tier-c);
-    opacity: 0.92;
+    opacity: 0.95;
+  }
+  .album-card.rank-UR .seal-spine-bar {
+    background: linear-gradient(to bottom, #FB7185, #F5B841, #38BDF8, #C084FC);
   }
   .seal-top-tag {
+    position: relative;
+    z-index: 2;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     color: var(--tier-c);
     padding: 3px 9px;
     border-radius: 999px;
     border: 1px solid var(--tier-border);
-    background: var(--tier-soft);
+    background: rgba(13, 16, 23, 0.72);
   }
   .seal-emblem {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .seal-disc-icon {
-    width: 66px;
-    height: 66px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     border: 1.5px solid var(--tier-c);
-    background: radial-gradient(circle, var(--bg-card) 0 18%, var(--tier-c) 19% 32%, #131826 34%, #1E273B 70%, #0C1018 100%);
-    box-shadow: 0 0 22px var(--tier-soft);
+    background: radial-gradient(circle, #0D111A 0 16%, var(--tier-c) 17% 31%, #131826 33%, #1F283D 70%, #0A0E16 100%);
+    box-shadow: 0 0 24px var(--tier-soft), inset 0 0 12px rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     animation: discSpin 9s linear infinite;
   }
   .seal-kanji {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.24em;
-    padding-left: 0.24em;
-    color: var(--ink);
-    opacity: 0.88;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    color: #E2E8F0;
+    opacity: 0.86;
   }
   .seal-cta {
+    position: relative;
+    z-index: 2;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     color: var(--tier-fg);
     background: var(--tier-c);
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    box-shadow: 0 4px 14px var(--tier-soft);
+    box-shadow: 0 4px 16px var(--tier-soft);
+    transition: transform 0.18s ease;
+  }
+  .album-card.is-sealed:hover .seal-cta {
+    transform: scale(1.05);
   }
 
   .album-card.flipping-half {
