@@ -1352,6 +1352,375 @@
     .modal-content { padding: 22px 18px 22px; }
     .search-box { width: 100%; }
   }
+
+  /* =========================================================
+     OPENING ANIMATION, FAKE-OUT & SEALED CARD FLIP
+     ========================================================= */
+  .sub-strip-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-reveal-all {
+    border-color: var(--r-ssr-border);
+    background: var(--r-ssr-soft);
+    color: var(--r-ssr);
+  }
+  .btn-reveal-all:hover:not(:disabled) {
+    background: rgba(245, 184, 65, 0.22);
+    border-color: var(--r-ssr);
+  }
+
+  /* Fullscreen CD Spin & Aura Overlay */
+  .gacha-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(7, 10, 16, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    overflow: hidden;
+    user-select: none;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    --ov-c: #38BDF8;
+    --ov-c2: #94A3B8;
+    --ov-glow: rgba(56, 189, 248, 0.34);
+  }
+  .gacha-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+  .gacha-overlay.closing {
+    opacity: 0;
+  }
+
+  .gacha-overlay.aura-C   { --ov-c: #94A3B8; --ov-c2: #64748B; --ov-glow: rgba(148, 163, 184, 0.26); }
+  .gacha-overlay.aura-UC  { --ov-c: #10B981; --ov-c2: #34D399; --ov-glow: rgba(16, 185, 129, 0.32); }
+  .gacha-overlay.aura-R   { --ov-c: #38BDF8; --ov-c2: #7DD3FC; --ov-glow: rgba(56, 189, 248, 0.38); }
+  .gacha-overlay.aura-SR  { --ov-c: #A78BFA; --ov-c2: #C4B5FD; --ov-glow: rgba(167, 139, 250, 0.44); }
+  .gacha-overlay.aura-SSR { --ov-c: #F5B841; --ov-c2: #FDE68A; --ov-glow: rgba(245, 184, 65, 0.54); }
+  .gacha-overlay.aura-UR  { --ov-c: #F43F5E; --ov-c2: #38BDF8; --ov-glow: rgba(244, 63, 94, 0.58); }
+
+  .ov-skip {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    z-index: 10;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F1F5F9;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .ov-skip:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.38);
+  }
+
+  .ov-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: radial-gradient(circle at center, #FFFFFF 0%, var(--ov-c) 45%, transparent 80%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ov-flash.burst {
+    animation: ovFlashBurst 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes ovFlashBurst {
+    0%   { opacity: 0; transform: scale(0.75); }
+    18%  { opacity: 0.9; transform: scale(1.06); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
+  .ov-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    pointer-events: none;
+  }
+  .ov-stage.fakeout-hit {
+    animation: ovGlitchShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes ovGlitchShake {
+    0%   { transform: scale(1) translate(0, 0); filter: brightness(1); }
+    15%  { transform: scale(0.92) translate(-7px, 4px); filter: brightness(1.8) saturate(1.8); }
+    35%  { transform: scale(1.09) translate(6px, -5px); filter: brightness(2.2) contrast(1.3); }
+    55%  { transform: scale(1.03) translate(-4px, 2px); filter: brightness(1.3); }
+    100% { transform: scale(1) translate(0, 0); filter: brightness(1); }
+  }
+
+  .ov-disc-wrap {
+    position: relative;
+    width: 224px;
+    height: 224px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ov-beam {
+    position: absolute;
+    inset: -90px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--ov-glow) 0%, transparent 64%),
+      conic-gradient(from 0deg, transparent 0deg, var(--ov-glow) 22deg, transparent 58deg, transparent 180deg, var(--ov-glow) 202deg, transparent 238deg);
+    filter: blur(18px);
+    animation: ovBeamSpin 4.8s linear infinite;
+    transition: background 0.3s ease;
+  }
+  @keyframes ovBeamSpin { to { transform: rotate(360deg); } }
+
+  .ov-ring {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 2px solid var(--ov-c);
+    box-shadow: 0 0 28px var(--ov-glow), inset 0 0 18px var(--ov-glow);
+    opacity: 0.9;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    animation: ovRingPulse 1.3s ease-in-out infinite;
+  }
+  .ov-ring-2 {
+    inset: -30px;
+    border-width: 1px;
+    border-style: dashed;
+    opacity: 0.48;
+    animation: ovBeamSpin 8s linear infinite reverse;
+  }
+  @keyframes ovRingPulse {
+    0%, 100% { transform: scale(0.98); opacity: 0.72; }
+    50%      { transform: scale(1.045); opacity: 1; }
+  }
+
+  .ov-disc {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center,
+        transparent 0 36px,
+        rgba(255,255,255,0.22) 37px,
+        #131722 38px,
+        #21283B 58px,
+        #111520 60px,
+        #252E44 80px,
+        #0F131D 96px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: discSpin 1.15s linear infinite;
+    overflow: hidden;
+  }
+  .ov-disc-holo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 15deg,
+      rgba(255,255,255,0.28) 0deg 26deg,
+      transparent 55deg 155deg,
+      var(--ov-glow) 185deg 215deg,
+      transparent 245deg 360deg
+    );
+    mix-blend-mode: screen;
+  }
+  .gacha-overlay.aura-UR .ov-disc-holo {
+    background: conic-gradient(
+      from 0deg,
+      rgba(244, 63, 94, 0.55),
+      rgba(245, 184, 65, 0.45),
+      rgba(56, 189, 248, 0.55),
+      rgba(167, 139, 250, 0.5),
+      rgba(244, 63, 94, 0.55)
+    );
+  }
+  .ov-disc-core {
+    position: relative;
+    z-index: 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--ov-c);
+    color: #0D1017;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.25s ease;
+  }
+  .gacha-overlay.aura-UR .ov-disc-core,
+  .gacha-overlay.aura-UC .ov-disc-core {
+    color: #FFFFFF;
+  }
+  .ov-disc-hole {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #090C12;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.24);
+  }
+  .ov-disc-kanji {
+    position: absolute;
+    top: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+    opacity: 0.9;
+  }
+
+  .ov-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #F8FAFC;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(15, 20, 30, 0.72);
+    border: 1px solid var(--ov-c);
+    box-shadow: 0 0 22px var(--ov-glow);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  }
+  .ov-hint {
+    margin-top: -16px;
+    font-size: 11.5px;
+    color: rgba(148, 163, 184, 0.78);
+  }
+
+  /* Sealed High-Rarity Collector Sleeve (Click to Flip/Reveal) */
+  .album-card.is-sealed {
+    border-color: var(--tier-c);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--tier-border), 0 0 22px var(--tier-soft);
+  }
+  .album-card.is-sealed > .card-cd-stage,
+  .album-card.is-sealed > .card-body {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .seal-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: 13px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    background:
+      radial-gradient(circle at 50% 38%, var(--tier-soft) 0%, transparent 68%),
+      linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(12, 16, 25, 0.96) 52%, rgba(9, 12, 19, 0.99) 100%);
+    overflow: hidden;
+  }
+  [data-theme="light"] .seal-cover {
+    background:
+      radial-gradient(circle at 50% 38%, var(--tier-soft) 0%, transparent 72%),
+      linear-gradient(155deg, #FFFFFF 0%, #F1F5F9 100%);
+  }
+  .seal-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.2) 48%, transparent 74%);
+    transform: translateX(-130%);
+    animation: sealIdleSheen 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sealIdleSheen {
+    0%, 20% { transform: translateX(-130%); }
+    55%, 100% { transform: translateX(130%); }
+  }
+  .seal-spine-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    background: var(--tier-c);
+    opacity: 0.92;
+  }
+  .seal-top-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--tier-c);
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--tier-border);
+    background: var(--tier-soft);
+  }
+  .seal-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .seal-disc-icon {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 1.5px solid var(--tier-c);
+    background: radial-gradient(circle, var(--bg-card) 0 18%, var(--tier-c) 19% 32%, #131826 34%, #1E273B 70%, #0C1018 100%);
+    box-shadow: 0 0 22px var(--tier-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: discSpin 9s linear infinite;
+  }
+  .seal-kanji {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    color: var(--ink);
+    opacity: 0.88;
+  }
+  .seal-cta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--tier-fg);
+    background: var(--tier-c);
+    padding: 4px 11px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px var(--tier-soft);
+  }
+
+  .album-card.flipping-half {
+    transform: perspective(900px) rotateY(90deg) scale(1.04) !important;
+    transition: transform 0.15s ease-in !important;
+  }
+  .album-card.flipping-done {
+    animation: cardFlipReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  @keyframes cardFlipReveal {
+    0%   { opacity: 1; transform: perspective(900px) rotateY(-88deg) scale(1.05); }
+    100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+  }
+
 </style>
 </head>
 <body>
@@ -1395,6 +1764,7 @@
       <div class="stage-actions">
         <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
         <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
+        <button class="btn btn-sm btn-reveal-all" id="btnRevealAll" style="display:none;">Lật tất cả</button>
         <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
       </div>
     </div>
@@ -1409,10 +1779,16 @@
           <span class="pity-bar"><span class="pity-fill" id="pityFill"></span></span>
         </span>
       </div>
-      <label class="switch-label" id="boostWrap" title="Tăng tỷ lệ UR và SSR gấp 4 lần (chỉ áp dụng khi chơi thử)">
-        <input type="checkbox" id="chkBoost">
-        <span>Tỷ lệ thử nghiệm (×4 UR/SSR)</span>
-      </label>
+      <div class="sub-strip-right">
+        <label class="switch-label" title="Bỏ qua hiệu ứng khui đĩa để hiện kết quả ngay lập tức">
+          <input type="checkbox" id="chkSkipAnim">
+          <span>Mở nhanh</span>
+        </label>
+        <label class="switch-label" id="boostWrap" title="Tăng tỷ lệ UR và SSR gấp 4 lần (chỉ áp dụng khi chơi thử)">
+          <input type="checkbox" id="chkBoost">
+          <span>Tỷ lệ thử nghiệm (×4 UR/SSR)</span>
+        </label>
+      </div>
     </div>
 
     <div id="gridStage" class="album-grid">
@@ -1455,7 +1831,7 @@
         <h2>Kết nối Bot Discord (OAuth2)</h2>
         <p>Trang web tự kết nối tới máy chủ Bot Azure của Yomaigoto. Bạn có thể kiểm tra tình trạng hoặc đổi địa chỉ API tạm thời tại đây.</p>
         <div class="api-input-row">
-          <input type="url" id="apiUrlInput" class="mono" placeholder="https://70-153-86-207.sslip.io">
+          <input type="url" id="apiUrlInput" class="mono" placeholder="https://yomaigoto-api.shitoulod9.workers.dev">
           <button class="btn btn-sm" id="btnSaveApi">Lưu &amp; kiểm tra</button>
           <button class="btn btn-sm btn-subtle" id="btnClearApi">Đặt lại mặc định</button>
         </div>
@@ -1605,16 +1981,38 @@
   </div>
 </div>
 
+<!-- GACHA OPENING OVERLAY -->
+<div class="gacha-overlay" id="gachaOverlay" aria-hidden="true">
+  <button class="ov-skip" id="ovSkipBtn" type="button">Bỏ qua ⏭</button>
+  <div class="ov-flash" id="ovFlash"></div>
+  <div class="ov-stage" id="ovStage">
+    <div class="ov-disc-wrap">
+      <div class="ov-beam"></div>
+      <div class="ov-ring"></div>
+      <div class="ov-ring ov-ring-2"></div>
+      <div class="ov-disc">
+        <div class="ov-disc-holo"></div>
+        <div class="ov-disc-core">
+          <span class="ov-disc-kanji">世迷言</span>
+          <span class="ov-disc-hole"></span>
+        </div>
+      </div>
+    </div>
+    <div class="ov-label mono" id="ovLabel">ĐANG ĐỌC ĐĨA...</div>
+    <div class="ov-hint">Chạm bất kỳ đâu để bỏ qua</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 // =====================================================================
-// CẤU HÌNH: Đã điền sẵn API VPS Azure HTTPS của Yomaigoto
+// CẤU HÌNH: Đã điền sẵn Cloudflare Worker che IP cho Yomaigoto
 // =====================================================================
 const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
-  API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev/',
+  API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
 };
 
 const ARTIST_ALIASES = {
@@ -1633,6 +2031,7 @@ const PV_CACHE_KEY = 'yomaigoto_pv_cache_v2';
 const SESSION_KEY = 'yomaigoto_discord_session_v1';
 const API_URL_KEY = 'yomaigoto_api_url_v1';
 const SFX_KEY = 'yomaigoto_sfx_v1';
+const SKIP_ANIM_KEY = 'yomaigoto_skip_anim_v1';
 
 const DISCORD_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
 
@@ -1766,6 +2165,30 @@ const SFX = (() => {
     copy() {
       tone(720, 0.06, { type: 'sine', gain: 0.045 });
       tone(1080, 0.09, { type: 'sine', gain: 0.045, delay: 0.05 });
+    },
+    spinUp(rank) {
+      // Tiếng động cơ đĩa CD tăng tốc + đầu đọc khóa tín hiệu
+      noiseBurst(0.22, { cutoff: 950, gain: 0.04 });
+      const topFreq = rank === 'UR' ? 880 : (rank === 'SSR' ? 740 : (rank === 'SR' ? 620 : 480));
+      tone(190, 0.34, { type: 'triangle', gain: 0.055, slideTo: topFreq });
+      tone(topFreq * 1.5, 0.18, { type: 'sine', gain: 0.04, delay: 0.24 });
+    },
+    fakeOut(targetRank) {
+      // Hiệu ứng "lật kèo": tiếng tách tín hiệu + dải hợp âm vút cao đột ngột
+      noiseBurst(0.14, { cutoff: 3200, gain: 0.07 });
+      tone(340, 0.09, { type: 'sawtooth', gain: 0.04, slideTo: 180 });
+      const scale = targetRank === 'UR'
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+        : [440, 554.37, 659.25, 880, 1108.73];
+      scale.forEach((f, i) => {
+        tone(f, 0.36, { type: i % 2 === 0 ? 'triangle' : 'sine', gain: 0.065, delay: 0.08 + i * 0.045 });
+      });
+    },
+    sealFlip(rank) {
+      // Tiếng xé seal vỏ đĩa + fanfare riêng khi tự tay lật SSR / UR
+      noiseBurst(0.065, { cutoff: 2600, gain: 0.065 });
+      tone(520, 0.08, { type: 'triangle', gain: 0.055, slideTo: 920 });
+      this.fanfare(rank, 0.08);
     },
     error() {
       tone(220, 0.1, { type: 'sawtooth', gain: 0.035, slideTo: 180 });
@@ -2298,16 +2721,158 @@ function pickRank(guaranteeSrPlus) {
   return 'C';
 }
 
-function playRollSounds(results) {
-  const rankPrio = { UR: 5, SSR: 4, SR: 3, R: 2, UC: 1, C: 0 };
+const RANK_PRIO = { UR: 5, SSR: 4, SR: 3, R: 2, UC: 1, C: 0 };
+let activeOverlaySkipper = null;
+let sealedEntries = [];
+
+function isSkipAnim() {
+  return document.getElementById('chkSkipAnim')?.checked || false;
+}
+
+function getBestRank(results) {
   let best = 'C';
+  for (const r of results) {
+    const rk = r.card.rank;
+    if ((RANK_PRIO[rk] ?? 0) > (RANK_PRIO[best] ?? 0)) best = rk;
+  }
+  return best;
+}
+
+function playRollSounds(results, { suppressRareFanfare = false } = {}) {
+  const best = getBestRank(results);
   results.forEach((r, idx) => {
     const rk = r.card.rank;
-    if ((rankPrio[rk] ?? 0) > (rankPrio[best] ?? 0)) best = rk;
-    SFX.dealTick(rk, idx * 0.042);
+    if (suppressRareFanfare && (rk === 'UR' || rk === 'SSR')) {
+      SFX.dealTick('SR', idx * 0.042);
+    } else {
+      SFX.dealTick(rk, idx * 0.042);
+    }
   });
-  const fanfareDelay = results.length === 1 ? 0.06 : 0.36;
-  SFX.fanfare(best, fanfareDelay);
+  if (!suppressRareFanfare || !['UR', 'SSR'].includes(best)) {
+    const fanfareDelay = results.length === 1 ? 0.06 : 0.36;
+    SFX.fanfare(best, fanfareDelay);
+  }
+}
+
+function triggerOverlayFlash() {
+  const flash = document.getElementById('ovFlash');
+  flash.classList.remove('burst');
+  void flash.offsetWidth;
+  flash.classList.add('burst');
+}
+
+function runOpeningAnimation(results) {
+  return new Promise(resolve => {
+    const ov = document.getElementById('gachaOverlay');
+    const stage = document.getElementById('ovStage');
+    const label = document.getElementById('ovLabel');
+    const skipBtn = document.getElementById('ovSkipBtn');
+
+    const bestRank = getBestRank(results);
+    let initialAura = bestRank;
+    let isFakeout = false;
+
+    // Cơ chế lật kèo (Fake-out): bắt đầu ở màu thấp hơn rồi đổi tín hiệu bất ngờ
+    if (bestRank === 'UR' && Math.random() < 0.35) {
+      initialAura = Math.random() < 0.55 ? 'SR' : 'SSR';
+      isFakeout = true;
+    } else if (bestRank === 'SSR' && Math.random() < 0.32) {
+      initialAura = Math.random() < 0.6 ? 'SR' : 'R';
+      isFakeout = true;
+    } else if (bestRank === 'SR' && Math.random() < 0.16) {
+      initialAura = 'R';
+      isFakeout = true;
+    }
+
+    const rankText = rk => rk === 'UR' ? '✦ LIMITED UR ✦' : (rk === 'SSR' ? '★ SSR DISC ★' : `HẠNG ${rk}`);
+
+    let done = false;
+    const timers = [];
+    const openedAt = Date.now();
+
+    function cleanup(skipped) {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      activeOverlaySkipper = null;
+      ov.removeEventListener('click', onOverlayClick);
+      skipBtn.removeEventListener('click', onSkipClick);
+      ov.classList.add('closing');
+      setTimeout(() => {
+        ov.className = 'gacha-overlay';
+        ov.setAttribute('aria-hidden', 'true');
+        stage.classList.remove('fakeout-hit');
+        resolve({ skipped });
+      }, skipped ? 110 : 210);
+    }
+
+    function onSkipClick(e) {
+      e.stopPropagation();
+      SFX.click();
+      cleanup(true);
+    }
+    function onOverlayClick() {
+      if (Date.now() - openedAt < 220) return;
+      SFX.click();
+      cleanup(true);
+    }
+
+    activeOverlaySkipper = () => cleanup(true);
+    ov.addEventListener('click', onOverlayClick);
+    skipBtn.addEventListener('click', onSkipClick);
+
+    stage.classList.remove('fakeout-hit');
+    ov.className = `gacha-overlay open aura-${initialAura}`;
+    ov.setAttribute('aria-hidden', 'false');
+    label.textContent = results.length === 10 ? 'ĐANG ĐỌC 10 ĐĨA...' : 'ĐANG ĐỌC ĐĨA...';
+
+    SFX.spinUp(initialAura);
+
+    if (isFakeout) {
+      timers.push(setTimeout(() => {
+        ov.className = `gacha-overlay open aura-${bestRank}`;
+        stage.classList.add('fakeout-hit');
+        triggerOverlayFlash();
+        label.textContent = bestRank === 'UR'
+          ? '✦ LẬT KÈO · LIMITED UR ✦'
+          : (bestRank === 'SSR' ? '✦ LẬT KÈO · SSR ✦' : '✦ ĐỔI TÍN HIỆU · SR ✦');
+        SFX.fakeOut(bestRank);
+      }, 660));
+
+      const totalDur = bestRank === 'UR' ? 1850 : (bestRank === 'SSR' ? 1680 : 1420);
+      timers.push(setTimeout(() => cleanup(false), totalDur));
+    } else {
+      const revealAt = (bestRank === 'UR' || bestRank === 'SSR') ? 520 : 380;
+      timers.push(setTimeout(() => {
+        if (bestRank === 'UR' || bestRank === 'SSR') triggerOverlayFlash();
+        label.textContent = rankText(bestRank);
+      }, revealAt));
+
+      const totalDur = bestRank === 'UR' ? 1480 : (bestRank === 'SSR' ? 1320 : (bestRank === 'SR' ? 1050 : 880));
+      timers.push(setTimeout(() => cleanup(false), totalDur));
+    }
+  });
+}
+
+async function presentRollOutcome(results) {
+  lastRoll = results;
+  if (isSkipAnim()) {
+    renderRollResults(results, { interactiveSeal: false });
+    playRollSounds(results);
+    return;
+  }
+
+  document.getElementById('btnRoll10').disabled = true;
+  document.getElementById('btnRoll1').disabled = true;
+  try {
+    const { skipped } = await runOpeningAnimation(results);
+    const useSeal = !skipped;
+    renderRollResults(results, { interactiveSeal: useSeal });
+    playRollSounds(results, { suppressRareFanfare: useSeal });
+  } finally {
+    document.getElementById('btnRoll10').disabled = false;
+    document.getElementById('btnRoll1').disabled = false;
+  }
 }
 
 async function roll(count) {
@@ -2321,32 +2886,35 @@ async function roll(count) {
     return;
   }
 
-  const results = [];
-  let hasSrPlus = false;
-  for (let i = 0; i < count; i++) {
-    let rank, isPity = false;
-    if (guestState.pity >= 49 && pools.SSR.length) {
-      rank = 'SSR'; isPity = true; hasSrPlus = true;
-    } else if (count === 10 && i === 9 && !hasSrPlus) {
-      rank = pickRank(true); hasSrPlus = true;
-    } else {
-      rank = pickRank(false);
-      if (['UR', 'SSR', 'SR'].includes(rank)) hasSrPlus = true;
+  isRolling = true;
+  try {
+    const results = [];
+    let hasSrPlus = false;
+    for (let i = 0; i < count; i++) {
+      let rank, isPity = false;
+      if (guestState.pity >= 49 && pools.SSR.length) {
+        rank = 'SSR'; isPity = true; hasSrPlus = true;
+      } else if (count === 10 && i === 9 && !hasSrPlus) {
+        rank = pickRank(true); hasSrPlus = true;
+      } else {
+        rank = pickRank(false);
+        if (['UR', 'SSR', 'SR'].includes(rank)) hasSrPlus = true;
+      }
+      const bucket = pools[rank].length ? pools[rank] : allCards;
+      const card = weightedPick(bucket);
+      const prevCount = guestState.owned[card.key] || 0;
+      guestState.owned[card.key] = prevCount + 1;
+      guestState.pulls++;
+      if (rank === 'SSR' || rank === 'UR') guestState.pity = 0;
+      else guestState.pity++;
+      results.push({ card, isNew: prevCount === 0, isPity });
     }
-    const bucket = pools[rank].length ? pools[rank] : allCards;
-    const card = weightedPick(bucket);
-    const prevCount = guestState.owned[card.key] || 0;
-    guestState.owned[card.key] = prevCount + 1;
-    guestState.pulls++;
-    if (rank === 'SSR' || rank === 'UR') guestState.pity = 0;
-    else guestState.pity++;
-    results.push({ card, isNew: prevCount === 0, isPity });
+    saveGuestState();
+    updateUIState();
+    await presentRollOutcome(results);
+  } finally {
+    isRolling = false;
   }
-  saveGuestState();
-  updateUIState();
-  lastRoll = results;
-  renderRollResults(results);
-  playRollSounds(results);
 }
 
 async function rollViaDiscordApi(count) {
@@ -2411,9 +2979,7 @@ async function rollViaDiscordApi(count) {
     });
 
     updateUIState();
-    lastRoll = mapped;
-    renderRollResults(mapped);
-    playRollSounds(mapped);
+    await presentRollOutcome(mapped);
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -2425,10 +2991,66 @@ async function rollViaDiscordApi(count) {
   }
 }
 
+function updateStageHeaderForResults(results) {
+  const remaining = sealedEntries.length;
+  const btnReveal = document.getElementById('btnRevealAll');
+  const btnCopy = document.getElementById('btnCopy');
+
+  document.getElementById('stageEyebrow').textContent =
+    (isLoggedIn() ? 'Đồng bộ Discord · ' : '') + (results.length === 10 ? 'Kết quả 10 đĩa vừa khui' : 'Kết quả 1 đĩa vừa khui');
+
+  if (remaining > 0) {
+    document.getElementById('stageTitle').textContent = `Còn ${remaining} đĩa hiếm chưa khui`;
+    document.getElementById('stageMeta').innerHTML = 'Chạm vào vỏ đĩa đang phát sáng để xé seal, hoặc bấm <strong>Lật tất cả</strong>.';
+    btnReveal.textContent = `Lật tất cả (${remaining})`;
+    btnReveal.style.display = 'inline-flex';
+    btnCopy.style.display = 'none';
+    return;
+  }
+
+  btnReveal.style.display = 'none';
+  btnCopy.style.display = 'inline-flex';
+
+  const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
+  const newCnt = results.filter(r => r.isNew).length;
+  const urCnt = results.filter(r => r.card.rank === 'UR').length;
+  const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
+  const srCnt = results.filter(r => r.card.rank === 'SR').length;
+
+  document.getElementById('stageTitle').textContent =
+    results.length === 1 ? results[0].card.name : `${fmtNum(totalScore)} điểm`;
+
+  const metaParts = [`Mới: ${newCnt}`];
+  if (urCnt)  metaParts.push(`UR: ${urCnt}`);
+  if (ssrCnt) metaParts.push(`SSR: ${ssrCnt}`);
+  if (srCnt)  metaParts.push(`SR: ${srCnt}`);
+  document.getElementById('stageMeta').innerHTML = metaParts.join('<span class="meta-dot">•</span>');
+}
+
+function flipSealedCard(el, card, resultsRef, { playSound = true } = {}) {
+  if (!el.classList.contains('is-sealed') || el.dataset.flipping === '1') return;
+  el.dataset.flipping = '1';
+  if (playSound) SFX.sealFlip(card.rank);
+
+  el.classList.add('flipping-half');
+  setTimeout(() => {
+    const cover = el.querySelector('.seal-cover');
+    if (cover) cover.remove();
+    el.classList.remove('is-sealed', 'flipping-half');
+    el.classList.add('flipping-done', 'rare-pop');
+    delete el.dataset.flipping;
+
+    sealedEntries = sealedEntries.filter(item => item.el !== el);
+    if (lastRoll === resultsRef) updateStageHeaderForResults(resultsRef);
+  }, 150);
+}
+
 function buildAlbumCardEl(card, opts = {}) {
   const el = document.createElement('article');
   const isRare = card.rank === 'UR' || card.rank === 'SSR';
-  el.className = `album-card rank-${card.rank}${opts.animateRare && isRare ? ' rare-pop' : ''}`;
+  const isSealed = Boolean(opts.sealed && isRare);
+
+  el.className = `album-card rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
   if (opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
 
   const rankLabel = card.isUr ? card.urTag : card.rank;
@@ -2489,41 +3111,53 @@ function buildAlbumCardEl(card, opts = {}) {
 
   el.appendChild(cdStage);
   el.appendChild(body);
-  el.addEventListener('click', () => openModal(card));
+
+  if (isSealed) {
+    const cover = document.createElement('div');
+    cover.className = 'seal-cover';
+    cover.innerHTML = `
+      <div class="seal-spine-bar"></div>
+      <span class="seal-top-tag">${card.rank === 'UR' ? '✦ LIMITED UR ✦' : '★ SSR DISC ★'}</span>
+      <div class="seal-emblem">
+        <div class="seal-disc-icon"></div>
+        <div class="seal-kanji">世迷言</div>
+      </div>
+      <span class="seal-cta">CHẠM ĐỂ KHUI</span>
+    `;
+    el.appendChild(cover);
+  }
+
+  el.addEventListener('click', () => {
+    if (el.classList.contains('is-sealed')) {
+      flipSealedCard(el, card, opts.resultsRef || lastRoll);
+      return;
+    }
+    openModal(card);
+  });
   return el;
 }
 
-function renderRollResults(results) {
+function renderRollResults(results, { interactiveSeal = false } = {}) {
   const stage = document.getElementById('gridStage');
   stage.className = results.length === 1 ? 'album-grid single' : 'album-grid';
   stage.innerHTML = '';
-
-  const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
-  const newCnt = results.filter(r => r.isNew).length;
-  const urCnt = results.filter(r => r.card.rank === 'UR').length;
-  const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
-  const srCnt = results.filter(r => r.card.rank === 'SR').length;
-
-  document.getElementById('stageEyebrow').textContent =
-    (isLoggedIn() ? 'Đồng bộ Discord · ' : '') + (results.length === 10 ? 'Kết quả 10 đĩa vừa khui' : 'Kết quả 1 đĩa vừa khui');
-  document.getElementById('stageTitle').textContent =
-    results.length === 1 ? results[0].card.name : `${fmtNum(totalScore)} điểm`;
-
-  const metaParts = [`Mới: ${newCnt}`];
-  if (urCnt)  metaParts.push(`UR: ${urCnt}`);
-  if (ssrCnt) metaParts.push(`SSR: ${ssrCnt}`);
-  if (srCnt)  metaParts.push(`SR: ${srCnt}`);
-  document.getElementById('stageMeta').innerHTML = metaParts.join('<span class="meta-dot">•</span>');
-  document.getElementById('btnCopy').style.display = 'inline-flex';
+  sealedEntries = [];
 
   results.forEach((r, idx) => {
-    stage.appendChild(buildAlbumCardEl(r.card, {
+    const shouldSeal = interactiveSeal && (r.card.rank === 'UR' || r.card.rank === 'SSR');
+    const cardEl = buildAlbumCardEl(r.card, {
       isNew: r.isNew,
       delayMs: idx * 42,
       animateRare: true,
       lazy: false,
-    }));
+      sealed: shouldSeal,
+      resultsRef: results,
+    });
+    if (shouldSeal) sealedEntries.push({ el: cardEl, card: r.card });
+    stage.appendChild(cardEl);
   });
+
+  updateStageHeaderForResults(results);
 }
 
 // =====================================================================
@@ -2865,7 +3499,32 @@ document.getElementById('btnArchiveMore').addEventListener('click', () => { SFX.
 
 document.getElementById('mClose').addEventListener('click', () => closeModal());
 document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeCard) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (activeOverlaySkipper) { SFX.click(); activeOverlaySkipper(); }
+    else if (activeCard) closeModal();
+  }
+});
+
+document.getElementById('chkSkipAnim').addEventListener('change', e => {
+  SFX.click();
+  localStorage.setItem(SKIP_ANIM_KEY, e.target.checked ? '1' : '0');
+});
+
+document.getElementById('btnRevealAll').addEventListener('click', () => {
+  const snapshot = [...sealedEntries];
+  if (!snapshot.length) return;
+  const resultsRef = lastRoll;
+  let best = 'SSR';
+  if (snapshot.some(x => x.card.rank === 'UR')) best = 'UR';
+  snapshot.forEach((item, idx) => {
+    setTimeout(() => {
+      flipSealedCard(item.el, item.card, resultsRef, { playSound: false });
+      SFX.dealTick(item.card.rank, 0);
+    }, idx * 120);
+  });
+  SFX.fanfare(best, Math.min(0.4, snapshot.length * 0.1));
+});
 
 document.getElementById('btnPlay').addEventListener('click', handlePlayToggle);
 document.querySelectorAll('#segStart button').forEach(btn => {
@@ -2985,6 +3644,7 @@ function handleOAuthHash() {
 async function bootstrap() {
   applyTheme(guestState.theme);
   updateSfxIcon();
+  document.getElementById('chkSkipAnim').checked = localStorage.getItem(SKIP_ANIM_KEY) === '1';
   handleOAuthHash();
   document.getElementById('apiUrlInput').value = getApiBase();
   updateUIState();
