@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yomaigoto Vocaloid Gacha</title>
+<title>Yomaigoto — Vocaloid Catalogue &amp; Gacha</title>
+<link rel="icon" type="image/png" href="./logo.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -87,7 +88,7 @@
 
     --border: rgba(15, 23, 42, 0.09);
     --border-strong: rgba(15, 23, 42, 0.18);
-    --art-ring: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+    --art-ring: inset 0 0 0 1px rgba(15, 23, 42, 0.15);
 
     --btn-primary-bg: #0F172A;
     --btn-primary-fg: #FFFFFF;
@@ -189,10 +190,39 @@
   }
 
   .brand {
-    display: flex;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 2px;
+    border-radius: 11px;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  }
+  .brand:hover { transform: translateY(-1px) scale(1.03); }
+  .brand:active { transform: scale(0.96); }
+  .brand-logo {
+    height: 42px;
+    width: auto;
+    max-width: 150px;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    background: var(--bg-elevated);
+  }
+  [data-theme="light"] .brand-logo {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  }
+  .brand-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 4px;
   }
   .brand-disc {
     width: 18px;
@@ -569,8 +599,8 @@
     position: relative;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 11px 12px;
+    border-radius: 15px;
+    padding: 12px 12px 12px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -584,29 +614,139 @@
   @keyframes cardIn {
     to { opacity: 1; transform: translateY(0); }
   }
+  @keyframes foilFlow {
+    0%   { background-position: 0% 0%, 0% 50%; }
+    50%  { background-position: 0% 0%, 100% 50%; }
+    100% { background-position: 0% 0%, 0% 50%; }
+  }
+
   .album-card:hover {
     transform: translateY(-4px);
     background: var(--bg-card-hover);
     border-color: var(--tier-border);
     box-shadow: var(--shadow-card-hover);
   }
+
+  /* SR: subtle refined violet edge; R/UC/C stay clean neutral at rest & glow on hover */
+  .album-card.rank-SR {
+    border-color: var(--r-sr-border);
+  }
+
+  /* Collector Edition: UR Holographic Prism Foil Border */
   .album-card.rank-UR {
-    border-color: var(--r-ur-border);
-    background: linear-gradient(180deg, var(--r-ur-soft) 0%, var(--bg-card) 48%);
+    border: 2px solid transparent;
+    padding: 11px 11px 11px;
+    background:
+      linear-gradient(160deg, rgba(244, 63, 94, 0.10) 0%, rgba(56, 189, 248, 0.05) 38%, var(--bg-card) 70%) padding-box,
+      linear-gradient(125deg, #FB7185 0%, #FDE047 22%, #38BDF8 46%, #C084FC 72%, #F43F5E 100%) border-box;
+    background-size: 100% 100%, 260% 260%;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.42),
+      0 0 18px rgba(244, 63, 94, 0.18),
+      0 0 12px rgba(56, 189, 248, 0.12);
+    animation:
+      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      foilFlow 7s ease-in-out infinite;
   }
+  .album-card.rank-UR:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(160deg, rgba(244, 63, 94, 0.14) 0%, rgba(56, 189, 248, 0.08) 40%, var(--bg-card-hover) 72%) padding-box,
+      linear-gradient(125deg, #FB7185 0%, #FDE047 22%, #38BDF8 46%, #C084FC 72%, #F43F5E 100%) border-box;
+    background-size: 100% 100%, 260% 260%;
+    box-shadow:
+      0 16px 34px rgba(0, 0, 0, 0.56),
+      0 0 26px rgba(244, 63, 94, 0.30),
+      0 0 18px rgba(56, 189, 248, 0.22);
+  }
+  [data-theme="light"] .album-card.rank-UR {
+    background:
+      linear-gradient(160deg, rgba(225, 29, 72, 0.045) 0%, rgba(14, 165, 233, 0.04) 38%, #FFFFFF 68%) padding-box,
+      linear-gradient(125deg, #E11D48 0%, #F59E0B 24%, #0EA5E9 50%, #8B5CF6 75%, #E11D48 100%) border-box;
+    background-size: 100% 100%, 260% 260%;
+    box-shadow:
+      0 4px 16px rgba(225, 29, 72, 0.12),
+      0 2px 10px rgba(14, 165, 233, 0.10);
+  }
+  [data-theme="light"] .album-card.rank-UR:hover {
+    background:
+      linear-gradient(160deg, rgba(225, 29, 72, 0.07) 0%, rgba(14, 165, 233, 0.06) 40%, #FFFFFF 70%) padding-box,
+      linear-gradient(125deg, #E11D48 0%, #F59E0B 24%, #0EA5E9 50%, #8B5CF6 75%, #E11D48 100%) border-box;
+    background-size: 100% 100%, 260% 260%;
+    box-shadow:
+      0 14px 30px rgba(225, 29, 72, 0.19),
+      0 6px 18px rgba(139, 92, 246, 0.16);
+  }
+  /* Subtle holographic surface glint on UR hover */
+  .album-card.rank-UR:not(.is-sealed)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      rgba(244, 63, 94, 0.09) 0%,
+      rgba(253, 224, 71, 0.07) 30%,
+      rgba(56, 189, 248, 0.10) 60%,
+      rgba(192, 132, 252, 0.09) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .album-card.rank-UR:not(.is-sealed):hover::before {
+    opacity: 1;
+  }
+
+  /* Collector Edition: SSR Brushed Metallic Gold Foil Border */
   .album-card.rank-SSR {
-    border-color: var(--r-ssr-border);
-    background: linear-gradient(180deg, var(--r-ssr-soft) 0%, var(--bg-card) 48%);
+    border: 2px solid transparent;
+    padding: 11px 11px 11px;
+    background:
+      linear-gradient(165deg, rgba(245, 184, 65, 0.11) 0%, var(--bg-card) 56%) padding-box,
+      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.40),
+      0 0 16px rgba(245, 184, 65, 0.18);
+    animation:
+      cardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      foilFlow 8.5s ease-in-out infinite;
   }
-  .album-card.rank-SR { border-color: var(--r-sr-border); }
-  .album-card.rank-R  { border-color: var(--r-r-border); }
-  .album-card.rank-UC { border-color: var(--r-uc-border); }
+  .album-card.rank-SSR:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(165deg, rgba(245, 184, 65, 0.15) 0%, var(--bg-card-hover) 58%) padding-box,
+      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    box-shadow:
+      0 16px 34px rgba(0, 0, 0, 0.54),
+      0 0 24px rgba(245, 184, 65, 0.30);
+  }
+  [data-theme="light"] .album-card.rank-SSR {
+    background:
+      linear-gradient(165deg, rgba(245, 184, 65, 0.08) 0%, #FFFFFF 54%) padding-box,
+      linear-gradient(125deg, #B4750C 0%, #F5C75B 26%, #D98A0F 52%, #FCE396 76%, #B4750C 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    box-shadow:
+      0 4px 16px rgba(200, 138, 18, 0.14),
+      0 1px 4px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="light"] .album-card.rank-SSR:hover {
+    background:
+      linear-gradient(165deg, rgba(245, 184, 65, 0.12) 0%, #FFFFFF 58%) padding-box,
+      linear-gradient(125deg, #B4750C 0%, #F5C75B 26%, #D98A0F 52%, #FCE396 76%, #B4750C 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    box-shadow:
+      0 14px 28px rgba(200, 138, 18, 0.23),
+      0 4px 10px rgba(15, 23, 42, 0.08);
+  }
 
   .album-card.rare-pop::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.18) 50%, transparent 72%);
+    background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 50%, transparent 72%);
     transform: translateX(-130%);
     animation: sheenSweep 0.95s ease 0.2s forwards;
     pointer-events: none;
@@ -618,14 +758,14 @@
   .card-cd-stage {
     position: relative;
     width: 100%;
-    padding-right: 14px; /* Room for subtle disc peek */
+    padding-right: 17px; /* Breathing room for disc peek & hover slide */
   }
 
   .card-mini-disc {
     position: absolute;
-    top: 5%;
-    right: 6px;
-    width: 82%;
+    top: 5.5%;
+    right: 7px;
+    width: 80%;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background:
@@ -670,7 +810,7 @@
     );
   }
   .album-card:hover .card-mini-disc {
-    transform: translateX(10px) rotate(36deg);
+    transform: translateX(7px) rotate(36deg);
   }
 
   /* Jewel Case Outer Shell on Card */
@@ -679,14 +819,14 @@
     z-index: 1;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 7px;
+    border-radius: 8px;
     overflow: hidden;
     display: flex;
     background: #0B0E14;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38), var(--art-ring);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.09);
   }
   [data-theme="light"] .cd-jewel {
-    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.14), var(--art-ring);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.12);
   }
 
   /* Ribbed translucent left CD spine */
@@ -966,6 +1106,22 @@
     border: 1px solid var(--border-strong);
     border-radius: 22px;
     box-shadow: var(--shadow-modal);
+  }
+  .modal-sheet.rank-UR {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+      linear-gradient(125deg, #FB7185 0%, #FDE047 25%, #38BDF8 50%, #C084FC 75%, #F43F5E 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    animation: foilFlow 8s ease-in-out infinite;
+  }
+  .modal-sheet.rank-SSR {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+      linear-gradient(125deg, #B47812 0%, #FDE68A 28%, #F59E0B 52%, #FFF3C4 76%, #B47812 100%) border-box;
+    background-size: 100% 100%, 240% 240%;
+    animation: foilFlow 9s ease-in-out infinite;
   }
 
   .modal-ambient {
@@ -1609,8 +1765,8 @@
 
   /* Sealed High-Rarity Collector Sleeve (Click to Flip/Reveal) */
   .album-card.is-sealed {
-    border-color: var(--tier-c);
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--tier-border), 0 0 22px var(--tier-soft);
+    border-color: transparent;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 22px var(--tier-soft);
   }
   .album-card.is-sealed > .card-cd-stage,
   .album-card.is-sealed > .card-body {
@@ -1714,7 +1870,7 @@
     transition: transform 0.15s ease-in !important;
   }
   .album-card.flipping-done {
-    animation: cardFlipReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    animation: cardFlipReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards, foilFlow 7.5s ease-in-out infinite !important;
   }
   @keyframes cardFlipReveal {
     0%   { opacity: 1; transform: perspective(900px) rotateY(-88deg) scale(1.05); }
@@ -1855,11 +2011,14 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
-      <span class="brand-disc"></span>
-      <span class="brand-title">Yomaigoto</span>
-      <span class="brand-sub">世迷言</span>
-    </div>
+    <button type="button" class="brand" id="btnBrandHome" title="Về trang khởi đầu" aria-label="Về trang khởi đầu">
+      <img class="brand-logo" src="./logo.png" alt="Logo CLB" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+      <span class="brand-fallback" style="display:none;">
+        <span class="brand-disc"></span>
+        <span class="brand-title">Yomaigoto</span>
+        <span class="brand-sub">世迷言</span>
+      </span>
+    </button>
 
     <nav class="nav-seg" aria-label="Điều hướng chính">
       <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
@@ -2167,8 +2326,8 @@ const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
   API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
-  DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
-  DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
+  DISCORD_INVITE_URL: 'https://discord.gg/THAY_MA_MOI_CUA_BAN',
+  DISCORD_SERVER_NAME: 'Yomaigoto Discord',
 };
 
 const ARTIST_ALIASES = {
@@ -2480,6 +2639,38 @@ function switchView(viewName) {
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
+}
+
+function getInitialEmptyMsg() {
+  return allCards.length
+    ? `Đã nạp ${fmtNum(currentMasterList.length)} Producer và ${fmtNum(currentUrList.length)} thẻ giới hạn. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.`
+    : 'Chưa tìm thấy file CSV. Hãy nạp thủ công tại mục Dữ liệu.';
+}
+
+function resetToHomeStage() {
+  if (activeOverlaySkipper) activeOverlaySkipper();
+  if (activeCard) closeModal(true);
+  if (isInviteModalOpen()) closeInviteModal(true);
+
+  switchView('gacha');
+  lastRoll = [];
+  sealedEntries = [];
+
+  document.getElementById('stageEyebrow').textContent = 'Vocaloid Producer Discography';
+  document.getElementById('stageTitle').textContent = 'Sẵn sàng khui đĩa';
+  document.getElementById('stageMeta').textContent = 'Nhấn vào từng bìa CD để mở hộp đĩa, xem thông số và nghe thử tác phẩm tiêu biểu.';
+  document.getElementById('btnCopy').style.display = 'none';
+  document.getElementById('btnRevealAll').style.display = 'none';
+
+  const stage = document.getElementById('gridStage');
+  stage.className = 'album-grid';
+  stage.innerHTML = `
+    <div class="empty-stage">
+      <div class="empty-kanji">世迷言</div>
+      <p id="emptyMsg">${esc(getInitialEmptyMsg())}</p>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // =====================================================================
@@ -3620,6 +3811,10 @@ function applyTheme(t) {
   saveGuestState();
 }
 
+document.getElementById('btnBrandHome').addEventListener('click', () => {
+  SFX.click();
+  resetToHomeStage();
+});
 document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
   btn.addEventListener('click', () => { SFX.click(); switchView(btn.dataset.view); });
 });
