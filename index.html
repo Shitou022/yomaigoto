@@ -2069,6 +2069,513 @@
     .invite-sub-row { grid-template-columns: 1fr; }
   }
 
+
+  /* =========================================================
+     HOME HERO STAGE — KỆ ĐĨA BĂNG CHUYỀN (CONVEYOR SHOWCASE)
+     ========================================================= */
+  #view-gacha.is-home .stage-bar,
+  #view-gacha.is-home #gridStage {
+    display: none;
+  }
+  #view-gacha:not(.is-home) #homeHeroStage {
+    display: none;
+  }
+
+  .hero-stage {
+    position: relative;
+    min-height: 520px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 36px;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+  }
+  [data-theme="light"] .hero-stage {
+    background: #F8FAFC;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+  }
+
+  /* 3-Row Conveyor Belt of Real Album Covers */
+  .hero-conveyor {
+    position: absolute;
+    inset: -44px -60px;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    transform: rotate(-4deg) scale(1.06);
+    pointer-events: none;
+    opacity: 0.34;
+    filter: blur(1.2px) saturate(1.1);
+  }
+  [data-theme="light"] .hero-conveyor {
+    opacity: 0.24;
+    filter: blur(1px) saturate(1.05);
+  }
+
+  .conveyor-row {
+    display: flex;
+    width: max-content;
+    gap: 14px;
+    will-change: transform;
+  }
+  .conveyor-row.dir-l {
+    animation: conveyorLeft var(--spd, 56s) linear infinite;
+  }
+  .conveyor-row.dir-r {
+    animation: conveyorRight var(--spd, 64s) linear infinite;
+  }
+  @keyframes conveyorLeft {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes conveyorRight {
+    from { transform: translate3d(-50%, 0, 0); }
+    to   { transform: translate3d(0, 0, 0); }
+  }
+
+  .conv-tile {
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+    position: relative;
+  }
+  .conv-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .conv-tile-ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--ink-3);
+    background: linear-gradient(145deg, var(--bg-card), var(--bg));
+  }
+
+  /* Soft Vignette Scrim so Centerpiece & Text stay ultra-crisp */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 64% 68% at 50% 48%, rgba(16, 21, 32, 0.90) 0%, rgba(16, 21, 32, 0.72) 56%, rgba(13, 16, 23, 0.88) 100%);
+  }
+  [data-theme="light"] .hero-scrim {
+    background:
+      radial-gradient(ellipse 64% 68% at 50% 48%, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.78) 58%, rgba(242, 244, 248, 0.90) 100%);
+  }
+
+  .hero-fg {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--bg-control);
+    border: 1px solid var(--border-strong);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .hero-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--r-r);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+  }
+
+  /* 3D Floating Collector CD Centerpiece */
+  .hero-cd-wrap {
+    perspective: 960px;
+    margin-bottom: 24px;
+  }
+  .hero-cd-showcase {
+    position: relative;
+    width: 248px;
+    height: 186px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: heroFloat 5.2s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-7px); }
+  }
+  .hero-cd-showcase.tilting {
+    animation: none;
+  }
+
+  .hero-cd-aura {
+    position: absolute;
+    inset: -24px -18px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 42% 50%, rgba(244, 63, 94, 0.22) 0%, transparent 55%),
+      radial-gradient(circle at 68% 50%, rgba(56, 189, 248, 0.22) 0%, transparent 56%);
+    filter: blur(22px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  [data-theme="light"] .hero-cd-aura {
+    opacity: 0.65;
+  }
+
+  .hero-cd-disc {
+    position: absolute;
+    top: 8px;
+    left: 68px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    z-index: 1;
+    background:
+      radial-gradient(circle at center,
+        transparent 0 24px,
+        rgba(255, 255, 255, 0.22) 25px,
+        #121622 26px,
+        #1F273B 45px,
+        #0F131E 47px,
+        #252F47 68px,
+        #0B0E17 85px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: discSpin 11s linear infinite;
+  }
+  .hero-cd-disc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 15deg,
+      rgba(244, 63, 94, 0.35),
+      rgba(245, 184, 65, 0.26),
+      rgba(56, 189, 248, 0.38),
+      rgba(167, 139, 250, 0.30),
+      rgba(244, 63, 94, 0.35)
+    );
+    mix-blend-mode: screen;
+    opacity: 0.68;
+  }
+  .hero-cd-disc-hub {
+    position: relative;
+    z-index: 2;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FB7185, #38BDF8);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-cd-disc-hole {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #0B0E16;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  }
+  .hero-cd-showcase:hover .hero-cd-disc {
+    left: 82px;
+  }
+  .hero-cd-showcase.nudge .hero-cd-disc {
+    left: 92px;
+    animation-duration: 1.2s;
+  }
+
+  .hero-jewel {
+    position: relative;
+    z-index: 2;
+    width: 186px;
+    height: 186px;
+    border-radius: 11px;
+    overflow: hidden;
+    display: flex;
+    background: #0D111B;
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.50),
+      0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  [data-theme="light"] .hero-jewel {
+    box-shadow:
+      0 18px 40px rgba(15, 23, 42, 0.22),
+      0 0 0 1px rgba(15, 23, 42, 0.16);
+  }
+  .hero-jewel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(132deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 52%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .hero-jewel .cd-spine { width: 11px; }
+  .hero-obi {
+    width: 22px;
+    flex-shrink: 0;
+    background: linear-gradient(to bottom, #FB7185 0%, #F5B841 34%, #38BDF8 68%, #A78BFA 100%);
+    color: #0D1017;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 7px;
+    border-right: 1px solid rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 2;
+  }
+  .hero-obi-top {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.06em;
+  }
+  .hero-obi-bot {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5px;
+    font-weight: 700;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+  }
+  .hero-cover {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.20) 0%, transparent 58%),
+      radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.20) 0%, transparent 58%),
+      linear-gradient(155deg, #161D2F 0%, #0C101A 65%, #090C14 100%);
+    overflow: hidden;
+  }
+  .hero-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.16) 50%, transparent 74%);
+    transform: translateX(-130%);
+    animation: sealIdleSheen 4.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero-cover-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(241, 245, 249, 0.58);
+  }
+  .hero-cover-kanji {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+    color: #F8FAFC;
+    text-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+    line-height: 1.1;
+  }
+  .hero-cover-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+    color: rgba(148, 163, 184, 0.82);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .hero-cover-bot {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: rgba(148, 163, 184, 0.65);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .hero-heading {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin-bottom: 6px;
+  }
+  .hero-caption {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    max-width: 450px;
+    margin-bottom: 20px;
+  }
+
+  /* Collection Progress Bar Card */
+  .hero-progress {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  }
+  [data-theme="light"] .hero-progress {
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .hero-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .hero-progress-head strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .hero-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-control-hover);
+    overflow: hidden;
+  }
+  .hero-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8 0%, #A78BFA 52%, #F43F5E 100%);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Hero CTA Row */
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .hero-actions .btn-primary {
+    padding: 12px 26px;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  [data-theme="light"] .hero-actions .btn-primary {
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+  }
+  .hero-actions .btn-pill {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  /* Compact Rate Pills */
+  .hero-rates {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+  }
+  .rate-pill b { font-weight: 800; }
+  .rate-pill.r-ur  b { color: var(--r-ur); }
+  .rate-pill.r-ssr b { color: var(--r-ssr); }
+  .rate-pill.r-sr  b { color: var(--r-sr); }
+  .rate-pill.r-r   b { color: var(--r-r); }
+  .rate-pill.r-uc  b { color: var(--r-uc); }
+  .rate-pill.r-c   b { color: var(--r-c); }
+  .rate-pill.boosted {
+    border-color: var(--r-ssr-border);
+    background: var(--r-ssr-soft);
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .hero-stage {
+      min-height: 460px;
+      padding: 28px 16px 26px;
+      border-radius: 18px;
+    }
+    .conv-tile { width: 84px; height: 84px; }
+    .hero-cd-showcase { width: 214px; height: 162px; }
+    .hero-jewel { width: 162px; height: 162px; }
+    .hero-cd-disc { width: 148px; height: 148px; top: 7px; left: 58px; }
+    .hero-cd-showcase:hover .hero-cd-disc { left: 68px; }
+    .hero-cover-kanji { font-size: 24px; }
+    .hero-heading { font-size: 22px; }
+  }
+
 </style>
 </head>
 <body>
@@ -2104,22 +2611,7 @@
 
 <main class="wrap">
   <!-- VIEW 1: GACHA -->
-  <section id="view-gacha" class="view-panel active">
-    <div class="stage-bar">
-      <div>
-        <div class="stage-eyebrow" id="stageEyebrow">Vocaloid Producer Discography</div>
-        <h1 class="stage-heading mono" id="stageTitle">Sẵn sàng khui đĩa</h1>
-        <div class="stage-meta" id="stageMeta">Nhấn vào từng bìa CD để mở hộp đĩa, xem thông số và nghe thử tác phẩm tiêu biểu.</div>
-      </div>
-
-      <div class="stage-actions">
-        <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
-        <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
-        <button class="btn btn-sm btn-reveal-all" id="btnRevealAll" style="display:none;">Lật tất cả</button>
-        <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
-      </div>
-    </div>
-
+  <section id="view-gacha" class="view-panel active is-home">
     <div class="sub-strip">
       <div class="sub-strip-left">
         <span class="sync-badge" id="syncBadge"><span class="sync-dot"></span><span id="syncText">Chế độ Khách (chơi thử)</span></span>
@@ -2142,12 +2634,93 @@
       </div>
     </div>
 
-    <div id="gridStage" class="album-grid">
-      <div class="empty-stage">
-        <div class="empty-kanji">世迷言</div>
-        <p id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
+    <!-- KỆ ĐĨA BĂNG CHUYỀN (SÂN KHẤU KHỞI ĐẦU) -->
+    <div id="homeHeroStage" class="hero-stage">
+      <div class="hero-conveyor" id="heroConveyor" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-fg">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          <span>Vocaloid Producer Discography</span>
+        </div>
+
+        <div class="hero-cd-wrap">
+          <div class="hero-cd-showcase" id="heroCdShowcase" title="Nhấn nhẹ để xoay đĩa">
+            <div class="hero-cd-aura"></div>
+            <div class="hero-cd-disc">
+              <div class="hero-cd-disc-hub"><div class="hero-cd-disc-hole"></div></div>
+            </div>
+            <div class="hero-jewel">
+              <div class="cd-spine"></div>
+              <div class="hero-obi">
+                <span class="hero-obi-top">YMG</span>
+                <span class="hero-obi-bot">EDITION</span>
+              </div>
+              <div class="hero-cover">
+                <div class="hero-cover-top">
+                  <span>STEREO</span>
+                  <span>24-BIT</span>
+                </div>
+                <div>
+                  <div class="hero-cover-kanji">世迷言</div>
+                  <div class="hero-cover-sub">Yomaigoto</div>
+                </div>
+                <div class="hero-cover-bot">
+                  <span>VOCALOID P</span>
+                  <span id="heroPoolTag">— DISCS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="hero-heading">Kệ đĩa Vocaloid Yomaigoto</h1>
+        <p class="hero-caption" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
+
+        <div class="hero-progress">
+          <div class="hero-progress-head">
+            <span>Tiến độ sưu tầm</span>
+            <span class="mono"><strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> đĩa (<span id="heroOwnedPct">0%</span>)</span>
+          </div>
+          <div class="hero-progress-track">
+            <div class="hero-progress-fill" id="heroProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
+          <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
+          <button class="btn btn-sm btn-subtle" id="heroOpenArchive">Tủ đĩa ↗</button>
+        </div>
+
+        <div class="hero-rates" id="heroRates">
+          <span class="rate-pill r-ur" id="ratePillUr"><b>UR</b> 0.25%</span>
+          <span class="rate-pill r-ssr" id="ratePillSsr"><b>SSR</b> 2.5%</span>
+          <span class="rate-pill r-sr"><b>SR</b> 7.25%</span>
+          <span class="rate-pill r-r"><b>R</b> 13%</span>
+          <span class="rate-pill r-uc"><b>UC</b> 27%</span>
+          <span class="rate-pill r-c" id="ratePillC"><b>C</b> 50%</span>
+        </div>
       </div>
     </div>
+
+    <div class="stage-bar">
+      <div>
+        <div class="stage-eyebrow" id="stageEyebrow">Vocaloid Producer Discography</div>
+        <h1 class="stage-heading mono" id="stageTitle">Sẵn sàng khui đĩa</h1>
+        <div class="stage-meta" id="stageMeta">Nhấn vào từng bìa CD để mở hộp đĩa, xem thông số và nghe thử tác phẩm tiêu biểu.</div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
+        <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
+        <button class="btn btn-sm btn-reveal-all" id="btnRevealAll" style="display:none;">Lật tất cả</button>
+        <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
+      </div>
+    </div>
+
+    <div id="gridStage" class="album-grid"></div>
   </section>
 
   <!-- VIEW 2: ARCHIVE -->
@@ -2711,29 +3284,108 @@ function getInitialEmptyMsg() {
     : 'Chưa tìm thấy file CSV. Hãy nạp thủ công tại mục Dữ liệu.';
 }
 
+function setHomeMode(flag) {
+  const view = document.getElementById('view-gacha');
+  if (view) view.classList.toggle('is-home', Boolean(flag));
+}
+
+function buildHeroConveyor() {
+  const container = document.getElementById('heroConveyor');
+  if (!container) return;
+
+  // Ưu tiên chọn các bìa đĩa thật có URL ảnh hợp lệ (đặc biệt UR / SSR / SR / R)
+  const withImg = allCards.filter(c => {
+    const u = (c.img && !isExpiredDiscordCdn(c.img)) ? c.img : c.fallbackImg;
+    return Boolean(u);
+  });
+
+  // Trộn ngẫu nhiên lấy mẫu nhẹ cho 3 hàng băng chuyền
+  const pool = [...withImg];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  container.innerHTML = '';
+  const rowConfigs = [
+    { dir: 'dir-l', speed: '54s', offset: 0 },
+    { dir: 'dir-r', speed: '64s', offset: 12 },
+    { dir: 'dir-l', speed: '58s', offset: 24 },
+  ];
+  const perRow = 12;
+
+  rowConfigs.forEach(cfg => {
+    const row = document.createElement('div');
+    row.className = `conveyor-row ${cfg.dir}`;
+    row.style.setProperty('--spd', cfg.speed);
+
+    const items = [];
+    for (let i = 0; i < perRow; i++) {
+      items.push(pool.length ? pool[(cfg.offset + i) % pool.length] : null);
+    }
+
+    // Nhân đôi 2 lần để trượt vòng tròn liền mạch (-50%) không bị giật
+    [...items, ...items].forEach(card => {
+      const tile = document.createElement('div');
+      tile.className = 'conv-tile';
+      if (card) {
+        const src = (card.img && !isExpiredDiscordCdn(card.img)) ? card.img : card.fallbackImg;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+          tile.innerHTML = `<div class="conv-tile-ph">${esc((card.name || '♪').slice(0, 2))}</div>`;
+        });
+        tile.appendChild(img);
+      } else {
+        tile.innerHTML = '<div class="conv-tile-ph">世</div>';
+      }
+      row.appendChild(tile);
+    });
+
+    container.appendChild(row);
+  });
+}
+
+function updateHeroRates() {
+  const boosted = !isLoggedIn() && Boolean(document.getElementById('chkBoost')?.checked);
+  const urEl = document.getElementById('ratePillUr');
+  const ssrEl = document.getElementById('ratePillSsr');
+  const cEl = document.getElementById('ratePillC');
+  if (!urEl || !ssrEl || !cEl) return;
+
+  urEl.innerHTML = `<b>UR</b> ${boosted ? '1%' : '0.25%'}`;
+  ssrEl.innerHTML = `<b>SSR</b> ${boosted ? '10%' : '2.5%'}`;
+  cEl.innerHTML = `<b>C</b> ${boosted ? '41.75%' : '50%'}`;
+  urEl.classList.toggle('boosted', boosted);
+  ssrEl.classList.toggle('boosted', boosted);
+}
+
+function setRollButtonsDisabled(disabled) {
+  ['btnRoll10', 'btnRoll1', 'heroRoll10', 'heroRoll1'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = Boolean(disabled);
+  });
+}
+
 function resetToHomeStage() {
   if (activeOverlaySkipper) activeOverlaySkipper();
   if (activeCard) closeModal(true);
   if (isInviteModalOpen()) closeInviteModal(true);
 
   switchView('gacha');
+  setHomeMode(true);
   lastRoll = [];
   sealedEntries = [];
 
-  document.getElementById('stageEyebrow').textContent = 'Vocaloid Producer Discography';
-  document.getElementById('stageTitle').textContent = 'Sẵn sàng khui đĩa';
-  document.getElementById('stageMeta').textContent = 'Nhấn vào từng bìa CD để mở hộp đĩa, xem thông số và nghe thử tác phẩm tiêu biểu.';
   document.getElementById('btnCopy').style.display = 'none';
   document.getElementById('btnRevealAll').style.display = 'none';
+  document.getElementById('gridStage').innerHTML = '';
 
-  const stage = document.getElementById('gridStage');
-  stage.className = 'album-grid';
-  stage.innerHTML = `
-    <div class="empty-stage">
-      <div class="empty-kanji">世迷言</div>
-      <p id="emptyMsg">${esc(getInitialEmptyMsg())}</p>
-    </div>
-  `;
+  const emptyEl = document.getElementById('emptyMsg');
+  if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2935,12 +3587,9 @@ function rebuildPools(masterList, urList) {
     `${fmtNum(masterList.length)} thẻ (SSR ${pools.SSR.length} · SR ${pools.SR.length} · R ${pools.R.length} · UC ${pools.UC.length} · C ${pools.C.length})`;
   document.getElementById('dataUrStatus').textContent = `${fmtNum(urList.length)} thẻ`;
 
+  buildHeroConveyor();
   const emptyEl = document.getElementById('emptyMsg');
-  if (emptyEl) {
-    emptyEl.textContent = allCards.length
-      ? `Đã nạp ${fmtNum(masterList.length)} Producer và ${fmtNum(urList.length)} thẻ giới hạn. Chọn rút 10 đĩa hoặc 1 đĩa để bắt đầu.`
-      : 'Chưa tìm thấy file CSV. Hãy nạp thủ công tại mục Dữ liệu.';
-  }
+  if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
   if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
 }
 
@@ -3047,15 +3696,31 @@ function updateUIState() {
   const logged = isLoggedIn();
   const ownedMap = getActiveOwnedMap();
   const ownedUnique = Object.values(ownedMap).filter(v => v > 0).length;
+  const totalPool = allCards.length;
 
   document.getElementById('navOwned').textContent = ownedUnique;
-  document.getElementById('statPool').textContent = fmtNum(allCards.length);
+  document.getElementById('statPool').textContent = fmtNum(totalPool);
+
+  // Cập nhật thanh tiến độ sưu tầm & số đĩa trên sân khấu Kệ đĩa
+  const pct = totalPool ? Math.min(100, (ownedUnique / totalPool) * 100) : 0;
+  const elOwn = document.getElementById('heroOwnedNum');
+  const elTot = document.getElementById('heroTotalNum');
+  const elPct = document.getElementById('heroOwnedPct');
+  const elFill = document.getElementById('heroProgressFill');
+  const elTag = document.getElementById('heroPoolTag');
+  if (elOwn) elOwn.textContent = fmtNum(ownedUnique);
+  if (elTot) elTot.textContent = fmtNum(totalPool);
+  if (elPct) elPct.textContent = `${pct.toFixed(pct >= 10 || pct === 0 ? 1 : 2).replace(/\.0$/, '')}%`;
+  if (elFill) elFill.style.width = `${pct}%`;
+  if (elTag) elTag.textContent = totalPool ? `${fmtNum(totalPool)} DISCS` : '— DISCS';
 
   const badge = document.getElementById('syncBadge');
   const syncText = document.getElementById('syncText');
   const boostWrap = document.getElementById('boostWrap');
   const btn10 = document.getElementById('btnRoll10');
   const btn1 = document.getElementById('btnRoll1');
+  const hero10 = document.getElementById('heroRoll10');
+  const hero1 = document.getElementById('heroRoll1');
 
   const pityVal = logged ? discordAuth.pity : guestState.pity;
   document.getElementById('statPity').textContent = `${pityVal}/50`;
@@ -3077,8 +3742,12 @@ function updateUIState() {
     syncText.textContent = 'Đồng bộ Discord';
     document.getElementById('statPullsWrap').innerHTML = `Tổng thẻ: <strong class="mono">${fmtNum(discordAuth.totalCards)}</strong>`;
     boostWrap.style.display = 'none';
-    btn10.innerHTML = `Rút 10 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
-    btn1.innerHTML = `Rút 1 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+    const html10 = `Rút 10 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
+    const html1 = `Rút 1 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+    btn10.innerHTML = html10;
+    btn1.innerHTML = html1;
+    if (hero10) hero10.innerHTML = html10;
+    if (hero1) hero1.innerHTML = html1;
   } else {
     slot.innerHTML = `<button class="btn-discord" id="btnDiscordLogin">${DISCORD_SVG}<span>Đăng nhập Discord</span></button>`;
     document.getElementById('btnDiscordLogin').addEventListener('click', startDiscordLogin);
@@ -3089,7 +3758,10 @@ function updateUIState() {
     boostWrap.style.display = 'inline-flex';
     btn10.textContent = 'Rút 10 đĩa';
     btn1.textContent = 'Rút 1 đĩa';
+    if (hero10) hero10.textContent = 'Rút 10 đĩa';
+    if (hero1) hero1.textContent = 'Rút 1 đĩa';
   }
+  updateHeroRates();
 }
 
 // =====================================================================
@@ -3273,16 +3945,14 @@ async function presentRollOutcome(results) {
     return;
   }
 
-  document.getElementById('btnRoll10').disabled = true;
-  document.getElementById('btnRoll1').disabled = true;
+  setRollButtonsDisabled(true);
   try {
     const { skipped } = await runOpeningAnimation(results);
     const useSeal = !skipped;
     renderRollResults(results, { interactiveSeal: useSeal });
     playRollSounds(results, { suppressRareFanfare: useSeal });
   } finally {
-    document.getElementById('btnRoll10').disabled = false;
-    document.getElementById('btnRoll1').disabled = false;
+    setRollButtonsDisabled(false);
   }
 }
 
@@ -3331,8 +4001,7 @@ async function roll(count) {
 async function rollViaDiscordApi(count) {
   const api = getApiBase();
   isRolling = true;
-  document.getElementById('btnRoll10').disabled = true;
-  document.getElementById('btnRoll1').disabled = true;
+  setRollButtonsDisabled(true);
   try {
     const res = await fetch(`${api}/api/roll`, {
       method: 'POST',
@@ -3397,8 +4066,7 @@ async function rollViaDiscordApi(count) {
     showToast('Mất kết nối tới máy chủ Bot.');
   } finally {
     isRolling = false;
-    document.getElementById('btnRoll10').disabled = false;
-    document.getElementById('btnRoll1').disabled = false;
+    setRollButtonsDisabled(false);
   }
 }
 
@@ -3549,6 +4217,7 @@ function buildAlbumCardEl(card, opts = {}) {
 }
 
 function renderRollResults(results, { interactiveSeal = false } = {}) {
+  setHomeMode(false);
   const stage = document.getElementById('gridStage');
   stage.className = results.length === 1 ? 'album-grid single' : 'album-grid';
   stage.innerHTML = '';
@@ -3893,6 +4562,39 @@ document.getElementById('btnTheme').addEventListener('click', () => {
 });
 document.getElementById('btnRoll10').addEventListener('click', () => roll(10));
 document.getElementById('btnRoll1').addEventListener('click', () => roll(1));
+document.getElementById('heroRoll10').addEventListener('click', () => roll(10));
+document.getElementById('heroRoll1').addEventListener('click', () => roll(1));
+document.getElementById('heroOpenArchive').addEventListener('click', () => {
+  SFX.click();
+  switchView('archive');
+});
+document.getElementById('chkBoost').addEventListener('change', () => {
+  SFX.click();
+  updateHeroRates();
+});
+
+// Tương tác nghiêng 3D + xoay nhẹ đĩa CD trung tâm trên kệ đĩa
+(() => {
+  const el = document.getElementById('heroCdShowcase');
+  if (!el) return;
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    const rx = (((e.clientY - r.top) / r.height) - 0.5) * -14;
+    const ry = (((e.clientX - r.left) / r.width) - 0.5) * 16;
+    el.classList.add('tilting');
+    el.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateY(-4px)`;
+  });
+  el.addEventListener('mouseleave', () => {
+    el.classList.remove('tilting');
+    el.style.transform = '';
+  });
+  el.addEventListener('click', () => {
+    SFX.caseOpen();
+    el.classList.add('nudge');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('nudge'), 520);
+  });
+})();
 
 document.getElementById('btnCopy').addEventListener('click', () => {
   if (!lastRoll.length) return;
