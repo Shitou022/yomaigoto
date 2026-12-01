@@ -4275,9 +4275,33 @@ function loadCorsImage(url) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.referrerPolicy = 'no-referrer';
-      const timer = setTimeout(() => { img.src = ''; onFail(); }, 5000);
-      img.onload = () => { clearTimeout(timer); resolve(img); };
-      img.onerror = () => { clearTimeout(timer); onFail(); };
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        img.src = '';
+        onFail();
+      }, 10000);
+      img.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve(img)).catch(() => resolve(img));
+          } else {
+            resolve(img);
+          }
+        } else {
+          onFail();
+        }
+      };
+      img.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        onFail();
+      };
       img.src = src;
     };
 
@@ -4288,14 +4312,27 @@ function loadCorsImage(url) {
       return;
     }
 
-    // Ưu tiên proxy của máy chủ Bot để 100% không bị CORS tainted canvas
-    const proxied = api ? `${api}/api/img-proxy?url=${encodeURIComponent(url)}` : '';
+    // Ưu tiên proxy của máy chủ Bot để 100% không bị CORS tainted canvas (kèm v=2 bỏ cache ảnh cũ bị cắt)
+    const proxied = api ? `${api}/api/img-proxy?v=2&url=${encodeURIComponent(url)}` : '';
     if (proxied) {
       trySrc(proxied, () => trySrc(url, () => resolve(null)));
     } else {
       trySrc(url, () => resolve(null));
     }
   });
+}
+
+async function loadCardCorsImage(card) {
+  if (!card) return null;
+  const cands = [];
+  if (card.img && !isExpiredDiscordCdn(card.img)) cands.push(card.img);
+  if (card.fallbackImg && card.fallbackImg !== card.img) cands.push(card.fallbackImg);
+  if (card.img && isExpiredDiscordCdn(card.img)) cands.push(card.img);
+  for (const u of cands) {
+    const im = await loadCorsImage(u);
+    if (im) return im;
+  }
+  return null;
 }
 
 function rrPath(ctx, x, y, w, h, r) {
@@ -4421,7 +4458,7 @@ async function renderShareCardCanvas(card, theme) {
   ctx.fillStyle = '#101521';
   ctx.fillRect(cx, artY, cw, artH);
 
-  const img = await loadCorsImage(getCardThumbUrl(card));
+  const img = await loadCardCorsImage(card);
   if (img) {
     drawCoverImg(ctx, img, cx, artY, cw, artH);
   } else {
@@ -4567,7 +4604,7 @@ async function renderShareRollCanvas(results, theme) {
   }
 
   // Load all card artworks in parallel
-  const imgs = await Promise.all(results.map(r => loadCorsImage(getCardThumbUrl(r.card))));
+  const imgs = await Promise.all(results.map(r => loadCardCorsImage(r.card)));
 
   // 5x2 Grid
   const cols = 5, gap = 18;
@@ -4683,7 +4720,7 @@ async function renderShareProfileCanvas(p, theme) {
 
   const [avImg, oshiImg] = await Promise.all([
     loadCorsImage(p.user?.avatarUrl),
-    loadCorsImage(getCardThumbUrl(p.oshiCard)),
+    loadCardCorsImage(p.oshiCard),
   ]);
 
   // Main Panel
