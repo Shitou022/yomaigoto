@@ -4268,58 +4268,73 @@ function closeShareModal(silent = false) {
   el.classList.remove('open');
 }
 
-function loadCorsImage(url) {
+function blobToDecodedImage(blob) {
   return new Promise(resolve => {
-    if (!url) return resolve(null);
-    const trySrc = (src, onFail) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.referrerPolicy = 'no-referrer';
-      let settled = false;
-      const timer = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        img.src = '';
-        onFail();
-      }, 10000);
-      img.onload = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-          if (typeof img.decode === 'function') {
-            img.decode().then(() => resolve(img)).catch(() => resolve(img));
-          } else {
-            resolve(img);
-          }
-        } else {
-          onFail();
-        }
-      };
-      img.onerror = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        onFail();
-      };
-      img.src = src;
+    if (!blob || blob.size < 64) return resolve(null);
+    const objUrl = URL.createObjectURL(blob);
+    const img = new Image();
+    let settled = false;
+    const done = res => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(objUrl);
+      resolve(res);
     };
-
-    const api = getApiBase();
-    const isSameOrigin = url.startsWith('./') || url.startsWith('/') || url.startsWith(window.location.origin);
-    if (isSameOrigin) {
-      trySrc(url, () => resolve(null));
-      return;
-    }
-
-    // Ưu tiên proxy của máy chủ Bot để 100% không bị CORS tainted canvas (kèm v=2 bỏ cache ảnh cũ bị cắt)
-    const proxied = api ? `${api}/api/img-proxy?v=2&url=${encodeURIComponent(url)}` : '';
-    if (proxied) {
-      trySrc(proxied, () => trySrc(url, () => resolve(null)));
-    } else {
-      trySrc(url, () => resolve(null));
-    }
+    const timer = setTimeout(() => done(null), 8000);
+    img.onload = () => {
+      clearTimeout(timer);
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => done(img)).catch(() => done(img));
+        } else {
+          done(img);
+        }
+      } else {
+        done(null);
+      }
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      done(null);
+    };
+    img.src = objUrl;
   });
+}
+
+async function fetchAsDecodedImage(fetchUrl, timeoutMs = 12000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : 0;
+  try {
+    const res = await fetch(fetchUrl, {
+      mode: 'cors',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await blobToDecodedImage(blob);
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function loadCorsImage(url) {
+  if (!url) return null;
+  const api = getApiBase();
+  const isSameOrigin = url.startsWith('./') || url.startsWith('/') || url.startsWith(window.location.origin);
+  if (isSameOrigin) {
+    return await fetchAsDecodedImage(url, 8000);
+  }
+
+  // Dùng fetch(cache: 'no-store') + v=3 qua proxy của Bot để đảm bảo tải đủ 100% byte và không dính cache lỗi cũ
+  if (api) {
+    const proxied = `${api}/api/img-proxy?v=3&url=${encodeURIComponent(url)}`;
+    const im = await fetchAsDecodedImage(proxied, 12000);
+    if (im) return im;
+  }
+  return await fetchAsDecodedImage(url, 8000);
 }
 
 async function loadCardCorsImage(card) {
