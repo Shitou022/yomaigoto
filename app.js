@@ -214,6 +214,7 @@ let discordAuth = {
   cost10x: 5,
   ownedByKey: {},
   bias: '',
+  lockedCards: [],
   profileStats: null,
   referral: {
     redeemed: false,
@@ -230,6 +231,8 @@ let startSec = 45;
 let preferredSrc = 'yt';
 let activePv = null;
 let archiveFilter = 'OWNED';
+let archiveUrSeason = 'ALL';
+let archiveSort = 'default';
 let archiveLimit = 60;
 let resetArmed = false;
 
@@ -256,10 +259,12 @@ function loadGuestState() {
       pity: Number(raw.pity || 0),
       owned: raw.owned && typeof raw.owned === 'object' ? raw.owned : {},
       bias: typeof raw.bias === 'string' ? raw.bias : '',
+      locked: Array.isArray(raw.locked) ? raw.locked : [],
+      balance: Number(raw.balance || 0),
       theme: raw.theme === 'light' ? 'light' : 'dark',
     };
   } catch {
-    return { pulls: 0, pity: 0, owned: {}, bias: '', theme: 'dark' };
+    return { pulls: 0, pity: 0, owned: {}, bias: '', locked: [], balance: 0, theme: 'dark' };
   }
 }
 function saveGuestState() {
@@ -455,6 +460,7 @@ function resetToHomeStage() {
   setHomeMode(true);
 
   document.getElementById('btnCopy').style.display = 'none';
+  const sr0 = document.getElementById('btnShareRoll'); if (sr0) sr0.style.display = 'none';
   document.getElementById('btnRevealAll').style.display = 'none';
   const dockRev = document.getElementById('dockRevealAll');
   if (dockRev) dockRev.style.display = 'none';
@@ -710,6 +716,7 @@ async function logoutDiscord() {
   discordAuth.ownedByKey = {};
   discordAuth._rawOwnedByRank = null;
   discordAuth.bias = '';
+  discordAuth.lockedCards = [];
   discordAuth.profileStats = null;
   discordAuth.referral = { redeemed: false, invitedCount: 0, newbieReward: 10, referrerReward: 5 };
   closeProfilePopover();
@@ -748,6 +755,7 @@ async function fetchDiscordProfile(silent = false) {
     discordAuth._rawOwnedByRank = data.ownedByRank || {};
     discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
     discordAuth.bias = typeof data.bias === 'string' ? data.bias.trim() : '';
+    discordAuth.lockedCards = Array.isArray(data.lockedCards) ? data.lockedCards : [];
     discordAuth.profileStats = (data.profileStats && typeof data.profileStats === 'object') ? data.profileStats : null;
     if (data.referral && typeof data.referral === 'object') {
       discordAuth.referral = {
@@ -1184,6 +1192,7 @@ async function rollViaDiscordApi(count) {
       return { card, isNew: Boolean(r.isNew), isPity: Boolean(r.isPity) };
     });
 
+    lbDataCache = null;
     updateUIState();
     await presentRollOutcome(mapped);
   } catch (e) {
@@ -1385,8 +1394,15 @@ function renderSinglePullBar(results, remaining) {
   btnDetail.textContent = 'Xem hộp đĩa & thông số';
   btnDetail.addEventListener('click', () => openModal(card));
 
+  const btnShare = document.createElement('button');
+  btnShare.type = 'button';
+  btnShare.className = 'btn btn-sm btn-share';
+  btnShare.textContent = '📸 Khoe ảnh';
+  btnShare.addEventListener('click', () => openShareModal('card', { card }));
+
   bar.appendChild(btnListen);
   bar.appendChild(btnDetail);
+  bar.appendChild(btnShare);
 
   if (card.link && card.link.startsWith('http')) {
     const ext = document.createElement('a');
@@ -1436,6 +1452,7 @@ function updateStageHeaderForResults(results, { fromZero = false, bump = false }
       dockReveal.style.display = 'inline-flex';
     }
     btnCopy.style.display = 'none';
+    const sr1 = document.getElementById('btnShareRoll'); if (sr1) sr1.style.display = 'none';
     renderSinglePullBar(results, remaining);
     syncResultDockVisibility();
     return;
@@ -1445,6 +1462,7 @@ function updateStageHeaderForResults(results, { fromZero = false, bump = false }
   if (dockReveal) dockReveal.style.display = 'none';
   if (sealPill) sealPill.className = 'stage-seal-pill';
   btnCopy.style.display = 'inline-flex';
+  const sr2 = document.getElementById('btnShareRoll'); if (sr2) sr2.style.display = 'inline-flex';
 
   const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
   const newCnt = results.filter(r => r.isNew).length;
@@ -1502,7 +1520,7 @@ function buildAlbumCardEl(card, opts = {}) {
   const isSealed = Boolean(opts.sealed && isRare);
   const isPreview = Boolean(opts.previewOnly);
 
-  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}`;
+  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}${opts.isMissing ? ' is-missing' : ''}`;
   if (!isPreview && opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
 
   if (!isPreview) {
@@ -1538,6 +1556,9 @@ function buildAlbumCardEl(card, opts = {}) {
   }
 
   const metaBadges = [];
+  if (opts.isLocked) {
+    metaBadges.push('<span class="ed-lock-tag" title="Đang khóa bảo vệ">🔒</span>');
+  }
   if (opts.isOshi) {
     metaBadges.push('<span class="ed-oshi-tag">★ OSHI</span>');
   }
@@ -1545,6 +1566,8 @@ function buildAlbumCardEl(card, opts = {}) {
     metaBadges.push('<span class="ed-new-tag">NEW</span>');
   } else if (opts.count > 0) {
     metaBadges.push(`<span class="ed-qty-tag">×${fmtNum(opts.count)}</span>`);
+  } else if (opts.isMissing) {
+    metaBadges.push('<span class="ed-miss-tag">CHƯA CÓ</span>');
   }
   const rightMetaHtml = metaBadges.length ? `<span class="ed-meta-right">${metaBadges.join('')}</span>` : '';
 
@@ -1643,7 +1666,43 @@ function renderRollResults(results, { interactiveSeal = false } = {}) {
 // =====================================================================
 // ARCHIVE VIEW
 // =====================================================================
+function renderUrSeasonBar() {
+  const bar = document.getElementById('urSeasonBar');
+  if (!bar) return;
+  if (archiveFilter !== 'UR') {
+    bar.style.display = 'none';
+    return;
+  }
+  const tagsSet = new Set();
+  for (const c of pools.UR) tagsSet.add(c.urTag || 'UR');
+  const tags = Array.from(tagsSet).sort();
+  if (tags.length <= 1) {
+    bar.style.display = 'none';
+    return;
+  }
+  if (archiveUrSeason !== 'ALL' && !tagsSet.has(archiveUrSeason)) archiveUrSeason = 'ALL';
+
+  bar.style.display = 'flex';
+  bar.innerHTML = `<span class="ur-season-lbl">Mùa UR:</span>` +
+    [`<button type="button" class="fchip${archiveUrSeason === 'ALL' ? ' active' : ''}" data-urtag="ALL">Tất cả (${pools.UR.length})</button>`]
+      .concat(tags.map(t => {
+        const cnt = pools.UR.filter(c => (c.urTag || 'UR') === t).length;
+        return `<button type="button" class="fchip${archiveUrSeason === t ? ' active' : ''}" data-urtag="${esc(t)}">${esc(t)} (${cnt})</button>`;
+      }))
+      .join('');
+
+  bar.querySelectorAll('button[data-urtag]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.click();
+      archiveUrSeason = btn.dataset.urtag;
+      archiveLimit = 60;
+      renderArchive();
+    });
+  });
+}
+
 function renderArchive() {
+  renderUrSeasonBar();
   const q = (document.getElementById('archiveSearch').value || '').trim().toLowerCase();
   const ownedMap = getActiveOwnedMap();
   const oshiCard = getActiveBiasCard();
@@ -1651,7 +1710,9 @@ function renderArchive() {
   const list = allCards.filter(c => {
     const cnt = Number(ownedMap[c.key] || 0);
     if (archiveFilter === 'OWNED' && cnt <= 0) return false;
-    if (!['OWNED', 'ALL'].includes(archiveFilter) && c.rank !== archiveFilter) return false;
+    if (archiveFilter === 'MISSING' && cnt > 0) return false;
+    if (!['OWNED', 'MISSING', 'ALL'].includes(archiveFilter) && c.rank !== archiveFilter) return false;
+    if (archiveFilter === 'UR' && archiveUrSeason !== 'ALL' && (c.urTag || 'UR') !== archiveUrSeason) return false;
     if (q) {
       const hay = `${c.name} ${c.tenGoc || ''} ${c.hit} ${c.rawName || ''} ${catalogCode(c)} ${c.urTag}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1659,8 +1720,14 @@ function renderArchive() {
     return true;
   });
 
-  // Ghim thẻ Oshi lên vị trí đầu tiên trong Bộ sưu tập (giống !tui / !khoe trên Discord)
-  if (oshiCard && archiveFilter === 'OWNED' && !q) {
+  if (archiveSort === 'score_desc') {
+    list.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.isUr ? 1 : 0) - (a.isUr ? 1 : 0));
+  } else if (archiveSort === 'qty_desc') {
+    list.sort((a, b) => Number(ownedMap[b.key] || 0) - Number(ownedMap[a.key] || 0) || (b.score || 0) - (a.score || 0));
+  } else if (archiveSort === 'locked_first') {
+    list.sort((a, b) => (isCardLocked(b) ? 1 : 0) - (isCardLocked(a) ? 1 : 0) || (b.score || 0) - (a.score || 0));
+  } else if (oshiCard && archiveFilter === 'OWNED' && !q) {
+    // Ghim thẻ Oshi lên vị trí đầu tiên trong Bộ sưu tập (giống !tui / !khoe trên Discord)
     const idx = list.findIndex(c => c.key === oshiCard.key);
     if (idx > 0) {
       const [item] = list.splice(idx, 1);
@@ -1670,9 +1737,10 @@ function renderArchive() {
 
   const grid = document.getElementById('archiveGrid');
   grid.innerHTML = '';
+  const modeNote = archiveFilter === 'MISSING' ? ' · Đang săn thẻ chưa có' : '';
   document.getElementById('archiveSummary').textContent =
     `Hiển thị ${Math.min(archiveLimit, list.length)} / ${fmtNum(list.length)} đĩa` +
-    (isLoggedIn() ? ` · Bộ sưu tập của ${discordAuth.user.displayName}` : ' · Chế độ Khách');
+    (isLoggedIn() ? ` · Bộ sưu tập của ${discordAuth.user.displayName}` : ' · Chế độ Khách') + modeNote;
 
   if (!list.length) {
     grid.innerHTML = `<div class="empty-stage"><p>Chưa có đĩa nào khớp với bộ lọc hiện tại.</p></div>`;
@@ -1681,8 +1749,11 @@ function renderArchive() {
   }
 
   list.slice(0, archiveLimit).forEach(c => {
+    const cnt = Number(ownedMap[c.key] || 0);
     grid.appendChild(buildAlbumCardEl(c, {
-      count: Number(ownedMap[c.key] || 0),
+      count: cnt,
+      isMissing: cnt <= 0,
+      isLocked: cnt > 0 && isCardLocked(c),
       isOshi: Boolean(oshiCard && oshiCard.key === c.key),
     }));
   });
@@ -1873,6 +1944,7 @@ function openModal(card) {
     previewOnly: true,
     count: ownedCnt,
     isOshi: Boolean(oshiCard && oshiCard.key === card.key),
+    isLocked: ownedCnt > 0 && isCardLocked(card),
     lazy: false,
     onResolvedUrl: url => {
       if (activeCard === card && url) {
@@ -1931,6 +2003,7 @@ function openModal(card) {
     extBtn.style.display = 'none';
   }
   syncModalOshiButton(card, ownedCnt);
+  syncModalLockButton(card, ownedCnt);
 
   document.getElementById('customPvRow').classList.remove('open');
   document.getElementById('customPvInput').value = '';
@@ -2154,6 +2227,8 @@ document.getElementById('btnRetryLogin').addEventListener('click', () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (activeOverlaySkipper) { SFX.click(); activeOverlaySkipper(); }
+    else if (isShareModalOpen()) closeShareModal();
+    else if (isWorkshopModalOpen()) closeWorkshopModal();
     else if (isOshiModalOpen()) closeOshiModal();
     else if (isProfileModalOpen()) closeProfileModal();
     else if (isRefModalOpen()) closeRefModal();
@@ -2276,7 +2351,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
   }
   resetArmed = false;
   btn.textContent = 'Xóa dữ liệu Khách';
-  guestState.pulls = 0; guestState.pity = 0; guestState.owned = {}; guestState.bias = '';
+  guestState.pulls = 0; guestState.pity = 0; guestState.owned = {}; guestState.bias = ''; guestState.locked = []; guestState.balance = 0;
   saveGuestState();
   updateUIState();
   if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
@@ -2693,6 +2768,7 @@ async function submitReferralCode() {
     } else {
       discordAuth.referral.redeemed = true;
     }
+    lbDataCache = null;
     clearPendingRef();
     updateUIState();
     renderRefModalBody();
@@ -2799,6 +2875,7 @@ async function setUserBias(cardOrNull) {
     }
 
     discordAuth.bias = typeof data.bias === 'string' ? data.bias : targetName;
+    lbDataCache = null;
     SFX.copy();
     showToast(clearing ? 'Đã gỡ thẻ Oshi của bạn.' : `Đã ghim ${cardOrNull.name} làm Oshi · Đồng bộ Discord!`);
     refreshAfterBiasChange();
@@ -2915,6 +2992,10 @@ function renderProfilePopover() {
         <span>Bộ sưu tập của tôi</span>
         <span class="pop-item-sub">${fmtNum(ownedUnique)}</span>
       </button>
+      <button type="button" class="pop-item" id="popBtnWorkshop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Bán thẻ &amp; Lò Luyện Kim</span>
+      </button>
       <button type="button" class="pop-item" id="popBtnLeaderboard">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M5 4h2v3a3 3 0 0 1-3-3z"/><path d="M19 4h-2v3a3 3 0 0 0 3-3z"/></svg>
         <span>Bảng xếp hạng CLB</span>
@@ -2939,6 +3020,10 @@ function renderProfilePopover() {
     SFX.click();
     closeProfilePopover();
     switchView('archive');
+  });
+  document.getElementById('popBtnWorkshop').addEventListener('click', () => {
+    closeProfilePopover();
+    openWorkshopModal('sell');
   });
   document.getElementById('popBtnLeaderboard').addEventListener('click', () => {
     SFX.click();
@@ -3040,6 +3125,9 @@ function renderProfileModal() {
           ${logged ? `<span>•</span><span>Đã mời: ${fmtNum(discordAuth.referral?.invitedCount || 0)}</span>` : ''}
         </div>
       </div>
+      <div class="prof-head-actions">
+        <button type="button" class="btn btn-sm btn-share" id="profShareBtn">📸 Khoe Hồ sơ</button>
+      </div>
     </div>
 
     <div class="prof-oshi-box ${oshiStripCls}">
@@ -3091,6 +3179,25 @@ function renderProfileModal() {
     <div class="prof-tier-list">${tierRowsHtml}</div>
   `;
 
+  const profShareBtn = document.getElementById('profShareBtn');
+  if (profShareBtn) {
+    profShareBtn.addEventListener('click', () => {
+      openShareModal('profile', {
+        user: u,
+        balanceText: balText,
+        totalCards: cardsTotal,
+        uniqueOwned: totalUniqueOwned,
+        totalPool: allCards.length,
+        urCopies,
+        ssrCopies,
+        power: totalPower,
+        oshiCard,
+        oshiRaw,
+        tierStats,
+        stats,
+      });
+    });
+  }
   const viewOshiBtn = document.getElementById('profViewOshi');
   if (viewOshiBtn && oshiCard) {
     viewOshiBtn.addEventListener('click', () => {
@@ -3401,13 +3508,14 @@ function renderLeaderboard() {
     const oshiHtml = item.bias ? `<span class="lb-oshi-chip" title="Oshi: ${esc(item.bias)}">★ ${esc(item.bias)}</span>` : '';
 
     return `
-      <div class="lb-row${topCls}${isMe ? ' is-me' : ''}">
+      <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-uid="${esc(item.uid)}" role="button" tabindex="0" title="Bấm để xem Hồ sơ của ${esc(item.displayName)}">
         <div class="lb-rank">${rankIcon}</div>
         <img class="lb-avatar" src="${esc(item.avatarUrl)}" alt="${esc(item.displayName)}" loading="lazy" referrerpolicy="no-referrer">
         <div class="lb-user">
           <div class="lb-name-line">
             <span class="lb-name">${esc(item.displayName)}</span>
             ${oshiHtml}
+            <span class="lb-inspect-hint">Xem hồ sơ →</span>
           </div>
           <div class="lb-sub mono">${esc(m.desc)}</div>
         </div>
@@ -3418,6 +3526,12 @@ function renderLeaderboard() {
       </div>
     `;
   }).join('');
+
+  listSlot.querySelectorAll('.lb-row[data-uid]').forEach(row => {
+    const openFn = () => openPublicProfileModal(row.dataset.uid);
+    row.addEventListener('click', openFn);
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFn(); } });
+  });
 }
 
 document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
@@ -3432,6 +3546,1439 @@ document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
 document.getElementById('btnRefreshLb').addEventListener('click', () => {
   SFX.click();
   loadLeaderboard(true);
+});
+
+
+// =====================================================================
+// KHÓA THẺ (🔒) — ĐỒNG BỘ MẢNG KHOA (!khoa)
+// =====================================================================
+function getActiveLockedSet() {
+  const arr = isLoggedIn() ? (discordAuth.lockedCards || []) : (guestState.locked || []);
+  return new Set(arr.map(x => String(x).toLowerCase()));
+}
+
+function isCardLocked(card) {
+  if (!card) return false;
+  const set = getActiveLockedSet();
+  return set.has(card.botName.toLowerCase()) || set.has(card.name.toLowerCase());
+}
+
+function syncModalLockButton(card, ownedCnt) {
+  const btn = document.getElementById('btnModalLock');
+  if (!btn) return;
+  if (!card || ownedCnt <= 0) {
+    btn.style.display = 'none';
+    return;
+  }
+  const locked = isCardLocked(card);
+  btn.style.display = 'inline-flex';
+  btn.disabled = false;
+  btn.classList.toggle('locked', locked);
+  btn.textContent = locked ? '🔒 Đang khóa' : '🔓 Khóa';
+}
+
+async function toggleCardLock(card) {
+  if (!card) return false;
+  const currentlyLocked = isCardLocked(card);
+  const nextLocked = !currentlyLocked;
+
+  if (!isLoggedIn()) {
+    const arr = Array.isArray(guestState.locked) ? [...guestState.locked] : [];
+    const lower = card.botName.toLowerCase();
+    const filtered = arr.filter(x => String(x).toLowerCase() !== lower);
+    if (nextLocked) filtered.push(card.botName);
+    guestState.locked = filtered;
+    saveGuestState();
+    SFX.click();
+    showToast(nextLocked ? `🔒 Đã khóa bảo vệ thẻ ${card.name}!` : `🔓 Đã mở khóa thẻ ${card.name}.`);
+    refreshAfterLockChange(card);
+    return true;
+  }
+
+  const api = getApiBase();
+  try {
+    const res = await fetch(`${api}/api/lock`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${discordAuth.token}`,
+      },
+      body: JSON.stringify({ cardName: card.botName, locked: nextLocked }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      SFX.error();
+      await logoutDiscord();
+      showToast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.');
+      return false;
+    }
+    if (!res.ok) {
+      SFX.error();
+      showToast(data.message || 'Không thể cập nhật khóa thẻ.');
+      return false;
+    }
+    discordAuth.lockedCards = Array.isArray(data.lockedCards) ? data.lockedCards : discordAuth.lockedCards;
+    SFX.click();
+    showToast(data.locked ? `🔒 Đã khóa bảo vệ thẻ ${card.name} · Đồng bộ Discord!` : `🔓 Đã mở khóa thẻ ${card.name}.`);
+    refreshAfterLockChange(card);
+    return true;
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+    return false;
+  }
+}
+
+function refreshAfterLockChange(card) {
+  if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+  if (isWorkshopModalOpen()) renderWorkshopBody();
+  if (activeCard && activeCard.key === card.key) {
+    const ownedCnt = getOwnedCount(card);
+    syncModalLockButton(card, ownedCnt);
+    const oshiCard = getActiveBiasCard();
+    const cardSlot = document.getElementById('mCardSlot');
+    if (cardSlot) {
+      cardSlot.innerHTML = '';
+      const preview = buildAlbumCardEl(card, {
+        previewOnly: true,
+        count: ownedCnt,
+        isOshi: Boolean(oshiCard && oshiCard.key === card.key),
+        isLocked: ownedCnt > 0 && isCardLocked(card),
+        lazy: false,
+      });
+      cardSlot.appendChild(preview);
+      bindModalCardTilt(preview);
+    }
+  }
+}
+
+document.getElementById('btnModalLock').addEventListener('click', async () => {
+  if (!activeCard) return;
+  const btn = document.getElementById('btnModalLock');
+  btn.disabled = true;
+  await toggleCardLock(activeCard);
+  btn.disabled = false;
+});
+
+document.getElementById('archiveSort').addEventListener('change', e => {
+  SFX.click();
+  archiveSort = e.target.value || 'default';
+  archiveLimit = 60;
+  renderArchive();
+});
+
+// =====================================================================
+// XƯỞNG THẺ: BÁN THẺ (!banthe) & LÒ LUYỆN KIM (!luyenkim)
+// =====================================================================
+const SELL_PRICES = { C: 0.05, UC: 0.10, R: 0.20, SR: 1.00, SSR: 3.00 };
+const CRAFT_RECIPES = [
+  { target: 'UC',  mat: 'C',  qty: 10, desc: 'Top 5 ≥ 120 P' },
+  { target: 'R',   mat: 'UC', qty: 10, desc: 'Top 5 ≥ 300 P' },
+  { target: 'SR',  mat: 'R',  qty: 10, desc: 'Top 5 ≥ 800 P' },
+  { target: 'SSR', mat: 'SR', qty: 20, desc: 'Hạng siêu hiếm SSR' },
+];
+
+let wsActiveTab = 'sell';
+let wsSearchQuery = '';
+let wsLastCrafted = null;
+let wsBusy = false;
+
+function isWorkshopModalOpen() {
+  return document.getElementById('workshopModalBackdrop')?.classList.contains('open');
+}
+
+function openWorkshopModal(tab = 'sell') {
+  SFX.caseOpen();
+  wsActiveTab = tab;
+  wsLastCrafted = null;
+  document.querySelectorAll('#wsTabs .ws-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === wsActiveTab));
+  renderWorkshopBody();
+  document.getElementById('workshopModalBackdrop').classList.add('open');
+}
+
+function closeWorkshopModal(silent = false) {
+  const el = document.getElementById('workshopModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function getWsKeepOne() {
+  return Boolean(document.getElementById('chkWsKeepOne')?.checked);
+}
+
+function calcUsableForRanks(ranks, keepOne) {
+  const ownedMap = getActiveOwnedMap();
+  let count = 0;
+  let earn = 0;
+  for (const r of ranks) {
+    const price = SELL_PRICES[r] || 0;
+    for (const c of (pools[r] || [])) {
+      const qty = Number(ownedMap[c.key] || 0);
+      if (qty <= 0 || isCardLocked(c)) continue;
+      const usable = keepOne ? Math.max(0, qty - 1) : qty;
+      if (usable > 0) {
+        count += usable;
+        earn += usable * price;
+      }
+    }
+  }
+  return { count, earn: Math.round(earn * 10000) / 10000 };
+}
+
+function renderWorkshopBody() {
+  const slot = document.getElementById('wsBodySlot');
+  const balPill = document.getElementById('wsBalPill');
+  if (!slot) return;
+
+  if (balPill) {
+    balPill.textContent = isLoggedIn()
+      ? `Số dư: ${fmtNum(discordAuth.balance)} đ`
+      : `Khách: ${fmtNum(guestState.balance || 0)} đ`;
+  }
+
+  const keepOne = getWsKeepOne();
+
+  if (wsActiveTab === 'sell') {
+    const trash = calcUsableForRanks(['C', 'UC'], keepOne);
+    const rareR = calcUsableForRanks(['R'], keepOne);
+    const ownedMap = getActiveOwnedMap();
+    const q = wsSearchQuery.trim().toLowerCase();
+
+    const sellableItems = [];
+    for (const r of ['SSR', 'SR', 'R', 'UC', 'C']) {
+      for (const c of (pools[r] || [])) {
+        const qty = Number(ownedMap[c.key] || 0);
+        if (qty <= 0 || isCardLocked(c)) continue;
+        if (q && !`${c.name} ${c.tenGoc || ''} ${c.rank}`.toLowerCase().includes(q)) continue;
+        const usable = keepOne ? Math.max(0, qty - 1) : qty;
+        if (keepOne && usable <= 0) continue;
+        sellableItems.push({ card: c, qty, usable, price: SELL_PRICES[r] });
+      }
+    }
+    sellableItems.sort((a, b) => b.usable - a.usable || (b.card.score || 0) - (a.card.score || 0));
+
+    const itemsHtml = sellableItems.slice(0, 45).map(it => `
+      <div class="ws-item-row">
+        <div class="ws-item-info">
+          <span class="tier-chip tier-${it.card.rank}">${it.card.rank}</span>
+          <div style="min-width:0;">
+            <div class="ws-item-name">${esc(it.card.name)}</div>
+            <div class="ws-item-meta">Có ×${fmtNum(it.qty)} · ${it.price}đ/thẻ</div>
+          </div>
+        </div>
+        <div class="ws-item-btns">
+          <button type="button" class="btn btn-sm btn-subtle" data-sell-key="${esc(it.card.key)}" data-sell-qty="1">Bán 1 (+${fmtNum(it.price)}đ)</button>
+          ${it.usable > 1 ? `<button type="button" class="btn btn-sm" data-sell-key="${esc(it.card.key)}" data-sell-qty="${it.usable}">Bán ${it.usable} (+${fmtNum(Math.round(it.usable * it.price * 100) / 100)}đ)</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    slot.innerHTML = `
+      <div class="ws-bulk-grid">
+        <div class="ws-bulk-box">
+          <div class="ws-bulk-title">♻️ Phân giải rác (C &amp; UC)</div>
+          <div class="ws-bulk-desc">C: 0,05đ · UC: 0,10đ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
+          <div class="ws-bulk-earn">+${fmtNum(trash.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(trash.count)} thẻ)</span></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSellTrash" ${trash.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(trash.count)} thẻ C &amp; UC</button>
+        </div>
+
+        <div class="ws-bulk-box">
+          <div class="ws-bulk-title">📘 Phân giải thẻ R (Rare)</div>
+          <div class="ws-bulk-desc">R: 0,20đ/thẻ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
+          <div class="ws-bulk-earn">+${fmtNum(rareR.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(rareR.count)} thẻ)</span></div>
+          <button type="button" class="btn btn-sm" id="btnSellR" ${rareR.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(rareR.count)} thẻ R</button>
+        </div>
+      </div>
+
+      <div class="ws-single-head">
+        <span class="ws-single-title">Bán lẻ từng thẻ (C: 0,05 · UC: 0,10 · R: 0,20 · SR: 1 · SSR: 3đ)</span>
+        <input type="search" id="wsSingleSearch" class="oshi-search" style="max-width:220px;padding:6px 10px;font-size:12px;" placeholder="Tìm thẻ cần bán..." value="${esc(wsSearchQuery)}">
+      </div>
+      <div class="ws-single-list">
+        ${itemsHtml || '<div style="text-align:center;padding:24px;font-size:12.5px;color:var(--ink-3);">Không có thẻ khả dụng để bán theo chế độ hiện tại.</div>'}
+      </div>
+    `;
+
+    const sInp = document.getElementById('wsSingleSearch');
+    if (sInp) {
+      sInp.addEventListener('input', e => {
+        wsSearchQuery = e.target.value || '';
+        renderWorkshopBody();
+        const again = document.getElementById('wsSingleSearch');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
+    }
+    const btnTrash = document.getElementById('btnSellTrash');
+    if (btnTrash) btnTrash.addEventListener('click', () => executeSell({ mode: 'bulk', ranks: ['C', 'UC'], keepOne }));
+    const btnR = document.getElementById('btnSellR');
+    if (btnR) btnR.addEventListener('click', () => executeSell({ mode: 'bulk', ranks: ['R'], keepOne }));
+    slot.querySelectorAll('button[data-sell-key]').forEach(b => {
+      b.addEventListener('click', () => {
+        const card = cardByKey.get(b.dataset.sellKey);
+        const qty = Number(b.dataset.sellQty || 1);
+        if (card) executeSell({ mode: 'single', card, qty });
+      });
+    });
+    return;
+  }
+
+  // CRAFT TAB (LÒ LUYỆN KIM)
+  let bannerHtml = '';
+  if (wsLastCrafted) {
+    const c = wsLastCrafted.card;
+    const thumb = getCardThumbUrl(c);
+    bannerHtml = `
+      <div class="ws-craft-result">
+        <div class="ws-craft-result-info">
+          <div class="ws-craft-result-art">${thumb ? `<img src="${esc(thumb)}" alt="" referrerpolicy="no-referrer">` : ''}</div>
+          <div style="min-width:0;">
+            <div style="font-size:11px;font-weight:700;color:var(--r-ssr);text-transform:uppercase;letter-spacing:0.06em;">🔥 Đúc thành công${wsLastCrafted.isNew ? ' · NEW!' : ''}</div>
+            <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
+            <div class="mono" style="font-size:11.5px;color:var(--ink-2);">${esc(c.rank)} · ${fmtNum(c.score)} P</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnInspectCrafted">Xem thẻ</button>
+      </div>
+    `;
+  }
+
+  const recipesHtml = CRAFT_RECIPES.map(rec => {
+    const avail = calcUsableForRanks([rec.mat], keepOne).count;
+    const pct = Math.min(100, (avail / rec.qty) * 100);
+    const canCraft = avail >= rec.qty && !wsBusy;
+    return `
+      <div class="ws-craft-box rank-${rec.target}">
+        <div class="ws-craft-top">
+          <span class="tier-chip tier-${rec.target}">Đúc ${rec.target}</span>
+          <span class="ws-craft-formula">${rec.qty} ${rec.mat} → 1 ${rec.target}</span>
+        </div>
+        <div style="font-size:12px;color:var(--ink-2);">${esc(rec.desc)} · Pool ${fmtNum((pools[rec.target] || []).length)} Producer</div>
+        <div class="ws-craft-bar"><div class="ws-craft-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="ws-craft-foot">
+          <span class="ws-craft-avail">Nguyên liệu: <strong>${fmtNum(avail)}</strong> / ${rec.qty} ${rec.mat}</span>
+          <button type="button" class="btn btn-sm ${canCraft ? 'btn-primary' : 'btn-subtle'}" data-craft-target="${rec.target}" ${canCraft ? '' : 'disabled'}>🔥 Đúc ${rec.target}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  slot.innerHTML = bannerHtml + `<div class="ws-craft-grid">${recipesHtml}</div>`;
+
+  const insp = document.getElementById('btnInspectCrafted');
+  if (insp && wsLastCrafted) {
+    insp.addEventListener('click', () => {
+      closeWorkshopModal(true);
+      openModal(wsLastCrafted.card);
+    });
+  }
+  slot.querySelectorAll('button[data-craft-target]').forEach(btn => {
+    btn.addEventListener('click', () => executeCraft(btn.dataset.craftTarget, keepOne));
+  });
+}
+
+async function executeSell(opts) {
+  if (wsBusy) return;
+  wsBusy = true;
+  renderWorkshopBody();
+  try {
+    if (!isLoggedIn()) {
+      let sold = 0, earned = 0;
+      if (opts.mode === 'single') {
+        const c = opts.card;
+        const cur = Number(guestState.owned[c.key] || 0);
+        const take = Math.min(cur, opts.qty || 1);
+        if (take > 0 && !isCardLocked(c) && !c.isUr) {
+          guestState.owned[c.key] = cur - take;
+          if (guestState.owned[c.key] <= 0) delete guestState.owned[c.key];
+          sold = take;
+          earned = Math.round(take * (SELL_PRICES[c.rank] || 0) * 10000) / 10000;
+        }
+      } else {
+        for (const r of (opts.ranks || [])) {
+          const price = SELL_PRICES[r] || 0;
+          for (const c of (pools[r] || [])) {
+            const cur = Number(guestState.owned[c.key] || 0);
+            if (cur <= 0 || isCardLocked(c)) continue;
+            const take = opts.keepOne ? Math.max(0, cur - 1) : cur;
+            if (take <= 0) continue;
+            guestState.owned[c.key] = cur - take;
+            if (guestState.owned[c.key] <= 0) delete guestState.owned[c.key];
+            sold += take;
+            earned += take * price;
+          }
+        }
+        earned = Math.round(earned * 10000) / 10000;
+      }
+      if (sold <= 0) { SFX.error(); showToast('Không có thẻ khả dụng để bán.'); return; }
+      guestState.balance = Math.round(((guestState.balance || 0) + earned) * 10000) / 10000;
+      saveGuestState();
+      SFX.copy();
+      updateUIState();
+      if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+      showToast(`Đã bán ${fmtNum(sold)} thẻ, thu về +${fmtNum(earned)} đ!`);
+      return;
+    }
+
+    const api = getApiBase();
+    const payload = opts.mode === 'single'
+      ? { mode: 'single', rank: opts.card.rank, cardName: opts.card.botName, qty: opts.qty }
+      : { mode: 'bulk', ranks: opts.ranks, keepOne: opts.keepOne };
+
+    const res = await fetch(`${api}/api/sell`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); closeWorkshopModal(true); showToast('Phiên đăng nhập hết hạn.'); return; }
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể bán thẻ.'); return; }
+
+    discordAuth.balance = Number(data.balance ?? discordAuth.balance);
+    discordAuth.totalCards = Number(data.totalCards ?? discordAuth.totalCards);
+    discordAuth._rawOwnedByRank = data.ownedByRank || discordAuth._rawOwnedByRank;
+    discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
+    if (data.profileStats) discordAuth.profileStats = data.profileStats;
+    lbDataCache = null;
+
+    SFX.copy();
+    updateUIState();
+    if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+    showToast(`Đã bán ${fmtNum(data.soldCount)} thẻ · Thu về +${fmtNum(data.earned)} đ!`);
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    wsBusy = false;
+    renderWorkshopBody();
+  }
+}
+
+async function executeCraft(targetRank, keepOne) {
+  if (wsBusy) return;
+  const rec = CRAFT_RECIPES.find(r => r.target === targetRank);
+  if (!rec) return;
+  wsBusy = true;
+  renderWorkshopBody();
+  try {
+    if (!isLoggedIn()) {
+      const candidates = (pools[rec.mat] || [])
+        .map(c => ({ c, qty: Number(guestState.owned[c.key] || 0) }))
+        .filter(x => x.qty > 0 && !isCardLocked(x.c))
+        .sort((a, b) => b.qty - a.qty);
+      const avail = candidates.reduce((s, x) => s + (keepOne ? Math.max(0, x.qty - 1) : x.qty), 0);
+      if (avail < rec.qty) { SFX.error(); showToast('Không đủ nguyên liệu để đúc.'); return; }
+
+      let rem = rec.qty;
+      for (const x of candidates) {
+        const usable = keepOne ? Math.max(0, x.qty - 1) : x.qty;
+        if (usable <= 0) continue;
+        const take = Math.min(usable, rem);
+        guestState.owned[x.c.key] = x.qty - take;
+        if (guestState.owned[x.c.key] <= 0) delete guestState.owned[x.c.key];
+        rem -= take;
+        if (rem <= 0) break;
+      }
+
+      const bucket = pools[targetRank] || [];
+      const card = bucket[Math.floor(Math.random() * bucket.length)];
+      const prev = Number(guestState.owned[card.key] || 0);
+      guestState.owned[card.key] = prev + 1;
+      saveGuestState();
+
+      wsLastCrafted = { card, isNew: prev === 0 };
+      SFX.fanfare(targetRank, 0.04);
+      if (targetRank === 'SSR') Confetti.burst({ rank: 'SSR', count: 44 });
+      updateUIState();
+      if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+      showToast(`🔥 Đúc thành công [${targetRank}] ${card.name}!`);
+      return;
+    }
+
+    const api = getApiBase();
+    const res = await fetch(`${api}/api/craft`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+      body: JSON.stringify({ targetRank, keepOne }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); closeWorkshopModal(true); showToast('Phiên đăng nhập hết hạn.'); return; }
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể đúc thẻ.'); return; }
+
+    discordAuth.totalCards = Number(data.totalCards ?? discordAuth.totalCards);
+    discordAuth._rawOwnedByRank = data.ownedByRank || discordAuth._rawOwnedByRank;
+    discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
+    if (data.profileStats) discordAuth.profileStats = data.profileStats;
+    lbDataCache = null;
+
+    const cr = data.crafted || {};
+    const card =
+      cardByKey.get(cr.key) ||
+      cardByRankName.get(`${cr.rank}::${String(cr.name || '').toLowerCase()}`) ||
+      { key: cr.key, botName: cr.name, name: cr.name, rank: cr.rank, isUr: false, cat: cr.rank, score: cr.score || 0, hit: cr.hit || '', img: '', fallbackImg: '', link: '' };
+
+    wsLastCrafted = { card, isNew: Boolean(cr.isNew) };
+    SFX.fanfare(targetRank, 0.04);
+    if (targetRank === 'SSR') Confetti.burst({ rank: 'SSR', count: 44 });
+    updateUIState();
+    if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
+    showToast(`🔥 Đúc thành công [${targetRank}] ${card.name}!`);
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    wsBusy = false;
+    renderWorkshopBody();
+  }
+}
+
+document.getElementById('btnOpenWorkshop').addEventListener('click', () => openWorkshopModal('sell'));
+document.getElementById('wsClose').addEventListener('click', () => closeWorkshopModal());
+document.getElementById('workshopModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'workshopModalBackdrop') closeWorkshopModal();
+});
+document.querySelectorAll('#wsTabs .ws-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    wsActiveTab = btn.dataset.tab;
+    document.querySelectorAll('#wsTabs .ws-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderWorkshopBody();
+  });
+});
+document.getElementById('chkWsKeepOne').addEventListener('change', () => {
+  SFX.click();
+  renderWorkshopBody();
+});
+
+// =====================================================================
+// HỒ SƠ CÔNG KHAI KHI BẤM VÀO THÀNH VIÊN TRÊN BẢNG XẾP HẠNG
+// =====================================================================
+function findCardByRankAndName(rank, name) {
+  if (!name) return null;
+  const lower = String(name).toLowerCase();
+  const direct = cardByRankName.get(`${rank}::${lower}`);
+  if (direct) return direct;
+  for (const r of ['UR', 'SSR', 'SR', 'R', 'UC', 'C']) {
+    const hit = cardByRankName.get(`${r}::${lower}`);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+async function openPublicProfileModal(uid) {
+  if (!uid) return;
+  if (isLoggedIn() && String(uid) === String(discordAuth.user?.id)) {
+    openProfileModal();
+    return;
+  }
+
+  const api = getApiBase();
+  if (!api) return showToast('Chưa kết nối máy chủ Bot.');
+
+  SFX.caseOpen();
+  const body = document.getElementById('profModalBody');
+  if (body) body.innerHTML = '<div style="text-align:center;padding:48px 16px;color:var(--ink-2);">Đang tải hồ sơ thành viên...</div>';
+  document.getElementById('profileModalBackdrop').classList.add('open');
+
+  try {
+    const res = await fetch(`${api}/api/profile/${encodeURIComponent(uid)}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderPublicProfileModal(data);
+  } catch (e) {
+    console.warn('Public profile fetch failed:', e);
+    if (body) body.innerHTML = '<div style="text-align:center;padding:40px 16px;color:var(--ink-2);">Không tải được hồ sơ thành viên này (kiểm tra đã cập nhật <code>web_auth_bridge.py</code> mới nhất chưa).</div>';
+  }
+}
+
+function renderPublicProfileModal(data) {
+  const body = document.getElementById('profModalBody');
+  if (!body || !data) return;
+
+  const u = data.user || { id: '', displayName: 'Thành viên', username: '', avatarUrl: '' };
+  const stats = data.profileStats || {};
+  const biasRaw = (data.bias || '').trim();
+  const oshiCard = findCardByRankAndName('SSR', biasRaw) || findCardByRankAndName('UR', biasRaw);
+  const oshiImg = getCardThumbUrl(oshiCard);
+
+  const ranks = ['UR', 'SSR', 'SR', 'R', 'UC', 'C'];
+  const tierCounts = data.tierCounts || {};
+  const tierStatsForShare = {};
+  const tierRowsHtml = ranks.map(r => {
+    const owned = Number(tierCounts[r]?.unique || 0);
+    const total = (pools[r] || []).length || Math.max(owned, 1);
+    tierStatsForShare[r] = { owned, total };
+    const pct = total ? Math.min(100, (owned / total) * 100) : 0;
+    return `
+      <div class="prof-tier-row rank-${r}" style="cursor:default;">
+        <span class="tier-chip tier-${r}" style="text-align:center;">${r}</span>
+        <div class="prof-tier-bar"><div class="prof-tier-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <span class="prof-tier-num"><strong>${fmtNum(owned)}</strong> / ${fmtNum(total)}</span>
+      </div>
+    `;
+  }).join('');
+
+  const urCopies = Number(tierCounts.UR?.copies || 0);
+  const ssrCopies = Number(tierCounts.SSR?.copies || 0);
+  const power = Number(stats.power || 0);
+
+  const buildShowcaseChips = (items, rank) => (items || []).map(it => {
+    const card = findCardByRankAndName(rank, it.name);
+    const label = card ? card.name : it.name;
+    return `<button type="button" class="prof-mini-card rank-${rank}" data-pub-rank="${rank}" data-pub-name="${esc(it.name)}"><span class="prof-mini-dot"></span><span>${esc(label)}</span><span class="prof-mini-qty">×${it.count}</span></button>`;
+  }).join('');
+
+  const urChips = buildShowcaseChips(data.showcaseUr, 'UR');
+  const ssrChips = buildShowcaseChips(data.showcaseSsr, 'SSR');
+  const showcaseHtml = (urChips || ssrChips) ? `
+    <div class="prof-showcase-wrap">
+      ${urChips ? `<div class="prof-section-title" style="margin-bottom:2px;">✦ Cực phẩm UR (${fmtNum((data.showcaseUr || []).length)})</div><div class="prof-showcase-grid" style="margin-bottom:12px;">${urChips}</div>` : ''}
+      ${ssrChips ? `<div class="prof-section-title" style="margin-bottom:2px;">★ Thẻ SSR tiêu biểu (${fmtNum((data.showcaseSsr || []).length)})</div><div class="prof-showcase-grid">${ssrChips}</div>` : ''}
+    </div>
+  ` : '';
+
+  const oshiStripCls = oshiCard ? `rank-${oshiCard.rank}` : '';
+  const oshiScoreText = oshiCard ? (oshiCard.isUr ? 'LIMITED' : `${fmtNum(oshiCard.score)} P`) : '';
+  const oshiTierHtml = oshiCard ? `<span class="tier-chip tier-${oshiCard.rank}">${esc(oshiCard.isUr ? oshiCard.urTag : oshiCard.rank)}</span>` : '';
+
+  body.innerHTML = `
+    <div class="prof-top">
+      <img class="prof-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
+      <div class="prof-id-col">
+        <h2 class="prof-title" id="profTitle">${esc(u.displayName)}</h2>
+        <div class="prof-sub mono">
+          <span>Hồ sơ công khai</span>
+          <span>•</span>
+          <span>Bảo hiểm SSR: ${fmtNum(data.pity || 0)}/50</span>
+          ${data.invitedCount ? `<span>•</span><span>Đã mời: ${fmtNum(data.invitedCount)}</span>` : ''}
+        </div>
+      </div>
+      <div class="prof-head-actions">
+        <button type="button" class="btn btn-sm btn-share" id="pubProfShareBtn">📸 Khoe</button>
+      </div>
+    </div>
+
+    <div class="prof-oshi-box ${oshiStripCls}">
+      <div class="prof-oshi-cover">
+        <div class="prof-oshi-strip"></div>
+        <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
+      </div>
+      <div class="prof-oshi-meta">
+        <div class="prof-oshi-label">★ Idol Ruột (Oshi)</div>
+        <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (biasRaw || 'Chưa ghim thẻ Oshi'))}</div>
+        <div class="prof-oshi-sub">
+          ${oshiTierHtml}
+          ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : ''}
+        </div>
+      </div>
+      ${oshiCard ? '<div class="prof-oshi-actions"><button type="button" class="btn btn-sm btn-subtle" id="pubViewOshi">Xem thẻ</button></div>' : ''}
+    </div>
+
+    <div class="prof-kpi-grid">
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Tài chính</div>
+        <div class="prof-kpi-v mono" style="color:var(--r-ssr);">${fmtNum(data.balance || 0)} đ</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankMoney || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Tổng số đĩa</div>
+        <div class="prof-kpi-v mono">${fmtNum(data.totalCards || 0)}</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankCards || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Nhân phẩm</div>
+        <div class="prof-kpi-v mono">${fmtNum(urCopies)} UR · ${fmtNum(ssrCopies)} SSR</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankVip || '—')}</div>
+      </div>
+      <div class="prof-kpi">
+        <div class="prof-kpi-k">Quiz âm nhạc</div>
+        <div class="prof-kpi-v mono">${fmtNum(stats.quizWins || 0)} bài</div>
+        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankQuiz || '—')}</div>
+      </div>
+    </div>
+
+    <div class="prof-section-head">
+      <span class="prof-section-title">Tiến độ Bộ sưu tập (${fmtNum(data.uniqueCards || 0)} / ${fmtNum(allCards.length)})</span>
+      <span class="prof-power">Tổng lực chiến: ${fmtNum(power)} P${stats.rankPower && stats.rankPower !== '—' ? ` (Rank ${esc(stats.rankPower)})` : ''}</span>
+    </div>
+    <div class="prof-tier-list">${tierRowsHtml}</div>
+    ${showcaseHtml}
+  `;
+
+  const viewOshi = document.getElementById('pubViewOshi');
+  if (viewOshi && oshiCard) {
+    viewOshi.addEventListener('click', () => { closeProfileModal(true); openModal(oshiCard); });
+  }
+  const shareBtn = document.getElementById('pubProfShareBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', () => {
+      openShareModal('profile', {
+        user: u,
+        balanceText: `${fmtNum(data.balance || 0)} đ`,
+        totalCards: Number(data.totalCards || 0),
+        uniqueOwned: Number(data.uniqueCards || 0),
+        totalPool: allCards.length,
+        urCopies,
+        ssrCopies,
+        power,
+        oshiCard,
+        oshiRaw: biasRaw,
+        tierStats: tierStatsForShare,
+        stats,
+      });
+    });
+  }
+  body.querySelectorAll('.prof-mini-card[data-pub-name]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = findCardByRankAndName(btn.dataset.pubRank, btn.dataset.pubName);
+      if (c) { closeProfileModal(true); openModal(c); }
+    });
+  });
+}
+
+// =====================================================================
+// KHOE LÊN MXH (CANVAS PNG SHARE STUDIO: THẺ LẺ · 10x ROLL · HỒ SƠ)
+// =====================================================================
+let shareContext = null;
+let shareTheme = 'dark';
+let shareCurrentBlob = null;
+let shareCurrentUrl = '';
+let shareFilename = 'yomaigoto-share.png';
+
+const TIER_HEX = {
+  UR:  { bg: '#F43F5E', bg2: '#F59E0B', fg: '#FFFFFF', soft: 'rgba(244,63,94,0.22)' },
+  SSR: { bg: '#F5B841', bg2: '#D97706', fg: '#14120B', soft: 'rgba(245,184,65,0.22)' },
+  SR:  { bg: '#A78BFA', bg2: '#7C3AED', fg: '#FFFFFF', soft: 'rgba(167,139,250,0.20)' },
+  R:   { bg: '#38BDF8', bg2: '#0284C7', fg: '#081822', soft: 'rgba(56,189,248,0.18)' },
+  UC:  { bg: '#10B981', bg2: '#059669', fg: '#FFFFFF', soft: 'rgba(16,185,129,0.18)' },
+  C:   { bg: '#7E8A9F', bg2: '#64748B', fg: '#FFFFFF', soft: 'rgba(126,138,159,0.18)' },
+};
+
+function isShareModalOpen() {
+  return document.getElementById('shareModalBackdrop')?.classList.contains('open');
+}
+
+function closeShareModal(silent = false) {
+  const el = document.getElementById('shareModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function loadCorsImage(url) {
+  return new Promise(resolve => {
+    if (!url) return resolve(null);
+    const trySrc = (src, onFail) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      const timer = setTimeout(() => { img.src = ''; onFail(); }, 5000);
+      img.onload = () => { clearTimeout(timer); resolve(img); };
+      img.onerror = () => { clearTimeout(timer); onFail(); };
+      img.src = src;
+    };
+
+    const api = getApiBase();
+    const isSameOrigin = url.startsWith('./') || url.startsWith('/') || url.startsWith(window.location.origin);
+    if (isSameOrigin) {
+      trySrc(url, () => resolve(null));
+      return;
+    }
+
+    // Ưu tiên proxy của máy chủ Bot để 100% không bị CORS tainted canvas
+    const proxied = api ? `${api}/api/img-proxy?url=${encodeURIComponent(url)}` : '';
+    if (proxied) {
+      trySrc(proxied, () => trySrc(url, () => resolve(null)));
+    } else {
+      trySrc(url, () => resolve(null));
+    }
+  });
+}
+
+function rrPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawCoverImg(ctx, img, x, y, w, h) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const br = w / h;
+  let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+  if (ir > br) {
+    sw = img.naturalHeight * br;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / br;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawEllipsisText(ctx, text, x, y, maxW, align = 'left') {
+  const str = String(text || '');
+  ctx.textAlign = align;
+  if (ctx.measureText(str).width <= maxW) {
+    ctx.fillText(str, x, y);
+    return;
+  }
+  let out = str;
+  while (out.length > 1 && ctx.measureText(out + '…').width > maxW) {
+    out = out.slice(0, -1);
+  }
+  ctx.fillText(out + '…', x, y);
+}
+
+function getSharePalette(theme) {
+  if (theme === 'light') {
+    return {
+      bg: '#F2F4F8',
+      card: '#FFFFFF',
+      tile: '#F4F6FA',
+      ink: '#0F172A',
+      ink2: '#475569',
+      ink3: '#64748B',
+      border: 'rgba(15,23,42,0.12)',
+      wm: 'rgba(15,23,42,0.045)',
+    };
+  }
+  return {
+    bg: '#0B0E15',
+    card: '#141925',
+    tile: '#0F141F',
+    ink: '#F1F5F9',
+    ink2: '#94A3B8',
+    ink3: '#64748B',
+    border: 'rgba(148,163,184,0.18)',
+    wm: 'rgba(241,245,249,0.045)',
+  };
+}
+
+async function renderShareCardCanvas(card, theme) {
+  const W = 900, H = 1140;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const pal = getSharePalette(theme);
+  const tc = TIER_HEX[card.rank] || TIER_HEX.C;
+
+  // Background
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle top radial glow
+  const glow = ctx.createRadialGradient(W * 0.5, 160, 40, W * 0.5, 220, 560);
+  glow.addColorStop(0, tc.soft);
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Watermark Kanji
+  ctx.fillStyle = pal.wm;
+  ctx.font = '800 180px "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('世迷言', W - 36, 178);
+
+  // Header brand
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 18px "JetBrains Mono", monospace';
+  ctx.fillText('YOMAIGOTO · VOCALOIDP ARCHIVE', 64, 72);
+
+  // Main Editorial Card Frame
+  const cx = 64, cy = 104, cw = W - 128, ch = 890;
+  ctx.save();
+  ctx.shadowColor = theme === 'light' ? 'rgba(15,23,42,0.14)' : 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 18;
+  rrPath(ctx, cx, cy, cw, ch, 16);
+  ctx.fillStyle = pal.card;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  rrPath(ctx, cx, cy, cw, ch, 16);
+  ctx.clip();
+
+  // Thick Top Rarity Strip (14px)
+  const sg = ctx.createLinearGradient(cx, cy, cx + cw, cy);
+  sg.addColorStop(0, tc.bg);
+  sg.addColorStop(1, tc.bg2);
+  ctx.fillStyle = sg;
+  ctx.fillRect(cx, cy, cw, 14);
+
+  // Artwork 1:1 area
+  const artY = cy + 14;
+  const artH = 610;
+  ctx.fillStyle = '#101521';
+  ctx.fillRect(cx, artY, cw, artH);
+
+  const img = await loadCorsImage(getCardThumbUrl(card));
+  if (img) {
+    drawCoverImg(ctx, img, cx, artY, cw, artH);
+  } else {
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '800 110px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText((card.name || '?').slice(0, 2), cx + cw / 2, artY + artH / 2 + 34);
+  }
+
+  // Divider line
+  ctx.fillStyle = pal.border;
+  ctx.fillRect(cx, artY + artH, cw, 1.5);
+
+  // Card Body
+  const bx = cx + 40;
+  const bw = cw - 80;
+  let by = artY + artH + 46;
+
+  // Catalog + Owned / Oshi tag
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(catalogCode(card), bx, by);
+
+  const ownedCnt = getOwnedCount(card);
+  if (ownedCnt > 0) {
+    ctx.fillStyle = pal.ink2;
+    ctx.textAlign = 'right';
+    ctx.fillText(`SỞ HỮU ×${fmtNum(ownedCnt)}`, bx + bw, by);
+  }
+
+  // Producer Name
+  by += 58;
+  ctx.fillStyle = pal.ink;
+  ctx.font = '800 46px Inter, "Noto Sans JP", sans-serif';
+  drawEllipsisText(ctx, card.name, bx, by, bw, 'left');
+
+  // Hit Track (subtitle)
+  by += 38;
+  ctx.fillStyle = pal.ink2;
+  ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
+  drawEllipsisText(ctx, card.hit ? `♪ ${card.hit}` : (card.seasonLabel || 'Vocaloid Producer'), bx, by, bw, 'left');
+
+  // Footer Row inside card
+  const fy = cy + ch - 44;
+  ctx.fillStyle = pal.border;
+  ctx.fillRect(bx, fy - 48, bw, 1.5);
+
+  // Rank Solid Badge
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  ctx.font = '800 24px "JetBrains Mono", monospace';
+  const badgeW = Math.max(88, ctx.measureText(rankLabel).width + 38);
+  rrPath(ctx, bx, fy - 30, badgeW, 42, 8);
+  ctx.fillStyle = sg;
+  ctx.fill();
+  ctx.fillStyle = tc.fg;
+  ctx.textAlign = 'center';
+  ctx.fillText(rankLabel, bx + badgeW / 2, fy);
+
+  // Score / LIMITED
+  const scoreTxt = card.isUr ? 'LIMITED EDITION' : `${fmtNum(card.score)} P`;
+  ctx.fillStyle = (card.rank === 'UR' || card.rank === 'SSR') ? tc.bg : pal.ink;
+  ctx.font = '800 30px "JetBrains Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(scoreTxt, bx + bw, fy + 2);
+
+  ctx.restore();
+
+  // Outer crisp border
+  rrPath(ctx, cx, cy, cw, ch, 16);
+  ctx.strokeStyle = (card.rank === 'UR' || card.rank === 'SSR') ? tc.bg : pal.border;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Bottom Owner & Watermark Footer
+  const playerName = isLoggedIn() ? discordAuth.user.displayName : 'Chế độ Khách';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink2;
+  ctx.font = '600 22px Inter, sans-serif';
+  drawEllipsisText(ctx, `Sưu tầm bởi ${playerName}`, 64, H - 58, 500, 'left');
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 19px "JetBrains Mono", monospace';
+  ctx.fillText('shitou022.github.io/yomaigoto', W - 64, H - 58);
+
+  return canvas;
+}
+
+async function renderShareRollCanvas(results, theme) {
+  const W = 1360, H = 900;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const pal = getSharePalette(theme);
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const best = getBestRank(results);
+  const bestTc = TIER_HEX[best] || TIER_HEX.R;
+  const glow = ctx.createRadialGradient(W * 0.5, 40, 30, W * 0.5, 80, 680);
+  glow.addColorStop(0, bestTc.soft);
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Header
+  const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
+  const urCnt = results.filter(r => r.card.rank === 'UR').length;
+  const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
+  const newCnt = results.filter(r => r.isNew).length;
+  const playerName = isLoggedIn() ? discordAuth.user.displayName : 'Khách';
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.fillText(`YOMAIGOTO VOCALOIDP GACHA · ${results.length}x PULL · ${playerName.toUpperCase()}`, 48, 58);
+
+  ctx.fillStyle = pal.ink;
+  ctx.font = '800 44px "JetBrains Mono", monospace';
+  ctx.fillText(`${fmtNum(totalScore)} P`, 48, 112);
+
+  // Right summary stats
+  const pills = [];
+  if (urCnt) pills.push({ t: `${urCnt} UR`, c: TIER_HEX.UR.bg });
+  if (ssrCnt) pills.push({ t: `${ssrCnt} SSR`, c: TIER_HEX.SSR.bg });
+  pills.push({ t: `${newCnt} NEW`, c: pal.ink });
+
+  let rx = W - 48;
+  ctx.font = '800 18px "JetBrains Mono", monospace';
+  for (let i = pills.length - 1; i >= 0; i--) {
+    const p = pills[i];
+    const pw = ctx.measureText(p.t).width + 30;
+    rx -= pw;
+    rrPath(ctx, rx, 74, pw, 36, 8);
+    ctx.fillStyle = p.c;
+    ctx.fill();
+    ctx.fillStyle = p.c === pal.ink ? pal.bg : '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.t, rx + pw / 2, 98);
+    rx -= 10;
+  }
+
+  // Load all card artworks in parallel
+  const imgs = await Promise.all(results.map(r => loadCorsImage(getCardThumbUrl(r.card))));
+
+  // 5x2 Grid
+  const cols = 5, gap = 18;
+  const padX = 48, startY = 142;
+  const cw = (W - padX * 2 - gap * (cols - 1)) / cols;
+  const ch = 332;
+
+  results.forEach((r, i) => {
+    const c = r.card;
+    const tc = TIER_HEX[c.rank] || TIER_HEX.C;
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = padX + col * (cw + gap);
+    const y = startY + row * (ch + gap);
+
+    ctx.save();
+    rrPath(ctx, x, y, cw, ch, 10);
+    ctx.fillStyle = pal.card;
+    ctx.fill();
+    ctx.clip();
+
+    // Strip
+    const sg = ctx.createLinearGradient(x, y, x + cw, y);
+    sg.addColorStop(0, tc.bg);
+    sg.addColorStop(1, tc.bg2);
+    ctx.fillStyle = sg;
+    ctx.fillRect(x, y, cw, 8);
+
+    // Square Art
+    const artH = 216;
+    ctx.fillStyle = '#101521';
+    ctx.fillRect(x, y + 8, cw, artH);
+    if (imgs[i]) {
+      drawCoverImg(ctx, imgs[i], x, y + 8, cw, artH);
+    } else {
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '800 44px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((c.name || '?').slice(0, 2), x + cw / 2, y + 8 + artH / 2 + 16);
+    }
+
+    // Card info
+    const ix = x + 14;
+    const iw = cw - 28;
+    ctx.fillStyle = pal.ink3;
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(catalogCode(c), ix, y + artH + 30);
+
+    if (r.isNew) {
+      rrPath(ctx, x + cw - 56, y + artH + 17, 42, 18, 4);
+      ctx.fillStyle = tc.bg;
+      ctx.fill();
+      ctx.fillStyle = tc.fg;
+      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('NEW', x + cw - 35, y + artH + 30);
+    }
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '800 20px Inter, "Noto Sans JP", sans-serif';
+    drawEllipsisText(ctx, c.name, ix, y + artH + 60, iw, 'left');
+
+    // Bottom badge + score
+    const rl = c.isUr ? c.urTag : c.rank;
+    ctx.font = '800 13px "JetBrains Mono", monospace';
+    const bw = Math.max(46, ctx.measureText(rl).width + 18);
+    rrPath(ctx, ix, y + ch - 34, bw, 24, 5);
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.fillStyle = tc.fg;
+    ctx.textAlign = 'center';
+    ctx.fillText(rl, ix + bw / 2, y + ch - 17);
+
+    ctx.fillStyle = (c.rank === 'UR' || c.rank === 'SSR') ? tc.bg : pal.ink2;
+    ctx.font = '700 14px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(c.isUr ? 'LIMITED' : `${fmtNum(c.score)} P`, x + cw - 14, y + ch - 17);
+
+    ctx.restore();
+
+    rrPath(ctx, x, y, cw, ch, 10);
+    ctx.strokeStyle = (c.rank === 'UR' || c.rank === 'SSR') ? tc.bg : pal.border;
+    ctx.lineWidth = (c.rank === 'UR' || c.rank === 'SSR') ? 2 : 1;
+    ctx.stroke();
+  });
+
+  // Footer
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 16px "JetBrains Mono", monospace';
+  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', 48, H - 24);
+  ctx.textAlign = 'right';
+  ctx.fillText('shitou022.github.io/yomaigoto', W - 48, H - 24);
+
+  return canvas;
+}
+
+async function renderShareProfileCanvas(p, theme) {
+  const W = 1200, H = 700;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const pal = getSharePalette(theme);
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = pal.wm;
+  ctx.font = '800 180px "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('世迷言', W - 40, 170);
+
+  const [avImg, oshiImg] = await Promise.all([
+    loadCorsImage(p.user?.avatarUrl),
+    loadCorsImage(getCardThumbUrl(p.oshiCard)),
+  ]);
+
+  // Main Panel
+  const px = 44, py = 44, pw = W - 88, ph = H - 88;
+  rrPath(ctx, px, py, pw, ph, 20);
+  ctx.fillStyle = pal.card;
+  ctx.fill();
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Top Header: Avatar + Name + Power
+  const ax = px + 40, ay = py + 38, ar = 44;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(ax + ar, ay + ar, ar, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = pal.tile;
+  ctx.fillRect(ax, ay, ar * 2, ar * 2);
+  if (avImg) drawCoverImg(ctx, avImg, ax, ay, ar * 2, ar * 2);
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(ax + ar, ay + ar, ar, 0, Math.PI * 2);
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 14px "JetBrains Mono", monospace';
+  ctx.fillText('YOMAIGOTO COLLECTOR PROFILE', ax + 110, ay + 24);
+
+  ctx.fillStyle = pal.ink;
+  ctx.font = '800 38px Inter, sans-serif';
+  drawEllipsisText(ctx, p.user?.displayName || 'Thành viên', ax + 110, ay + 68, 500, 'left');
+
+  // Power Hero right
+  ctx.textAlign = 'right';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 14px "JetBrains Mono", monospace';
+  const pwRank = p.stats?.rankPower && p.stats.rankPower !== '—' ? ` · RANK ${p.stats.rankPower}` : '';
+  ctx.fillText(`TỔNG LỰC CHIẾN${pwRank}`, px + pw - 40, ay + 24);
+  ctx.fillStyle = TIER_HEX.SSR.bg;
+  ctx.font = '800 38px "JetBrains Mono", monospace';
+  ctx.fillText(`${fmtNum(p.power)} P`, px + pw - 40, ay + 68);
+
+  // Left Column: Oshi Card + 4 KPIs
+  const lx = px + 40, ly = ay + 116, lw = 480;
+  rrPath(ctx, lx, ly, lw, 130, 14);
+  ctx.fillStyle = pal.tile;
+  ctx.fill();
+  ctx.strokeStyle = p.oshiCard ? (TIER_HEX[p.oshiCard.rank]?.bg || pal.border) : pal.border;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.save();
+  rrPath(ctx, lx + 16, ly + 16, 98, 98, 10);
+  ctx.clip();
+  ctx.fillStyle = '#101521';
+  ctx.fillRect(lx + 16, ly + 16, 98, 98);
+  if (oshiImg) drawCoverImg(ctx, oshiImg, lx + 16, ly + 16, 98, 98);
+  else {
+    ctx.fillStyle = TIER_HEX.UR.bg;
+    ctx.font = '800 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('★', lx + 65, ly + 78);
+  }
+  ctx.restore();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = TIER_HEX.UR.bg;
+  ctx.font = '800 14px "JetBrains Mono", monospace';
+  ctx.fillText('★ IDOL RUỘT (OSHI)', lx + 132, ly + 42);
+  ctx.fillStyle = pal.ink;
+  ctx.font = '800 28px Inter, "Noto Sans JP", sans-serif';
+  drawEllipsisText(ctx, p.oshiCard ? p.oshiCard.name : (p.oshiRaw || 'Chưa ghim Oshi'), lx + 132, ly + 82, lw - 150, 'left');
+  ctx.fillStyle = pal.ink2;
+  ctx.font = '600 15px "JetBrains Mono", monospace';
+  const oSub = p.oshiCard ? `${p.oshiCard.isUr ? p.oshiCard.urTag : p.oshiCard.rank} · ${p.oshiCard.isUr ? 'LIMITED' : fmtNum(p.oshiCard.score) + ' P'}` : 'Yomaigoto CLB';
+  ctx.fillText(oSub, lx + 132, ly + 108);
+
+  // 2x2 KPI tiles
+  const kpis = [
+    { k: 'TÀI CHÍNH', v: p.balanceText, r: p.stats?.rankMoney || '—', c: TIER_HEX.SSR.bg },
+    { k: 'TỔNG SỐ ĐĨA', v: `${fmtNum(p.totalCards)} thẻ`, r: p.stats?.rankCards || '—', c: pal.ink },
+    { k: 'NHÂN PHẨM', v: `${fmtNum(p.urCopies)} UR · ${fmtNum(p.ssrCopies)} SSR`, r: p.stats?.rankVip || '—', c: TIER_HEX.UR.bg },
+    { k: 'TIẾN ĐỘ TỦ ĐĨA', v: `${fmtNum(p.uniqueOwned)} / ${fmtNum(p.totalPool)}`, r: p.totalPool ? `${((p.uniqueOwned / p.totalPool) * 100).toFixed(1)}%` : '0%', c: TIER_HEX.R.bg },
+  ];
+  kpis.forEach((kp, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const kx = lx + col * 246;
+    const ky = ly + 148 + row * 116;
+    rrPath(ctx, kx, ky, 234, 102, 12);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.ink3;
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText(kp.k, kx + 16, ky + 28);
+    ctx.fillStyle = kp.c;
+    ctx.font = '800 22px "JetBrains Mono", monospace';
+    drawEllipsisText(ctx, kp.v, kx + 16, ky + 60, 202, 'left');
+    ctx.fillStyle = pal.ink2;
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText(`Rank: ${kp.r}`, kx + 16, ky + 84);
+  });
+
+  // Right Column: 6-tier progress bars
+  const rx = lx + lw + 36, ry = ly, rw = px + pw - 40 - rx;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.fillText('TIẾN ĐỘ SƯU TẬP THEO HẠNG', rx, ry + 18);
+
+  const ranks = ['UR', 'SSR', 'SR', 'R', 'UC', 'C'];
+  ranks.forEach((r, idx) => {
+    const st = p.tierStats?.[r] || { owned: 0, total: 1 };
+    const tc = TIER_HEX[r];
+    const rowY = ry + 40 + idx * 55;
+    rrPath(ctx, rx, rowY, rw, 44, 10);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+
+    rrPath(ctx, rx + 10, rowY + 10, 56, 24, 5);
+    ctx.fillStyle = tc.bg;
+    ctx.fill();
+    ctx.fillStyle = tc.fg;
+    ctx.font = '800 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(r, rx + 38, rowY + 27);
+
+    const barX = rx + 80, barW = rw - 204;
+    rrPath(ctx, barX, rowY + 18, barW, 8, 4);
+    ctx.fillStyle = pal.border;
+    ctx.fill();
+    const fillW = st.total ? Math.max(4, barW * Math.min(1, st.owned / st.total)) : 0;
+    if (st.owned > 0) {
+      rrPath(ctx, barX, rowY + 18, fillW, 8, 4);
+      ctx.fillStyle = tc.bg;
+      ctx.fill();
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 14px "JetBrains Mono", monospace';
+    ctx.fillText(`${fmtNum(st.owned)} / ${fmtNum(st.total)}`, rx + rw - 14, rowY + 27);
+  });
+
+  // Footer
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ink3;
+  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', px + 40, py + ph - 22);
+  ctx.textAlign = 'right';
+  ctx.fillText('shitou022.github.io/yomaigoto', px + pw - 40, py + ph - 22);
+
+  return canvas;
+}
+
+async function openShareModal(mode, payload) {
+  SFX.caseOpen();
+  shareContext = { mode, payload };
+  shareTheme = guestState.theme === 'light' ? 'light' : 'dark';
+  document.querySelectorAll('#shareThemeSeg button').forEach(b => b.classList.toggle('active', b.dataset.stheme === shareTheme));
+
+  const titleEl = document.getElementById('shareTitle');
+  if (titleEl) {
+    titleEl.textContent = mode === 'roll10'
+      ? '📸 Khoe kết quả vừa khui'
+      : (mode === 'profile' ? '📸 Khoe Hồ sơ sưu tập' : `📸 Khoe thẻ ${payload.card?.name || ''}`);
+  }
+  document.getElementById('shareModalBackdrop').classList.add('open');
+  await rebuildShareImage();
+}
+
+async function rebuildShareImage() {
+  if (!shareContext) return;
+  const imgEl = document.getElementById('sharePreviewImg');
+  const loadEl = document.getElementById('shareLoading');
+  const dlBtn = document.getElementById('btnShareDownload');
+  const cpBtn = document.getElementById('btnShareCopyImg');
+  const shBtn = document.getElementById('btnShareNative');
+
+  if (imgEl) imgEl.style.display = 'none';
+  if (loadEl) { loadEl.style.display = 'block'; loadEl.textContent = 'Đang kết xuất ảnh sắc nét...'; }
+  [dlBtn, cpBtn, shBtn].forEach(b => { if (b) b.disabled = true; });
+
+  try {
+    let canvas;
+    const { mode, payload } = shareContext;
+    if (mode === 'card') {
+      const safe = String(payload.card.name || 'card').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 32);
+      shareFilename = `yomaigoto-${safe}.png`;
+      canvas = await renderShareCardCanvas(payload.card, shareTheme);
+    } else if (mode === 'roll10') {
+      shareFilename = `yomaigoto-roll-${Date.now().toString().slice(-5)}.png`;
+      canvas = await renderShareRollCanvas(payload.results, shareTheme);
+    } else {
+      shareFilename = `yomaigoto-profile.png`;
+      canvas = await renderShareProfileCanvas(payload, shareTheme);
+    }
+
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('toBlob failed');
+    if (shareCurrentUrl) URL.revokeObjectURL(shareCurrentUrl);
+    shareCurrentBlob = blob;
+    shareCurrentUrl = URL.createObjectURL(blob);
+
+    if (imgEl) {
+      imgEl.src = shareCurrentUrl;
+      imgEl.style.display = 'block';
+    }
+    if (loadEl) loadEl.style.display = 'none';
+    [dlBtn, cpBtn, shBtn].forEach(b => { if (b) b.disabled = false; });
+  } catch (e) {
+    console.error('Share render failed:', e);
+    if (loadEl) loadEl.textContent = 'Không thể tạo ảnh lúc này. Thử lại sau nhé!';
+  }
+}
+
+document.getElementById('btnModalShare').addEventListener('click', () => {
+  if (activeCard) openShareModal('card', { card: activeCard });
+});
+document.getElementById('btnShareRoll').addEventListener('click', () => {
+  if (!lastRoll.length) return;
+  if (lastRoll.length === 1) openShareModal('card', { card: lastRoll[0].card });
+  else openShareModal('roll10', { results: lastRoll });
+});
+document.getElementById('shareClose').addEventListener('click', () => closeShareModal());
+document.getElementById('shareModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'shareModalBackdrop') closeShareModal();
+});
+document.querySelectorAll('#shareThemeSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    shareTheme = btn.dataset.stheme;
+    document.querySelectorAll('#shareThemeSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    rebuildShareImage();
+  });
+});
+
+document.getElementById('btnShareDownload').addEventListener('click', () => {
+  if (!shareCurrentUrl) return;
+  SFX.copy();
+  const a = document.createElement('a');
+  a.href = shareCurrentUrl;
+  a.download = shareFilename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('Đã tải ảnh PNG về máy!');
+});
+
+document.getElementById('btnShareCopyImg').addEventListener('click', async () => {
+  if (!shareCurrentBlob) return;
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': shareCurrentBlob })]);
+      SFX.copy();
+      showToast('Đã chép ảnh! Bấm Ctrl+V để dán thẳng lên Facebook / Messenger / Discord.');
+      return;
+    }
+  } catch (e) {
+    console.warn('Clipboard image write failed:', e);
+  }
+  SFX.error();
+  showToast('Trình duyệt chưa hỗ trợ chép ảnh trực tiếp — hãy bấm "Tải ảnh PNG" nhé!');
+});
+
+document.getElementById('btnShareNative').addEventListener('click', async () => {
+  if (!shareCurrentBlob) return;
+  const shareText = isLoggedIn()
+    ? `Khoe thành quả trên Yomaigoto VocaloidP Gacha! Vào chơi cùng mình: ${getPersonalInviteLink()}`
+    : `Khoe thành quả trên Yomaigoto VocaloidP Gacha! ${window.location.origin + window.location.pathname}`;
+  try {
+    const file = new File([shareCurrentBlob], shareFilename, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title: 'Yomaigoto VocaloidP Gacha', text: shareText, files: [file] });
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title: 'Yomaigoto VocaloidP Gacha', text: shareText, url: window.location.href });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  navigator.clipboard?.writeText(shareText).then(() => {
+    SFX.copy();
+    showToast('Đã sao chép lời nhắn + link mời để dán kèm ảnh!');
+  });
 });
 
 window.addEventListener('hashchange', handleOAuthHash);

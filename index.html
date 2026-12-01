@@ -3,12 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yomaigoto Vocaloid Gacha</title>
+<title>Yomaigoto VocaloidP Gacha</title>
+<meta name="description" content="Sưu tầm hơn 2.600 thẻ Vocaloid Producer &amp; thẻ giới hạn UR, đồng bộ 2 chiều với Bot Discord CLB Yomaigoto.">
+<meta name="theme-color" content="#0D1017">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yomaigoto VocaloidP Gacha">
+<meta property="og:description" content="Khui thẻ Vocaloid Producer chuẩn VocaDB, săn thẻ UR giới hạn, ghim Oshi và đua top Lực chiến cùng CLB Yomaigoto!">
+<meta property="og:image" content="https://shitou022.github.io/yomaigoto/logo.png">
+<meta property="og:url" content="https://shitou022.github.io/yomaigoto/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yomaigoto VocaloidP Gacha">
+<meta name="twitter:description" content="Sưu tầm thẻ Vocaloid Producer &amp; thẻ UR giới hạn · Đồng bộ Bot Discord Yomaigoto.">
+<meta name="twitter:image" content="https://shitou022.github.io/yomaigoto/logo.png">
 <link rel="icon" type="image/png" href="./logo.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=13">
+<link rel="stylesheet" href="./style.css?v=14">
 </head>
 <body>
 
@@ -99,6 +110,7 @@
             <div class="ed-prog-track">
               <div class="ed-prog-fill" id="heroProgressFill"></div>
             </div>
+            <span class="ed-prog-cta">Xem tủ →</span>
           </div>
 
           <div class="hero-rates" id="heroRates">
@@ -135,6 +147,7 @@
         <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
         <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
         <button class="btn btn-sm btn-reveal-all" id="btnRevealAll" style="display:none;">Lật tất cả</button>
+        <button class="btn btn-sm btn-share" id="btnShareRoll" style="display:none;">📸 Khoe ảnh</button>
         <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
       </div>
     </div>
@@ -152,12 +165,14 @@
       </div>
       <div class="subview-head-right">
         <span class="subview-power-pill mono" id="archivePowerPill">Lực chiến: 0 P</span>
+        <button type="button" class="btn btn-sm" id="btnOpenWorkshop">♻️ Bán &amp; Đúc thẻ</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnBackFromArchive">← Quay thẻ</button>
       </div>
     </div>
     <div class="archive-toolbar">
       <div class="chip-row" id="filterChips">
         <button class="fchip active" data-filter="OWNED">Đã mở</button>
+        <button class="fchip" data-filter="MISSING">Chưa có</button>
         <button class="fchip" data-filter="ALL">Tất cả</button>
         <button class="fchip" data-filter="UR">UR</button>
         <button class="fchip" data-filter="SSR">SSR</button>
@@ -166,11 +181,20 @@
         <button class="fchip" data-filter="UC">UC</button>
         <button class="fchip" data-filter="C">C</button>
       </div>
-      <div class="search-box">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" id="archiveSearch" placeholder="Tìm Producer, bài hát, mã YMG...">
+      <div class="archive-controls-right">
+        <select id="archiveSort" class="sort-select" aria-label="Sắp xếp bộ sưu tập">
+          <option value="default">Mặc định</option>
+          <option value="score_desc">Điểm P cao nhất</option>
+          <option value="qty_desc">Số lượng trùng (×N)</option>
+          <option value="locked_first">Đang khóa (🔒)</option>
+        </select>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="archiveSearch" placeholder="Tìm Producer, bài hát, mã YMG...">
+        </div>
       </div>
     </div>
+    <div class="ur-season-bar" id="urSeasonBar" style="display:none;"></div>
     <div id="archiveSummary" class="archive-count"></div>
     <div id="archiveGrid" class="album-grid"></div>
     <div class="archive-more">
@@ -326,7 +350,9 @@
 
           <div class="modal-action-row">
             <a class="modal-ext-btn" id="mExtLink" href="#" target="_blank" rel="noopener" style="display:none;">Mở trang VocaDB ↗</a>
-            <button type="button" class="btn-oshi-pin" id="btnModalOshi" style="display:none;">★ Đặt làm Oshi</button>
+            <button type="button" class="btn-oshi-pin" id="btnModalOshi" style="display:none;">★ Oshi</button>
+            <button type="button" class="btn-lock-pin" id="btnModalLock" style="display:none;" title="Khóa bảo vệ thẻ khỏi bị bán hoặc đúc nhầm">🔓 Khóa</button>
+            <button type="button" class="btn-share-pin" id="btnModalShare" title="Tạo ảnh khoe lên Facebook / Messenger / Discord">📸 Khoe</button>
           </div>
 
           <div class="player-section">
@@ -393,6 +419,61 @@
     <div class="oshi-foot">
       <span id="oshiCountLine" class="mono">0 thẻ khả dụng</span>
       <button type="button" class="btn btn-sm btn-subtle" id="btnClearOshi" style="display:none;">Gỡ Oshi</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP MODAL (BÁN THẺ & LÒ LUYỆN KIM) -->
+<div class="ws-backdrop" id="workshopModalBackdrop">
+  <div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+    <button class="modal-close" id="wsClose" aria-label="Đóng">&times;</button>
+    <div class="ws-head">
+      <div class="ws-title-row">
+        <h2 id="wsTitle">Xưởng thẻ Yomaigoto</h2>
+        <span class="ws-bal-pill mono" id="wsBalPill">0 đ</span>
+      </div>
+      <p>Đồng bộ trực tiếp với lệnh <span class="mono">!banthe</span> &amp; <span class="mono">!luyenkim</span>. Thẻ UR và thẻ đang khóa 🔒 luôn được bảo vệ tuyệt đối.</p>
+    </div>
+
+    <div class="ws-top-bar">
+      <div class="ws-tabs" id="wsTabs">
+        <button type="button" class="ws-tab active" data-tab="sell">♻️ Bán thẻ</button>
+        <button type="button" class="ws-tab" data-tab="craft">🔥 Lò Luyện Kim</button>
+      </div>
+      <label class="switch-label" title="Bật để luôn giữ lại ít nhất 1 bản gốc cho Bộ sưu tập">
+        <input type="checkbox" id="chkWsKeepOne" checked>
+        <span>Chỉ dùng bản trùng (giữ 1)</span>
+      </label>
+    </div>
+
+    <div id="wsBodySlot"></div>
+  </div>
+</div>
+
+<!-- SHARE IMAGE STUDIO MODAL (KHOE LÊN MXH) -->
+<div class="share-backdrop" id="shareModalBackdrop">
+  <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button class="modal-close" id="shareClose" aria-label="Đóng">&times;</button>
+    <div class="share-head">
+      <div>
+        <h2 id="shareTitle">📸 Khoe lên Mạng xã hội</h2>
+        <p id="shareSub">Tải ảnh PNG sắc nét hoặc chép thẳng để dán lên Facebook, Messenger, Discord.</p>
+      </div>
+      <div class="seg-mini" id="shareThemeSeg">
+        <button type="button" class="active" data-stheme="dark">Nền tối</button>
+        <button type="button" data-stheme="light">Nền sáng</button>
+      </div>
+    </div>
+
+    <div class="share-preview-stage" id="sharePreviewStage">
+      <div class="share-loading" id="shareLoading">Đang kết xuất ảnh sắc nét...</div>
+      <img id="sharePreviewImg" alt="Ảnh khoe Yomaigoto" style="display:none;">
+    </div>
+
+    <div class="share-actions">
+      <button type="button" class="btn btn-primary" id="btnShareDownload">⬇ Tải ảnh PNG</button>
+      <button type="button" class="btn" id="btnShareCopyImg">📋 Chép ảnh</button>
+      <button type="button" class="btn btn-subtle" id="btnShareNative">↗ Chia sẻ</button>
     </div>
   </div>
 </div>
@@ -492,6 +573,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=13"></script>
+<script src="./app.js?v=14"></script>
 </body>
 </html>
