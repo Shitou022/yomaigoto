@@ -2739,6 +2739,176 @@
     .hero-heading { font-size: 22px; }
   }
 
+
+  /* =========================================================
+     BƯỚC 3: LIVE SCORE COUNTER, CONFETTI & FLOATING ACTION DOCK
+     ========================================================= */
+  #view-gacha:not(.is-home) {
+    padding-bottom: 86px;
+  }
+
+  .stage-heading-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stage-heading.score-bump {
+    animation: scorePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes scorePop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.06); color: var(--r-ssr); }
+    100% { transform: scale(1); }
+  }
+  .stage-seal-pill {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--r-ssr);
+    background: var(--r-ssr-soft);
+    border: 1px solid var(--r-ssr-border);
+    animation: sealPillPulse 1.8s ease-in-out infinite;
+  }
+  .stage-seal-pill.show { display: inline-flex; }
+  .stage-seal-pill.has-ur {
+    color: var(--r-ur);
+    background: var(--r-ur-soft);
+    border-color: var(--r-ur-border);
+  }
+  @keyframes sealPillPulse {
+    0%, 100% { opacity: 0.82; transform: translateY(0); }
+    50%      { opacity: 1; transform: translateY(-1px); }
+  }
+
+  /* Quick Action Bar right under Single-Pull Card */
+  .single-pull-bar {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: -10px;
+    margin-bottom: 12px;
+    animation: cardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .single-pull-bar.show {
+    display: flex;
+  }
+
+  /* Confetti Layer */
+  .confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 145;
+  }
+
+  /* Floating Bottom Dock for Continuous Rolling */
+  .result-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(24px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px 7px 11px;
+    border-radius: 999px;
+    background: rgba(18, 24, 37, 0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: calc(100vw - 24px);
+  }
+  [data-theme="light"] .result-dock {
+    background: rgba(255, 255, 255, 0.90);
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .result-dock.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .result-dock .btn {
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+  .result-dock .btn-primary {
+    padding: 9px 18px;
+  }
+  .result-dock .dock-reveal {
+    border-radius: 999px;
+    padding: 9px 15px;
+  }
+  .dock-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border-strong);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .dock-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-control);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: background-color 0.15s, color 0.15s, transform 0.12s;
+  }
+  .dock-close:hover {
+    background: var(--bg-control-hover);
+    color: var(--ink);
+  }
+  .dock-close:active { transform: scale(0.94); }
+
+  body.dock-visible .toast {
+    bottom: 80px;
+  }
+
+  @media (max-width: 640px) {
+    .result-dock {
+      bottom: 14px;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+    .result-dock .btn {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .result-dock .btn-primary {
+      padding: 8px 14px;
+    }
+    .dock-close {
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+    }
+    .dock-divider { display: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -2871,7 +3041,10 @@
     <div class="stage-bar">
       <div>
         <div class="stage-eyebrow" id="stageEyebrow">Vocaloid Producer Discography</div>
-        <h1 class="stage-heading mono" id="stageTitle">Sẵn sàng khui đĩa</h1>
+        <div class="stage-heading-row">
+          <h1 class="stage-heading mono" id="stageTitle">Sẵn sàng khui đĩa</h1>
+          <span class="stage-seal-pill" id="stageSealPill"></span>
+        </div>
         <div class="stage-meta" id="stageMeta">Nhấn vào từng bìa CD để mở hộp đĩa, xem thông số và nghe thử tác phẩm tiêu biểu.</div>
       </div>
 
@@ -2884,6 +3057,7 @@
     </div>
 
     <div id="gridStage" class="album-grid"></div>
+    <div id="singlePullBar" class="single-pull-bar"></div>
   </section>
 
   <!-- VIEW 2: ARCHIVE -->
@@ -3115,6 +3289,18 @@
     <div class="ov-hint">Chạm bất kỳ đâu để bỏ qua</div>
   </div>
 </div>
+
+<!-- FLOATING ROLL ACTION DOCK -->
+<div class="result-dock" id="resultDock" aria-label="Thao tác quay nhanh">
+  <button class="btn btn-sm btn-reveal-all dock-reveal" id="dockRevealAll" type="button" style="display:none;">Lật tất cả</button>
+  <button class="btn btn-primary" id="dockRoll10" type="button">Rút tiếp 10</button>
+  <button class="btn btn-pill" id="dockRoll1" type="button">Rút tiếp 1</button>
+  <span class="dock-divider" aria-hidden="true"></span>
+  <button class="dock-close" id="dockClose" type="button" title="Về Kệ đĩa" aria-label="Về Kệ đĩa">&times;</button>
+</div>
+
+<!-- CELEBRATION CONFETTI LAYER -->
+<canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
 
 <div class="toast" id="toast"></div>
 
@@ -3435,10 +3621,23 @@ function parseUrDisplay(rawName) {
   return { tag, artist, hit };
 }
 
+function syncResultDockVisibility() {
+  const dock = document.getElementById('resultDock');
+  const gachaView = document.getElementById('view-gacha');
+  if (!dock || !gachaView) return;
+  const shouldShow =
+    gachaView.classList.contains('active') &&
+    !gachaView.classList.contains('is-home') &&
+    lastRoll.length > 0;
+  dock.classList.toggle('show', shouldShow);
+  document.body.classList.toggle('dock-visible', shouldShow);
+}
+
 function switchView(viewName) {
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
+  syncResultDockVisibility();
 }
 
 function getInitialEmptyMsg() {
@@ -3450,6 +3649,7 @@ function getInitialEmptyMsg() {
 function setHomeMode(flag) {
   const view = document.getElementById('view-gacha');
   if (view) view.classList.toggle('is-home', Boolean(flag));
+  syncResultDockVisibility();
 }
 
 function buildHeroConveyor() {
@@ -3527,7 +3727,7 @@ function updateHeroRates() {
 }
 
 function setRollButtonsDisabled(disabled) {
-  ['btnRoll10', 'btnRoll1', 'heroRoll10', 'heroRoll1'].forEach(id => {
+  ['btnRoll10', 'btnRoll1', 'heroRoll10', 'heroRoll1', 'dockRoll10', 'dockRoll1'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = Boolean(disabled);
   });
@@ -3538,17 +3738,27 @@ function resetToHomeStage() {
   if (activeCard) closeModal(true);
   if (isInviteModalOpen()) closeInviteModal(true);
 
-  switchView('gacha');
-  setHomeMode(true);
   lastRoll = [];
   sealedEntries = [];
+  currentDisplayedScore = 0;
+  if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+
+  switchView('gacha');
+  setHomeMode(true);
 
   document.getElementById('btnCopy').style.display = 'none';
   document.getElementById('btnRevealAll').style.display = 'none';
+  const dockRev = document.getElementById('dockRevealAll');
+  if (dockRev) dockRev.style.display = 'none';
+  const sealPill = document.getElementById('stageSealPill');
+  if (sealPill) sealPill.className = 'stage-seal-pill';
+  const sBar = document.getElementById('singlePullBar');
+  if (sBar) { sBar.innerHTML = ''; sBar.classList.remove('show'); }
   document.getElementById('gridStage').innerHTML = '';
 
   const emptyEl = document.getElementById('emptyMsg');
   if (emptyEl) emptyEl.textContent = getInitialEmptyMsg();
+  syncResultDockVisibility();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3884,6 +4094,8 @@ function updateUIState() {
   const btn1 = document.getElementById('btnRoll1');
   const hero10 = document.getElementById('heroRoll10');
   const hero1 = document.getElementById('heroRoll1');
+  const dock10 = document.getElementById('dockRoll10');
+  const dock1 = document.getElementById('dockRoll1');
 
   const pityVal = logged ? discordAuth.pity : guestState.pity;
   document.getElementById('statPity').textContent = `${pityVal}/50`;
@@ -3911,6 +4123,8 @@ function updateUIState() {
     btn1.innerHTML = html1;
     if (hero10) hero10.innerHTML = html10;
     if (hero1) hero1.innerHTML = html1;
+    if (dock10) dock10.innerHTML = `Rút tiếp 10 <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
+    if (dock1) dock1.innerHTML = `Rút tiếp 1 <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
   } else {
     slot.innerHTML = `<button class="btn-discord" id="btnDiscordLogin">${DISCORD_SVG}<span>Đăng nhập Discord</span></button>`;
     document.getElementById('btnDiscordLogin').addEventListener('click', startDiscordLogin);
@@ -3923,6 +4137,8 @@ function updateUIState() {
     btn1.textContent = 'Rút 1 đĩa';
     if (hero10) hero10.textContent = 'Rút 10 đĩa';
     if (hero1) hero1.textContent = 'Rút 1 đĩa';
+    if (dock10) dock10.textContent = 'Rút tiếp 10';
+    if (dock1) dock1.textContent = 'Rút tiếp 1';
   }
   updateHeroRates();
 }
@@ -4233,24 +4449,254 @@ async function rollViaDiscordApi(count) {
   }
 }
 
-function updateStageHeaderForResults(results) {
+let currentDisplayedScore = 0;
+let scoreAnimRaf = 0;
+
+// =====================================================================
+// CONFETTI ENGINE NHẸ (PHÁO GIẤY KIM LOẠI KHI NỔ SSR / UR)
+// =====================================================================
+const Confetti = (() => {
+  let particles = [];
+  let rafId = 0;
+  let lastTs = 0;
+
+  const PALETTES = {
+    UR:  ['#FB7185', '#FDE047', '#38BDF8', '#C084FC', '#FFFFFF'],
+    SSR: ['#F5B841', '#FDE68A', '#FEF3C7', '#D97706', '#FFFFFF'],
+  };
+
+  function getCanvas() {
+    const c = document.getElementById('confettiCanvas');
+    if (!c) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) {
+      c.width = Math.floor(w * dpr);
+      c.height = Math.floor(h * dpr);
+    }
+    return { c, dpr, w, h };
+  }
+
+  function step(ts) {
+    const info = getCanvas();
+    if (!info) { rafId = 0; return; }
+    const dt = Math.min(0.04, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+
+    const ctx = info.c.getContext('2d');
+    ctx.setTransform(info.dpr, 0, 0, info.dpr, 0, 0);
+    ctx.clearRect(0, 0, info.w, info.h);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life || p.y > info.h + 40) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy += p.g * dt;
+      p.vx *= 0.985;
+      p.vy *= 0.992;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+
+      const fade = p.age > p.life * 0.65
+        ? Math.max(0, 1 - (p.age - p.life * 0.65) / (p.life * 0.35))
+        : 1;
+
+      ctx.save();
+      ctx.globalAlpha = fade * p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.cos(p.age * p.flipSpeed + p.phase));
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, info.w, info.h);
+      rafId = 0;
+    }
+  }
+
+  function burst({ rank = 'SSR', x = null, y = null, count = 34 } = {}) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = PALETTES[rank] || PALETTES.SSR;
+    const ox = x ?? window.innerWidth * 0.5;
+    const oy = y ?? window.innerHeight * 0.32;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (-Math.PI * 0.88) + Math.random() * (Math.PI * 0.76);
+      const speed = 220 + Math.random() * 440;
+      particles.push({
+        x: ox + (Math.random() - 0.5) * 32,
+        y: oy + (Math.random() - 0.5) * 18,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (60 + Math.random() * 110),
+        g: 760 + Math.random() * 260,
+        w: 5 + Math.random() * 5,
+        h: 3 + Math.random() * 4.5,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 9,
+        flipSpeed: 6 + Math.random() * 6,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.92,
+        age: 0,
+        life: 1.05 + Math.random() * 0.65,
+      });
+    }
+
+    if (particles.length > 180) particles.splice(0, particles.length - 180);
+    if (!rafId) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(step);
+    }
+  }
+
+  function burstFromElement(el, rank) {
+    if (!el) { burst({ rank, count: rank === 'UR' ? 48 : 30 }); return; }
+    const r = el.getBoundingClientRect();
+    burst({
+      rank,
+      x: r.left + r.width / 2,
+      y: r.top + r.height * 0.42,
+      count: rank === 'UR' ? 46 : 30,
+    });
+  }
+
+  return { burst, burstFromElement };
+})();
+
+function animateStageScore(targetScore, { fromZero = false, bump = false } = {}) {
+  const titleEl = document.getElementById('stageTitle');
+  if (!titleEl) return;
+  if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+
+  const startVal = fromZero ? 0 : currentDisplayedScore;
+  const endVal = Math.max(0, Math.round(targetScore || 0));
+
+  if (bump) {
+    titleEl.classList.remove('score-bump');
+    void titleEl.offsetWidth;
+    titleEl.classList.add('score-bump');
+  }
+
+  if (startVal === endVal) {
+    currentDisplayedScore = endVal;
+    titleEl.textContent = `${fmtNum(endVal)} điểm`;
+    return;
+  }
+
+  const dur = fromZero ? 560 : 420;
+  const t0 = performance.now();
+
+  function tick(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const cur = Math.round(startVal + (endVal - startVal) * eased);
+    currentDisplayedScore = cur;
+    titleEl.textContent = `${fmtNum(cur)} điểm`;
+    if (p < 1) {
+      scoreAnimRaf = requestAnimationFrame(tick);
+    } else {
+      currentDisplayedScore = endVal;
+      scoreAnimRaf = 0;
+    }
+  }
+  scoreAnimRaf = requestAnimationFrame(tick);
+}
+
+function renderSinglePullBar(results, remaining) {
+  const bar = document.getElementById('singlePullBar');
+  if (!bar) return;
+  if (results.length !== 1 || remaining > 0) {
+    bar.innerHTML = '';
+    bar.classList.remove('show');
+    return;
+  }
+  const card = results[0].card;
+  bar.innerHTML = '';
+
+  const btnListen = document.createElement('button');
+  btnListen.type = 'button';
+  btnListen.className = 'btn btn-primary btn-sm';
+  btnListen.textContent = '▶ Nghe thử ngay';
+  btnListen.addEventListener('click', () => {
+    openModal(card);
+    setTimeout(() => handlePlayToggle(), 140);
+  });
+
+  const btnDetail = document.createElement('button');
+  btnDetail.type = 'button';
+  btnDetail.className = 'btn btn-sm';
+  btnDetail.textContent = 'Xem hộp đĩa & thông số';
+  btnDetail.addEventListener('click', () => openModal(card));
+
+  bar.appendChild(btnListen);
+  bar.appendChild(btnDetail);
+
+  if (card.link && card.link.startsWith('http')) {
+    const ext = document.createElement('a');
+    ext.className = 'btn btn-sm btn-subtle';
+    ext.style.textDecoration = 'none';
+    ext.href = card.link;
+    ext.target = '_blank';
+    ext.rel = 'noopener';
+    ext.textContent = card.link.includes('vocadb.net') ? 'VocaDB ↗' : 'YouTube ↗';
+    bar.appendChild(ext);
+  }
+  bar.classList.add('show');
+}
+
+function updateStageHeaderForResults(results, { fromZero = false, bump = false } = {}) {
   const remaining = sealedEntries.length;
+  const sealedSet = new Set(sealedEntries.map(x => x.resultIndex));
   const btnReveal = document.getElementById('btnRevealAll');
+  const dockReveal = document.getElementById('dockRevealAll');
   const btnCopy = document.getElementById('btnCopy');
+  const sealPill = document.getElementById('stageSealPill');
 
   document.getElementById('stageEyebrow').textContent =
     (isLoggedIn() ? 'Đồng bộ Discord · ' : '') + (results.length === 10 ? 'Kết quả 10 đĩa vừa khui' : 'Kết quả 1 đĩa vừa khui');
 
+  const revealedResults = results.filter((_, i) => !sealedSet.has(i));
+  const revealedScore = revealedResults.reduce((s, r) => s + (r.card.score || 0), 0);
+
   if (remaining > 0) {
-    document.getElementById('stageTitle').textContent = `Còn ${remaining} đĩa hiếm chưa khui`;
+    const hasSealedUr = sealedEntries.some(x => x.card.rank === 'UR');
+    if (results.length === 1) {
+      if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+      document.getElementById('stageTitle').textContent = hasSealedUr ? 'Đĩa Limited UR đang niêm phong' : 'Đĩa SSR đang niêm phong';
+      if (sealPill) sealPill.className = 'stage-seal-pill';
+    } else {
+      animateStageScore(revealedScore, { fromZero, bump });
+      if (sealPill) {
+        sealPill.textContent = `+ ${remaining} đĩa hiếm chờ khui`;
+        sealPill.className = `stage-seal-pill show${hasSealedUr ? ' has-ur' : ''}`;
+      }
+    }
     document.getElementById('stageMeta').innerHTML = 'Chạm vào vỏ đĩa đang phát sáng để xé seal, hoặc bấm <strong>Lật tất cả</strong>.';
     btnReveal.textContent = `Lật tất cả (${remaining})`;
     btnReveal.style.display = 'inline-flex';
+    if (dockReveal) {
+      dockReveal.textContent = `Lật tất cả (${remaining})`;
+      dockReveal.style.display = 'inline-flex';
+    }
     btnCopy.style.display = 'none';
+    renderSinglePullBar(results, remaining);
+    syncResultDockVisibility();
     return;
   }
 
   btnReveal.style.display = 'none';
+  if (dockReveal) dockReveal.style.display = 'none';
+  if (sealPill) sealPill.className = 'stage-seal-pill';
   btnCopy.style.display = 'inline-flex';
 
   const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
@@ -4259,17 +4705,24 @@ function updateStageHeaderForResults(results) {
   const ssrCnt = results.filter(r => r.card.rank === 'SSR').length;
   const srCnt = results.filter(r => r.card.rank === 'SR').length;
 
-  document.getElementById('stageTitle').textContent =
-    results.length === 1 ? results[0].card.name : `${fmtNum(totalScore)} điểm`;
+  if (results.length === 1) {
+    if (scoreAnimRaf) { cancelAnimationFrame(scoreAnimRaf); scoreAnimRaf = 0; }
+    document.getElementById('stageTitle').textContent = results[0].card.name;
+  } else {
+    animateStageScore(totalScore, { fromZero, bump });
+  }
 
   const metaParts = [`Mới: ${newCnt}`];
   if (urCnt)  metaParts.push(`UR: ${urCnt}`);
   if (ssrCnt) metaParts.push(`SSR: ${ssrCnt}`);
   if (srCnt)  metaParts.push(`SR: ${srCnt}`);
   document.getElementById('stageMeta').innerHTML = metaParts.join('<span class="meta-dot">•</span>');
+
+  renderSinglePullBar(results, 0);
+  syncResultDockVisibility();
 }
 
-function flipSealedCard(el, card, resultsRef, { playSound = true } = {}) {
+function flipSealedCard(el, card, resultsRef, { playSound = true, confetti = true } = {}) {
   if (!el.classList.contains('is-sealed') || el.dataset.flipping === '1') return;
   el.dataset.flipping = '1';
   resetCardTilt(el);
@@ -4283,12 +4736,16 @@ function flipSealedCard(el, card, resultsRef, { playSound = true } = {}) {
     el.classList.add('flipping-done', 'rare-pop');
     delete el.dataset.flipping;
 
+    if (confetti && (card.rank === 'UR' || card.rank === 'SSR')) {
+      Confetti.burstFromElement(el, card.rank);
+    }
+
     setTimeout(() => {
       el.classList.remove('flipping-done');
     }, 340);
 
     sealedEntries = sealedEntries.filter(item => item.el !== el);
-    if (lastRoll === resultsRef) updateStageHeaderForResults(resultsRef);
+    if (lastRoll === resultsRef) updateStageHeaderForResults(resultsRef, { fromZero: false, bump: true });
   }, 150);
 }
 
@@ -4410,6 +4867,7 @@ function renderRollResults(results, { interactiveSeal = false } = {}) {
   stage.className = results.length === 1 ? 'album-grid single' : 'album-grid';
   stage.innerHTML = '';
   sealedEntries = [];
+  currentDisplayedScore = 0;
 
   results.forEach((r, idx) => {
     const shouldSeal = interactiveSeal && (r.card.rank === 'UR' || r.card.rank === 'SSR');
@@ -4421,11 +4879,19 @@ function renderRollResults(results, { interactiveSeal = false } = {}) {
       sealed: shouldSeal,
       resultsRef: results,
     });
-    if (shouldSeal) sealedEntries.push({ el: cardEl, card: r.card });
+    if (shouldSeal) sealedEntries.push({ el: cardEl, card: r.card, resultIndex: idx });
     stage.appendChild(cardEl);
   });
 
-  updateStageHeaderForResults(results);
+  updateStageHeaderForResults(results, { fromZero: true, bump: false });
+
+  // Nếu mở nhanh (không úp seal) mà nổ UR / SSR thì bắn pháo giấy nhẹ chúc mừng
+  if (!interactiveSeal) {
+    const best = getBestRank(results);
+    if (best === 'UR' || best === 'SSR') {
+      setTimeout(() => Confetti.burst({ rank: best, count: best === 'UR' ? 54 : 36 }), 240);
+    }
+  }
 }
 
 // =====================================================================
@@ -4862,7 +5328,7 @@ document.getElementById('chkSkipAnim').addEventListener('change', e => {
   localStorage.setItem(SKIP_ANIM_KEY, e.target.checked ? '1' : '0');
 });
 
-document.getElementById('btnRevealAll').addEventListener('click', () => {
+function revealAllSealed() {
   const snapshot = [...sealedEntries];
   if (!snapshot.length) return;
   const resultsRef = lastRoll;
@@ -4870,11 +5336,20 @@ document.getElementById('btnRevealAll').addEventListener('click', () => {
   if (snapshot.some(x => x.card.rank === 'UR')) best = 'UR';
   snapshot.forEach((item, idx) => {
     setTimeout(() => {
-      flipSealedCard(item.el, item.card, resultsRef, { playSound: false });
+      flipSealedCard(item.el, item.card, resultsRef, { playSound: false, confetti: true });
       SFX.dealTick(item.card.rank, 0);
-    }, idx * 120);
+    }, idx * 130);
   });
   SFX.fanfare(best, Math.min(0.4, snapshot.length * 0.1));
+}
+
+document.getElementById('btnRevealAll').addEventListener('click', revealAllSealed);
+document.getElementById('dockRevealAll').addEventListener('click', revealAllSealed);
+document.getElementById('dockRoll10').addEventListener('click', () => roll(10));
+document.getElementById('dockRoll1').addEventListener('click', () => roll(1));
+document.getElementById('dockClose').addEventListener('click', () => {
+  SFX.click();
+  resetToHomeStage();
 });
 
 document.getElementById('btnPlay').addEventListener('click', handlePlayToggle);
