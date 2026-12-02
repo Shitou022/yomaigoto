@@ -5344,3 +5344,20 @@
   .hol-score-num { font-size: 26px; }
   .hol-guess-btn kbd { display: none; }
 }
+
+
+/* UR Achievement / Lore Tile inside Detail Modal */
+.info-tile-ach {
+  margin-top: 10px;
+  border-color: var(--tier-border, var(--border-strong));
+  background: linear-gradient(135deg, var(--tier-soft, var(--bg-tile)) 0%, var(--bg-tile) 75%);
+}
+.info-tile-ach .info-tile-label {
+  color: var(--tier-c, var(--r-ssr));
+}
+.info-tile-val.ach-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
