@@ -4,7 +4,7 @@
 const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
-  CSV_VERSION: '20261201', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
+  CSV_VERSION: '20261202', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
   API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
   DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
   DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
@@ -200,6 +200,7 @@ let allCards = [];
 let cardByKey = new Map();
 let cardByRankName = new Map();
 let pools = { UR: [], SSR: [], SR: [], R: [], UC: [], C: [] };
+let avatarOverrides = new Map();
 let lastRoll = [];
 
 let guestState = loadGuestState();
@@ -623,6 +624,14 @@ function parseUrCsvText(text) {
     const link = (r[2] || '').trim();
     const w = parseFloat((r[3] || '').trim()) || 10;
     const img = (r[4] || '').trim();
+    const colTrack = (r[5] || '').trim();
+    const colAch = (r[6] || '').trim();
+    const resolvedHit = colTrack || info.hit;
+    const ytId = extractYtId(link);
+    const nicoId = extractNicoId(link);
+    const autoAch = (!colAch && info.tag === '10M' && resolvedHit)
+      ? `Shinwa-iri (10M+ views Niconico) với "${resolvedHit}"`
+      : colAch;
     out.push({
       key: 'U:' + ten,
       botName: ten,
@@ -637,13 +646,15 @@ function parseUrCsvText(text) {
       seasonLabel: (r[1] || '').trim() || info.tag,
       score: 0,
       sub: 0,
-      hit: info.hit,
+      hit: resolvedHit,
+      achievement: autoAch,
+      hasCustomTrack: Boolean(colTrack || info.hit || ytId || nicoId),
       img: isUsableImgPath(img) ? img : '',
       fallbackImg: '',
       link,
       weight: w,
-      ytId: extractYtId(link),
-      nicoId: extractNicoId(link),
+      ytId,
+      nicoId,
     });
   }
   return out;
@@ -666,15 +677,89 @@ function crossEnrichUrWithMaster(masterList, urList) {
     if (match) {
       if (match.img) u.fallbackImg = match.img;
       if (!u.vocadbId && match.vocadbId) u.vocadbId = match.vocadbId;
-      if (!u.hit && match.hit) u.hit = match.hit;
       if (!u.link && match.link) u.link = match.link;
-      if (!u.ytId && match.ytId) u.ytId = match.ytId;
-      if (!u.nicoId && match.nicoId) u.nicoId = match.nicoId;
+      if (!u.hasCustomTrack) {
+        if (!u.hit && match.hit) u.hit = match.hit;
+        if (!u.ytId && match.ytId) u.ytId = match.ytId;
+        if (!u.nicoId && match.nicoId) u.nicoId = match.nicoId;
+      }
+    }
+  }
+}
+
+function expandAvatarKeyVariants(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return [];
+  const low = s.toLowerCase();
+  const safeUnder = low.replace(/[\\/:*?"<>|]/g, '_');
+  const safeStrip = low.replace(/[\\/:*?"<>|]/g, '');
+  const spaceUnder = safeUnder.replace(/\s+/g, '_');
+  return Array.from(new Set([low, safeUnder, safeStrip, spaceUnder].filter(Boolean)));
+}
+
+async function fetchAvatarOverrides() {
+  const api = getApiBase();
+  if (!api) return;
+  try {
+    const res = await fetch(`${api}/api/avatars`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const map = new Map();
+    for (const [k, rawUrl] of Object.entries(data.avatars || {})) {
+      const key = String(k || '').trim().toLowerCase();
+      let val = String(rawUrl || '').trim();
+      if (!key || !val) continue;
+      // Ảnh phục vụ trực tiếp từ thư mục trên VPS (/api/avatar-file/...) -> gắn thẳng api base
+      if (val.startsWith('/api/')) val = `${api}${val}`;
+      if (isUsableImgPath(val)) map.set(key, val);
+    }
+    avatarOverrides = map;
+  } catch (e) {
+    console.warn('Avatar override fetch failed:', e);
+  }
+}
+
+function applyAvatarOverrides(masterList, urList) {
+  if (!avatarOverrides.size) return;
+
+  const lookupAny = candidates => {
+    for (const raw of candidates) {
+      for (const k of expandAvatarKeyVariants(raw)) {
+        const hit = avatarOverrides.get(k);
+        if (hit) return hit;
+      }
+    }
+    return '';
+  };
+
+  // Thẻ Producer thường (SSR/SR/R/UC/C): khớp theo tên chính, tên gốc, biến thể tên file hoặc VocaDB ID
+  for (const m of masterList) {
+    if (m.baseImg === undefined) m.baseImg = m.img || '';
+    const hit = lookupAny([m.botName, m.name, m.tenGoc, m.vocadbId ? String(m.vocadbId) : '']);
+    if (hit) {
+      if (m.baseImg && m.baseImg !== hit) m.fallbackImg = m.baseImg;
+      m.img = hit;
+    } else {
+      m.img = m.baseImg;
+    }
+  }
+
+  // Thẻ UR: CHỈ đè khi khớp ĐÚNG tên đầy đủ (vd: "[UR] Wowaka" hoặc "_UR_ Wowaka"),
+  // tránh file "wowaka.jpg" đè nhầm lên ảnh bìa bài hát của thẻ [10M] wowaka (...)
+  for (const u of urList) {
+    if (u.baseImg === undefined) u.baseImg = u.img || '';
+    const hit = lookupAny([u.botName]);
+    if (hit) {
+      if (u.baseImg && u.baseImg !== hit) u.fallbackImg = u.baseImg;
+      u.img = hit;
+    } else {
+      u.img = u.baseImg;
     }
   }
 }
 
 function rebuildPools(masterList, urList) {
+  applyAvatarOverrides(masterList, urList);
   crossEnrichUrWithMaster(masterList, urList);
   allCards = [...urList, ...masterList];
   cardByKey = new Map();
@@ -1859,7 +1944,10 @@ function pickBestPvs(pvs) {
 async function resolveCardPv(card) {
   const cached = pvCache[card.key];
   if (cached && (cached.yt || cached.nico)) return cached;
-  if (card.ytId || card.nicoId) return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
+  if (card.ytId && card.nicoId) return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
+  if ((card.ytId || card.nicoId) && !(card.isUr && card.hit && !card.ytId)) {
+    return { yt: card.ytId, nico: card.nicoId, title: card.hit || card.name };
+  }
 
   try {
     let chosen = null;
@@ -1910,8 +1998,20 @@ async function resolveCardPv(card) {
       }
     }
 
-    if (chosen) { pvCache[card.key] = chosen; savePvCache(); return chosen; }
+    if (chosen) {
+      const merged = {
+        yt: card.ytId || chosen.yt || '',
+        nico: card.nicoId || chosen.nico || '',
+        title: card.hit || chosen.title || card.name,
+      };
+      pvCache[card.key] = merged;
+      savePvCache();
+      return merged;
+    }
   } catch (e) { console.warn('VocaDB lookup failed:', e); }
+  if (card.ytId || card.nicoId) {
+    return { yt: card.ytId || '', nico: card.nicoId || '', title: card.hit || card.name };
+  }
   return { yt: '', nico: '', title: card.hit || card.name };
 }
 
@@ -2042,12 +2142,33 @@ function openModal(card) {
     document.getElementById('mStat2Val').textContent = card.sub ? `${fmtSub(card.sub)} Subs` : '—';
   }
 
-  document.getElementById('mHit').textContent = card.hit || (card.isUr ? (card.seasonLabel || 'Phiên bản giới hạn') : 'Chưa cập nhật track');
+  const hitLabelEl = document.getElementById('mHitLabel');
+  if (hitLabelEl) {
+    if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'TRACK VÔ ĐỊCH VOCACOLLE';
+    else if (card.isUr && card.urTag === 'NNL') hitLabelEl.textContent = 'TRACK TIÊU BIỂU (PRE-2015)';
+    else if (card.isUr && card.urTag === '10M') hitLabelEl.textContent = 'TRACK ĐẠT 10M (SHINWA-IRI)';
+    else hitLabelEl.textContent = 'TRACK TIÊU BIỂU';
+  }
+
+  document.getElementById('mHit').textContent = card.hit || (card.isUr ? 'Chưa cập nhật track riêng' : 'Chưa cập nhật track');
+
+  const achTile = document.getElementById('mAchTile');
+  const achVal = document.getElementById('mAchVal');
+  if (achTile && achVal) {
+    if (card.achievement) {
+      achVal.textContent = card.achievement;
+      achTile.style.display = '';
+    } else {
+      achTile.style.display = 'none';
+    }
+  }
 
   const extBtn = document.getElementById('mExtLink');
   if (card.link && card.link.startsWith('http')) {
     extBtn.href = card.link;
-    extBtn.textContent = card.link.includes('vocadb.net') ? 'Mở trang VocaDB ↗' : 'Mở trang YouTube ↗';
+    if (card.link.includes('vocadb.net')) extBtn.textContent = 'Mở trang VocaDB ↗';
+    else if (card.link.includes('nicovideo.jp')) extBtn.textContent = 'Mở trang NicoNico ↗';
+    else extBtn.textContent = 'Mở trang YouTube ↗';
     extBtn.style.display = 'inline-flex';
   } else {
     extBtn.style.display = 'none';
@@ -2458,6 +2579,7 @@ async function bootstrap() {
     const [mRes, uRes] = await Promise.all([
       fetch(CONFIG.MASTER_CSV_URL + bust),
       fetch(CONFIG.UR_CSV_URL + bust),
+      fetchAvatarOverrides(),
     ]);
     if (mRes.ok) currentMasterList = parseMasterCsvText(await mRes.text());
     if (uRes.ok) currentUrList = parseUrCsvText(await uRes.text());
@@ -4615,14 +4737,18 @@ async function fetchAsDecodedImage(fetchUrl, timeoutMs = 12000) {
 async function loadCorsImage(url) {
   if (!url) return null;
   const api = getApiBase();
-  const isSameOrigin = url.startsWith('./') || url.startsWith('/') || url.startsWith(window.location.origin);
-  if (isSameOrigin) {
+  const isDirectCors =
+    url.startsWith('./') ||
+    url.startsWith('/') ||
+    url.startsWith(window.location.origin) ||
+    (api && url.startsWith(`${api}/api/avatar-file/`));
+  if (isDirectCors) {
     return await fetchAsDecodedImage(url, 8000);
   }
 
   // Dùng fetch(cache: 'no-store') + v=3 qua proxy của Bot để đảm bảo tải đủ 100% byte và không dính cache lỗi cũ
   if (api) {
-    const proxied = `${api}/api/img-proxy?v=3&url=${encodeURIComponent(url)}`;
+    const proxied = `${api}/api/img-proxy?v=5&url=${encodeURIComponent(url)}`;
     const im = await fetchAsDecodedImage(proxied, 12000);
     if (im) return im;
   }
@@ -4807,7 +4933,7 @@ async function renderShareCardCanvas(card, theme) {
   by += 38;
   ctx.fillStyle = pal.ink2;
   ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
-  drawEllipsisText(ctx, card.hit ? `♪ ${card.hit}` : (card.seasonLabel || 'Vocaloid Producer'), bx, by, bw, 'left');
+  drawEllipsisText(ctx, card.hit ? `♪ ${card.hit}` : (card.achievement || card.seasonLabel || 'Vocaloid Producer'), bx, by, bw, 'left');
 
   // Footer Row inside card
   const fy = cy + ch - 44;
@@ -4850,7 +4976,7 @@ async function renderShareCardCanvas(card, theme) {
   ctx.textAlign = 'right';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 19px "JetBrains Mono", monospace';
-  ctx.fillText('shitou022.github.io/yomaigoto', W - 64, H - 58);
+  ctx.fillText('yomaigoto.app', W - 64, H - 58);
 
   return canvas;
 }
@@ -5005,7 +5131,7 @@ async function renderShareRollCanvas(results, theme) {
   ctx.font = '700 16px "JetBrains Mono", monospace';
   ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', 48, H - 24);
   ctx.textAlign = 'right';
-  ctx.fillText('shitou022.github.io/yomaigoto', W - 48, H - 24);
+  ctx.fillText('yomaigoto.app', W - 48, H - 24);
 
   return canvas;
 }
@@ -5186,7 +5312,7 @@ async function renderShareProfileCanvas(p, theme) {
   ctx.font = '700 15px "JetBrains Mono", monospace';
   ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', px + 40, py + ph - 22);
   ctx.textAlign = 'right';
-  ctx.fillText('shitou022.github.io/yomaigoto', px + pw - 40, py + ph - 22);
+  ctx.fillText('yomaigoto.app', px + pw - 40, py + ph - 22);
 
   return canvas;
 }
