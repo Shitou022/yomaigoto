@@ -5,7 +5,7 @@ const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
   CSV_VERSION: '20261201', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
-  API_BASE_URL: 'https://api.yomaigoto.app',
+  API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
   DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
   DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
 };
@@ -217,6 +217,19 @@ let discordAuth = {
   bias: '',
   lockedCards: [],
   profileStats: null,
+  features: {
+    hol: false,
+    holAdmin: false,
+    holTesterRole: false,
+    holPublic: false,
+  },
+  holStats: {
+    bestStreak: 0,
+    dailyEarned: 0,
+    dailyCap: 30,
+    gamesPlayed: 0,
+    poolSize: 0,
+  },
   referral: {
     redeemed: false,
     invitedCount: 0,
@@ -354,11 +367,20 @@ function computeActivePower() {
   return total;
 }
 
+function canAccessHol() {
+  return Boolean(isLoggedIn() && discordAuth.features && discordAuth.features.hol === true);
+}
+
 function switchView(viewName) {
+  if (viewName === 'hol' && !canAccessHol()) {
+    showToast('HOL Chuỗi hiện chỉ mở thử nghiệm cho đội ngũ Mod & Tester.');
+    viewName = 'gacha';
+  }
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
   if (viewName === 'leaderboard') { loadLeaderboard(); }
+  if (viewName === 'hol') { onEnterHolView(); }
   syncResultDockVisibility();
 }
 
@@ -719,7 +741,11 @@ async function logoutDiscord() {
   discordAuth.bias = '';
   discordAuth.lockedCards = [];
   discordAuth.profileStats = null;
+  discordAuth.features = { hol: false, holAdmin: false, holTesterRole: false, holPublic: false };
+  discordAuth.holStats = { bestStreak: 0, dailyEarned: 0, dailyCap: 30, gamesPlayed: 0, poolSize: 0 };
   discordAuth.referral = { redeemed: false, invitedCount: 0, newbieReward: 10, referrerReward: 5 };
+  if (typeof resetHolClientState === 'function') resetHolClientState();
+  if (document.getElementById('view-hol')?.classList.contains('active')) switchView('gacha');
   closeProfilePopover();
   localStorage.removeItem(SESSION_KEY);
   updateUIState();
@@ -758,6 +784,21 @@ async function fetchDiscordProfile(silent = false) {
     discordAuth.bias = typeof data.bias === 'string' ? data.bias.trim() : '';
     discordAuth.lockedCards = Array.isArray(data.lockedCards) ? data.lockedCards : [];
     discordAuth.profileStats = (data.profileStats && typeof data.profileStats === 'object') ? data.profileStats : null;
+    discordAuth.features = {
+      hol: Boolean(data.features?.hol),
+      holAdmin: Boolean(data.features?.holAdmin),
+      holTesterRole: Boolean(data.features?.holTesterRole),
+      holPublic: Boolean(data.features?.holPublic),
+    };
+    if (data.holStats && typeof data.holStats === 'object') {
+      discordAuth.holStats = {
+        bestStreak: Number(data.holStats.bestStreak || 0),
+        dailyEarned: Number(data.holStats.dailyEarned || 0),
+        dailyCap: Number(data.holStats.dailyCap ?? 30),
+        gamesPlayed: Number(data.holStats.gamesPlayed || 0),
+        poolSize: Number(data.holStats.poolSize || 0),
+      };
+    }
     if (data.referral && typeof data.referral === 'object') {
       discordAuth.referral = {
         redeemed: Boolean(data.referral.redeemed),
@@ -894,6 +935,14 @@ function updateUIState() {
     if (dock10) dock10.textContent = 'Rút tiếp 10';
     if (dock1) dock1.textContent = 'Rút tiếp 1';
   }
+  const navHolBtn = document.getElementById('navHolBtn');
+  if (navHolBtn) {
+    const allowed = canAccessHol();
+    navHolBtn.hidden = !allowed;
+    const tag = document.getElementById('navHolBetaTag');
+    if (tag) tag.style.display = discordAuth.features?.holPublic ? 'none' : '';
+  }
+  if (typeof syncHolHeaderBadges === 'function') syncHolHeaderBadges();
   updateHeroRates();
   updateRefBadge();
   if (isProfileModalOpen()) renderProfileModal();
@@ -3003,6 +3052,12 @@ function renderProfilePopover() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M5 4h2v3a3 3 0 0 1-3-3z"/><path d="M19 4h-2v3a3 3 0 0 0 3-3z"/></svg>
         <span>Bảng xếp hạng CLB</span>
       </button>
+      ${canAccessHol() ? `
+      <button type="button" class="pop-item" id="popBtnHol">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2-5.5-4-8.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 21a3.5 3.5 0 0 0 3.5-6.5"/></svg>
+        <span>HOL Chuỗi${discordAuth.features?.holPublic ? '' : ' (Beta)'}</span>
+        <span class="pop-item-sub">🏆 ${fmtNum(discordAuth.holStats?.bestStreak || 0)}</span>
+      </button>` : ''}
       <button type="button" class="pop-item" id="popBtnReferral">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         <span>Mời bạn bè (Lùa gà)</span>
@@ -3037,6 +3092,14 @@ function renderProfilePopover() {
     closeProfilePopover();
     switchView('leaderboard');
   });
+  const popHol = document.getElementById('popBtnHol');
+  if (popHol) {
+    popHol.addEventListener('click', () => {
+      SFX.click();
+      closeProfilePopover();
+      switchView('hol');
+    });
+  }
   document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
   document.getElementById('popBtnGuide').addEventListener('click', () => { closeProfilePopover(); openGuideModal(0); });
   document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
@@ -5343,6 +5406,495 @@ document.getElementById('btnGuideNext').addEventListener('click', () => {
   }
   SFX.click();
   setGuideStep(guideStep + 1);
+});
+
+
+
+// =====================================================================
+// HOL CHUỖI (HIGHER OR LOWER STREAK — PRIVATE BETA CHO MOD & TESTER)
+// =====================================================================
+let holState = {
+  active: false,
+  busy: false,
+  gameOver: false,
+  roundToken: '',
+  streak: 0,
+  questionNum: 1,
+  runEarned: 0,
+  tier: { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150đ', reward: 0.5 },
+  left: null,
+  right: null,
+  nextTimer: 0,
+  scoreRaf: 0,
+  lbLoaded: false,
+};
+
+function resetHolClientState() {
+  if (holState.nextTimer) { clearTimeout(holState.nextTimer); holState.nextTimer = 0; }
+  if (holState.scoreRaf) { cancelAnimationFrame(holState.scoreRaf); holState.scoreRaf = 0; }
+  holState.active = false;
+  holState.busy = false;
+  holState.gameOver = false;
+  holState.roundToken = '';
+  holState.streak = 0;
+  holState.questionNum = 1;
+  holState.runEarned = 0;
+  holState.left = null;
+  holState.right = null;
+  holState.lbLoaded = false;
+
+  const startOv = document.getElementById('holStartOverlay');
+  const grid = document.getElementById('holVsGrid');
+  const banner = document.getElementById('holResultBanner');
+  const foot = document.getElementById('holArenaFoot');
+  if (startOv) startOv.style.display = 'flex';
+  if (grid) grid.style.display = 'none';
+  if (banner) banner.style.display = 'none';
+  if (foot) foot.style.display = 'none';
+}
+
+function fmtHolPts(v) {
+  const n = Math.round(Number(v || 0) * 100) / 100;
+  return Number.isInteger(n) ? fmtNum(n) : n.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+function syncHolHeaderBadges() {
+  const f = discordAuth.features || {};
+  const hs = discordAuth.holStats || {};
+
+  const badge = document.getElementById('holAccessBadge');
+  if (badge) {
+    if (f.holPublic) {
+      badge.textContent = 'LIVE';
+      badge.className = 'hol-access-badge is-public';
+    } else if (f.holAdmin) {
+      badge.textContent = 'ADMIN BETA';
+      badge.className = 'hol-access-badge';
+    } else {
+      badge.textContent = 'MOD TESTER';
+      badge.className = 'hol-access-badge';
+    }
+  }
+
+  const poolEl = document.getElementById('holPoolPill');
+  if (poolEl) poolEl.textContent = hs.poolSize ? `Kho: ${fmtNum(hs.poolSize)} bài` : 'Kho: — bài';
+
+  const capEl = document.getElementById('holCapPill');
+  if (capEl) {
+    capEl.textContent = f.holAdmin
+      ? 'Trần ngày: Không giới hạn (Admin)'
+      : `Hôm nay: ${fmtHolPts(hs.dailyEarned)}/${fmtHolPts(hs.dailyCap)}đ`;
+  }
+
+  const bestEl = document.getElementById('holBestPill');
+  if (bestEl) bestEl.textContent = `🏆 Kỷ lục: ${fmtNum(hs.bestStreak || 0)}`;
+}
+
+function updateHolHudAndTiers() {
+  const tier = holState.tier || { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150đ', reward: 0.5 };
+  const tNum = Number(tier.tier || 1);
+
+  const arena = document.getElementById('holArena');
+  if (arena) arena.className = `hol-arena tier-${tNum}`;
+
+  document.querySelectorAll('#holTierTrack .hol-tier-step').forEach(step => {
+    const n = Number(step.dataset.tier || 1);
+    step.classList.toggle('active', n === tNum);
+    step.classList.toggle('passed', n < tNum);
+  });
+
+  const sEl = document.getElementById('holStreakVal');
+  const qEl = document.getElementById('holQuestionVal');
+  const rEl = document.getElementById('holRewardVal');
+  const eEl = document.getElementById('holRunEarnedVal');
+  const rgEl = document.getElementById('holRangeVal');
+  if (sEl) sEl.textContent = fmtNum(holState.streak);
+  if (qEl) qEl.textContent = `Câu ${fmtNum(holState.questionNum)}`;
+  if (rEl) rEl.textContent = `+${fmtHolPts(tier.reward)}đ`;
+  if (eEl) eEl.textContent = `+${fmtHolPts(holState.runEarned)}đ`;
+  if (rgEl) rgEl.textContent = tier.rangeText || '—';
+}
+
+function mountHolSongArt(container, song) {
+  if (!container) return;
+  container.innerHTML = '';
+  const url = (song?.thumb || '').trim();
+  if (!url) {
+    container.textContent = (song?.name || '♪').slice(0, 2);
+    return;
+  }
+  const img = document.createElement('img');
+  img.alt = song.name || '';
+  img.referrerPolicy = 'no-referrer';
+  img.src = url;
+  img.addEventListener('error', () => {
+    container.innerHTML = '';
+    container.textContent = (song?.name || '♪').slice(0, 2);
+  });
+  container.appendChild(img);
+}
+
+function renderHolPair({ animateSlide = false } = {}) {
+  const left = holState.left;
+  const right = holState.right;
+  if (!left || !right) return;
+
+  const startOv = document.getElementById('holStartOverlay');
+  const grid = document.getElementById('holVsGrid');
+  const foot = document.getElementById('holArenaFoot');
+  const cardL = document.getElementById('holCardLeft');
+  const cardR = document.getElementById('holCardRight');
+  const vsBadge = document.getElementById('holVsBadge');
+  const vsDiff = document.getElementById('holVsDiff');
+  const rScoreBox = document.getElementById('holRightScoreBox');
+  const rScoreEl = document.getElementById('holRightScore');
+  const guessBtns = document.getElementById('holGuessBtns');
+
+  if (startOv) startOv.style.display = 'none';
+  if (grid) grid.style.display = 'grid';
+  if (foot) foot.style.display = 'block';
+
+  cardL.className = `hol-song-card is-anchor${animateSlide ? ' slide-in' : ''}`;
+  cardR.className = `hol-song-card is-challenger${animateSlide ? ' slide-in' : ''}`;
+
+  mountHolSongArt(document.getElementById('holLeftArt'), left);
+  document.getElementById('holLeftTitle').textContent = left.name || 'Unknown';
+  document.getElementById('holLeftRomaji').textContent = left.romaji || '';
+  document.getElementById('holLeftArtist').textContent = left.artistString || 'Unknown';
+  document.getElementById('holLeftYear').textContent = left.year || 'Chưa rõ';
+  document.getElementById('holLeftScore').textContent = fmtNum(left.ratingScore || 0);
+
+  mountHolSongArt(document.getElementById('holRightArt'), right);
+  document.getElementById('holRightTitle').textContent = right.name || 'Unknown';
+  document.getElementById('holRightRomaji').textContent = right.romaji || '';
+  document.getElementById('holRightArtist').textContent = right.artistString || 'Unknown';
+  document.getElementById('holRightYear').textContent = right.year || 'Chưa rõ';
+
+  rScoreBox.className = 'hol-score-box is-hidden';
+  rScoreEl.textContent = '???';
+
+  vsBadge.className = 'hol-vs-badge mono';
+  vsBadge.textContent = 'VS';
+  if (vsDiff) vsDiff.textContent = '';
+
+  if (guessBtns) guessBtns.style.display = 'grid';
+  const bHi = document.getElementById('btnHolHigher');
+  const bLo = document.getElementById('btnHolLower');
+  if (bHi) bHi.disabled = false;
+  if (bLo) bLo.disabled = false;
+
+  updateHolHudAndTiers();
+}
+
+function animateHolRevealedScore(targetVal) {
+  const el = document.getElementById('holRightScore');
+  if (!el) return;
+  if (holState.scoreRaf) { cancelAnimationFrame(holState.scoreRaf); holState.scoreRaf = 0; }
+  const endVal = Math.max(0, Math.round(Number(targetVal || 0)));
+  const dur = 420;
+  const t0 = performance.now();
+
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtNum(Math.round(endVal * eased));
+    if (p < 1) holState.scoreRaf = requestAnimationFrame(step);
+    else { el.textContent = fmtNum(endVal); holState.scoreRaf = 0; }
+  }
+  holState.scoreRaf = requestAnimationFrame(step);
+}
+
+async function startHolRun() {
+  if (!canAccessHol() || holState.busy) return;
+  if (holState.nextTimer) { clearTimeout(holState.nextTimer); holState.nextTimer = 0; }
+  const api = getApiBase();
+  if (!api) return showToast('Chưa kết nối tới máy chủ Bot.');
+
+  SFX.click();
+  holState.busy = true;
+  const startBtn = document.getElementById('btnHolStart');
+  const restartBtn = document.getElementById('btnHolRestart');
+  if (startBtn) startBtn.disabled = true;
+  if (restartBtn) restartBtn.disabled = true;
+
+  try {
+    const res = await fetch(`${api}/api/hol/start`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
+    if (!res.ok) {
+      SFX.error();
+      showToast(data.message || 'Không thể bắt đầu ván HOL.');
+      return;
+    }
+
+    holState.active = true;
+    holState.gameOver = false;
+    holState.roundToken = data.roundToken || '';
+    holState.streak = Number(data.streak || 0);
+    holState.questionNum = Number(data.questionNum || 1);
+    holState.runEarned = Number(data.runEarned || 0);
+    holState.tier = data.tier || holState.tier;
+    holState.left = data.left;
+    holState.right = data.right;
+
+    discordAuth.balance = Number(data.balance ?? discordAuth.balance);
+    discordAuth.holStats = {
+      ...discordAuth.holStats,
+      bestStreak: Number(data.bestStreak ?? discordAuth.holStats.bestStreak),
+      dailyEarned: Number(data.dailyEarned ?? discordAuth.holStats.dailyEarned),
+      dailyCap: Number(data.dailyCap ?? discordAuth.holStats.dailyCap),
+      poolSize: Number(data.poolSize ?? discordAuth.holStats.poolSize),
+    };
+
+    const banner = document.getElementById('holResultBanner');
+    if (banner) banner.style.display = 'none';
+
+    updateUIState();
+    renderHolPair({ animateSlide: false });
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    holState.busy = false;
+    if (startBtn) startBtn.disabled = false;
+    if (restartBtn) restartBtn.disabled = false;
+  }
+}
+
+async function submitHolGuess(guess) {
+  if (!holState.active || holState.busy || holState.gameOver) return;
+  const api = getApiBase();
+  if (!api) return;
+
+  holState.busy = true;
+  const bHi = document.getElementById('btnHolHigher');
+  const bLo = document.getElementById('btnHolLower');
+  if (bHi) bHi.disabled = true;
+  if (bLo) bLo.disabled = true;
+
+  try {
+    const res = await fetch(`${api}/api/hol/guess`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${discordAuth.token}`,
+      },
+      body: JSON.stringify({ guess, roundToken: holState.roundToken }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
+    if (!res.ok) {
+      SFX.error();
+      showToast(data.message || 'Không thể gửi đáp án.');
+      holState.busy = false;
+      if (bHi) bHi.disabled = false;
+      if (bLo) bLo.disabled = false;
+      return;
+    }
+
+    const revealed = data.revealedRight || holState.right;
+    const scoreDiff = Number(data.scoreDiff ?? 0);
+    const cardR = document.getElementById('holCardRight');
+    const rScoreBox = document.getElementById('holRightScoreBox');
+    const vsBadge = document.getElementById('holVsBadge');
+    const vsDiff = document.getElementById('holVsDiff');
+    const banner = document.getElementById('holResultBanner');
+
+    animateHolRevealedScore(revealed.ratingScore || 0);
+    if (vsDiff) vsDiff.textContent = scoreDiff === 0 ? 'BẰNG ĐIỂM!' : `Lệch ${fmtNum(scoreDiff)}đ`;
+
+    discordAuth.balance = Number(data.balance ?? discordAuth.balance);
+    discordAuth.holStats = {
+      ...discordAuth.holStats,
+      bestStreak: Number(data.bestStreak ?? discordAuth.holStats.bestStreak),
+      dailyEarned: Number(data.dailyEarned ?? discordAuth.holStats.dailyEarned),
+      dailyCap: Number(data.dailyCap ?? discordAuth.holStats.dailyCap),
+    };
+    clearLbCache();
+    updateUIState();
+
+    if (data.win) {
+      holState.streak = Number(data.streak || 0);
+      holState.runEarned = Number(data.runEarned || 0);
+
+      cardR.classList.add('is-win-flash');
+      rScoreBox.className = 'hol-score-box is-revealed-win';
+      vsBadge.className = `hol-vs-badge mono ${data.jackpot ? 'state-jackpot' : 'state-win'}`;
+      vsBadge.textContent = data.jackpot ? '🎰' : '✓';
+
+      const rewardTxt = data.delta > 0
+        ? `+${fmtHolPts(data.delta)}đ`
+        : (data.capReached ? '+0đ (đã đạt trần ngày)' : '+0đ');
+
+      if (banner) {
+        banner.className = `hol-result-banner ${data.jackpot ? 'is-jackpot' : 'is-win'}`;
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+          <div class="hol-res-main">
+            <div class="hol-res-title">${data.jackpot ? '🎰 JACKPOT BẰNG ĐIỂM NHAU!' : '🎉 ĐOÁN CHUẨN RỒI!'} (${esc(rewardTxt)})</div>
+            <div class="hol-res-sub">Chuỗi hiện tại: <strong>${fmtNum(holState.streak)}</strong>${data.isNewBest ? ' · 🏆 Phá kỷ lục cá nhân!' : ''} · Chuẩn bị trượt sang câu ${fmtNum(holState.streak + 1)}...</div>
+          </div>
+        `;
+      }
+
+      if (data.jackpot || holState.streak === 10 || (data.isNewBest && holState.streak >= 5)) {
+        SFX.fanfare(data.jackpot ? 'UR' : 'SSR', 0.03);
+        Confetti.burst({ rank: data.jackpot ? 'UR' : 'SSR', count: data.jackpot ? 56 : 36 });
+      } else {
+        SFX.dealTick(holState.streak >= 7 ? 'SSR' : 'SR', 0);
+      }
+
+      updateHolHudAndTiers();
+      if (data.isNewBest) loadHolLeaderboard(true);
+
+      const nxt = data.next;
+      holState.nextTimer = setTimeout(() => {
+        holState.nextTimer = 0;
+        if (!nxt || !holState.active) { holState.busy = false; return; }
+        holState.roundToken = nxt.roundToken || '';
+        holState.questionNum = Number(nxt.questionNum || (holState.streak + 1));
+        holState.tier = nxt.tier || holState.tier;
+        holState.left = nxt.left;
+        holState.right = nxt.right;
+        holState.busy = false;
+        renderHolPair({ animateSlide: true });
+      }, 1150);
+    } else {
+      holState.active = false;
+      holState.gameOver = true;
+      holState.busy = false;
+      const finalStreak = Number(data.finalStreak || 0);
+      const finalEarned = Number(data.runEarned || 0);
+
+      cardR.classList.add('is-lose-flash');
+      rScoreBox.className = 'hol-score-box is-revealed-lose';
+      vsBadge.className = 'hol-vs-badge mono state-lose';
+      vsBadge.textContent = '✕';
+      SFX.error();
+
+      if (banner) {
+        banner.className = 'hol-result-banner is-lose';
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+          <div class="hol-res-main">
+            <div class="hol-res-title">❌ LỆCH SÓNG! (-1đ) · Dừng bước ở chuỗi ${fmtNum(finalStreak)}</div>
+            <div class="hol-res-sub">
+              <strong>${esc(revealed.name)}</strong> có <strong>${fmtNum(revealed.ratingScore || 0)}</strong> điểm (lệch ${fmtNum(scoreDiff)}đ).
+              Tổng lãi chuỗi vừa rồi: <strong>+${fmtHolPts(finalEarned)}đ</strong> · Kỷ lục của bạn: <strong>${fmtNum(data.bestStreak || 0)}</strong>.
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnHolPlayAgain">🔥 Phục thù ngay (Enter)</button>
+        `;
+        const againBtn = document.getElementById('btnHolPlayAgain');
+        if (againBtn) againBtn.addEventListener('click', startHolRun);
+      }
+
+      loadHolLeaderboard(true);
+    }
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+    holState.busy = false;
+    if (bHi) bHi.disabled = false;
+    if (bLo) bLo.disabled = false;
+  }
+}
+
+async function loadHolLeaderboard(force = false) {
+  const listEl = document.getElementById('holLbList');
+  if (!listEl || !canAccessHol()) return;
+  if (holState.lbLoaded && !force) return;
+
+  const api = getApiBase();
+  if (!api) return;
+
+  try {
+    const res = await fetch(`${api}/api/hol/leaderboard`, {
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    holState.lbLoaded = true;
+    if (data.poolSize) {
+      discordAuth.holStats.poolSize = Number(data.poolSize);
+      syncHolHeaderBadges();
+    }
+
+    const rows = data.rows || [];
+    const myUid = discordAuth.user?.id || '';
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="lb-empty">Chưa có ai lập kỷ lục HOL Chuỗi — bấm <strong>Bắt đầu chuỗi ngay</strong> để chiếm Top 1 đầu tiên nhé!</div>';
+      return;
+    }
+
+    listEl.innerHTML = rows.map(item => {
+      const isMe = Boolean(myUid && item.uid === myUid);
+      const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
+      const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+      return `
+        <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-hol-uid="${esc(item.uid)}" role="button" tabindex="0">
+          <div class="lb-rank">${rankIcon}</div>
+          <img class="lb-avatar" src="${esc(item.avatarUrl)}" alt="${esc(item.displayName)}" loading="lazy" referrerpolicy="no-referrer">
+          <div class="lb-user">
+            <div class="lb-name-line">
+              <span class="lb-name">${esc(item.displayName)}</span>
+              ${isMe ? '<span class="lb-me-badge">BẠN</span>' : ''}
+            </div>
+            <div class="lb-sub mono">${fmtNum(item.gamesPlayed || 0)} lượt chơi</div>
+          </div>
+          <div class="lb-val-col">
+            <div class="lb-val-main gold">${fmtNum(item.bestStreak)} chuỗi</div>
+            <div class="lb-val-sub">${item.bestStreak >= 10 ? '🔥 Vào vòng 1 chữ số' : 'Kỷ lục cao nhất'}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.lb-row[data-hol-uid]').forEach(row => {
+      row.addEventListener('click', () => openPublicProfileModal(row.dataset.holUid));
+    });
+  } catch (e) {
+    console.warn('HOL leaderboard failed:', e);
+    listEl.innerHTML = '<div class="lb-empty">Không tải được BXH HOL Chuỗi lúc này.</div>';
+  }
+}
+
+function onEnterHolView() {
+  syncHolHeaderBadges();
+  updateHolHudAndTiers();
+  loadHolLeaderboard(false);
+}
+
+document.getElementById('btnHolStart')?.addEventListener('click', startHolRun);
+document.getElementById('btnHolRestart')?.addEventListener('click', startHolRun);
+document.getElementById('btnHolHigher')?.addEventListener('click', () => submitHolGuess('higher'));
+document.getElementById('btnHolLower')?.addEventListener('click', () => submitHolGuess('lower'));
+document.getElementById('btnHolLbRefresh')?.addEventListener('click', () => { SFX.click(); loadHolLeaderboard(true); });
+
+document.addEventListener('keydown', e => {
+  const holView = document.getElementById('view-hol');
+  if (!holView || !holView.classList.contains('active')) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+  if (activeCard || isProfileModalOpen() || isOshiModalOpen() || isWorkshopModalOpen() || isShareModalOpen() || isGuideModalOpen() || isRefModalOpen() || isInviteModalOpen()) return;
+
+  if (holState.active && !holState.busy && !holState.gameOver) {
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      e.preventDefault();
+      submitHolGuess('higher');
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      submitHolGuess('lower');
+    }
+  } else if (holState.gameOver && !holState.busy && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    startHolRun();
+  }
 });
 
 window.addEventListener('hashchange', handleOAuthHash);
