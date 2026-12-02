@@ -5609,7 +5609,7 @@ function syncHolHeaderBadges() {
   if (capEl) {
     capEl.textContent = f.holAdmin
       ? 'Trần ngày: Không giới hạn (Admin)'
-      : `Hôm nay: ${fmtHolPts(hs.dailyEarned)} (Không giới hạn)`;
+      : `Hôm nay: ${fmtHolPts(hs.dailyEarned)}/${fmtHolPts(hs.dailyCap)}đ`;
   }
 
   const bestEl = document.getElementById('holBestPill');
