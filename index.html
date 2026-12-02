@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=16">
+<link rel="stylesheet" href="./style.css?v=18">
 </head>
 <body>
 
@@ -47,6 +47,9 @@
         <div id="authSlot"></div>
         <div class="profile-popover" id="profilePopover" role="menu" aria-label="Menu hồ sơ"></div>
       </div>
+      <button class="icon-btn" id="btnGuide" title="Hướng dẫn người mới" aria-label="Hướng dẫn người mới">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
       <button class="icon-btn" id="btnReferral" title="Mời bạn bè (Lùa gà · +10đ / +5đ)" aria-label="Mời bạn bè nhận điểm">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </button>
@@ -101,6 +104,7 @@
           <div class="ed-mast-actions">
             <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
             <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
+            <button type="button" class="btn btn-sm btn-subtle" id="heroOpenGuide">? Hướng dẫn</button>
           </div>
         </div>
 
@@ -217,11 +221,21 @@
       </div>
     </div>
 
+    <div class="lb-scope-bar">
+      <div class="lb-scope-seg" id="lbScopeSeg" role="tablist" aria-label="Phạm vi xếp hạng">
+        <button type="button" class="lb-scope-btn active" data-scope="weekly">🔥 Tuần này</button>
+        <button type="button" class="lb-scope-btn" data-scope="prev">🏅 Tuần trước</button>
+        <button type="button" class="lb-scope-btn" data-scope="all">🏛️ Toàn thời gian</button>
+      </div>
+    </div>
+
+    <div id="lbWeekBanner" class="lb-week-banner" style="display:none;"></div>
+
     <div class="lb-tabs" id="lbTabs" role="tablist">
-      <button type="button" class="lb-tab active" data-board="money">💰 Top Tài chính</button>
-      <button type="button" class="lb-tab" data-board="gacha">🃏 Top Gacha</button>
-      <button type="button" class="lb-tab" data-board="power">⚡ Top Lực chiến</button>
-      <button type="button" class="lb-tab" data-board="vip">✨ Top Nhân phẩm</button>
+      <button type="button" class="lb-tab active" data-board="money">💰 Cày điểm tuần</button>
+      <button type="button" class="lb-tab" data-board="gacha">🃏 Quay tuần</button>
+      <button type="button" class="lb-tab" data-board="power">⚡ Tăng lực chiến</button>
+      <button type="button" class="lb-tab" data-board="vip">✨ Nhân phẩm tuần</button>
     </div>
 
     <div id="lbMeSlot"></div>
@@ -480,6 +494,168 @@
   </div>
 </div>
 
+<!-- BEGINNER GUIDE MODAL (HƯỚNG DẪN NGƯỜI MỚI) -->
+<div class="guide-backdrop" id="guideModalBackdrop">
+  <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button class="modal-close" id="guideClose" aria-label="Đóng">&times;</button>
+
+    <div class="guide-head">
+      <span class="guide-kicker mono">YOMAIGOTO · HƯỚNG DẪN TÂN THỦ</span>
+      <h2 class="guide-title" id="guideTitle">Làm quen nhanh trong 1 phút</h2>
+      <p class="guide-sub">Tóm tắt gọn toàn bộ cách quay, kiếm điểm, nghe nhạc và đua top trên bản Web.</p>
+    </div>
+
+    <div class="guide-tabs" id="guideTabs" role="tablist">
+      <button type="button" class="guide-tab active" data-step="0">1. Bắt đầu</button>
+      <button type="button" class="guide-tab" data-step="1">2. Gacha &amp; Tỷ lệ</button>
+      <button type="button" class="guide-tab" data-step="2">3. Tủ đĩa &amp; Khoe</button>
+      <button type="button" class="guide-tab" data-step="3">4. Xưởng &amp; Top</button>
+    </div>
+
+    <div class="guide-body" id="guideBody">
+      <!-- STEP 1: START & POINTS -->
+      <div class="guide-pane active" data-pane="0">
+        <div class="guide-callout">
+          <div class="guide-callout-title">🔗 Chế độ Khách vs Đăng nhập Discord</div>
+          <p>Bạn có thể <strong>quay thử miễn phí</strong> ngay lập tức ở chế độ Khách (không lưu vào server). Khi bấm <strong>Đăng nhập Discord</strong> góc trên phải, toàn bộ số điểm, Pity, tủ đĩa, thẻ khóa và Oshi từ Bot Discord sẽ tự động đồng bộ 2 chiều.</p>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">💬</span>
+            <div>
+              <strong>Cày điểm trên Discord:</strong> Nhắn tin sinh hoạt trong server CLB để nhận điểm (<span class="mono">đ</span>), dùng quay chung được cả trên Bot lẫn Web.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🎁</span>
+            <div>
+              <strong>Nhập mã giới thiệu (+10đ):</strong> Bấm biểu tượng <strong>Hộp quà</strong> trên thanh công cụ để nhập ID Discord người mời nhận ngay <strong>+10đ</strong> Tân thủ, hoặc gửi link mời riêng của bạn để nhận <strong>+5đ</strong> mỗi bạn mới.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">♻️</span>
+            <div>
+              <strong>Bán thẻ trùng quay tiếp:</strong> Hết điểm thì vào <strong>Xưởng thẻ</strong> bán bớt thẻ rác <span class="mono">C / UC</span> trùng để lấy lại điểm xoay vòng.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: GACHA & RATES -->
+      <div class="guide-pane" data-pane="1">
+        <div class="guide-rate-grid">
+          <div class="guide-rate-box rank-UR"><span class="tier-chip tier-UR">UR</span><strong class="mono">0.25%</strong><span>Thẻ giới hạn</span></div>
+          <div class="guide-rate-box rank-SSR"><span class="tier-chip tier-SSR">SSR</span><strong class="mono">2.5%</strong><span>Siêu hiếm</span></div>
+          <div class="guide-rate-box rank-SR"><span class="tier-chip tier-SR">SR</span><strong class="mono">7.25%</strong><span>Top ≥ 800 P</span></div>
+          <div class="guide-rate-box rank-R"><span class="tier-chip tier-R">R</span><strong class="mono">13%</strong><span>Top ≥ 300 P</span></div>
+          <div class="guide-rate-box rank-UC"><span class="tier-chip tier-UC">UC</span><strong class="mono">27%</strong><span>Top ≥ 120 P</span></div>
+          <div class="guide-rate-box rank-C"><span class="tier-chip tier-C">C</span><strong class="mono">50%</strong><span>Thẻ thường</span></div>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🛡️</span>
+            <div>
+              <strong>Bảo hiểm SSR (Pity 50/50):</strong> Cứ quay 49 lượt chưa ra hiếm thì lượt thứ 50 <strong>chắc chắn nổ SSR</strong>. Thanh Pity tự reset về 0 khi bạn nổ <span class="mono">SSR</span> hoặc <span class="mono">UR</span>.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">💿</span>
+            <div>
+              <strong>Rút 10 đĩa đảm bảo SR+:</strong> Mỗi cú rút 10 luôn có ít nhất 1 thẻ từ <span class="mono">SR</span> trở lên. Giá quay từng lượt được hiển thị trực tiếp ngay trên nút Rút.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">⚡</span>
+            <div>
+              <strong>Xé seal &amp; Mở nhanh:</strong> Thẻ <span class="mono">SSR / UR</span> sẽ được niêm phong phát sáng để bạn tự chạm khui (có cơ chế <em>lật kèo</em>). Muốn quay tốc độ cao chỉ cần gạt công tắc <strong>Mở nhanh</strong> ở thanh trên cùng.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: COLLECTION, MUSIC, OSHI & SHARE -->
+      <div class="guide-pane" data-pane="2">
+        <div class="guide-callout">
+          <div class="guide-callout-title">📂 Mở Bộ sưu tập ở đâu?</div>
+          <p>Bấm vào <strong>Avatar / tên Discord</strong> ở góc trên bên phải để mở menu Hồ sơ, Bộ sưu tập, Đổi Oshi và Xưởng thẻ (hoặc bấm trực tiếp vào dòng <strong>Tiến độ · Xem tủ →</strong> ngay ở màn hình chính).</p>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🎵</span>
+            <div>
+              <strong>Nghe nhạc trực tiếp:</strong> Bấm vào bất kỳ thẻ nào rồi chọn <strong>▶ Nghe tác phẩm</strong> để nghe đúng bài sáng tác gốc của Producer đó (chuyển nhanh YouTube / NicoNico và đoạn điệp khúc <span class="mono">0:45</span>).
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">★</span>
+            <div>
+              <strong>Ghim Oshi &amp; Khóa thẻ (🔒):</strong> Đặt Producer ruột làm <strong>Oshi</strong> để trưng bày lên Hồ sơ &amp; Bảng xếp hạng; bấm <strong>🔒 Khóa</strong> để bảo vệ thẻ quý khỏi bị bán hoặc đúc nhầm.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">📸</span>
+            <div>
+              <strong>Khoe ảnh lên MXH:</strong> Bấm <strong>📸 Khoe</strong> (trong thẻ lẻ, sau cú rút 10 hoặc trong Hồ sơ) để xuất ảnh PNG nền sáng/tối rồi tải về hoặc <span class="mono">Ctrl+V</span> dán thẳng lên Discord, Facebook, Messenger.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: WORKSHOP & LEADERBOARD -->
+      <div class="guide-pane" data-pane="3">
+        <div class="guide-split">
+          <div class="guide-mini-box">
+            <div class="guide-mini-head">♻️ Bảng giá Bán thẻ</div>
+            <div class="guide-mini-rows mono">
+              <span><b>C</b> → 0,05đ</span>
+              <span><b>UC</b> → 0,10đ</span>
+              <span><b>R</b> → 0,20đ</span>
+              <span><b>SR</b> → 1,00đ</span>
+              <span><b>SSR</b> → 3,00đ</span>
+              <span style="color:var(--r-ur);"><b>UR</b> → Không bán</span>
+            </div>
+          </div>
+          <div class="guide-mini-box">
+            <div class="guide-mini-head">🔥 Lò Luyện Kim</div>
+            <div class="guide-mini-rows mono">
+              <span><b>10 C</b> → 1 UC</span>
+              <span><b>10 UC</b> → 1 R</span>
+              <span><b>10 R</b> → 1 SR</span>
+              <span><b>20 SR</b> → 1 SSR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">💡</span>
+            <div>
+              <strong>Mẹo giữ bộ sưu tập:</strong> Trong <strong>Xưởng thẻ</strong> có công tắc <strong>"Chỉ dùng bản trùng (giữ 1)"</strong> bật sẵn — giữ nguyên để không lỡ bán mất bản gốc làm tụt Lực chiến nhé!
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🏆</span>
+            <div>
+              <strong>Đua Top Tuần &amp; Lực chiến (P):</strong> Bảng xếp hạng có chế độ <strong>Tuần này</strong> (tự chốt sổ 00:00 Thứ Hai hàng tuần để trao thưởng) và <strong>Toàn thời gian</strong>. Bấm vào bất kỳ ai trên BXH để soi Hồ sơ, Oshi và dàn UR/SSR của họ.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-foot">
+      <span class="guide-step-counter mono" id="guideStepCounter">Bước 1 / 4</span>
+      <div class="guide-foot-btns">
+        <button type="button" class="btn btn-sm btn-subtle" id="btnGuidePrev" style="display:none;">← Trước</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnGuideNext">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- REFERRAL ("LÙA GÀ") MODAL -->
 <div class="ref-backdrop" id="refModalBackdrop">
   <div class="ref-card" role="dialog" aria-modal="true" aria-labelledby="refTitle">
@@ -575,6 +751,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=16"></script>
+<script src="./app.js?v=18"></script>
 </body>
 </html>

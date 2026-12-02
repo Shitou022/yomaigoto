@@ -28,6 +28,7 @@ const API_URL_KEY = 'yomaigoto_api_url_v1';
 const SFX_KEY = 'yomaigoto_sfx_v1';
 const SKIP_ANIM_KEY = 'yomaigoto_skip_anim_v1';
 const PENDING_REF_KEY = 'yomaigoto_pending_ref_v1';
+const GUIDE_SEEN_KEY = 'yomaigoto_guide_seen_v1';
 
 const DISCORD_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
 
@@ -1192,7 +1193,7 @@ async function rollViaDiscordApi(count) {
       return { card, isNew: Boolean(r.isNew), isPity: Boolean(r.isPity) };
     });
 
-    lbDataCache = null;
+    clearLbCache();
     updateUIState();
     await presentRollOutcome(mapped);
   } catch (e) {
@@ -2231,6 +2232,7 @@ document.addEventListener('keydown', e => {
     else if (isWorkshopModalOpen()) closeWorkshopModal();
     else if (isOshiModalOpen()) closeOshiModal();
     else if (isProfileModalOpen()) closeProfileModal();
+    else if (isGuideModalOpen()) closeGuideModal();
     else if (isRefModalOpen()) closeRefModal();
     else if (isInviteModalOpen()) closeInviteModal();
     else if (activeCard) closeModal();
@@ -2421,6 +2423,7 @@ async function bootstrap() {
   if (discordAuth.token && getApiBase()) {
     await fetchDiscordProfile(true);
   }
+  maybeAutoOpenGuide();
 }
 
 
@@ -2768,7 +2771,7 @@ async function submitReferralCode() {
     } else {
       discordAuth.referral.redeemed = true;
     }
-    lbDataCache = null;
+    clearLbCache();
     clearPendingRef();
     updateUIState();
     renderRefModalBody();
@@ -2875,7 +2878,7 @@ async function setUserBias(cardOrNull) {
     }
 
     discordAuth.bias = typeof data.bias === 'string' ? data.bias : targetName;
-    lbDataCache = null;
+    clearLbCache();
     SFX.copy();
     showToast(clearing ? 'Đã gỡ thẻ Oshi của bạn.' : `Đã ghim ${cardOrNull.name} làm Oshi · Đồng bộ Discord!`);
     refreshAfterBiasChange();
@@ -3005,6 +3008,10 @@ function renderProfilePopover() {
         <span>Mời bạn bè (Lùa gà)</span>
         <span class="pop-item-sub">+10đ</span>
       </button>
+      <button type="button" class="pop-item" id="popBtnGuide">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Hướng dẫn tân thủ</span>
+      </button>
       <div class="pop-sep"></div>
       <button type="button" class="pop-item danger" id="popBtnLogout">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -3031,6 +3038,7 @@ function renderProfilePopover() {
     switchView('leaderboard');
   });
   document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
+  document.getElementById('popBtnGuide').addEventListener('click', () => { closeProfilePopover(); openGuideModal(0); });
   document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
 }
 
@@ -3373,18 +3381,72 @@ document.getElementById('btnModalOshi').addEventListener('click', async () => {
 
 
 // =====================================================================
-// BẢNG XẾP HẠNG CLB (TOP MONEY · TOP GACHA · TOP LỰC CHIẾN · NHÂN PHẨM)
+// BẢNG XẾP HẠNG CLB (TUẦN NÀY · TUẦN TRƯỚC · TOÀN THỜI GIAN)
 // =====================================================================
+let activeLbScope = 'weekly';
 let activeLbBoard = 'money';
-let lbDataCache = null;
-let lbLoading = false;
+let lbCacheByScope = {};
+let lbLoadingScope = '';
+
+function clearLbCache() {
+  lbCacheByScope = {};
+}
+
+function getLbData(scope = activeLbScope) {
+  return lbCacheByScope[scope] || null;
+}
+
+function updateLbTabLabels() {
+  const isWk = activeLbScope === 'weekly' || activeLbScope === 'prev';
+  const labels = isWk
+    ? {
+        money: '💰 Cày điểm tuần',
+        gacha: '🃏 Quay tuần',
+        power: '⚡ Tăng lực chiến',
+        vip:   '✨ Nhân phẩm tuần',
+      }
+    : {
+        money: '💰 Top Tài chính',
+        gacha: '🃏 Top Gacha',
+        power: '⚡ Top Lực chiến',
+        vip:   '✨ Top Nhân phẩm',
+      };
+  document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
+    const k = btn.dataset.board;
+    if (labels[k]) btn.textContent = labels[k];
+  });
+}
+
+function formatCountdownUntil(endTsSec) {
+  if (!endTsSec) return '';
+  const diff = Math.max(0, Math.floor(endTsSec - Date.now() / 1000));
+  if (diff <= 0) return 'Đang chốt sổ tuần mới...';
+  const days = Math.floor(diff / 86400);
+  const hrs = Math.floor((diff % 86400) / 3600);
+  const mins = Math.floor((diff % 3600) / 60);
+  if (days > 0) return `Chốt sổ sau ${days} ngày ${hrs} giờ`;
+  if (hrs > 0) return `Chốt sổ sau ${hrs} giờ ${mins} phút`;
+  return `Chốt sổ sau ${Math.max(1, mins)} phút`;
+}
+
+function formatShortViDateTime(tsSec) {
+  if (!tsSec) return '';
+  const d = new Date(tsSec * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+}
 
 async function loadLeaderboard(force = false) {
   const listSlot = document.getElementById('lbListSlot');
   const meSlot = document.getElementById('lbMeSlot');
+  const banner = document.getElementById('lbWeekBanner');
   if (!listSlot) return;
 
-  if (lbDataCache && !force && (Date.now() - lbDataCache._fetchedAt < 20000)) {
+  updateLbTabLabels();
+  const scope = activeLbScope;
+  const cached = lbCacheByScope[scope];
+
+  if (cached && !force && (Date.now() - cached._fetchedAt < 20000)) {
     renderLeaderboard();
     return;
   }
@@ -3392,85 +3454,235 @@ async function loadLeaderboard(force = false) {
   const api = getApiBase();
   if (!api) {
     if (meSlot) meSlot.innerHTML = '';
+    if (banner) banner.style.display = 'none';
     listSlot.innerHTML = '<div class="lb-empty">Chưa kết nối tới máy chủ Bot để tải Bảng xếp hạng.</div>';
     return;
   }
 
-  if (lbLoading) return;
-  lbLoading = true;
-  if (!lbDataCache) {
+  if (lbLoadingScope === scope) return;
+  lbLoadingScope = scope;
+  if (!cached) {
     listSlot.innerHTML = '<div class="lb-empty">Đang tải Bảng xếp hạng từ máy chủ Bot...</div>';
   }
 
   try {
     const headers = discordAuth.token ? { Authorization: `Bearer ${discordAuth.token}` } : {};
-    const res = await fetch(`${api}/api/leaderboard`, { headers, cache: 'no-store' });
+    const res = await fetch(`${api}/api/leaderboard?scope=${encodeURIComponent(scope)}`, { headers, cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    lbDataCache = { ...data, _fetchedAt: Date.now() };
-    const memEl = document.getElementById('lbTotalMembers');
-    if (memEl) memEl.textContent = `${fmtNum(data.totalMembers || 0)} thành viên`;
-    renderLeaderboard();
+    lbCacheByScope[scope] = { ...data, _fetchedAt: Date.now() };
+    if (activeLbScope === scope) renderLeaderboard();
   } catch (e) {
     console.warn('Leaderboard fetch failed:', e);
-    if (!lbDataCache) {
+    if (!cached) {
       listSlot.innerHTML = '<div class="lb-empty">Không tải được Bảng xếp hạng. Kiểm tra xem máy chủ Bot trên Azure đã cập nhật bản <code>web_auth_bridge.py</code> mới nhất chưa nhé.</div>';
     } else {
       showToast('Không thể làm mới Bảng xếp hạng lúc này.');
     }
   } finally {
-    lbLoading = false;
+    if (lbLoadingScope === scope) lbLoadingScope = '';
   }
 }
 
-function formatLbMetrics(item, board) {
+function formatLbMetrics(item, board, isWeekly) {
+  const pfx = isWeekly ? '+' : '';
   if (board === 'money') {
     return {
-      main: `${fmtNum(item.balance)} đ`,
+      main: `${pfx}${fmtNum(item.balance)} đ`,
       mainCls: 'gold',
-      sub: `${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.power)} P`,
-      desc: `${fmtNum(item.uniqueCards)} đĩa khác nhau`,
+      sub: isWeekly
+        ? `${pfx}${fmtNum(item.totalCards)} thẻ · ${pfx}${fmtNum(item.power)} P`
+        : `${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.power)} P`,
+      desc: isWeekly
+        ? `Điểm cày thêm · ${pfx}${fmtNum(item.uniqueCards)} đĩa mới`
+        : `${fmtNum(item.uniqueCards)} đĩa khác nhau`,
     };
   }
   if (board === 'gacha') {
     return {
-      main: `${fmtNum(item.totalCards)} thẻ`,
+      main: `${pfx}${fmtNum(item.totalCards)} thẻ`,
       mainCls: '',
-      sub: `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
-      desc: `${fmtNum(item.urCount)} UR · ${fmtNum(item.ssrCount)} SSR · ${fmtNum(item.power)} P`,
+      sub: isWeekly
+        ? `${pfx}${fmtNum(item.uniqueCards)} đĩa mới`
+        : `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
+      desc: isWeekly
+        ? `${pfx}${fmtNum(item.urCount)} UR · ${pfx}${fmtNum(item.ssrCount)} SSR · ${pfx}${fmtNum(item.power)} P`
+        : `${fmtNum(item.urCount)} UR · ${fmtNum(item.ssrCount)} SSR · ${fmtNum(item.power)} P`,
     };
   }
   if (board === 'power') {
     return {
-      main: `${fmtNum(item.power)} P`,
+      main: `${pfx}${fmtNum(item.power)} P`,
       mainCls: '',
-      sub: `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
-      desc: `Tổng ${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.urCount)} UR`,
+      sub: isWeekly
+        ? `${pfx}${fmtNum(item.uniqueCards)} đĩa mới`
+        : `${fmtNum(item.uniqueCards)} đĩa duy nhất`,
+      desc: isWeekly
+        ? `Mở ${pfx}${fmtNum(item.totalCards)} thẻ · ${pfx}${fmtNum(item.urCount)} UR`
+        : `Tổng ${fmtNum(item.totalCards)} thẻ · ${fmtNum(item.urCount)} UR`,
     };
   }
   return {
-    main: `${fmtNum(item.urCount)} UR · ${fmtNum(item.ssrCount)} SSR`,
+    main: `${pfx}${fmtNum(item.urCount)} UR · ${pfx}${fmtNum(item.ssrCount)} SSR`,
     mainCls: 'ur',
-    sub: `${fmtNum(item.power)} P`,
-    desc: `Tổng ${fmtNum(item.totalCards)} thẻ (${fmtNum(item.uniqueCards)} duy nhất)`,
+    sub: `${pfx}${fmtNum(item.power)} P`,
+    desc: isWeekly
+      ? `Mở ${pfx}${fmtNum(item.totalCards)} thẻ (${pfx}${fmtNum(item.uniqueCards)} đĩa mới)`
+      : `Tổng ${fmtNum(item.totalCards)} thẻ (${fmtNum(item.uniqueCards)} duy nhất)`,
   };
+}
+
+function buildWeeklyAwardText(data, mode = 'single') {
+  const wk = data.week || {};
+  const wkNum = wk.weekNumber ? `TUẦN ${wk.weekNumber}` : 'TUẦN';
+  const wkRange = wk.dateRange ? ` (${wk.dateRange})` : '';
+  const statusTag = activeLbScope === 'prev' ? 'CHỐT SỔ TRAO THƯỞNG' : 'CẬP NHẬT ĐUA TOP';
+  const medals = ['🥇', '🥈', '🥉'];
+
+  const boardMeta = [
+    { key: 'power', title: '⚡ TOP TĂNG LỰC CHIẾN' },
+    { key: 'gacha', title: '🃏 TOP QUAY GACHA' },
+    { key: 'vip',   title: '✨ TOP NHÂN PHẨM (UR/SSR)' },
+    { key: 'money', title: '💰 TOP CÀY ĐIỂM' },
+  ];
+
+  const fmtTopRow = (item, idx, boardKey) => {
+    const m = formatLbMetrics(item, boardKey, true);
+    return `${medals[idx] || `#${idx + 1}`} <@${item.uid}> — **${m.main}** _(${m.sub})_`;
+  };
+
+  if (mode === 'single') {
+    const cur = boardMeta.find(b => b.key === activeLbBoard) || boardMeta[0];
+    const rows = (data.boards?.[activeLbBoard] || []).slice(0, 3);
+    if (!rows.length) return '';
+    return [
+      `🏆 **${statusTag} ${wkNum}${wkRange} — ${cur.title}**`,
+      ...rows.map((it, i) => fmtTopRow(it, i, activeLbBoard)),
+    ].join('\n');
+  }
+
+  const sections = [`🏆 **${statusTag} BXH ${wkNum}${wkRange} — YOMAIGOTO VOCALOIDP GACHA**`, ''];
+  let any = false;
+  for (const b of boardMeta) {
+    const rows = (data.boards?.[b.key] || []).slice(0, 3);
+    if (!rows.length) continue;
+    any = true;
+    sections.push(`**${b.title}**`);
+    rows.forEach((it, i) => sections.push(fmtTopRow(it, i, b.key)));
+    sections.push('');
+  }
+  return any ? sections.join('\n').trim() : '';
+}
+
+function renderWeekBanner(data) {
+  const banner = document.getElementById('lbWeekBanner');
+  if (!banner) return;
+
+  const isWk = activeLbScope === 'weekly' || activeLbScope === 'prev';
+  if (!isWk) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  const wk = data.week || {};
+  const isPrev = activeLbScope === 'prev';
+
+  if (isPrev && !wk.hasPrevWeek) {
+    banner.className = 'lb-week-banner is-frozen';
+    banner.style.display = 'flex';
+    banner.innerHTML = `
+      <div class="lb-week-left">
+        <div class="lb-week-top-line">
+          <span class="lb-week-pill frozen">🏅 CHƯA CÓ KỲ TRƯỚC</span>
+          <span class="lb-week-range">Đang ở kỳ đua đầu tiên</span>
+        </div>
+        <div class="lb-week-meta">
+          <span>Kết quả <strong>Tuần ${esc(wk.activeWeekNumber || 'này')}</strong> (${esc(wk.activeDateRange || '—')}) sẽ tự động chốt sổ vào <strong>00:00 Thứ Hai</strong> để bạn vào trao thưởng!</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const anyWinner = ['money', 'gacha', 'power', 'vip'].some(k => (data.boards?.[k] || []).length > 0);
+  const curBoardHasRows = (data.boards?.[activeLbBoard] || []).length > 0;
+  const midWeekNote = (!isPrev && wk.capturedAt && wk.startTs && (wk.capturedAt - wk.startTs > 300))
+    ? `<span>•</span><span>Ghi nhận từ <strong class="mono">${esc(formatShortViDateTime(wk.capturedAt))}</strong></span>`
+    : '';
+  const countdownHtml = isPrev
+    ? `<span>Đã khóa kết quả lúc <strong class="mono">${esc(formatShortViDateTime(wk.finalizedAt || wk.endTs))}</strong></span>`
+    : `<span>⏳ <strong>${esc(formatCountdownUntil(wk.endTs))}</strong> (00:00 Thứ Hai)</span>`;
+
+  banner.className = `lb-week-banner ${isPrev ? 'is-frozen' : 'is-live'}`;
+  banner.style.display = 'flex';
+  banner.innerHTML = `
+    <div class="lb-week-left">
+      <div class="lb-week-top-line">
+        <span class="lb-week-pill${isPrev ? ' frozen' : ''}">${isPrev ? '🏅 ĐÃ CHỐT SỔ' : '<span class="lb-week-dot"></span>ĐANG ĐUA'} · TUẦN ${esc(wk.weekNumber || '')}</span>
+        <span class="lb-week-range mono">${esc(wk.dateRange || '—')}</span>
+      </div>
+      <div class="lb-week-meta">
+        ${countdownHtml}
+        ${midWeekNote}
+      </div>
+    </div>
+    <div class="lb-week-actions">
+      <button type="button" class="btn btn-sm btn-subtle" id="btnCopyAwardBoard" ${curBoardHasRows ? '' : 'disabled'}>📋 Chép Top 3</button>
+      <button type="button" class="btn btn-sm" id="btnCopyAwardAll" ${anyWinner ? '' : 'disabled'}>🏆 Chép đủ 4 bảng</button>
+    </div>
+  `;
+
+  const btnOne = document.getElementById('btnCopyAwardBoard');
+  if (btnOne) {
+    btnOne.addEventListener('click', () => {
+      const txt = buildWeeklyAwardText(data, 'single');
+      if (!txt) { SFX.error(); return showToast('Chưa có ai lên bảng này để sao chép.'); }
+      navigator.clipboard?.writeText(txt).then(() => {
+        SFX.copy();
+        showToast('Đã chép Top 3 (có sẵn @tag Discord) — dán thẳng vào server để trao thưởng!');
+      });
+    });
+  }
+  const btnAll = document.getElementById('btnCopyAwardAll');
+  if (btnAll) {
+    btnAll.addEventListener('click', () => {
+      const txt = buildWeeklyAwardText(data, 'all');
+      if (!txt) { SFX.error(); return showToast('Chưa có dữ liệu tuần để sao chép.'); }
+      navigator.clipboard?.writeText(txt).then(() => {
+        SFX.copy();
+        showToast('Đã chép trọn bộ Top 3 cả 4 bảng (kèm @tag Discord)!');
+      });
+    });
+  }
 }
 
 function renderLeaderboard() {
   const listSlot = document.getElementById('lbListSlot');
   const meSlot = document.getElementById('lbMeSlot');
-  if (!listSlot || !lbDataCache) return;
+  const data = getLbData(activeLbScope);
+  if (!listSlot || !data) return;
+
+  updateLbTabLabels();
+  const isWk = activeLbScope === 'weekly' || activeLbScope === 'prev';
+  const memEl = document.getElementById('lbTotalMembers');
+  if (memEl) {
+    memEl.textContent = isWk
+      ? `${fmtNum(data.activeParticipants || 0)} người đua tuần`
+      : `${fmtNum(data.totalMembers || 0)} thành viên`;
+  }
+
+  renderWeekBanner(data);
 
   const board = activeLbBoard;
-  const rows = (lbDataCache.boards && lbDataCache.boards[board]) || [];
+  const rows = (data.boards && data.boards[board]) || [];
   const myUid = discordAuth.user?.id || '';
 
   // Render sticky "My Rank" summary if logged in
   if (meSlot) {
-    const me = lbDataCache.me;
+    const me = data.me;
     if (me) {
       const myRank = me.ranks?.[board] || 0;
-      const m = formatLbMetrics(me, board);
+      const m = formatLbMetrics(me, board, isWk);
       meSlot.innerHTML = `
         <div class="lb-me-card">
           <div style="display:flex;align-items:center;gap:12px;min-width:0;">
@@ -3496,12 +3708,21 @@ function renderLeaderboard() {
   }
 
   if (!rows.length) {
-    listSlot.innerHTML = '<div class="lb-empty">Chưa có dữ liệu xếp hạng cho mục này.</div>';
+    let emptyMsg = 'Chưa có dữ liệu xếp hạng cho mục này.';
+    if (activeLbScope === 'weekly') {
+      const wkNum = data.week?.weekNumber ? `Tuần ${data.week.weekNumber}` : 'Tuần này';
+      emptyMsg = `${wkNum} vừa mở sổ! Hãy quay đĩa, cày điểm trên Discord hoặc đúc thẻ để giành Top 1 đầu tiên nhé!`;
+    } else if (activeLbScope === 'prev') {
+      emptyMsg = data.week?.hasPrevWeek
+        ? 'Không có thành viên nào phát sinh điểm ở mục này trong tuần trước.'
+        : 'Chưa có kỳ tuần trước để hiển thị. Chờ chốt sổ 00:00 Thứ Hai tới nhé!';
+    }
+    listSlot.innerHTML = `<div class="lb-empty">${esc(emptyMsg)}</div>`;
     return;
   }
 
   listSlot.innerHTML = rows.map(item => {
-    const m = formatLbMetrics(item, board);
+    const m = formatLbMetrics(item, board, isWk);
     const isMe = Boolean(myUid && item.uid === myUid);
     const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
     const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
@@ -3534,6 +3755,15 @@ function renderLeaderboard() {
   });
 }
 
+document.querySelectorAll('#lbScopeSeg .lb-scope-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    activeLbScope = btn.dataset.scope;
+    document.querySelectorAll('#lbScopeSeg .lb-scope-btn').forEach(b => b.classList.toggle('active', b === btn));
+    loadLeaderboard(false);
+  });
+});
+
 document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     SFX.click();
@@ -3549,7 +3779,6 @@ document.getElementById('btnRefreshLb').addEventListener('click', () => {
 });
 
 
-// =====================================================================
 // KHÓA THẺ (🔒) — ĐỒNG BỘ MẢNG KHOA (!khoa)
 // =====================================================================
 function getActiveLockedSet() {
@@ -3940,7 +4169,7 @@ async function executeSell(opts) {
     discordAuth._rawOwnedByRank = data.ownedByRank || discordAuth._rawOwnedByRank;
     discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
     if (data.profileStats) discordAuth.profileStats = data.profileStats;
-    lbDataCache = null;
+    clearLbCache();
 
     SFX.copy();
     updateUIState();
@@ -4011,7 +4240,7 @@ async function executeCraft(targetRank, keepOne) {
     discordAuth._rawOwnedByRank = data.ownedByRank || discordAuth._rawOwnedByRank;
     discordAuth.ownedByKey = mapBotInventoryToKeys(discordAuth._rawOwnedByRank);
     if (data.profileStats) discordAuth.profileStats = data.profileStats;
-    lbDataCache = null;
+    clearLbCache();
 
     const cr = data.crafted || {};
     const card =
@@ -5031,6 +5260,89 @@ document.getElementById('btnShareNative').addEventListener('click', async () => 
     SFX.copy();
     showToast('Đã sao chép lời nhắn + link mời để dán kèm ảnh!');
   });
+});
+
+
+// =====================================================================
+// HƯỚNG DẪN NGƯỜI MỚI (BEGINNER GUIDE MODAL)
+// =====================================================================
+let guideStep = 0;
+const GUIDE_TOTAL_STEPS = 4;
+
+function isGuideModalOpen() {
+  return document.getElementById('guideModalBackdrop')?.classList.contains('open');
+}
+
+function setGuideStep(step) {
+  guideStep = Math.max(0, Math.min(GUIDE_TOTAL_STEPS - 1, Number(step || 0)));
+  document.querySelectorAll('#guideTabs .guide-tab').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.step) === guideStep);
+  });
+  document.querySelectorAll('#guideBody .guide-pane').forEach(p => {
+    p.classList.toggle('active', Number(p.dataset.pane) === guideStep);
+  });
+  const counter = document.getElementById('guideStepCounter');
+  if (counter) counter.textContent = `Bước ${guideStep + 1} / ${GUIDE_TOTAL_STEPS}`;
+
+  const prevBtn = document.getElementById('btnGuidePrev');
+  const nextBtn = document.getElementById('btnGuideNext');
+  if (prevBtn) prevBtn.style.display = guideStep > 0 ? 'inline-flex' : 'none';
+  if (nextBtn) nextBtn.textContent = guideStep === GUIDE_TOTAL_STEPS - 1 ? 'Bắt đầu quay ngay! 💿' : 'Tiếp theo →';
+
+  const bodyEl = document.getElementById('guideBody');
+  if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function openGuideModal(step = 0, { silent = false } = {}) {
+  if (!silent) SFX.caseOpen();
+  setGuideStep(step);
+  document.getElementById('guideModalBackdrop').classList.add('open');
+}
+
+function closeGuideModal(silent = false) {
+  const el = document.getElementById('guideModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+  try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch {}
+}
+
+function maybeAutoOpenGuide() {
+  try {
+    if (localStorage.getItem(GUIDE_SEEN_KEY) === '1') return;
+  } catch { return; }
+  // Nếu người dùng đã có lượt quay cục bộ hoặc đang mở popup khác (invite/ref/modal) thì không tự bật làm phiền
+  if (guestState.pulls > 0 || isInviteModalOpen() || isRefModalOpen() || activeCard) return;
+  setTimeout(() => {
+    if (isInviteModalOpen() || isRefModalOpen() || isProfileModalOpen() || activeCard || isGuideModalOpen()) return;
+    openGuideModal(0, { silent: true });
+  }, 550);
+}
+
+document.getElementById('btnGuide').addEventListener('click', () => openGuideModal(0));
+const heroOpenGuide = document.getElementById('heroOpenGuide');
+if (heroOpenGuide) heroOpenGuide.addEventListener('click', () => openGuideModal(0));
+document.getElementById('guideClose').addEventListener('click', () => closeGuideModal());
+document.getElementById('guideModalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'guideModalBackdrop') closeGuideModal();
+});
+document.querySelectorAll('#guideTabs .guide-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    setGuideStep(Number(btn.dataset.step));
+  });
+});
+document.getElementById('btnGuidePrev').addEventListener('click', () => {
+  SFX.click();
+  setGuideStep(guideStep - 1);
+});
+document.getElementById('btnGuideNext').addEventListener('click', () => {
+  if (guideStep >= GUIDE_TOTAL_STEPS - 1) {
+    closeGuideModal();
+    return;
+  }
+  SFX.click();
+  setGuideStep(guideStep + 1);
 });
 
 window.addEventListener('hashchange', handleOAuthHash);
