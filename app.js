@@ -5,7 +5,7 @@ const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
   CSV_VERSION: '20261201', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
-  API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
+  API_BASE_URL: 'https://api.yomaigoto.app',
   DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
   DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
 };
