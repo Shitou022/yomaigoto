@@ -7098,3 +7098,298 @@
 @media (max-width: 520px) {
   .ov-sleeve-scene { transform: scale3d(0.84, 0.84, 1); }
 }
+
+
+/* =========================================================
+   V5 GLOBAL TACTILE BUTTON & CONTROL MICRO-ANIMATIONS (60FPS)
+   Pure GPU transform/opacity, spring press, sheen & tap ripple
+   ========================================================= */
+:root {
+  --btn-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --btn-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Ripple host + particle */
+.ymg-ripple-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ymg-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 58%, transparent 72%);
+  transform: translate3d(-50%, -50%, 0) scale3d(0, 0, 1);
+  opacity: 0.72;
+  will-change: transform, opacity;
+  animation: ymgRippleOut 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+[data-theme="light"] .ymg-ripple {
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.04) 58%, transparent 72%);
+}
+.btn-primary .ymg-ripple,
+.btn-discord .ymg-ripple,
+.hol-start-btn .ymg-ripple,
+.btn-reveal-all .ymg-ripple,
+.qrev-next-btn .ymg-ripple,
+.deck-play-btn .ymg-ripple {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.10) 60%, transparent 75%);
+}
+@keyframes ymgRippleOut {
+  to {
+    transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+    opacity: 0;
+  }
+}
+
+/* Core Tactile Transitions across All Interactive Buttons */
+.btn,
+.m-act-btn,
+.fchip,
+.nav-btn,
+.icon-btn,
+.lb-tab,
+.lb-scope-btn,
+.quiz-mode-btn,
+.guide-tab,
+.ws-tab,
+.hol-guess-btn,
+.quiz-mcq-btn,
+.quiz-diff-card,
+.user-pill,
+.deck-play-btn,
+.deck-link-btn,
+.mob-3d-btn,
+.ov-skip,
+.dock-reveal,
+.dock-close,
+.pop-item,
+.brand {
+  transition:
+    transform 0.22s var(--btn-spring),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.22s var(--btn-spring),
+    opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Primary & Hero CTA Gloss Sheen Sweep */
+.btn-primary,
+.btn-discord,
+.btn-reveal-all,
+.hol-start-btn,
+.qrev-next-btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before,
+.btn-discord::before,
+.btn-reveal-all::before,
+.hol-start-btn::before,
+.qrev-next-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 74%);
+  transform: translate3d(-135%, 0, 0);
+  transition: transform 0.56s var(--btn-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled)::before,
+  .btn-discord:hover:not(:disabled)::before,
+  .btn-reveal-all:hover:not(:disabled)::before,
+  .hol-start-btn:hover:not(:disabled)::before,
+  .qrev-next-btn:hover:not(:disabled)::before {
+    transform: translate3d(135%, 0, 0);
+  }
+
+  /* Gentle Lift on Hover */
+  .btn:hover:not(:disabled),
+  .m-act-btn:hover:not(:disabled),
+  .btn-discord:hover:not(:disabled),
+  .ov-skip:hover:not(:disabled) {
+    transform: translate3d(0, -1.5px, 0);
+  }
+  .btn-primary:hover:not(:disabled),
+  .hol-start-btn:hover:not(:disabled),
+  .btn-reveal-all:hover:not(:disabled) {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.26);
+  }
+  [data-theme="light"] .btn-primary:hover:not(:disabled),
+  [data-theme="light"] .hol-start-btn:hover:not(:disabled) {
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.16);
+  }
+
+  /* Nav, Segmented Tabs & Filter Chips */
+  .nav-btn:hover:not(.active),
+  .lb-tab:hover:not(.active),
+  .lb-scope-btn:hover:not(.active),
+  .quiz-mode-btn:hover:not(.active),
+  .guide-tab:hover:not(.active),
+  .ws-tab:hover:not(.active),
+  .fchip:hover:not(.active) {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  /* Icon Buttons & Brand */
+  .icon-btn:hover:not(:disabled),
+  .deck-link-btn:hover:not(:disabled),
+  .mob-3d-btn:hover:not(:disabled) {
+    transform: translate3d(0, -1.5px, 0) scale3d(1.04, 1.04, 1);
+  }
+  .icon-btn svg,
+  .deck-link-btn svg {
+    transition: transform 0.26s var(--btn-bounce);
+  }
+  .icon-btn:hover:not(:disabled) svg,
+  .deck-link-btn:hover:not(:disabled) svg {
+    transform: scale3d(1.12, 1.12, 1);
+  }
+  .brand:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+  .user-pill:hover {
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  /* Modal Close Button crisp 90deg spin */
+  .modal-close {
+    transition: transform 0.26s var(--btn-spring), background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .modal-close:hover {
+    transform: rotate(90deg) scale3d(1.07, 1.07, 1);
+  }
+
+  /* Quiz Difficulty Cards */
+  .quiz-diff-card:hover:not(:disabled) {
+    transform: translate3d(0, -3px, 0);
+  }
+  .quiz-diff-card .qdc-dot {
+    transition: transform 0.28s var(--btn-bounce);
+  }
+  .quiz-diff-card:hover:not(:disabled) .qdc-dot {
+    transform: scale3d(1.38, 1.38, 1);
+  }
+
+  /* Quiz 4-Choice MCQ Buttons */
+  .quiz-mcq-btn:hover:not(:disabled) {
+    transform: translate3d(3px, 0, 0);
+  }
+  .quiz-mcq-btn .quiz-mcq-key {
+    transition: transform 0.24s var(--btn-bounce), background-color 0.15s, color 0.15s;
+  }
+  .quiz-mcq-btn:hover:not(:disabled) .quiz-mcq-key {
+    transform: scale3d(1.08, 1.08, 1);
+  }
+
+  /* HOL Directional Higher / Lower Hover */
+  .hol-guess-btn.is-higher:hover:not(:disabled) {
+    transform: translate3d(0, -2.5px, 0);
+  }
+  .hol-guess-btn.is-lower:hover:not(:disabled) {
+    transform: translate3d(0, 2px, 0);
+  }
+
+  /* Popover Menu Items & Leaderboard Clickable Rows */
+  .pop-item:hover:not(:disabled) {
+    transform: translate3d(3px, 0, 0);
+  }
+  .lb-row.clickable {
+    transition: transform 0.2s var(--btn-spring), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+  }
+  .lb-row.clickable:hover {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+/* Crisp Tactile Press Feedback (Desktop + Mobile Touch) */
+.btn:active:not(:disabled),
+.m-act-btn:active:not(:disabled),
+.btn-discord:active:not(:disabled),
+.ov-skip:active:not(:disabled),
+.dock-reveal:active:not(:disabled),
+.user-pill:active {
+  transform: translate3d(0, 0.5px, 0) scale3d(0.96, 0.96, 1) !important;
+  transition-duration: 0.08s;
+}
+.nav-btn:active,
+.lb-tab:active,
+.lb-scope-btn:active,
+.quiz-mode-btn:active,
+.guide-tab:active,
+.ws-tab:active,
+.fchip:active,
+.pop-item:active {
+  transform: scale3d(0.95, 0.95, 1) !important;
+  transition-duration: 0.08s;
+}
+.icon-btn:active:not(:disabled),
+.deck-link-btn:active:not(:disabled),
+.mob-3d-btn:active:not(:disabled),
+.deck-play-btn:active:not(:disabled),
+.dock-close:active {
+  transform: scale3d(0.91, 0.91, 1) !important;
+  transition-duration: 0.08s;
+}
+.modal-close:active {
+  transform: rotate(90deg) scale3d(0.90, 0.90, 1) !important;
+  transition-duration: 0.08s;
+}
+.quiz-diff-card:active:not(:disabled),
+.quiz-mcq-btn:active:not(:disabled),
+.hol-guess-btn:active:not(:disabled) {
+  transform: scale3d(0.975, 0.975, 1) !important;
+  transition-duration: 0.08s;
+}
+.lb-row.clickable:active {
+  transform: scale3d(0.985, 0.985, 1) !important;
+  transition-duration: 0.08s;
+}
+
+/* Active Pill Pop Feedback */
+.nav-btn.active,
+.lb-tab.active,
+.lb-scope-btn.active,
+.quiz-mode-btn.active,
+.guide-tab.active,
+.ws-tab.active {
+  animation: ymgPillPop 0.24s var(--btn-spring);
+}
+@keyframes ymgPillPop {
+  0%   { transform: scale3d(0.95, 0.95, 1); }
+  65%  { transform: scale3d(1.02, 1.02, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+/* Accessible Keyboard Focus Ring */
+button:focus-visible,
+.m-act-btn:focus-visible {
+  outline: 2px solid var(--r-r, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* Respect Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .ymg-ripple,
+  .btn-primary::before,
+  .btn-discord::before,
+  .btn-reveal-all::before,
+  .hol-start-btn::before,
+  .qrev-next-btn::before {
+    display: none !important;
+  }
+  .nav-btn.active,
+  .lb-tab.active,
+  .lb-scope-btn.active,
+  .quiz-mode-btn.active,
+  .guide-tab.active,
+  .ws-tab.active {
+    animation: none !important;
+  }
+}

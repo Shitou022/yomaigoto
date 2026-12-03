@@ -5275,28 +5275,354 @@ function getSharePalette(theme) {
   };
 }
 
+function getShareCardVisual(card) {
+  const rk = card?.rank || 'C';
+  const tag = String(card?.urTag || '').toUpperCase();
+  if (card?.isUr || rk === 'UR') {
+    if (tag === 'VCU') {
+      return {
+        strip: ['#DC2626', '#F59E0B', '#FDE047'],
+        badge: ['#DC2626', '#D97706'],
+        badgeFg: '#FFFFFF',
+        obi: ['#B91C1C', '#D97706'],
+        obiFg: '#FFFBEB',
+        obiJp: 'ボカコレ優勝',
+        stampType: 'vcu',
+        stampText: 'CHAMPION',
+        accent: '#F59E0B',
+        soft: 'rgba(245,158,11,0.24)',
+        discCore: '#F59E0B',
+      };
+    }
+    if (tag === '10M') {
+      return {
+        strip: ['#F43F5E', '#F59E0B', '#10B981', '#38BDF8', '#A855F7'],
+        badge: ['#E11D48', '#9333EA'],
+        badgeFg: '#FFFFFF',
+        obi: ['#E11D48', '#7C3AED', '#0284C7'],
+        obiFg: '#FFFFFF',
+        obiJp: '神話入り',
+        stampType: '10m',
+        stampText: '神話',
+        accent: '#F43F5E',
+        soft: 'rgba(244,63,94,0.25)',
+        discCore: '#F43F5E',
+      };
+    }
+    if (tag === 'NNL') {
+      return {
+        strip: ['#64748B', '#E2E8F0', '#38BDF8'],
+        badge: ['#334155', '#0284C7'],
+        badgeFg: '#FFFFFF',
+        obi: ['#1E293B', '#0369A1'],
+        obiFg: '#E0F2FE',
+        obiJp: 'アーカイブ',
+        stampType: 'nnl',
+        stampText: 'ARCHIVE',
+        accent: '#38BDF8',
+        soft: 'rgba(56,189,248,0.24)',
+        discCore: '#38BDF8',
+      };
+    }
+    return {
+      strip: ['#F43F5E', '#F59E0B'],
+      badge: ['#F43F5E', '#D97706'],
+      badgeFg: '#FFFFFF',
+      obi: ['#BE123C', '#D97706'],
+      obiFg: '#FFFFFF',
+      obiJp: '特別限定盤',
+      stampType: '',
+      stampText: '',
+      accent: '#F43F5E',
+      soft: 'rgba(244,63,94,0.24)',
+      discCore: '#F43F5E',
+    };
+  }
+
+  const tc = TIER_HEX[rk] || TIER_HEX.C;
+  const obiMap = {
+    SSR: { obi: ['#17130A', '#B47812'], obiFg: '#FEF3C7', obiJp: '殿堂入り' },
+    SR:  { obi: ['#1B1330', '#6D28D9'], obiFg: '#EDE9FE', obiJp: '注目作' },
+    R:   { obi: ['#0B1D30', '#0284C7'], obiFg: '#E0F2FE', obiJp: '名盤' },
+    UC:  { obi: ['#0A221B', '#059669'], obiFg: '#D1FAE5', obiJp: '発掘' },
+    C:   { obi: ['#0F172A', '#334155'], obiFg: '#CBD5E1', obiJp: '収録' },
+  };
+  const om = obiMap[rk] || obiMap.C;
+  return {
+    strip: [tc.bg, tc.bg2],
+    badge: [tc.bg, tc.bg2],
+    badgeFg: tc.fg,
+    obi: om.obi,
+    obiFg: om.obiFg,
+    obiJp: om.obiJp,
+    stampType: '',
+    stampText: '',
+    accent: tc.bg,
+    soft: tc.soft,
+    discCore: tc.bg,
+  };
+}
+
+function makeMultiGradient(ctx, x0, y0, x1, y1, stops) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  if (stops.length === 1) {
+    g.addColorStop(0, stops[0]);
+    g.addColorStop(1, stops[0]);
+    return g;
+  }
+  stops.forEach((c, idx) => g.addColorStop(idx / (stops.length - 1), c));
+  return g;
+}
+
+function drawVerticalJpText(ctx, text, cx, startY, stepY) {
+  const chars = Array.from(String(text || ''));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  chars.forEach((ch, idx) => {
+    ctx.fillText(ch, cx, startY + idx * stepY);
+  });
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawCanvasObiStrip(ctx, x, y, w, h, vis, compact = false) {
+  ctx.save();
+  // Subtle right drop shadow from Obi onto artwork
+  const sh = ctx.createLinearGradient(x + w, y, x + w + (compact ? 10 : 22), y);
+  sh.addColorStop(0, 'rgba(0,0,0,0.36)');
+  sh.addColorStop(1, 'transparent');
+  ctx.fillStyle = sh;
+  ctx.fillRect(x + w, y, compact ? 10 : 22, h);
+
+  // Obi body gradient
+  ctx.fillStyle = makeMultiGradient(ctx, x, y, x, y + h, vis.obi);
+  ctx.fillRect(x, y, w, h);
+
+  // Crisp light edge line on right side of Obi
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(x + w - 1, y, 1, h);
+
+  // Upright Japanese texts: top "世迷言", bottom rank/title
+  const cx = x + w / 2;
+  const topSize = compact ? 10.5 : 22;
+  const botSize = compact ? 9.5 : 19;
+  const topStep = compact ? 13 : 27;
+  const botStep = compact ? 11.5 : 23;
+
+  ctx.fillStyle = vis.obiFg;
+  ctx.globalAlpha = 0.95;
+  ctx.font = `800 ${topSize}px "Noto Sans JP", sans-serif`;
+  drawVerticalJpText(ctx, '世迷言', cx, y + (compact ? 16 : 36), topStep);
+
+  const subChars = Array.from(vis.obiJp || '');
+  const subStartY = y + h - (compact ? 14 : 34) - Math.max(0, subChars.length - 1) * botStep;
+  ctx.globalAlpha = 0.86;
+  ctx.font = `700 ${botSize}px "Noto Sans JP", sans-serif`;
+  drawVerticalJpText(ctx, vis.obiJp, cx, subStartY, botStep);
+  ctx.restore();
+}
+
+function drawCanvasUrStamp(ctx, xRight, yTop, vis, compact = false) {
+  if (!vis.stampText) return;
+  ctx.save();
+  if (vis.stampType === '10m') {
+    const sw = compact ? 22 : 42;
+    const sh = compact ? 40 : 78;
+    const sx = xRight - sw;
+    rrPath(ctx, sx, yTop, sw, sh, compact ? 4 : 7);
+    ctx.fillStyle = 'rgba(190, 18, 60, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 228, 230, 0.85)';
+    ctx.lineWidth = compact ? 1.5 : 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#FFF1F2';
+    ctx.font = `800 ${compact ? 12 : 22}px "Noto Sans JP", serif`;
+    drawVerticalJpText(ctx, vis.stampText, sx + sw / 2, yTop + (compact ? 13 : 25), compact ? 15 : 28);
+  } else {
+    const fontSize = compact ? 10 : 18;
+    ctx.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+    const padX = compact ? 8 : 16;
+    const sw = ctx.measureText(vis.stampText).width + padX * 2;
+    const sh = compact ? 20 : 36;
+    const sx = xRight - sw;
+    rrPath(ctx, sx, yTop, sw, sh, compact ? 4 : 7);
+    if (vis.stampType === 'vcu') {
+      ctx.fillStyle = makeMultiGradient(ctx, sx, yTop, sx + sw, yTop, ['rgba(180,20,20,0.94)', 'rgba(217,119,6,0.95)']);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(254,240,138,0.72)';
+      ctx.lineWidth = compact ? 1.2 : 2;
+      ctx.stroke();
+      ctx.fillStyle = '#FEF3C7';
+    } else {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.lineWidth = compact ? 1.2 : 2;
+      ctx.stroke();
+      ctx.fillStyle = '#BAE6FD';
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(vis.stampText, sx + sw / 2, yTop + sh / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
+  }
+  ctx.restore();
+}
+
+function drawCanvasWaveform(ctx, card, x, yBottom, color, compact = false) {
+  const seedStr = String(card?.vocadbId || card?.cat || card?.key || card?.name || 'ymg');
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const bars = compact ? 9 : 12;
+  const bw = compact ? 2.2 : 4;
+  const gap = compact ? 2 : 3.5;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.78;
+  for (let i = 0; i < bars; i++) {
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    const bh = (compact ? 4 : 7) + (Math.abs(h) % (compact ? 9 : 17));
+    rrPath(ctx, x + i * (bw + gap), yBottom - bh, bw, bh, 1.5);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCanvasPeekDisc(ctx, cx, cy, r, vis) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.52)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetX = 10;
+  ctx.shadowOffsetY = 12;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  const g = ctx.createRadialGradient(cx, cy, r * 0.28, cx, cy, r);
+  g.addColorStop(0, '#161B28');
+  g.addColorStop(0.42, '#242E44');
+  g.addColorStop(0.44, '#101520');
+  g.addColorStop(0.68, '#28334B');
+  g.addColorStop(0.70, '#121723');
+  g.addColorStop(1, '#0B0F18');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.restore();
+
+  // Grooves + sheen highlight
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+
+  const sheen = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  sheen.addColorStop(0, 'transparent');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,0.12)');
+  sheen.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+  sheen.addColorStop(1, 'transparent');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+  // Subtle concentric vinyl grooves
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1.2;
+  for (let rr = r * 0.48; rr < r * 0.94; rr += 12) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Colored Center Label
+  const coreR = r * 0.35;
+  ctx.beginPath();
+  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+  ctx.fillStyle = makeMultiGradient(ctx, cx - coreR, cy - coreR, cx + coreR, cy + coreR, vis.badge);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Center Spindle Hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.085, 0, Math.PI * 2);
+  ctx.fillStyle = '#0B0E15';
+  ctx.fill();
+  ctx.restore();
+
+  // Crisp outer rim
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function drawCanvasCertBadge(ctx, ownedCnt, xRight, yMid, pal, compact = false) {
+  if (!ownedCnt || ownedCnt <= 0) return;
+  const cert = getDupCertification(ownedCnt);
+  const label = compact ? cert.label : (cert.cls ? cert.label : `SỞ HỮU ×${fmtNum(ownedCnt)}`);
+  ctx.save();
+  ctx.font = `800 ${compact ? 11 : 17}px "JetBrains Mono", monospace`;
+  const padX = compact ? 7 : 14;
+  const bw = ctx.measureText(label).width + padX * 2;
+  const bh = compact ? 19 : 32;
+  const bx = xRight - bw;
+  const by = yMid - bh / 2;
+
+  if (cert.cls === 'cert-plat') {
+    rrPath(ctx, bx, by, bw, bh, compact ? 4 : 7);
+    ctx.fillStyle = makeMultiGradient(ctx, bx, by, bx + bw, by, ['#0EA5E9', '#E0F2FE', '#A78BFA']);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+  } else if (cert.cls === 'cert-gold') {
+    rrPath(ctx, bx, by, bw, bh, compact ? 4 : 7);
+    ctx.fillStyle = makeMultiGradient(ctx, bx, by, bx + bw, by, ['#B45309', '#F59E0B', '#FDE047']);
+    ctx.fill();
+    ctx.fillStyle = '#1C1304';
+  } else if (cert.cls === 'cert-silver') {
+    rrPath(ctx, bx, by, bw, bh, compact ? 4 : 7);
+    ctx.fillStyle = makeMultiGradient(ctx, bx, by, bx + bw, by, ['#475569', '#94A3B8', '#64748B']);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+  } else {
+    rrPath(ctx, bx, by, bw, bh, compact ? 4 : 7);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = pal.ink2;
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, bx + bw / 2, yMid + 0.5);
+  ctx.textBaseline = 'alphabetic';
+  ctx.restore();
+}
+
 async function renderShareCardCanvas(card, theme) {
-  const W = 900, H = 1140;
+  const W = 960, H = 1180;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const pal = getSharePalette(theme);
-  const tc = TIER_HEX[card.rank] || TIER_HEX.C;
+  const vis = getShareCardVisual(card);
 
   // Background
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, W, H);
 
   // Subtle top radial glow
-  const glow = ctx.createRadialGradient(W * 0.5, 160, 40, W * 0.5, 220, 560);
-  glow.addColorStop(0, tc.soft);
+  const glow = ctx.createRadialGradient(W * 0.45, 220, 40, W * 0.45, 260, 620);
+  glow.addColorStop(0, vis.soft);
   glow.addColorStop(1, 'transparent');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
   // Watermark Kanji
   ctx.fillStyle = pal.wm;
-  ctx.font = '800 180px "Noto Sans JP", sans-serif';
+  ctx.font = '800 185px "Noto Sans JP", sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('世迷言', W - 36, 178);
 
@@ -5304,13 +5630,17 @@ async function renderShareCardCanvas(card, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  ctx.fillText('YOMAIGOTO · VOCALOIDP ARCHIVE', 64, 72);
+  ctx.fillText('YOMAIGOTO · VOCALOIDP CD ARCHIVE', 62, 72);
 
-  // Main Editorial Card Frame
-  const cx = 64, cy = 104, cw = W - 128, ch = 890;
+  // Main CD Sleeve Card Frame (shifted slightly left so glossy CD peeks from right edge!)
+  const cx = 62, cy = 104, cw = 696, ch = 930;
+
+  // Draw Peeking Vinyl/CD Disc BEHIND right side of artwork
+  drawCanvasPeekDisc(ctx, cx + cw - 30, cy + 325, 232, vis);
+
   ctx.save();
-  ctx.shadowColor = theme === 'light' ? 'rgba(15,23,42,0.14)' : 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = 42;
+  ctx.shadowColor = theme === 'light' ? 'rgba(15,23,42,0.16)' : 'rgba(0,0,0,0.58)';
+  ctx.shadowBlur = 44;
   ctx.shadowOffsetY = 18;
   rrPath(ctx, cx, cy, cw, ch, 16);
   ctx.fillStyle = pal.card;
@@ -5321,16 +5651,14 @@ async function renderShareCardCanvas(card, theme) {
   rrPath(ctx, cx, cy, cw, ch, 16);
   ctx.clip();
 
-  // Thick Top Rarity Strip (14px)
-  const sg = ctx.createLinearGradient(cx, cy, cx + cw, cy);
-  sg.addColorStop(0, tc.bg);
-  sg.addColorStop(1, tc.bg2);
+  // Top Rarity Strip (12px)
+  const sg = makeMultiGradient(ctx, cx, cy, cx + cw, cy, vis.strip);
   ctx.fillStyle = sg;
-  ctx.fillRect(cx, cy, cw, 14);
+  ctx.fillRect(cx, cy, cw, 12);
 
-  // Artwork 1:1 area
-  const artY = cy + 14;
-  const artH = 610;
+  // Artwork Area
+  const artY = cy + 12;
+  const artH = 590;
   ctx.fillStyle = '#101521';
   ctx.fillRect(cx, artY, cw, artH);
 
@@ -5344,42 +5672,62 @@ async function renderShareCardCanvas(card, theme) {
     ctx.fillText((card.name || '?').slice(0, 2), cx + cw / 2, artY + artH / 2 + 34);
   }
 
+  // Japanese CD Obi Strip on Left Edge of Artwork + UR Collector Stamp on Top-Right
+  drawCanvasObiStrip(ctx, cx, artY, 54, artH, vis, false);
+  drawCanvasUrStamp(ctx, cx + cw - 18, artY + 18, vis, false);
+
   // Divider line
   ctx.fillStyle = pal.border;
   ctx.fillRect(cx, artY + artH, cw, 1.5);
 
   // Card Body
-  const bx = cx + 40;
-  const bw = cw - 80;
-  let by = artY + artH + 46;
+  const bx = cx + 38;
+  const bw = cw - 76;
+  let by = artY + artH + 44;
 
-  // Catalog + Owned / Oshi tag
+  // Catalog + Studio Waveform + Certification Badge
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 20px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(catalogCode(card), bx, by);
+  const catStr = catalogCode(card);
+  ctx.fillText(catStr, bx, by);
+  const catW = ctx.measureText(catStr).width;
+  drawCanvasWaveform(ctx, card, bx + catW + 16, by + 2, vis.accent, false);
 
   const ownedCnt = getOwnedCount(card);
-  if (ownedCnt > 0) {
-    ctx.fillStyle = pal.ink2;
-    ctx.textAlign = 'right';
-    ctx.fillText(`SỞ HỮU ×${fmtNum(ownedCnt)}`, bx + bw, by);
-  }
+  drawCanvasCertBadge(ctx, ownedCnt, bx + bw, by - 6, pal, false);
 
   // Producer Name
   by += 58;
   ctx.fillStyle = pal.ink;
-  ctx.font = '800 46px Inter, "Noto Sans JP", sans-serif';
+  ctx.font = '800 44px Inter, "Noto Sans JP", sans-serif';
   drawEllipsisText(ctx, card.name, bx, by, bw, 'left');
 
-  // Hit Track (subtitle)
-  by += 38;
-  ctx.fillStyle = pal.ink2;
-  ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
-  drawEllipsisText(ctx, card.hit ? `♪ ${card.hit}` : (card.achievement || card.seasonLabel || 'Vocaloid Producer'), bx, by, bw, 'left');
+  // Subtitle / Liner Note Box
+  by += 22;
+  if (card.isUr && (card.achievement || card.seasonLabel)) {
+    const lnH = 66;
+    rrPath(ctx, bx, by, bw, lnH, 10);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+    // Accent left bar
+    ctx.fillStyle = vis.accent;
+    ctx.fillRect(bx, by, 5, lnH);
+    ctx.fillStyle = vis.accent;
+    ctx.font = '800 14px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(card.hit ? `♪ ${card.hit}` : 'LINER NOTES · LIMITED', bx + 18, by + 24);
+    ctx.fillStyle = pal.ink2;
+    ctx.font = '600 18px Inter, "Noto Sans JP", sans-serif';
+    drawEllipsisText(ctx, card.achievement || card.seasonLabel, bx + 18, by + 51, bw - 30, 'left');
+  } else {
+    ctx.fillStyle = pal.ink2;
+    ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
+    drawEllipsisText(ctx, card.hit ? `♪ ${card.hit}` : 'Vocaloid Producer', bx, by + 24, bw, 'left');
+  }
 
   // Footer Row inside card
-  const fy = cy + ch - 44;
+  const fy = cy + ch - 42;
   ctx.fillStyle = pal.border;
   ctx.fillRect(bx, fy - 48, bw, 1.5);
 
@@ -5388,16 +5736,16 @@ async function renderShareCardCanvas(card, theme) {
   ctx.font = '800 24px "JetBrains Mono", monospace';
   const badgeW = Math.max(88, ctx.measureText(rankLabel).width + 38);
   rrPath(ctx, bx, fy - 30, badgeW, 42, 8);
-  ctx.fillStyle = sg;
+  ctx.fillStyle = makeMultiGradient(ctx, bx, fy - 30, bx + badgeW, fy - 30, vis.badge);
   ctx.fill();
-  ctx.fillStyle = tc.fg;
+  ctx.fillStyle = vis.badgeFg;
   ctx.textAlign = 'center';
   ctx.fillText(rankLabel, bx + badgeW / 2, fy);
 
   // Score / LIMITED
   const scoreTxt = card.isUr ? 'LIMITED EDITION' : `${fmtNum(card.score)} P`;
-  ctx.fillStyle = (card.rank === 'UR' || card.rank === 'SSR') ? tc.bg : pal.ink;
-  ctx.font = '800 30px "JetBrains Mono", monospace';
+  ctx.fillStyle = (card.rank === 'UR' || card.rank === 'SSR') ? vis.accent : pal.ink;
+  ctx.font = '800 29px "JetBrains Mono", monospace';
   ctx.textAlign = 'right';
   ctx.fillText(scoreTxt, bx + bw, fy + 2);
 
@@ -5405,8 +5753,8 @@ async function renderShareCardCanvas(card, theme) {
 
   // Outer crisp border
   rrPath(ctx, cx, cy, cw, ch, 16);
-  ctx.strokeStyle = (card.rank === 'UR' || card.rank === 'SSR') ? tc.bg : pal.border;
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = (card.rank === 'UR' || card.rank === 'SSR') ? vis.accent : pal.border;
+  ctx.lineWidth = (card.rank === 'UR' || card.rank === 'SSR') ? 2.5 : 1.8;
   ctx.stroke();
 
   // Bottom Owner & Watermark Footer
@@ -5414,18 +5762,18 @@ async function renderShareCardCanvas(card, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.ink2;
   ctx.font = '600 22px Inter, sans-serif';
-  drawEllipsisText(ctx, `Sưu tầm bởi ${playerName}`, 64, H - 58, 500, 'left');
+  drawEllipsisText(ctx, `Sưu tầm bởi ${playerName}`, 62, H - 56, 560, 'left');
 
   ctx.textAlign = 'right';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 19px "JetBrains Mono", monospace';
-  ctx.fillText('yomaigoto.app', W - 64, H - 58);
+  ctx.fillText('yomaigoto.app', W - 62, H - 56);
 
   return canvas;
 }
 
 async function renderShareRollCanvas(results, theme) {
-  const W = 1360, H = 900;
+  const W = 1360, H = 920;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -5436,11 +5784,17 @@ async function renderShareRollCanvas(results, theme) {
 
   const best = getBestRank(results);
   const bestTc = TIER_HEX[best] || TIER_HEX.R;
-  const glow = ctx.createRadialGradient(W * 0.5, 40, 30, W * 0.5, 80, 680);
+  const glow = ctx.createRadialGradient(W * 0.5, 40, 30, W * 0.5, 80, 720);
   glow.addColorStop(0, bestTc.soft);
   glow.addColorStop(1, 'transparent');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
+
+  // Subtle kanji watermark top-right
+  ctx.fillStyle = pal.wm;
+  ctx.font = '800 130px "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('世迷言', W - 36, 120);
 
   // Header
   const totalScore = results.reduce((s, r) => s + (r.card.score || 0), 0);
@@ -5452,17 +5806,17 @@ async function renderShareRollCanvas(results, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 17px "JetBrains Mono", monospace';
-  ctx.fillText(`YOMAIGOTO VOCALOIDP GACHA · ${results.length}x PULL · ${playerName.toUpperCase()}`, 48, 58);
+  ctx.fillText(`YOMAIGOTO CD ARCHIVE · ${results.length}x PULL · ${playerName.toUpperCase()}`, 48, 56);
 
   ctx.fillStyle = pal.ink;
   ctx.font = '800 44px "JetBrains Mono", monospace';
-  ctx.fillText(`${fmtNum(totalScore)} P`, 48, 112);
+  ctx.fillText(`${fmtNum(totalScore)} P`, 48, 110);
 
   // Right summary stats
   const pills = [];
-  if (urCnt) pills.push({ t: `${urCnt} UR`, c: TIER_HEX.UR.bg });
-  if (ssrCnt) pills.push({ t: `${ssrCnt} SSR`, c: TIER_HEX.SSR.bg });
-  pills.push({ t: `${newCnt} NEW`, c: pal.ink });
+  if (urCnt) pills.push({ t: `${urCnt} UR`, c: TIER_HEX.UR.bg, fg: '#FFFFFF' });
+  if (ssrCnt) pills.push({ t: `${ssrCnt} SSR`, c: TIER_HEX.SSR.bg, fg: '#14120B' });
+  pills.push({ t: `${newCnt} NEW`, c: pal.ink, fg: pal.bg });
 
   let rx = W - 48;
   ctx.font = '800 18px "JetBrains Mono", monospace';
@@ -5470,12 +5824,12 @@ async function renderShareRollCanvas(results, theme) {
     const p = pills[i];
     const pw = ctx.measureText(p.t).width + 30;
     rx -= pw;
-    rrPath(ctx, rx, 74, pw, 36, 8);
+    rrPath(ctx, rx, 72, pw, 36, 8);
     ctx.fillStyle = p.c;
     ctx.fill();
-    ctx.fillStyle = p.c === pal.ink ? pal.bg : '#FFFFFF';
+    ctx.fillStyle = p.fg;
     ctx.textAlign = 'center';
-    ctx.fillText(p.t, rx + pw / 2, 98);
+    ctx.fillText(p.t, rx + pw / 2, 96);
     rx -= 10;
   }
 
@@ -5484,17 +5838,29 @@ async function renderShareRollCanvas(results, theme) {
 
   // 5x2 Grid
   const cols = 5, gap = 18;
-  const padX = 48, startY = 142;
+  const padX = 48, startY = 140;
   const cw = (W - padX * 2 - gap * (cols - 1)) / cols;
-  const ch = 332;
+  const ch = 344;
 
   results.forEach((r, i) => {
     const c = r.card;
-    const tc = TIER_HEX[c.rank] || TIER_HEX.C;
+    const vis = getShareCardVisual(c);
+    const isRare = c.rank === 'UR' || c.rank === 'SSR';
     const col = i % cols;
     const row = Math.floor(i / cols);
     const x = padX + col * (cw + gap);
     const y = startY + row * (ch + gap);
+
+    // Subtle halo shadow behind UR / SSR cards
+    if (isRare) {
+      ctx.save();
+      ctx.shadowColor = vis.accent;
+      ctx.shadowBlur = 22;
+      rrPath(ctx, x, y, cw, ch, 10);
+      ctx.fillStyle = pal.card;
+      ctx.fill();
+      ctx.restore();
+    }
 
     ctx.save();
     rrPath(ctx, x, y, cw, ch, 10);
@@ -5502,69 +5868,76 @@ async function renderShareRollCanvas(results, theme) {
     ctx.fill();
     ctx.clip();
 
-    // Strip
-    const sg = ctx.createLinearGradient(x, y, x + cw, y);
-    sg.addColorStop(0, tc.bg);
-    sg.addColorStop(1, tc.bg2);
+    // Top Strip
+    const sg = makeMultiGradient(ctx, x, y, x + cw, y, vis.strip);
     ctx.fillStyle = sg;
-    ctx.fillRect(x, y, cw, 8);
+    ctx.fillRect(x, y, cw, 7);
 
     // Square Art
-    const artH = 216;
+    const artY = y + 7;
+    const artH = 222;
     ctx.fillStyle = '#101521';
-    ctx.fillRect(x, y + 8, cw, artH);
+    ctx.fillRect(x, artY, cw, artH);
     if (imgs[i]) {
-      drawCoverImg(ctx, imgs[i], x, y + 8, cw, artH);
+      drawCoverImg(ctx, imgs[i], x, artY, cw, artH);
     } else {
       ctx.fillStyle = '#CBD5E1';
       ctx.font = '800 44px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((c.name || '?').slice(0, 2), x + cw / 2, y + 8 + artH / 2 + 16);
+      ctx.fillText((c.name || '?').slice(0, 2), x + cw / 2, artY + artH / 2 + 16);
     }
 
+    // Japanese CD Obi Strip + UR Stamp on each roll card
+    drawCanvasObiStrip(ctx, x, artY, 26, artH, vis, true);
+    drawCanvasUrStamp(ctx, x + cw - 8, artY + 8, vis, true);
+
     // Card info
-    const ix = x + 14;
-    const iw = cw - 28;
+    const ix = x + 13;
+    const iw = cw - 26;
+    const metaY = artY + artH + 24;
     ctx.fillStyle = pal.ink3;
-    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.font = '600 12.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(catalogCode(c), ix, y + artH + 30);
+    const catStr = catalogCode(c);
+    ctx.fillText(catStr, ix, metaY);
+    const catW = ctx.measureText(catStr).width;
+    drawCanvasWaveform(ctx, c, ix + catW + 8, metaY + 1, vis.accent, true);
 
     if (r.isNew) {
-      rrPath(ctx, x + cw - 56, y + artH + 17, 42, 18, 4);
-      ctx.fillStyle = tc.bg;
+      rrPath(ctx, x + cw - 53, metaY - 13, 40, 18, 4);
+      ctx.fillStyle = vis.accent;
       ctx.fill();
-      ctx.fillStyle = tc.fg;
-      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = vis.badgeFg;
+      ctx.font = '800 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('NEW', x + cw - 35, y + artH + 30);
+      ctx.fillText('NEW', x + cw - 33, metaY - 0.5);
     }
 
     ctx.fillStyle = pal.ink;
     ctx.font = '800 20px Inter, "Noto Sans JP", sans-serif';
-    drawEllipsisText(ctx, c.name, ix, y + artH + 60, iw, 'left');
+    drawEllipsisText(ctx, c.name, ix, metaY + 30, iw, 'left');
 
     // Bottom badge + score
     const rl = c.isUr ? c.urTag : c.rank;
     ctx.font = '800 13px "JetBrains Mono", monospace';
     const bw = Math.max(46, ctx.measureText(rl).width + 18);
     rrPath(ctx, ix, y + ch - 34, bw, 24, 5);
-    ctx.fillStyle = sg;
+    ctx.fillStyle = makeMultiGradient(ctx, ix, y + ch - 34, ix + bw, y + ch - 34, vis.badge);
     ctx.fill();
-    ctx.fillStyle = tc.fg;
+    ctx.fillStyle = vis.badgeFg;
     ctx.textAlign = 'center';
     ctx.fillText(rl, ix + bw / 2, y + ch - 17);
 
-    ctx.fillStyle = (c.rank === 'UR' || c.rank === 'SSR') ? tc.bg : pal.ink2;
+    ctx.fillStyle = isRare ? vis.accent : pal.ink2;
     ctx.font = '700 14px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(c.isUr ? 'LIMITED' : `${fmtNum(c.score)} P`, x + cw - 14, y + ch - 17);
+    ctx.fillText(c.isUr ? 'LIMITED' : `${fmtNum(c.score)} P`, x + cw - 13, y + ch - 17);
 
     ctx.restore();
 
     rrPath(ctx, x, y, cw, ch, 10);
-    ctx.strokeStyle = (c.rank === 'UR' || c.rank === 'SSR') ? tc.bg : pal.border;
-    ctx.lineWidth = (c.rank === 'UR' || c.rank === 'SSR') ? 2 : 1;
+    ctx.strokeStyle = isRare ? vis.accent : pal.border;
+    ctx.lineWidth = isRare ? 2.2 : 1;
     ctx.stroke();
   });
 
@@ -5572,9 +5945,9 @@ async function renderShareRollCanvas(results, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 16px "JetBrains Mono", monospace';
-  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', 48, H - 24);
+  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP CD ARCHIVE', 48, H - 22);
   ctx.textAlign = 'right';
-  ctx.fillText('yomaigoto.app', W - 48, H - 24);
+  ctx.fillText('yomaigoto.app', W - 48, H - 22);
 
   return canvas;
 }
@@ -5643,15 +6016,17 @@ async function renderShareProfileCanvas(p, theme) {
   ctx.font = '800 38px "JetBrains Mono", monospace';
   ctx.fillText(`${fmtNum(p.power)} P`, px + pw - 40, ay + 68);
 
-  // Left Column: Oshi Card + 4 KPIs
+  // Left Column: Oshi CD Card + 4 KPIs
   const lx = px + 40, ly = ay + 116, lw = 480;
+  const oVis = p.oshiCard ? getShareCardVisual(p.oshiCard) : null;
   rrPath(ctx, lx, ly, lw, 130, 14);
   ctx.fillStyle = pal.tile;
   ctx.fill();
-  ctx.strokeStyle = p.oshiCard ? (TIER_HEX[p.oshiCard.rank]?.bg || pal.border) : pal.border;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = oVis ? oVis.accent : pal.border;
+  ctx.lineWidth = oVis ? 1.8 : 1.5;
   ctx.stroke();
 
+  // Oshi Thumb with mini Japanese CD Obi strip
   ctx.save();
   rrPath(ctx, lx + 16, ly + 16, 98, 98, 10);
   ctx.clip();
@@ -5664,10 +6039,16 @@ async function renderShareProfileCanvas(p, theme) {
     ctx.textAlign = 'center';
     ctx.fillText('★', lx + 65, ly + 78);
   }
+  if (oVis) {
+    ctx.fillStyle = makeMultiGradient(ctx, lx + 16, ly + 16, lx + 16, ly + 114, oVis.obi);
+    ctx.fillRect(lx + 16, ly + 16, 15, 98);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(lx + 30, ly + 16, 1, 98);
+  }
   ctx.restore();
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = TIER_HEX.UR.bg;
+  ctx.fillStyle = oVis ? oVis.accent : TIER_HEX.UR.bg;
   ctx.font = '800 14px "JetBrains Mono", monospace';
   ctx.fillText('★ IDOL RUỘT (OSHI)', lx + 132, ly + 42);
   ctx.fillStyle = pal.ink;
@@ -5677,6 +6058,10 @@ async function renderShareProfileCanvas(p, theme) {
   ctx.font = '600 15px "JetBrains Mono", monospace';
   const oSub = p.oshiCard ? `${p.oshiCard.isUr ? p.oshiCard.urTag : p.oshiCard.rank} · ${p.oshiCard.isUr ? 'LIMITED' : fmtNum(p.oshiCard.score) + ' P'}` : 'Yomaigoto CLB';
   ctx.fillText(oSub, lx + 132, ly + 108);
+  if (p.oshiCard && oVis) {
+    const oSubW = ctx.measureText(oSub).width;
+    drawCanvasWaveform(ctx, p.oshiCard, lx + 144 + oSubW, ly + 109, oVis.accent, true);
+  }
 
   // 2x2 KPI tiles
   const kpis = [
@@ -5753,7 +6138,7 @@ async function renderShareProfileCanvas(p, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.ink3;
   ctx.font = '700 15px "JetBrains Mono", monospace';
-  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP GACHA', px + 40, py + ph - 22);
+  ctx.fillText('世迷言 · YOMAIGOTO VOCALOIDP CD ARCHIVE', px + 40, py + ph - 22);
   ctx.textAlign = 'right';
   ctx.fillText('yomaigoto.app', px + pw - 40, py + ph - 22);
 
@@ -7600,6 +7985,43 @@ document.addEventListener('keydown', e => {
     startQuizRound(quizState.difficulty, quizState.producer);
   }
 });
+
+// Global GPU Tap Ripple for Interactive Buttons (lightweight & reduced-motion aware)
+(function initGlobalButtonRipples() {
+  const RIPPLE_SEL = [
+    '.btn', '.m-act-btn', '.nav-btn', '.icon-btn', '.fchip',
+    '.lb-tab', '.lb-scope-btn', '.quiz-mode-btn', '.guide-tab',
+    '.ws-tab', '.hol-guess-btn', '.quiz-mcq-btn', '.quiz-diff-card',
+    '.deck-play-btn', '.deck-link-btn', '.mob-3d-btn', '.btn-discord'
+  ].join(',');
+
+  document.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = e.target && e.target.closest ? e.target.closest(RIPPLE_SEL) : null;
+    if (!target || target.disabled) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width < 12 || rect.height < 12) return;
+
+    if (!target.classList.contains('ymg-ripple-host')) {
+      const pos = getComputedStyle(target).position;
+      if (pos === 'static') target.classList.add('ymg-ripple-host');
+      else target.style.overflow = 'hidden';
+    }
+
+    const size = Math.max(rect.width, rect.height) * 2.15;
+    const rip = document.createElement('span');
+    rip.className = 'ymg-ripple';
+    rip.style.width = `${size}px`;
+    rip.style.height = `${size}px`;
+    rip.style.left = `${e.clientX - rect.left}px`;
+    rip.style.top = `${e.clientY - rect.top}px`;
+    target.appendChild(rip);
+    const kill = () => { if (rip.parentNode) rip.remove(); };
+    rip.addEventListener('animationend', kill, { once: true });
+    setTimeout(kill, 560);
+  }, { passive: true });
+})();
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
