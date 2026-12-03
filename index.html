@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20">
+<link rel="stylesheet" href="./style.css?v=21">
 </head>
 <body>
 
@@ -40,6 +40,7 @@
       <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
       <button class="nav-btn" data-view="leaderboard">Bảng xếp hạng</button>
       <button class="nav-btn nav-hol-btn" data-view="hol" id="navHolBtn" hidden>🔥 HOL Chuỗi <span class="nav-beta-pill" id="navHolBetaTag">BETA</span></button>
+      <button class="nav-btn nav-quiz-btn" data-view="quiz" id="navQuizBtn" hidden>🎵 Quiz Nhạc <span class="nav-beta-pill" id="navQuizBetaTag">BETA</span></button>
       <button class="nav-btn" data-view="data" id="navDataBtn" style="display:none;">Dữ liệu</button>
     </nav>
 
@@ -391,6 +392,202 @@
       </div>
       <div class="lb-list" id="holLbList">
         <div class="lb-empty">Đang tải kỷ lục chuỗi...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: YOMAIGOTO VOCALOID QUIZ (WEB BETA) -->
+  <section id="view-quiz" class="view-panel">
+    <div class="subview-head">
+      <div>
+        <div class="stage-eyebrow quiz-eyebrow">YOMAIGOTO VOCALOID QUIZ</div>
+        <h1 class="subview-title">Trung tâm Khảo thí Vocaloid <span class="hol-access-badge" id="quizAccessBadge">BETA TEST</span></h1>
+      </div>
+      <div class="subview-head-right">
+        <span class="lb-meta-pill mono" id="quizPoolPill">Kho: — bài</span>
+        <span class="lb-meta-pill mono" id="quizCapPill">Trần ngày: Không giới hạn</span>
+        <span class="lb-meta-pill mono hol-best-pill" id="quizWinsPill">🎧 Đúng: 0 · Chuỗi: 0</span>
+      </div>
+    </div>
+
+    <!-- SẢNH CHỌN CHẾ ĐỘ & ĐỘ KHÓ -->
+    <div class="quiz-lobby" id="quizLobby">
+      <div class="quiz-mode-bar">
+        <div class="quiz-mode-seg" id="quizModeSeg" role="tablist" aria-label="Kiểu trả lời">
+          <button type="button" class="quiz-mode-btn active" data-qmode="type">⌨️ Tự gõ (Autocomplete)</button>
+          <button type="button" class="quiz-mode-btn" data-qmode="mcq">🔘 4 Đáp án (½ điểm)</button>
+        </div>
+        <div class="quiz-mode-note" id="quizModeNote">
+          Gõ tên bài kèm gợi ý chống sai chính tả · Thưởng <strong>+0,5 / +1,5 / +5đ</strong> (hạ so với gõ chay 1/3/10đ trên Discord).
+        </div>
+      </div>
+
+      <div class="quiz-diff-grid">
+        <button type="button" class="quiz-diff-card diff-easy" id="quizDiffEasy" data-qdiff="easy">
+          <div class="qdc-top">
+            <span class="qdc-dot"></span>
+            <span class="qdc-title">Dễ</span>
+            <span class="qdc-pts mono" id="qPtsEasy">+0.50 đ</span>
+          </div>
+          <p class="qdc-desc">Nhạc quốc dân Vocaloid, rating cao trên VocaDB — nghe 5 giây là dễ nhận ra ngay.</p>
+          <div class="qdc-meta mono">Nghe 5s · Dễ thở lấy đà</div>
+        </button>
+
+        <button type="button" class="quiz-diff-card diff-medium" id="quizDiffMed" data-qdiff="medium">
+          <div class="qdc-top">
+            <span class="qdc-dot"></span>
+            <span class="qdc-title">Trung bình</span>
+            <span class="qdc-pts mono" id="qPtsMed">+1.50 đ</span>
+          </div>
+          <p class="qdc-desc">Nhạc phổ biến &amp; các bản hit có chiều sâu của cộng đồng Vocaloid nhiều thời kỳ.</p>
+          <div class="qdc-meta mono">Nghe 5s · Cân bằng thưởng</div>
+        </button>
+
+        <button type="button" class="quiz-diff-card diff-hard" id="quizDiffHard" data-qdiff="hard">
+          <div class="qdc-top">
+            <span class="qdc-dot"></span>
+            <span class="qdc-title">Khó</span>
+            <span class="qdc-pts mono" id="qPtsHard">+5.00 đ</span>
+          </div>
+          <p class="qdc-desc">Nhạc siêu niche, đào sâu kho lưu trữ VocaDB dành cho dân cứng đích thực.</p>
+          <div class="qdc-meta mono">Nghe 5s · Thưởng cực đậm</div>
+        </button>
+
+        <button type="button" class="quiz-diff-card diff-custom" id="quizDiffCustom" data-qdiff="custom">
+          <div class="qdc-top">
+            <span class="qdc-dot"></span>
+            <span class="qdc-title">Custom Producer</span>
+            <span class="qdc-pts mono">0 đ · Giải trí</span>
+          </div>
+          <p class="qdc-desc">Chọn 1 trong hơn 2.500 Producer yêu thích để chỉ đoán nhạc của riêng idol ruột.</p>
+          <div class="qdc-meta mono">Nghe 5s · Kéo trực tiếp YouTube</div>
+        </button>
+      </div>
+
+      <!-- Khung chọn Producer cho chế độ Custom -->
+      <div class="quiz-producer-box" id="quizProducerBox" style="display:none;">
+        <div class="qpb-head">
+          <strong>🎧 Chọn Producer cho ván Custom</strong>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnQuizCloseProducer">Đóng</button>
+        </div>
+        <div class="qpb-input-wrap">
+          <input type="text" id="quizProducerInput" autocomplete="off" placeholder="Gõ tên Producer (VD: wowaka, MIMI, YurryCanon, いよわ, DECO*27)...">
+          <button type="button" class="btn btn-primary btn-sm" id="btnQuizStartCustom">Bắt đầu ▶</button>
+          <div class="quiz-ac-list" id="quizProducerDrop" style="display:none;"></div>
+        </div>
+        <div class="qpb-quick" id="quizQuickProducers">
+          <button type="button" class="fchip" data-prod="wowaka">wowaka</button>
+          <button type="button" class="fchip" data-prod="MIMI">MIMI</button>
+          <button type="button" class="fchip" data-prod="ユリイ・カノン">ユリイ・カノン</button>
+          <button type="button" class="fchip" data-prod="DECO*27">DECO*27</button>
+          <button type="button" class="fchip" data-prod="ハチ">ハチ</button>
+          <button type="button" class="fchip" data-prod="いよわ">いよわ</button>
+          <button type="button" class="fchip" data-prod="r-906">r-906</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SÂN KHẤU ĐANG THI ĐẤU (5 GIÂY) -->
+    <div class="quiz-stage" id="quizStage" style="display:none;">
+      <div class="quiz-stage-top">
+        <div class="qst-left">
+          <span class="qst-badge mono" id="quizRoundDiffBadge">DỄ · +0.50đ</span>
+          <span class="qst-src mono" id="quizRoundSrcBadge">Kho VPS</span>
+        </div>
+        <div class="qst-right">
+          <span class="quiz-timer-pill mono" id="quizTimerPill">⏱ 25s</span>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnQuizBackLobby">← Sảnh</button>
+        </div>
+      </div>
+
+      <div class="quiz-arena-main">
+        <!-- Đĩa Vinyl xoay + Lật 3D ra bìa MV -->
+        <div class="quiz-vinyl-col">
+          <div class="quiz-flip-scene" id="quizFlipScene">
+            <div class="quiz-flip-inner">
+              <div class="quiz-flip-front">
+                <div class="quiz-vinyl-disc" id="quizVinylDisc">
+                  <div class="quiz-vinyl-label">
+                    <span class="quiz-vinyl-q">?</span>
+                    <span class="quiz-vinyl-hole"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="quiz-flip-back" id="quizRevealCover">
+                <span class="quiz-vinyl-q">♪</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-audio-bar">
+            <div class="quiz-wave-track">
+              <div class="quiz-wave-fill" id="quizWaveFill"></div>
+            </div>
+            <div class="quiz-audio-meta">
+              <span class="mono" id="quizWaveTime">0.0s / 5.0s</span>
+              <div class="quiz-audio-btns">
+                <button type="button" class="btn btn-sm" id="btnQuizReplay">🔊 Nghe lại (2)</button>
+                <button type="button" class="btn btn-sm btn-subtle" id="btnQuizSwap" style="display:none;">↻ Đổi bài khác</button>
+              </div>
+            </div>
+            <div class="quiz-audio-note" id="quizAudioNote"></div>
+          </div>
+        </div>
+
+        <!-- Khu vực trả lời / lật đáp án -->
+        <div class="quiz-answer-col">
+          <div class="quiz-hint-box" id="quizHintBox" style="display:none;"></div>
+
+          <!-- Tự gõ Autocomplete -->
+          <div class="quiz-type-wrap" id="quizTypeWrap">
+            <label class="quiz-input-label" for="quizAnswerInput">Nhập tên bài hát (tiếng Nhật, Romaji hoặc gõ gần đúng):</label>
+            <div class="quiz-input-row">
+              <input type="text" id="quizAnswerInput" autocomplete="off" spellcheck="false" placeholder="VD: roling grl, tadakoe, 千本桜, mesmerizr...">
+              <button type="button" class="btn btn-primary" id="btnQuizSubmit">Chốt đáp án</button>
+            </div>
+            <div class="quiz-ac-list" id="quizAutoDropdown" style="display:none;"></div>
+          </div>
+
+          <!-- 4 Đáp án (½ điểm) -->
+          <div class="quiz-mcq-grid" id="quizMcqWrap" style="display:none;"></div>
+
+          <!-- Gợi ý & Bỏ qua -->
+          <div class="quiz-sub-actions" id="quizSubActions">
+            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizHint">💡 Gợi ý (Producer &amp; Năm)</button>
+            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizSkip">🏳️ Bỏ qua</button>
+          </div>
+
+          <!-- Kết quả & Lật đáp án -->
+          <div class="quiz-reveal-box" id="quizRevealBox" style="display:none;">
+            <div class="qrev-banner" id="quizRevealBanner">—</div>
+            <div class="qrev-song-title" id="quizRevealTitle">—</div>
+            <div class="qrev-song-romaji" id="quizRevealRomaji"></div>
+            <div class="qrev-song-meta mono" id="quizRevealMeta">—</div>
+            <div class="qrev-actions">
+              <a class="btn btn-sm btn-subtle" id="btnQuizListenFull" href="#" target="_blank" rel="noopener">▶ Nghe full ↗</a>
+              <button type="button" class="btn btn-primary btn-sm" id="btnQuizNext">⏭ Câu tiếp theo (Enter)</button>
+              <button type="button" class="btn btn-sm btn-subtle" id="btnQuizChangeMode">Đổi chế độ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trình phát ẩn cho cả Audio VPS và YouTube IFrame -->
+      <audio id="quizAudioEl" preload="auto" style="display:none;"></audio>
+      <div id="quizYtHost" class="quiz-yt-hidden" aria-hidden="true"></div>
+    </div>
+
+    <!-- BXH PHONG THẦN QUIZ -->
+    <div class="hol-lb-section" style="margin-top:24px;">
+      <div class="hol-lb-head">
+        <div>
+          <span class="stage-eyebrow">Quiz Hall of Fame</span>
+          <h2 class="hol-lb-title">🏆 BXH Đoán Nhạc Vocaloid</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnQuizLbRefresh">↻ Làm mới</button>
+      </div>
+      <div class="lb-list" id="quizLbList">
+        <div class="lb-empty">Đang tải bảng xếp hạng Quiz...</div>
       </div>
     </div>
   </section>
@@ -912,6 +1109,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=22"></script>
+<script src="./app.js?v=23"></script>
 </body>
 </html>
