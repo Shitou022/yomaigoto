@@ -6946,6 +6946,9 @@ let quizState = {
   catalog: [],
   catalogById: new Map(),
   catalogLoaded: false,
+  catalogPromise: null,
+  reqSeq: 0,
+  audioData: '',
   lbLoaded: false,
   ytPlayer: null,
   ytReady: false,
@@ -7047,6 +7050,9 @@ function resetQuizClientState() {
   quizState.catalog = [];
   quizState.catalogById = new Map();
   quizState.catalogLoaded = false;
+  quizState.catalogPromise = null;
+  quizState.reqSeq += 1;
+  quizState.audioData = '';
   quizState.lbLoaded = false;
   const lobby = document.getElementById('quizLobby');
   const stage = document.getElementById('quizStage');
@@ -7120,27 +7126,32 @@ function updateQuizModeUI(animatePts = false) {
 
 async function loadQuizCatalogIfNeeded() {
   if (quizState.catalogLoaded || !canAccessQuiz()) return;
+  if (quizState.catalogPromise) return quizState.catalogPromise;
   const api = getApiBase();
   if (!api) return;
-  try {
-    const res = await fetch(`${api}/api/quiz/catalog`, {
-      headers: { Authorization: `Bearer ${discordAuth.token}` },
-      cache: 'no-store',
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    quizState.catalog = [];
-    quizState.catalogById = new Map();
-    mergeQuizCatalogRows(data.items || []);
-    quizState.catalogLoaded = true;
-    discordAuth.quizStats.catalogSize = quizState.catalog.length;
-    if (typeof data.localAudioCount === 'number') {
-      discordAuth.quizStats.localAudioCount = data.localAudioCount;
+  quizState.catalogPromise = (async () => {
+    try {
+      const res = await fetch(`${api}/api/quiz/catalog`, {
+        headers: { Authorization: `Bearer ${discordAuth.token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      quizState.catalog = [];
+      quizState.catalogById = new Map();
+      mergeQuizCatalogRows(data.items || []);
+      quizState.catalogLoaded = true;
+      discordAuth.quizStats.catalogSize = quizState.catalog.length;
+      if (typeof data.localAudioCount === 'number') {
+        discordAuth.quizStats.localAudioCount = data.localAudioCount;
+      }
+      syncQuizHeaderBadges();
+    } catch (e) {
+      console.warn('Quiz catalog fetch failed:', e);
+    } finally {
+      quizState.catalogPromise = null;
     }
-    syncQuizHeaderBadges();
-  } catch (e) {
-    console.warn('Quiz catalog fetch failed:', e);
-  }
+  })();
+  return quizState.catalogPromise;
 }
 
 function fuzzySubseqScore(q, target) {
@@ -7366,11 +7377,12 @@ async function playQuizClip(isReplay = false) {
   if (fill) fill.style.width = '0%';
   if (timeEl) timeEl.textContent = `0.0s / ${quizState.clipLen.toFixed(1)}s`;
 
-  if (quizState.audioMode === 'local' && quizState.audioUrl) {
+  const localSrc = quizState.audioData || quizState.audioUrl;
+  if (quizState.audioMode === 'local' && localSrc) {
     const audio = document.getElementById('quizAudioEl');
     if (!audio) return;
-    if (noteEl) noteEl.textContent = isReplay ? 'Đang phát lại đoạn 5 giây...' : 'Đang tải đoạn nhạc 5 giây...';
-    audio.src = quizState.audioUrl;
+    if (noteEl) noteEl.textContent = isReplay ? 'Đang phát lại đoạn 5 giây...' : (quizState.audioData ? '' : 'Đang tải đoạn nhạc 5 giây...');
+    audio.src = localSrc;
     audio.currentTime = 0;
     audio.onplaying = () => {
       quizState.hasPlayedOnce = true;
@@ -7478,7 +7490,8 @@ async function startQuizRound(difficulty, producer = '') {
   const api = getApiBase();
   if (!api) return showToast('Chưa kết nối tới máy chủ Bot.');
 
-  if (difficulty === 'custom' && !producer.trim()) {
+  const prodClean = producer.trim();
+  if (difficulty === 'custom' && !prodClean) {
     const box = document.getElementById('quizProducerBox');
     if (box) box.style.display = 'flex';
     const inp = document.getElementById('quizProducerInput');
@@ -7487,13 +7500,71 @@ async function startQuizRound(difficulty, producer = '') {
   }
 
   SFX.click();
+  const reqSeq = ++quizState.reqSeq;
+  const reqMode = quizState.answerMode === 'mcq' ? 'mcq' : 'type';
   quizState.busy = true;
   quizState.difficulty = difficulty;
-  quizState.producer = producer.trim();
+  quizState.producer = prodClean;
+  quizState.active = false;
+  quizState.answered = false;
+  quizState.hasPlayedOnce = false;
+  quizState.timerStarted = false;
+  quizState.audioData = '';
+  quizState.audioUrl = '';
   stopQuizPlayback();
   clearInterval(quizState.timerInterval);
 
-  await loadQuizCatalogIfNeeded();
+  // Chạy ngầm nạp catalog autocomplete (KHÔNG chặn mở ván!)
+  if (reqMode === 'type' && !quizState.catalogLoaded) {
+    loadQuizCatalogIfNeeded();
+  }
+
+  // Phản hồi tức thì (0ms): chuyển ngay sang sân khấu ở trạng thái đang bốc bài
+  const stageEl = document.getElementById('quizStage');
+  const lobbyEl = document.getElementById('quizLobby');
+  if (lobbyEl) lobbyEl.style.display = 'none';
+  if (stageEl) {
+    stageEl.style.display = 'block';
+    stageEl.classList.add('is-loading');
+  }
+  document.getElementById('quizFlipScene')?.classList.remove('revealed');
+  document.getElementById('quizRevealBox').style.display = 'none';
+  document.getElementById('quizHintBox').style.display = 'none';
+  document.getElementById('quizSubActions').style.display = 'none';
+  const noteEl = document.getElementById('quizAudioNote');
+  if (noteEl) noteEl.textContent = difficulty === 'custom' ? `Đang tìm nhạc của ${prodClean}...` : 'Đang chọn bài...';
+  const swapBtn = document.getElementById('btnQuizSwap');
+  if (swapBtn) swapBtn.style.display = 'none';
+  const fillEl = document.getElementById('quizWaveFill');
+  if (fillEl) fillEl.style.width = '0%';
+  const waveTimeEl = document.getElementById('quizWaveTime');
+  if (waveTimeEl) waveTimeEl.textContent = '0.0s / 5.0s';
+  const repBtn0 = document.getElementById('btnQuizReplay');
+  if (repBtn0) { repBtn0.disabled = true; repBtn0.textContent = '⏳ Đang tải...'; }
+
+  const diffNames = { easy: 'DỄ', medium: 'TRUNG BÌNH', hard: 'KHÓ', custom: `CUSTOM · ${prodClean.toUpperCase()}` };
+  const estRew = (QUIZ_REWARD_TABLE[reqMode] || QUIZ_REWARD_TABLE.type)[difficulty] || 0;
+  document.getElementById('quizRoundDiffBadge').textContent =
+    `${diffNames[difficulty] || difficulty.toUpperCase()}${estRew > 0 ? ` · +${estRew.toFixed(2)}đ` : ' · 0đ'}`;
+  setQuizTimerWaiting(reqMode === 'mcq' ? 18 : 25);
+
+  const typeWrap = document.getElementById('quizTypeWrap');
+  const mcqWrap = document.getElementById('quizMcqWrap');
+  if (reqMode === 'mcq') {
+    typeWrap.style.display = 'none';
+    mcqWrap.style.display = 'grid';
+    mcqWrap.innerHTML = '<div class="quiz-mcq-skeleton"></div><div class="quiz-mcq-skeleton"></div><div class="quiz-mcq-skeleton"></div><div class="quiz-mcq-skeleton"></div>';
+  } else {
+    mcqWrap.style.display = 'none';
+    typeWrap.style.display = 'flex';
+    const inp0 = document.getElementById('quizAnswerInput');
+    const sub0 = document.getElementById('btnQuizSubmit');
+    const drop0 = document.getElementById('quizAutoDropdown');
+    if (drop0) { drop0.style.display = 'none'; drop0.innerHTML = ''; }
+    if (inp0) { inp0.value = ''; inp0.disabled = true; }
+    if (sub0) sub0.disabled = true;
+  }
+  scrollToQuizStageTop();
 
   try {
     const res = await fetch(`${api}/api/quiz/start`, {
@@ -7504,14 +7575,20 @@ async function startQuizRound(difficulty, producer = '') {
       },
       body: JSON.stringify({
         difficulty,
-        answerMode: quizState.answerMode,
-        producer: quizState.producer,
+        answerMode: reqMode,
+        producer: prodClean,
       }),
     });
     const data = await res.json().catch(() => ({}));
+
+    // Nếu người chơi đã bấm quay về Sảnh trong lúc đang tải thì hủy kết quả cũ
+    if (reqSeq !== quizState.reqSeq) return;
+
     if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
     if (!res.ok) {
       SFX.error();
+      if (stageEl) { stageEl.classList.remove('is-loading'); stageEl.style.display = 'none'; }
+      if (lobbyEl) lobbyEl.style.display = 'flex';
       showToast(data.message || 'Không thể khởi tạo ván Quiz.');
       return;
     }
@@ -7520,12 +7597,15 @@ async function startQuizRound(difficulty, producer = '') {
       mergeQuizCatalogRows(data.extraCatalog);
     }
 
+    const roundMode = data.answerMode === 'mcq' ? 'mcq' : reqMode;
+    quizState.answerMode = roundMode;
     quizState.active = true;
     quizState.answered = false;
     quizState.hasPlayedOnce = false;
     quizState.timerStarted = false;
     quizState.roundToken = data.roundToken || '';
     quizState.audioMode = data.audioMode || 'yt_iframe';
+    quizState.audioData = data.audioData || '';
     quizState.audioUrl = data.audioUrl ? `${api}${data.audioUrl}` : '';
     quizState.ytId = data.ytId || '';
     quizState.ytStartSec = Number(data.startSec || 30);
@@ -7534,19 +7614,13 @@ async function startQuizRound(difficulty, producer = '') {
     quizState.selectedSongId = null;
     quizState.streak = Number(data.streak || 0);
 
-    // Chuyển sang sân khấu thi đấu & cuộn mượt lên đầu khung đĩa nhạc
-    document.getElementById('quizLobby').style.display = 'none';
-    document.getElementById('quizStage').style.display = 'block';
-    document.getElementById('quizFlipScene').classList.remove('revealed');
-    document.getElementById('quizRevealBox').style.display = 'none';
-    document.getElementById('quizHintBox').style.display = 'none';
+    if (stageEl) stageEl.classList.remove('is-loading');
     document.getElementById('quizSubActions').style.display = 'flex';
-    scrollToQuizStageTop();
 
     const hintBtn = document.getElementById('btnQuizHint');
     if (hintBtn) {
       hintBtn.disabled = false;
-      if (quizState.answerMode === 'mcq') {
+      if (roundMode === 'mcq') {
         hintBtn.textContent = '💡 Gợi ý (Năm phát hành)';
       } else if (difficulty === 'custom') {
         hintBtn.textContent = '💡 Gợi ý (Chữ cái đầu & Năm)';
@@ -7558,17 +7632,13 @@ async function startQuizRound(difficulty, producer = '') {
     const repBtn = document.getElementById('btnQuizReplay');
     if (repBtn) { repBtn.disabled = false; repBtn.textContent = '🔊 Nghe lại (2)'; }
 
-    const diffNames = { easy: 'DỄ', medium: 'TRUNG BÌNH', hard: 'KHÓ', custom: `CUSTOM · ${(quizState.producer || '').toUpperCase()}` };
     const rewTxt = data.reward > 0 ? ` · +${Number(data.reward).toFixed(2)}đ` : ' · 0đ';
     document.getElementById('quizRoundDiffBadge').textContent = `${diffNames[difficulty] || difficulty.toUpperCase()}${rewTxt}`;
 
-    const typeWrap = document.getElementById('quizTypeWrap');
-    const mcqWrap = document.getElementById('quizMcqWrap');
-    if (quizState.answerMode === 'mcq' && Array.isArray(data.options) && data.options.length) {
+    if (roundMode === 'mcq' && Array.isArray(data.options) && data.options.length) {
       typeWrap.style.display = 'none';
       mcqWrap.style.display = 'grid';
       const letters = ['A', 'B', 'C', 'D'];
-      // CHỐNG CHEAT: Chỉ hiển thị tên bài hát & Romaji (không hiện Producer / feat. Vocal)
       mcqWrap.innerHTML = data.options.map((opt, idx) => `
         <button type="button" class="quiz-mcq-btn" data-mcq-id="${esc(opt.id)}">
           <span class="quiz-mcq-key mono">${letters[idx] || idx + 1}</span>
@@ -7589,20 +7659,23 @@ async function startQuizRound(difficulty, producer = '') {
       const inp = document.getElementById('quizAnswerInput');
       const drop = document.getElementById('quizAutoDropdown');
       if (drop) { drop.style.display = 'none'; drop.innerHTML = ''; }
-      if (inp) { inp.value = ''; inp.disabled = false; setTimeout(() => inp.focus({ preventScroll: true }), 80); }
+      if (inp) { inp.value = ''; inp.disabled = false; setTimeout(() => inp.focus({ preventScroll: true }), 40); }
       const subBtn = document.getElementById('btnQuizSubmit');
       if (subBtn) subBtn.disabled = false;
     }
 
     syncQuizHeaderBadges();
-    setQuizTimerWaiting(data.timeLimit || 25);
+    setQuizTimerWaiting(data.timeLimit || (roundMode === 'mcq' ? 18 : 25));
     playQuizClip(false);
   } catch (e) {
+    if (reqSeq !== quizState.reqSeq) return;
     console.error(e);
     SFX.error();
+    if (stageEl) { stageEl.classList.remove('is-loading'); stageEl.style.display = 'none'; }
+    if (lobbyEl) lobbyEl.style.display = 'flex';
     showToast('Mất kết nối tới máy chủ Bot.');
   } finally {
-    quizState.busy = false;
+    if (reqSeq === quizState.reqSeq) quizState.busy = false;
   }
 }
 
@@ -7965,12 +8038,15 @@ document.getElementById('btnQuizLbRefresh')?.addEventListener('click', () => { S
 
 const backToQuizLobby = () => {
   SFX.click();
+  quizState.reqSeq += 1;
+  quizState.busy = false;
   stopQuizPlayback();
   clearInterval(quizState.timerInterval);
   quizState.active = false;
   quizState.answered = false;
   quizState.timerStarted = false;
-  document.getElementById('quizStage').style.display = 'none';
+  const st = document.getElementById('quizStage');
+  if (st) { st.classList.remove('is-loading'); st.style.display = 'none'; }
   document.getElementById('quizLobby').style.display = 'flex';
 };
 document.getElementById('btnQuizBackLobby')?.addEventListener('click', backToQuizLobby);
