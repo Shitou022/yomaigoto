@@ -163,6 +163,11 @@ const SFX = (() => {
       tone(720, 0.06, { type: 'sine', gain: 0.045 });
       tone(1080, 0.09, { type: 'sine', gain: 0.045, delay: 0.05 });
     },
+    sleeveSlide() {
+      // Tiếng rút đĩa trượt khỏi vỏ giấy CD Nhật
+      noiseBurst(0.24, { cutoff: 1450, gain: 0.048 });
+      tone(240, 0.18, { type: 'triangle', gain: 0.032, slideTo: 360 });
+    },
     spinUp(rank) {
       // Tiếng động cơ đĩa CD tăng tốc + đầu đọc khóa tín hiệu
       noiseBurst(0.22, { cutoff: 950, gain: 0.04 });
@@ -973,7 +978,7 @@ function updateUIState() {
 
   const navOwnedEl = document.getElementById('navOwned');
   if (navOwnedEl) navOwnedEl.textContent = ownedUnique;
-  document.getElementById('statPool').textContent = fmtNum(totalPool);
+  const statPoolEl = document.getElementById('statPool'); if (statPoolEl) statPoolEl.textContent = fmtNum(totalPool);
 
   const localPower = computeActivePower();
   const powerVal = (logged && !allCards.length && discordAuth.profileStats?.power)
@@ -1123,6 +1128,7 @@ function pickRank(guaranteeSrPlus) {
 
 const RANK_PRIO = { UR: 5, SSR: 4, SR: 3, R: 2, UC: 1, C: 0 };
 let activeOverlaySkipper = null;
+let activeOverlayAction = null;
 let sealedEntries = [];
 
 function isSkipAnim() {
@@ -1164,20 +1170,26 @@ function triggerOverlayFlash() {
 function runOpeningAnimation(results) {
   return new Promise(resolve => {
     const ov = document.getElementById('gachaOverlay');
-    const stage = document.getElementById('ovStage');
+    const sleeve = document.getElementById('ovSleeve');
+    const pullDisc = document.getElementById('ovPullDisc');
+    const discRotor = document.getElementById('ovDiscRotor');
+    const glow = document.getElementById('ovGlow');
+    const flash = document.getElementById('ovFlash');
     const label = document.getElementById('ovLabel');
+    const hint = document.getElementById('ovHint');
+    const obiTag = document.getElementById('ovSleeveObiTag');
     const skipBtn = document.getElementById('ovSkipBtn');
 
     const bestRank = getBestRank(results);
     let initialAura = bestRank;
     let isFakeout = false;
 
-    // Cơ chế lật kèo (Fake-out): bắt đầu ở màu thấp hơn rồi đổi tín hiệu bất ngờ
-    if (bestRank === 'UR' && Math.random() < 0.35) {
+    // Cơ chế lật kèo (Fake-out kiểu PJSK): chạm vào lộ màu thấp hơn rồi bất ngờ bùng đổi màu!
+    if (bestRank === 'UR' && Math.random() < 0.36) {
       initialAura = Math.random() < 0.55 ? 'SR' : 'SSR';
       isFakeout = true;
-    } else if (bestRank === 'SSR' && Math.random() < 0.32) {
-      initialAura = Math.random() < 0.6 ? 'SR' : 'R';
+    } else if (bestRank === 'SSR' && Math.random() < 0.34) {
+      initialAura = Math.random() < 0.60 ? 'SR' : 'R';
       isFakeout = true;
     } else if (bestRank === 'SR' && Math.random() < 0.16) {
       initialAura = 'R';
@@ -1185,25 +1197,86 @@ function runOpeningAnimation(results) {
     }
 
     const rankText = rk => rk === 'UR' ? '✦ LIMITED UR ✦' : (rk === 'SSR' ? '★ SSR DISC ★' : `HẠNG ${rk}`);
+    const easeOutCubic = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    const easeOutBack = t => {
+      const x = Math.min(1, Math.max(0, t));
+      const c1 = 1.45, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
 
     let done = false;
-    const timers = [];
-    const openedAt = Date.now();
+    let rafId = 0;
+    let phase = 'enter'; // 'enter' -> 'wait' -> 'pull' -> 'pause' -> 'eject'
+    let phaseStartMs = performance.now();
+    let lastFrameMs = phaseStartMs;
+    let revealedAtMs = 0;
+
+    // Continuous physics variables (zero CSS animation jumps -> silky 60/120fps)
+    let sleeveX = 0, sleeveY = 36, sleeveScale = 0.92, sleeveRot = 0, sleeveOp = 0;
+    let discX = 0, discScale = 0.94, discOp = 0;
+    let discAngle = 0;
+    let discOmega = 0;       // deg/sec (smoothly interpolated!)
+    let targetOmega = 0;
+    let glowOp = 0, glowScale = 0.78;
+    let flashProgress = -1;  // 0..1 while bursting
+    let shakeMag = 0;        // decaying impulse shake (px)
+    let tapBounce = 0;       // tactile recoil on tap
+    let autoCloseAtMs = 0;
+    let fakePauseAtMs = 0;
+    let fakeBurstAtMs = 0;
+    let normalEjectAtMs = 0;
+
+    function triggerGpuFlash() {
+      flashProgress = 0;
+    }
+
+    function applyAura(rk, revealed) {
+      ov.className = `gacha-overlay open aura-${rk}${revealed ? ' is-revealed' : ' is-waiting'}`;
+      if (obiTag) obiTag.textContent = revealed ? rk : 'SEALED';
+    }
 
     function cleanup(skipped) {
       if (done) return;
       done = true;
-      timers.forEach(clearTimeout);
+      if (rafId) cancelAnimationFrame(rafId);
       activeOverlaySkipper = null;
-      ov.removeEventListener('click', onOverlayClick);
+      activeOverlayAction = null;
+      ov.removeEventListener('click', onOverlayTap);
       skipBtn.removeEventListener('click', onSkipClick);
       ov.classList.add('closing');
       setTimeout(() => {
         ov.className = 'gacha-overlay';
         ov.setAttribute('aria-hidden', 'true');
-        stage.classList.remove('fakeout-hit');
+        if (flash) { flash.style.opacity = '0'; }
         resolve({ skipped });
-      }, skipped ? 110 : 210);
+      }, skipped ? 100 : 190);
+    }
+
+    function triggerReveal() {
+      if (done || (phase !== 'enter' && phase !== 'wait')) return;
+      const now = performance.now();
+      phase = 'pull';
+      phaseStartMs = now;
+      revealedAtMs = now;
+      tapBounce = 1.0;
+
+      applyAura(initialAura, true);
+      SFX.sleeveSlide();
+      SFX.spinUp(initialAura);
+
+      label.textContent = results.length === 10 ? 'ĐANG RÚT 10 ĐĨA...' : 'ĐANG RÚT ĐĨA...';
+      if (hint) hint.textContent = 'Chạm lần nữa để xem kết quả ngay';
+
+      if (isFakeout) {
+        targetOmega = 360;
+        fakePauseAtMs = now + 410;
+        fakeBurstAtMs = now + 670;
+        autoCloseAtMs = now + (bestRank === 'UR' ? 1680 : (bestRank === 'SSR' ? 1520 : 1340));
+      } else {
+        targetOmega = (bestRank === 'UR' || bestRank === 'SSR') ? 560 : 380;
+        normalEjectAtMs = now + ((bestRank === 'UR' || bestRank === 'SSR') ? 320 : 260);
+        autoCloseAtMs = now + (bestRank === 'UR' ? 1320 : (bestRank === 'SSR' ? 1180 : (bestRank === 'SR' ? 980 : 820)));
+      }
     }
 
     function onSkipClick(e) {
@@ -1211,46 +1284,196 @@ function runOpeningAnimation(results) {
       SFX.click();
       cleanup(true);
     }
-    function onOverlayClick() {
-      if (Date.now() - openedAt < 220) return;
-      SFX.click();
-      cleanup(true);
+
+    function onOverlayTap(e) {
+      if (e && e.target && e.target.closest('#ovSkipBtn')) return;
+      if (phase === 'enter' || phase === 'wait') {
+        triggerReveal();
+        return;
+      }
+      // Chạm lần 2 sau khi đã lộ màu (chống bấm đúp nhầm trong 240ms đầu)
+      if (performance.now() - revealedAtMs >= 240) {
+        SFX.click();
+        cleanup(true);
+      }
+    }
+
+    function onKeyAction() {
+      if (phase === 'enter' || phase === 'wait') {
+        triggerReveal();
+      } else if (performance.now() - revealedAtMs >= 200) {
+        SFX.click();
+        cleanup(true);
+      }
     }
 
     activeOverlaySkipper = () => cleanup(true);
-    ov.addEventListener('click', onOverlayClick);
+    activeOverlayAction = onKeyAction;
+    ov.addEventListener('click', onOverlayTap);
     skipBtn.addEventListener('click', onSkipClick);
 
-    stage.classList.remove('fakeout-hit');
-    ov.className = `gacha-overlay open aura-${initialAura}`;
+    // Khởi tạo trạng thái BÌA XÁM TRUNG TÍNH (không lộ màu hạng!)
+    applyAura('SEALED', false);
     ov.setAttribute('aria-hidden', 'false');
-    label.textContent = results.length === 10 ? 'ĐANG ĐỌC 10 ĐĨA...' : 'ĐANG ĐỌC ĐĨA...';
+    label.textContent = results.length === 10 ? 'RÚT 10 ĐĨA · CHẠM ĐỂ KHUI' : 'CHẠM VÀO ĐĨA ĐỂ KHUI';
+    if (hint) hint.textContent = 'Chạm vào vỏ đĩa hoặc bấm Space để mở · Bấm Bỏ qua để xem ngay';
+    if (flash) { flash.style.opacity = '0'; }
 
-    SFX.spinUp(initialAura);
+    function tick(now) {
+      if (done) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+      lastFrameMs = now;
+      const elapsed = now - phaseStartMs;
 
-    if (isFakeout) {
-      timers.push(setTimeout(() => {
-        ov.className = `gacha-overlay open aura-${bestRank}`;
-        stage.classList.add('fakeout-hit');
-        triggerOverlayFlash();
+      // 1. State machine transitions
+      if (phase === 'enter' && elapsed >= 320) {
+        phase = 'wait';
+        phaseStartMs = now;
+      } else if (phase === 'pull' && isFakeout && now >= fakePauseAtMs) {
+        phase = 'pause';
+        phaseStartMs = now;
+        targetOmega = 95;
+        label.textContent = 'TÍN HIỆU LẠ...';
+      } else if (phase === 'pause' && isFakeout && now >= fakeBurstAtMs) {
+        phase = 'eject';
+        phaseStartMs = now;
+        applyAura(bestRank, true);
+        targetOmega = bestRank === 'UR' ? 760 : (bestRank === 'SSR' ? 660 : 500);
+        shakeMag = bestRank === 'UR' ? 11 : 8;
+        triggerGpuFlash();
+        SFX.fakeOut(bestRank);
         label.textContent = bestRank === 'UR'
           ? '✦ LẬT KÈO · LIMITED UR ✦'
           : (bestRank === 'SSR' ? '✦ LẬT KÈO · SSR ✦' : '✦ ĐỔI TÍN HIỆU · SR ✦');
-        SFX.fakeOut(bestRank);
-      }, 660));
-
-      const totalDur = bestRank === 'UR' ? 1850 : (bestRank === 'SSR' ? 1680 : 1420);
-      timers.push(setTimeout(() => cleanup(false), totalDur));
-    } else {
-      const revealAt = (bestRank === 'UR' || bestRank === 'SSR') ? 520 : 380;
-      timers.push(setTimeout(() => {
-        if (bestRank === 'UR' || bestRank === 'SSR') triggerOverlayFlash();
+      } else if (phase === 'pull' && !isFakeout && now >= normalEjectAtMs) {
+        phase = 'eject';
+        phaseStartMs = now;
+        if (bestRank === 'UR' || bestRank === 'SSR') {
+          triggerGpuFlash();
+          shakeMag = bestRank === 'UR' ? 7 : 5;
+        }
         label.textContent = rankText(bestRank);
-      }, revealAt));
+      }
 
-      const totalDur = bestRank === 'UR' ? 1480 : (bestRank === 'SSR' ? 1320 : (bestRank === 'SR' ? 1050 : 880));
-      timers.push(setTimeout(() => cleanup(false), totalDur));
+      if (autoCloseAtMs > 0 && now >= autoCloseAtMs) {
+        cleanup(false);
+        return;
+      }
+
+      // 2. Smooth physics interpolation (pure GPU values)
+      if (phase === 'enter') {
+        const k = easeOutCubic(elapsed / 320);
+        sleeveX = 0;
+        sleeveY = 34 * (1 - k);
+        sleeveScale = 0.92 + 0.08 * k;
+        sleeveRot = 0;
+        sleeveOp = k;
+        discX = 0;
+        discOp = 0;
+        glowOp = 0.25 * k;
+        glowScale = 0.82 + 0.14 * k;
+      } else if (phase === 'wait') {
+        const breath = Math.sin(elapsed * 0.0032);
+        sleeveX = 0;
+        sleeveY = breath * 4.5;
+        sleeveScale = 1 + breath * 0.012;
+        sleeveRot = Math.sin(elapsed * 0.0018) * 0.6;
+        sleeveOp = 1;
+        discX = 0;
+        discOp = 0;
+        glowOp = 0.24 + 0.10 * (0.5 + 0.5 * breath);
+        glowScale = 0.94 + 0.05 * breath;
+      } else if (phase === 'pull') {
+        const k = easeOutCubic(elapsed / 360);
+        sleeveX += (-36 - sleeveX) * Math.min(1, dt * 13);
+        sleeveY += (0 - sleeveY) * Math.min(1, dt * 14);
+        sleeveScale += (1 - sleeveScale) * Math.min(1, dt * 14);
+        sleeveRot += (-1.2 - sleeveRot) * Math.min(1, dt * 10);
+        sleeveOp = 1;
+        const targetDiscX = isFakeout ? 44 : 66;
+        discX = -16 + (targetDiscX + 16) * k;
+        discScale = 0.95 + 0.05 * k;
+        discOp = Math.min(1, elapsed / 90);
+        glowOp = 0.35 + 0.38 * k;
+        glowScale = 0.96 + 0.18 * k;
+      } else if (phase === 'pause') {
+        // Khựng nhẹ + rung căng thẳng trước pha lật kèo
+        const jitter = Math.sin(elapsed * 0.095) * 2.2;
+        sleeveX = -36 + jitter;
+        sleeveY = Math.cos(elapsed * 0.11) * 1.4;
+        sleeveRot = -1.2 + jitter * 0.35;
+        discX += (36 - discX) * Math.min(1, dt * 12);
+        discOp = 1;
+        glowOp = 0.55 + 0.25 * Math.sin(elapsed * 0.04);
+        glowScale = 1.04;
+      } else if (phase === 'eject') {
+        const k = easeOutBack(elapsed / 420);
+        sleeveX += (-42 - sleeveX) * Math.min(1, dt * 11);
+        sleeveY += (0 - sleeveY) * Math.min(1, dt * 12);
+        sleeveRot += (-2.0 - sleeveRot) * Math.min(1, dt * 10);
+        sleeveOp = 1;
+        const startX = isFakeout ? 36 : 62;
+        discX = startX + (96 - startX) * k;
+        discScale = 1.0 + 0.05 * Math.min(1, k);
+        discOp = 1;
+        glowOp = Math.min(0.95, 0.72 + 0.22 * Math.sin(elapsed * 0.006));
+        glowScale = 1.18 + 0.08 * Math.min(1, k);
+      }
+
+      // Smooth angular velocity & continuous angle (zero stutter!)
+      discOmega += (targetOmega - discOmega) * Math.min(1, dt * 10);
+      discAngle = (discAngle + discOmega * dt) % 360;
+
+      // Decaying tactile tap recoil & fake-out shake
+      let sx = 0, sy = 0, scBoost = 0;
+      if (tapBounce > 0.001) {
+        scBoost = -0.045 * Math.sin(tapBounce * Math.PI);
+        tapBounce = Math.max(0, tapBounce - dt * 5.2);
+      }
+      if (shakeMag > 0.05) {
+        sx = (Math.random() * 2 - 1) * shakeMag;
+        sy = (Math.random() * 2 - 1) * shakeMag * 0.7;
+        shakeMag *= Math.pow(0.015, dt);
+      } else {
+        shakeMag = 0;
+      }
+
+      // Apply pure GPU transforms
+      if (sleeve) {
+        const sFinal = sleeveScale + scBoost;
+        sleeve.style.opacity = sleeveOp.toFixed(3);
+        sleeve.style.transform = `translate3d(${(sleeveX + sx).toFixed(2)}px, ${(sleeveY + sy).toFixed(2)}px, 0) scale3d(${sFinal.toFixed(4)}, ${sFinal.toFixed(4)}, 1) rotate(${sleeveRot.toFixed(2)}deg)`;
+      }
+      if (pullDisc) {
+        pullDisc.style.opacity = discOp.toFixed(3);
+        pullDisc.style.transform = `translate3d(${(discX + sx * 0.5).toFixed(2)}px, ${(sy * 0.5).toFixed(2)}px, 0) scale3d(${discScale.toFixed(4)}, ${discScale.toFixed(4)}, 1)`;
+      }
+      if (discRotor) {
+        discRotor.style.transform = `rotate(${discAngle.toFixed(2)}deg)`;
+      }
+      if (glow) {
+        glow.style.opacity = glowOp.toFixed(3);
+        glow.style.transform = `scale3d(${glowScale.toFixed(4)}, ${glowScale.toFixed(4)}, 1)`;
+      }
+      if (flash && flashProgress >= 0) {
+        flashProgress += dt * 2.15;
+        if (flashProgress >= 1) {
+          flashProgress = -1;
+          flash.style.opacity = '0';
+        } else {
+          const fOp = flashProgress < 0.16
+            ? (flashProgress / 0.16) * 0.88
+            : (1 - (flashProgress - 0.16) / 0.84) * 0.88;
+          const fSc = 0.80 + 0.45 * easeOutCubic(flashProgress);
+          flash.style.opacity = Math.max(0, fOp).toFixed(3);
+          flash.style.transform = `scale3d(${fSc.toFixed(4)}, ${fSc.toFixed(4)}, 1)`;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
     }
+
+    rafId = requestAnimationFrame(tick);
   });
 }
 
@@ -1697,13 +1920,51 @@ function flipSealedCard(el, card, resultsRef, { playSound = true, confetti = tru
   }, 150);
 }
 
+function getCardIdentity(card) {
+  const rk = card?.rank || 'C';
+  const tag = String(card?.urTag || '').toUpperCase();
+  if (card?.isUr || rk === 'UR') {
+    if (tag === 'VCU') return { urCls: 'ur-vcu', obiJp: 'ボカコレ優勝', stampCls: 'is-vcu', stampText: 'CHAMPION' };
+    if (tag === '10M') return { urCls: 'ur-10m', obiJp: '神話入り', stampCls: 'is-10m', stampText: '神話' };
+    if (tag === 'NNL') return { urCls: 'ur-nnl', obiJp: 'アーカイブ', stampCls: 'is-nnl', stampText: 'ARCHIVE' };
+    return { urCls: 'ur-10m', obiJp: '特別限定盤', stampCls: '', stampText: '' };
+  }
+  const map = { SSR: '殿堂入り', SR: '注目作', R: '名盤', UC: '発掘', C: '収録' };
+  return { urCls: '', obiJp: map[rk] || '収録', stampCls: '', stampText: '' };
+}
+
+function getDupCertification(count) {
+  const n = Number(count || 0);
+  if (n >= 10) return { cls: 'cert-plat', label: `PLATINUM ×${fmtNum(n)}` };
+  if (n >= 5)  return { cls: 'cert-gold', label: `GOLD ×${fmtNum(n)}` };
+  if (n >= 3)  return { cls: 'cert-silver', label: `SILVER ×${fmtNum(n)}` };
+  return { cls: '', label: `×${fmtNum(n)}` };
+}
+
+function buildCardWaveformHtml(card) {
+  const seedStr = String(card?.vocadbId || card?.cat || card?.key || card?.name || 'ymg');
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let bars = '';
+  for (let i = 0; i < 10; i++) {
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    const px = 3 + (Math.abs(h) % 9);
+    bars += `<i style="height:${px}px"></i>`;
+  }
+  return `<span class="ed-wave" aria-hidden="true">${bars}</span>`;
+}
+
 function buildAlbumCardEl(card, opts = {}) {
   const el = document.createElement('article');
   const isRare = card.rank === 'UR' || card.rank === 'SSR';
   const isSealed = Boolean(opts.sealed && isRare);
   const isPreview = Boolean(opts.previewOnly);
+  const ident = getCardIdentity(card);
 
-  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}${opts.isMissing ? ' is-missing' : ''}`;
+  el.className = `album-card${isPreview ? '' : ' card-enter'} rank-${card.rank}${ident.urCls ? ' ' + ident.urCls : ''}${!isSealed && opts.animateRare && isRare ? ' rare-pop' : ''}${isSealed ? ' is-sealed' : ''}${opts.isMissing ? ' is-missing' : ''}`;
   if (!isPreview && opts.delayMs) el.style.animationDelay = opts.delayMs + 'ms';
 
   if (!isPreview) {
@@ -1721,6 +1982,16 @@ function buildAlbumCardEl(card, opts = {}) {
   const catText = catalogCode(card);
   const scoreText = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
 
+  if (!isPreview) {
+    const peekDisc = document.createElement('div');
+    peekDisc.className = 'card-peek-disc';
+    peekDisc.setAttribute('aria-hidden', 'true');
+    el.appendChild(peekDisc);
+  }
+
+  const shell = document.createElement('div');
+  shell.className = 'card-shell';
+
   const strip = document.createElement('div');
   strip.className = 'ed-strip';
 
@@ -1730,6 +2001,20 @@ function buildAlbumCardEl(card, opts = {}) {
     lazy: opts.lazy !== false,
     onResolvedUrl: opts.onResolvedUrl || null,
   });
+
+  // Left Japanese CD Obi (帯) Strip
+  const obi = document.createElement('div');
+  obi.className = 'ed-obi';
+  obi.innerHTML = `<span class="ed-obi-jp">世迷言</span><span class="ed-obi-sub">${esc(ident.obiJp)}</span>`;
+  artWrap.appendChild(obi);
+
+  // Distinct UR Collector Stamp (CHAMPION / 神話 / ARCHIVE)
+  if (ident.stampText) {
+    const st = document.createElement('span');
+    st.className = `ed-ur-stamp ${ident.stampCls}`;
+    st.textContent = ident.stampText;
+    artWrap.appendChild(st);
+  }
 
   if (!isPreview) {
     const playHover = document.createElement('span');
@@ -1748,7 +2033,8 @@ function buildAlbumCardEl(card, opts = {}) {
   if (opts.isNew) {
     metaBadges.push('<span class="ed-new-tag">NEW</span>');
   } else if (opts.count > 0) {
-    metaBadges.push(`<span class="ed-qty-tag">×${fmtNum(opts.count)}</span>`);
+    const cert = getDupCertification(opts.count);
+    metaBadges.push(`<span class="ed-qty-tag${cert.cls ? ' ' + cert.cls : ''}">${esc(cert.label)}</span>`);
   } else if (opts.isMissing) {
     metaBadges.push('<span class="ed-miss-tag">CHƯA CÓ</span>');
   }
@@ -1758,7 +2044,10 @@ function buildAlbumCardEl(card, opts = {}) {
   body.className = 'ed-body';
   body.innerHTML = `
     <div class="ed-meta-row">
-      <span class="ed-cat">${esc(catText)}</span>
+      <span class="ed-cat-wrap">
+        <span class="ed-cat">${esc(catText)}</span>
+        ${buildCardWaveformHtml(card)}
+      </span>
       ${rightMetaHtml}
     </div>
     <div class="ed-name" title="${esc(card.name)}">${esc(card.name)}</div>
@@ -1768,23 +2057,22 @@ function buildAlbumCardEl(card, opts = {}) {
     </div>
   `;
 
-  el.appendChild(strip);
-  el.appendChild(artWrap);
-  el.appendChild(body);
+  shell.appendChild(strip);
+  shell.appendChild(artWrap);
+  shell.appendChild(body);
 
   if (card.rank === 'UR' || card.rank === 'SSR' || card.rank === 'SR') {
     const foil = document.createElement('div');
     foil.className = 'card-foil';
     foil.setAttribute('aria-hidden', 'true');
-    el.appendChild(foil);
+    shell.appendChild(foil);
   }
   const glare = document.createElement('div');
   glare.className = 'card-glare';
   glare.setAttribute('aria-hidden', 'true');
-  el.appendChild(glare);
+  shell.appendChild(glare);
 
   if (isSealed) {
-    // Ẩn tuyệt đối mã số & phân hạng phụ (10M/NNL/VCU) tránh lộ trước khi khui
     const cover = document.createElement('div');
     cover.className = 'seal-cover';
     cover.innerHTML = `
@@ -1798,8 +2086,10 @@ function buildAlbumCardEl(card, opts = {}) {
         <span class="seal-cta">CHẠM ĐỂ KHUI</span>
       </div>
     `;
-    el.appendChild(cover);
+    shell.appendChild(cover);
   }
+
+  el.appendChild(shell);
 
   if (!isPreview) {
     el.addEventListener('click', () => {
@@ -1807,7 +2097,7 @@ function buildAlbumCardEl(card, opts = {}) {
         flipSealedCard(el, card, opts.resultsRef || lastRoll);
         return;
       }
-      openModal(card);
+      openModal(card, el);
     });
   }
   return el;
@@ -2115,17 +2405,32 @@ function bindModalCardTilt(cardEl) {
   });
 }
 
-function openModal(card) {
+function syncModalActionGridCols() {
+  const row = document.getElementById('mActionRow');
+  if (!row) return;
+  const visibleCount = Array.from(row.children).filter(el => el.style.display !== 'none').length;
+  row.classList.remove('cols-1', 'cols-2', 'cols-3', 'cols-4');
+  if (visibleCount >= 4) row.classList.add('cols-4');
+  else if (visibleCount === 3) row.classList.add('cols-3');
+  else if (visibleCount === 1) row.classList.add('cols-1');
+  else row.classList.add('cols-2');
+}
+
+function openModal(card, sourceEl = null) {
   SFX.caseOpen();
   activeCard = card;
   activePv = null;
   stopPlayer();
 
+  const ident = getCardIdentity(card);
   const sheet = document.getElementById('modalSheet');
-  sheet.className = `modal-sheet rank-${card.rank}`;
+  sheet.className = `modal-sheet rank-${card.rank}${ident.urCls ? ' ' + ident.urCls : ''}`;
 
   const mobToggleBtn = document.getElementById('btnMobToggleCard');
-  if (mobToggleBtn) mobToggleBtn.textContent = '🔍 Xem thẻ lớn (nghiêng 3D)';
+  if (mobToggleBtn) {
+    mobToggleBtn.setAttribute('aria-pressed', 'false');
+    mobToggleBtn.textContent = '3D';
+  }
 
   const ambient = document.getElementById('modalAmbient');
   ambient.style.backgroundImage = 'none';
@@ -2133,8 +2438,9 @@ function openModal(card) {
   const ownedCnt = getOwnedCount(card);
   const rankLabel = card.isUr ? card.urTag : card.rank;
   const catText = catalogCode(card);
+  const cert = ownedCnt > 0 ? getDupCertification(ownedCnt) : { cls: '', label: '×0' };
 
-  // Left Column: Render exact Editorial Card preview with 3D mouse/touch tilt
+  // Left Column: Render exact Editorial Card preview with 3D tilt
   const cardSlot = document.getElementById('mCardSlot');
   cardSlot.innerHTML = '';
   const oshiCard = getActiveBiasCard();
@@ -2165,31 +2471,55 @@ function openModal(card) {
   }
   const mobScore = document.getElementById('mMobScore');
   if (mobScore) mobScore.textContent = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
+  const mobOwned = document.getElementById('mMobOwned');
+  if (mobOwned) mobOwned.textContent = cert.label;
 
-  // Right Column Details
-  document.getElementById('mCat').textContent = catText;
+  // Right Column: Compact Liner Notes Header
+  const kickerEl = document.getElementById('mKicker');
+  if (kickerEl) {
+    kickerEl.textContent = card.isUr
+      ? `${catText} · ${(card.seasonLabel || card.urTag || 'LIMITED').toUpperCase()}`
+      : `${catText} · VOCALOID PRODUCER`;
+  }
   const chip = document.getElementById('mTierChip');
   chip.className = `tier-chip tier-${card.rank}`;
   chip.textContent = rankLabel;
-  document.getElementById('mOwnedPill').textContent = `Sở hữu: ×${fmtNum(ownedCnt)}`;
 
+  const ownedPill = document.getElementById('mOwnedPill');
+  if (ownedPill) {
+    ownedPill.className = `meta-pill${cert.cls ? ' ' + cert.cls : ''}`;
+    ownedPill.textContent = ownedCnt > 0 ? cert.label : 'Chưa sở hữu';
+  }
   document.getElementById('mTitle').textContent = card.name;
-  document.getElementById('mSub').textContent = card.isUr
-    ? `Phiên bản giới hạn · ${card.seasonLabel || card.urTag}`
-    : 'Vocaloid Producer';
+
+  // Toggle Liner Note (UR) vs Slim 2-Stat Strip (SSR–C)
+  const linerBox = document.getElementById('mLinerNote');
+  const linerLbl = document.getElementById('mLinerLabel');
+  const linerVal = document.getElementById('mLinerVal');
+  const statStrip = document.getElementById('mStatStrip');
 
   if (card.isUr) {
-    document.getElementById('mStat1Label').textContent = 'PHÂN HẠNG';
-    document.getElementById('mStat1Val').textContent = `${rankLabel} Limited`;
-    document.getElementById('mStat2Label').textContent = 'CHỦ ĐỀ / MÙA';
-    document.getElementById('mStat2Val').textContent = card.seasonLabel || 'Special';
+    if (statStrip) statStrip.style.display = 'none';
+    if (linerBox && linerVal) {
+      if (linerLbl) {
+        if (card.urTag === 'VCU') linerLbl.textContent = '🏆 LINER NOTES · VOCACOLLE CHAMPION';
+        else if (card.urTag === '10M') linerLbl.textContent = '✦ LINER NOTES · SHINWA-IRI (10M+)';
+        else if (card.urTag === 'NNL') linerLbl.textContent = '💿 LINER NOTES · ARCHIVE PRE-2015';
+        else linerLbl.textContent = '✦ LINER NOTES · LIMITED EDITION';
+      }
+      linerVal.textContent = card.achievement || `Phiên bản giới hạn thuộc bộ sưu tập ${card.seasonLabel || card.urTag}.`;
+      linerBox.style.display = '';
+    }
   } else {
-    document.getElementById('mStat1Label').textContent = 'TOP 5 RATING VOCADB';
+    if (linerBox) linerBox.style.display = 'none';
+    if (statStrip) statStrip.style.display = 'flex';
+    document.getElementById('mStat1Label').textContent = 'TOP 5 VOCADB';
     document.getElementById('mStat1Val').textContent = `${fmtNum(card.score)} P`;
-    document.getElementById('mStat2Label').textContent = 'SUB YOUTUBE';
+    document.getElementById('mStat2Label').textContent = 'YOUTUBE SUBS';
     document.getElementById('mStat2Val').textContent = card.sub ? `${fmtSub(card.sub)} Subs` : '—';
   }
 
+  // Mini Music Deck Track Info
   const hitLabelEl = document.getElementById('mHitLabel');
   if (hitLabelEl) {
     if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'TRACK VÔ ĐỊCH VOCACOLLE';
@@ -2197,37 +2527,72 @@ function openModal(card) {
     else if (card.isUr && card.urTag === '10M') hitLabelEl.textContent = 'TRACK ĐẠT 10M (SHINWA-IRI)';
     else hitLabelEl.textContent = 'TRACK TIÊU BIỂU';
   }
-
   document.getElementById('mHit').textContent = card.hit || (card.isUr ? 'Chưa cập nhật track riêng' : 'Chưa cập nhật track');
 
-  const achTile = document.getElementById('mAchTile');
-  const achVal = document.getElementById('mAchVal');
-  if (achTile && achVal) {
-    if (card.achievement) {
-      achVal.textContent = card.achievement;
-      achTile.style.display = '';
-    } else {
-      achTile.style.display = 'none';
-    }
-  }
-
+  // External link (compact uniform label)
   const extBtn = document.getElementById('mExtLink');
   if (card.link && card.link.startsWith('http')) {
     extBtn.href = card.link;
-    if (card.link.includes('vocadb.net')) extBtn.textContent = 'Mở trang VocaDB ↗';
-    else if (card.link.includes('nicovideo.jp')) extBtn.textContent = 'Mở trang NicoNico ↗';
-    else extBtn.textContent = 'Mở trang YouTube ↗';
+    if (card.link.includes('vocadb.net')) extBtn.textContent = '↗ VocaDB';
+    else if (card.link.includes('nicovideo.jp')) extBtn.textContent = '↗ NicoNico';
+    else extBtn.textContent = '↗ YouTube';
     extBtn.style.display = 'inline-flex';
   } else {
     extBtn.style.display = 'none';
   }
   syncModalOshiButton(card, ownedCnt);
   syncModalLockButton(card, ownedCnt);
+  syncModalActionGridCols();
 
   document.getElementById('customPvRow').classList.remove('open');
   document.getElementById('customPvInput').value = '';
   document.getElementById('playerStatus').innerHTML = '';
-  document.getElementById('modalBackdrop').classList.add('open');
+
+  const backdrop = document.getElementById('modalBackdrop');
+  const infoCol = document.getElementById('mInfoCol');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isDesktop = window.innerWidth > 760;
+
+  let srcRect = null;
+  if (isDesktop && !reducedMotion && sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
+    const r = sourceEl.getBoundingClientRect();
+    if (r.width > 40 && r.height > 40) srcRect = r;
+  }
+
+  if (infoCol) infoCol.classList.remove('booklet-unfold');
+  backdrop.classList.add('open');
+
+  // Desktop FLIP Card Lift + Booklet Unfold Animation
+  if (srcRect) {
+    sheet.classList.add('is-flip-anim');
+    const dstRect = previewCard.getBoundingClientRect();
+    if (dstRect.width > 0 && dstRect.height > 0) {
+      const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+      const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+      const sx = srcRect.width / dstRect.width;
+      const sy = srcRect.height / dstRect.height;
+
+      previewCard.style.transition = 'none';
+      previewCard.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotateY(-10deg)`;
+      void previewCard.offsetWidth;
+
+      requestAnimationFrame(() => {
+        previewCard.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+        previewCard.style.transform = 'translate3d(0, 0, 0) scale(1) rotateY(0deg)';
+        if (infoCol) infoCol.classList.add('booklet-unfold');
+        setTimeout(() => {
+          previewCard.style.transition = '';
+          previewCard.style.transform = '';
+          sheet.classList.remove('is-flip-anim');
+        }, 420);
+      });
+    } else if (infoCol) {
+      infoCol.classList.add('booklet-unfold');
+    }
+  } else if (infoCol && !reducedMotion) {
+    void infoCol.offsetWidth;
+    infoCol.classList.add('booklet-unfold');
+  }
 }
 
 function closeModal(silent = false) {
@@ -2241,10 +2606,16 @@ function stopPlayer() {
   isPlaying = false;
   const eq = document.getElementById('mEqPill');
   if (eq) eq.classList.remove('active');
+  const spinDisc = document.getElementById('mSpinDisc');
+  if (spinDisc) spinDisc.classList.remove('playing');
   const wrap = document.getElementById('embedWrap');
   wrap.innerHTML = '';
   wrap.classList.remove('active');
-  document.getElementById('btnPlay').textContent = '▶ Nghe tác phẩm';
+  const playBtn = document.getElementById('btnPlay');
+  if (playBtn) {
+    playBtn.classList.remove('playing');
+    playBtn.setAttribute('aria-label', 'Nghe tác phẩm');
+  }
 }
 
 function renderEmbed(pv) {
@@ -2259,23 +2630,27 @@ function renderEmbed(pv) {
 
   document.querySelectorAll('#segSource button').forEach(b => b.classList.toggle('active', b.dataset.src === src));
 
+  const playBtn = document.getElementById('btnPlay');
+  const eq = document.getElementById('mEqPill');
+  const spinDisc = document.getElementById('mSpinDisc');
+
   if (src === 'yt' && pv.yt) {
     wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.yt)}?autoplay=1&start=${startSec}&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     wrap.classList.add('active');
     status.innerHTML = `<span>YouTube · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(pv.yt)}" target="_blank" rel="noopener">Mở YouTube ↗</a>`;
     isPlaying = true;
-    const eq = document.getElementById('mEqPill');
     if (eq) eq.classList.add('active');
-    document.getElementById('btnPlay').textContent = '■ Dừng';
+    if (spinDisc) spinDisc.classList.add('playing');
+    if (playBtn) { playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Dừng phát'); }
     SFX.playDisc();
   } else if (src === 'nico' && pv.nico) {
     wrap.innerHTML = `<iframe src="https://embed.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}?from=${startSec}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     wrap.classList.add('active');
     status.innerHTML = `<span>NicoNico (${esc(pv.nico)}) · ${esc(pv.title || activeCard.hit || activeCard.name)}</span><a href="https://www.nicovideo.jp/watch/${encodeURIComponent(pv.nico)}" target="_blank" rel="noopener">Mở NicoNico ↗</a>`;
     isPlaying = true;
-    const eq = document.getElementById('mEqPill');
     if (eq) eq.classList.add('active');
-    document.getElementById('btnPlay').textContent = '■ Dừng';
+    if (spinDisc) spinDisc.classList.add('playing');
+    if (playBtn) { playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Dừng phát'); }
     SFX.playDisc();
   } else {
     stopPlayer();
@@ -2367,7 +2742,8 @@ document.getElementById('btnMobToggleCard').addEventListener('click', () => {
   const sheet = document.getElementById('modalSheet');
   const btn = document.getElementById('btnMobToggleCard');
   const open = sheet.classList.toggle('mob-card-open');
-  btn.textContent = open ? '✕ Thu gọn thẻ' : '🔍 Xem thẻ lớn (nghiêng 3D)';
+  btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+  btn.textContent = open ? '✕' : '3D';
 });
 
 document.getElementById('btnCopy').addEventListener('click', () => {
@@ -2444,6 +2820,11 @@ document.getElementById('btnRetryLogin').addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && activeOverlayAction) {
+    e.preventDefault();
+    activeOverlayAction();
+    return;
+  }
   if (e.key === 'Escape') {
     if (activeOverlaySkipper) { SFX.click(); activeOverlaySkipper(); }
     else if (isShareModalOpen()) closeShareModal();
@@ -3057,7 +3438,7 @@ function syncModalOshiButton(card, ownedCnt) {
   btn.style.display = 'inline-flex';
   btn.disabled = false;
   btn.classList.toggle('active', isCurrent);
-  btn.textContent = isCurrent ? '★ Đang là Oshi' : '★ Đặt làm Oshi';
+  btn.textContent = isCurrent ? '★ Oshi ✓' : '★ Oshi';
 }
 
 async function setUserBias(cardOrNull) {
@@ -4050,7 +4431,7 @@ function syncModalLockButton(card, ownedCnt) {
   btn.style.display = 'inline-flex';
   btn.disabled = false;
   btn.classList.toggle('locked', locked);
-  btn.textContent = locked ? '🔒 Đang khóa' : '🔓 Khóa';
+  btn.textContent = locked ? '🔒 Đã khóa' : '🔓 Khóa';
 }
 
 async function toggleCardLock(card) {
@@ -5518,7 +5899,7 @@ document.getElementById('btnShareNative').addEventListener('click', async () => 
 // HƯỚNG DẪN NGƯỜI MỚI (BEGINNER GUIDE MODAL)
 // =====================================================================
 let guideStep = 0;
-const GUIDE_TOTAL_STEPS = 4;
+const GUIDE_TOTAL_STEPS = 5;
 
 function isGuideModalOpen() {
   return document.getElementById('guideModalBackdrop')?.classList.contains('open');
@@ -5653,19 +6034,13 @@ function syncHolHeaderBadges() {
   const badge = document.getElementById('holAccessBadge');
   if (badge) {
     if (f.holPublic) {
-      badge.textContent = 'LIVE';
-      badge.className = 'hol-access-badge is-public';
-    } else if (f.holAdmin) {
-      badge.textContent = 'ADMIN BETA';
-      badge.className = 'hol-access-badge';
+      badge.style.display = 'none';
     } else {
-      badge.textContent = 'MOD TESTER';
+      badge.textContent = 'BETA';
       badge.className = 'hol-access-badge';
+      badge.style.display = 'inline-flex';
     }
   }
-
-  const poolEl = document.getElementById('holPoolPill');
-  if (poolEl) poolEl.textContent = hs.poolSize ? `Kho: ${fmtNum(hs.poolSize)} bài` : 'Kho: — bài';
 
   const capEl = document.getElementById('holCapPill');
   if (capEl) {
@@ -6091,12 +6466,72 @@ document.addEventListener('keydown', e => {
 
 
 // =====================================================================
-// YOMAIGOTO VOCALOID QUIZ — CLIENT ENGINE (HYBRID LOCAL MP3 + YT IFRAME)
+// YOMAIGOTO VOCALOID QUIZ — CLIENT ENGINE (HYBRID LOCAL MP3 + YT IFRAME · V2)
 // =====================================================================
 const QUIZ_REWARD_TABLE = {
   type: { easy: 0.50, medium: 1.50, hard: 5.00, custom: 0 },
   mcq:  { easy: 0.25, medium: 0.75, hard: 2.50, custom: 0 },
 };
+
+const KANA_DI_JS = {
+  きゃ:'kya', きゅ:'kyu', きょ:'kyo', ぎゃ:'gya', ぎゅ:'gyu', ぎょ:'gyo',
+  しゃ:'sha', しゅ:'shu', しょ:'sho', しぇ:'she', じゃ:'ja',  じゅ:'ju',  じょ:'jo',  じぇ:'je',
+  ちゃ:'cha', ちゅ:'chu', ちょ:'cho', ちぇ:'che', にゃ:'nya', にゅ:'nyu', にょ:'nyo',
+  ひゃ:'hya', ひゅ:'hyu', ひょ:'hyo', びゃ:'bya', びゅ:'byu', びょ:'byo',
+  ぴゃ:'pya', ぴゅ:'pyu', ぴょ:'pyo', みゃ:'mya', みゅ:'myu', みょ:'myo',
+  りゃ:'rya', りゅ:'ryu', りょ:'ryo', ふぁ:'fa',  ふぃ:'fi',  ふぇ:'fe',  ふぉ:'fo',
+  てぃ:'ti',  でぃ:'di',  とぅ:'tu',  どぅ:'du',  うぃ:'wi',  うぇ:'we',  うぉ:'wo',
+  ゔぁ:'va',  ゔぃ:'vi',  ゔぇ:'ve',  ゔぉ:'vo',
+};
+const KANA_SI_JS = {
+  あ:'a', い:'i', う:'u', え:'e', お:'o',
+  か:'ka', き:'ki', く:'ku', け:'ke', こ:'ko',
+  さ:'sa', し:'shi', す:'su', せ:'se', そ:'so',
+  た:'ta', ち:'chi', つ:'tsu', て:'te', と:'to',
+  な:'na', に:'ni', ぬ:'nu', ね:'ne', の:'no',
+  は:'ha', ひ:'hi', ふ:'fu', へ:'he', ほ:'ho',
+  ま:'ma', み:'mi', む:'mu', め:'me', も:'mo',
+  や:'ya', ゆ:'yu', よ:'yo',
+  ら:'ra', り:'ri', る:'ru', れ:'re', ろ:'ro',
+  わ:'wa', を:'wo', ん:'n', ゔ:'vu',
+  が:'ga', ぎ:'gi', ぐ:'gu', げ:'ge', ご:'go',
+  ざ:'za', じ:'ji', ず:'zu', ぜ:'ze', ぞ:'zo',
+  だ:'da', ぢ:'ji', づ:'zu', で:'de', ど:'do',
+  ば:'ba', び:'bi', ぶ:'bu', べ:'be', ぼ:'bo',
+  ぱ:'pa', ぴ:'pi', ぷ:'pu', ぺ:'pe', ぽ:'po',
+  ぁ:'a', ぃ:'i', ぅ:'u', ぇ:'e', ぉ:'o', ゃ:'ya', ゅ:'yu', ょ:'yo',
+};
+
+function kanaToRomajiJs(text) {
+  if (!text) return '';
+  let hasKana = false;
+  let s = '';
+  for (const ch of String(text)) {
+    const o = ch.charCodeAt(0);
+    if (o >= 0x30A1 && o <= 0x30F6) { s += String.fromCharCode(o - 0x60); hasKana = true; }
+    else if ((o >= 0x3041 && o <= 0x3096) || ch === 'ー') { s += ch; hasKana = true; }
+    else s += ch;
+  }
+  if (!hasKana) return '';
+  let out = '';
+  for (let i = 0; i < s.length; ) {
+    const ch = s[i];
+    if (ch === 'っ') {
+      const nxt = KANA_DI_JS[s.slice(i + 1, i + 3)] || KANA_SI_JS[s[i + 1]] || '';
+      if (nxt) out += nxt.startsWith('ch') ? 't' : nxt[0];
+      i += 1; continue;
+    }
+    if (ch === 'ー') {
+      if (out && 'aeiou'.includes(out[out.length - 1])) out += out[out.length - 1];
+      i += 1; continue;
+    }
+    const d = KANA_DI_JS[s.slice(i, i + 2)];
+    if (d) { out += d; i += 2; continue; }
+    if (KANA_SI_JS[ch]) { out += KANA_SI_JS[ch]; i += 1; continue; }
+    out += ch; i += 1;
+  }
+  return out;
+}
 
 let quizState = {
   answerMode: 'type', // 'type' | 'mcq'
@@ -6112,6 +6547,9 @@ let quizState = {
   ytStartSec: 30,
   clipLen: 5,
   replaysLeft: 2,
+  hasPlayedOnce: false,
+  timerStarted: false,
+  pendingTimeLimit: 25,
   streak: 0,
   timeLeft: 25,
   timerInterval: 0,
@@ -6120,7 +6558,8 @@ let quizState = {
   selectedSongId: null,
   acItems: [],
   acIndex: -1,
-  catalog: [], // [{ id, name, romaji, artist, year, normName, normRomaji, normArtist }]
+  catalog: [],
+  catalogById: new Map(),
   catalogLoaded: false,
   lbLoaded: false,
   ytPlayer: null,
@@ -6132,6 +6571,82 @@ let quizState = {
 function normQuizStr(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g, '');
 }
+function normQuizLoose(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/ou/g, 'o')
+    .replace(/oo/g, 'o')
+    .replace(/aa/g, 'a')
+    .replace(/ee/g, 'e')
+    .replace(/ii/g, 'i')
+    .replace(/uu/g, 'u');
+}
+
+function buildQuizCatalogEntry(row) {
+  const id = row[0];
+  const name = String(row[1] || '');
+  let romaji = String(row[2] || '');
+  const artist = String(row[3] || '');
+  const year = String(row[4] || '');
+  const rawExtra = String(row[5] || '');
+
+  const hasKanji = /[\u3400-\u4dbf\u4e00-\u9fff]/.test(name);
+  const autoKana = !hasKanji ? kanaToRomajiJs(name) : '';
+  if (!romaji && autoKana && autoKana.toLowerCase() !== name.toLowerCase()) {
+    romaji = autoKana;
+  }
+
+  const extraList = rawExtra ? rawExtra.split('|').filter(Boolean) : [];
+  if (autoKana) extraList.push(autoKana);
+
+  const normExtras = [];
+  const looseExtras = [];
+  const seenN = new Set();
+  for (const s of [name, romaji, ...extraList]) {
+    const n = normQuizStr(s);
+    if (n && !seenN.has(n)) { seenN.add(n); normExtras.push(n); }
+    const l = normQuizLoose(s);
+    if (l && l.length >= 2) looseExtras.push(l);
+  }
+
+  return {
+    id,
+    name,
+    romaji,
+    artist,
+    year,
+    normName: normQuizStr(name),
+    normRomaji: normQuizStr(romaji),
+    normArtist: normQuizStr(artist),
+    normExtras,
+    looseExtras: Array.from(new Set(looseExtras)),
+  };
+}
+
+function mergeQuizCatalogRows(rows) {
+  if (!Array.isArray(rows) || !rows.length) return;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row[0] == null) continue;
+    const entry = buildQuizCatalogEntry(row);
+    if (quizState.catalogById.has(entry.id)) {
+      const idx = quizState.catalogById.get(entry.id);
+      quizState.catalog[idx] = entry;
+    } else {
+      quizState.catalogById.set(entry.id, quizState.catalog.length);
+      quizState.catalog.push(entry);
+    }
+  }
+}
+
+function scrollToQuizStageTop() {
+  const stage = document.getElementById('quizStage');
+  if (!stage) return;
+  const topbar = document.querySelector('.topbar');
+  const offset = (topbar ? topbar.getBoundingClientRect().height : 64) + 12;
+  const y = stage.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+}
 
 function resetQuizClientState() {
   stopQuizPlayback();
@@ -6140,8 +6655,12 @@ function resetQuizClientState() {
   quizState.active = false;
   quizState.busy = false;
   quizState.answered = false;
+  quizState.timerStarted = false;
+  quizState.hasPlayedOnce = false;
   quizState.roundToken = '';
   quizState.streak = 0;
+  quizState.catalog = [];
+  quizState.catalogById = new Map();
   quizState.catalogLoaded = false;
   quizState.lbLoaded = false;
   const lobby = document.getElementById('quizLobby');
@@ -6157,25 +6676,11 @@ function syncQuizHeaderBadges() {
   const badge = document.getElementById('quizAccessBadge');
   if (badge) {
     if (f.quizPublic) {
-      badge.textContent = 'LIVE';
-      badge.className = 'hol-access-badge is-public';
-    } else if (f.quizAdmin) {
-      badge.textContent = 'ADMIN BETA';
-      badge.className = 'hol-access-badge';
+      badge.style.display = 'none';
     } else {
-      badge.textContent = 'MOD TESTER';
+      badge.textContent = 'BETA';
       badge.className = 'hol-access-badge';
-    }
-  }
-
-  const poolEl = document.getElementById('quizPoolPill');
-  if (poolEl) {
-    if (qs.localAudioCount > 0) {
-      poolEl.textContent = `Kho VPS: ${fmtNum(qs.localAudioCount)} bài`;
-    } else if (qs.catalogSize > 0) {
-      poolEl.textContent = `Test YT · ${fmtNum(qs.catalogSize)} bài`;
-    } else {
-      poolEl.textContent = 'Kho: — bài';
+      badge.style.display = 'inline-flex';
     }
   }
 
@@ -6223,8 +6728,8 @@ function updateQuizModeUI(animatePts = false) {
   const note = document.getElementById('quizModeNote');
   if (note) {
     note.innerHTML = m === 'type'
-      ? 'Gõ tên bài kèm gợi ý chống sai chính tả · Thưởng <strong>+0,50 / +1,50 / +5,00đ</strong> (giảm so với gõ chay 1/3/10đ trên Discord).'
-      : 'Chọn nhanh 1 trong 4 đáp án · Thưởng <strong>½ điểm (+0,25 / +0,75 / +2,50đ)</strong> để cân bằng kinh tế server.';
+      ? 'Gõ tên bài kèm gợi ý nhanh · Nhận <strong>+0,50 / +1,50 / +5,00đ</strong>.'
+      : 'Chọn nhanh 1 trong 4 đáp án · Nhận <strong>+0,25 / +0,75 / +2,50đ</strong>.';
   }
 }
 
@@ -6239,16 +6744,9 @@ async function loadQuizCatalogIfNeeded() {
     });
     if (!res.ok) return;
     const data = await res.json();
-    quizState.catalog = (data.items || []).map(row => ({
-      id: row[0],
-      name: String(row[1] || ''),
-      romaji: String(row[2] || ''),
-      artist: String(row[3] || ''),
-      year: String(row[4] || ''),
-      normName: normQuizStr(row[1]),
-      normRomaji: normQuizStr(row[2]),
-      normArtist: normQuizStr(row[3]),
-    }));
+    quizState.catalog = [];
+    quizState.catalogById = new Map();
+    mergeQuizCatalogRows(data.items || []);
     quizState.catalogLoaded = true;
     discordAuth.quizStats.catalogSize = quizState.catalog.length;
     if (typeof data.localAudioCount === 'number') {
@@ -6267,7 +6765,6 @@ function fuzzySubseqScore(q, target) {
   const idx = target.indexOf(q);
   if (idx >= 0) return Math.max(62, 82 - idx);
 
-  // Chấp nhận gõ thiếu chữ hoặc sai chính tả nhẹ (ordered subsequence + bigram overlap)
   let qi = 0;
   for (let ti = 0; ti < target.length && qi < q.length; ti++) {
     if (target[ti] === q[qi]) qi++;
@@ -6290,13 +6787,26 @@ function fuzzySubseqScore(q, target) {
 
 function searchQuizAutocomplete(rawQuery) {
   const q = normQuizStr(rawQuery);
+  const qLoose = normQuizLoose(rawQuery);
   if (!q || q.length < 1) return [];
   const scored = [];
   for (const item of quizState.catalog) {
-    const s1 = fuzzySubseqScore(q, item.normName);
-    const s2 = fuzzySubseqScore(q, item.normRomaji);
-    const s3 = q.length >= 2 ? Math.round(fuzzySubseqScore(q, item.normArtist) * 0.72) : 0;
-    const best = Math.max(s1, s2, s3);
+    let best = 0;
+    for (const cand of item.normExtras) {
+      const sc = fuzzySubseqScore(q, cand);
+      if (sc > best) best = sc;
+      if (best >= 96) break;
+    }
+    if (best < 90 && qLoose.length >= 2) {
+      for (const cl of item.looseExtras) {
+        const sc = fuzzySubseqScore(qLoose, cl);
+        if (sc > best) best = sc;
+      }
+    }
+    if (best < 70 && q.length >= 2) {
+      const sa = Math.round(fuzzySubseqScore(q, item.normArtist) * 0.68);
+      if (sa > best) best = sa;
+    }
     if (best >= 28) scored.push({ item, score: best });
   }
   scored.sort((a, b) => b.score - a.score);
@@ -6344,6 +6854,48 @@ function pickQuizAcItem(idx) {
   if (drop) drop.style.display = 'none';
   quizState.acItems = [];
   quizState.acIndex = -1;
+}
+
+/* ---- Countdown Timer (CHỈ CHẠY KHI NHẠC BẮT ĐẦU PHÁT THẬT) ---- */
+function setQuizTimerWaiting(sec) {
+  clearInterval(quizState.timerInterval);
+  quizState.timerInterval = 0;
+  quizState.timerStarted = false;
+  quizState.pendingTimeLimit = Number(sec || 25);
+  quizState.timeLeft = quizState.pendingTimeLimit;
+  const pill = document.getElementById('quizTimerPill');
+  if (pill) {
+    pill.textContent = `⏳ Đang tải... (${quizState.pendingTimeLimit}s)`;
+    pill.classList.remove('is-urgent');
+    pill.classList.add('is-waiting');
+  }
+}
+
+function beginQuizCountdownOnce() {
+  if (quizState.timerStarted || !quizState.active || quizState.answered) return;
+  quizState.timerStarted = true;
+  clearInterval(quizState.timerInterval);
+  quizState.timeLeft = Number(quizState.pendingTimeLimit || 25);
+  const pill = document.getElementById('quizTimerPill');
+  const renderPill = () => {
+    if (!pill) return;
+    pill.classList.remove('is-waiting');
+    pill.textContent = `⏱ ${quizState.timeLeft}s`;
+    pill.classList.toggle('is-urgent', quizState.timeLeft <= 6);
+  };
+  renderPill();
+  quizState.timerInterval = setInterval(() => {
+    if (!quizState.active || quizState.answered) {
+      clearInterval(quizState.timerInterval);
+      return;
+    }
+    quizState.timeLeft = Math.max(0, quizState.timeLeft - 1);
+    renderPill();
+    if (quizState.timeLeft <= 0) {
+      clearInterval(quizState.timerInterval);
+      submitQuizAnswer({ timeout: true });
+    }
+  }, 1000);
 }
 
 /* ---- Dual Audio Engine (VPS Local MP3 + Hidden YouTube IFrame API) ---- */
@@ -6407,6 +6959,18 @@ function runWaveProgress(durationSec) {
   quizState.waveRaf = requestAnimationFrame(tick);
 }
 
+function syncReplayBtnLabel() {
+  const repBtn = document.getElementById('btnQuizReplay');
+  if (!repBtn) return;
+  if (!quizState.hasPlayedOnce) {
+    repBtn.textContent = '▶ Phát đoạn nhạc 5s';
+    repBtn.disabled = false;
+  } else {
+    repBtn.textContent = `🔊 Nghe lại (${quizState.replaysLeft})`;
+    repBtn.disabled = quizState.replaysLeft <= 0;
+  }
+}
+
 async function playQuizClip(isReplay = false) {
   stopQuizPlayback();
   const noteEl = document.getElementById('quizAudioNote');
@@ -6420,11 +6984,14 @@ async function playQuizClip(isReplay = false) {
   if (quizState.audioMode === 'local' && quizState.audioUrl) {
     const audio = document.getElementById('quizAudioEl');
     if (!audio) return;
-    if (noteEl) noteEl.textContent = isReplay ? 'Đang phát lại đoạn 5 giây...' : 'Đang phát từ kho VPS...';
+    if (noteEl) noteEl.textContent = isReplay ? 'Đang phát lại đoạn 5 giây...' : 'Đang tải đoạn nhạc 5 giây...';
     audio.src = quizState.audioUrl;
     audio.currentTime = 0;
     audio.onplaying = () => {
+      quizState.hasPlayedOnce = true;
+      syncReplayBtnLabel();
       if (noteEl) noteEl.textContent = '';
+      beginQuizCountdownOnce();
       runWaveProgress(quizState.clipLen);
     };
     audio.onended = () => {
@@ -6440,18 +7007,19 @@ async function playQuizClip(isReplay = false) {
     try {
       await audio.play();
     } catch {
-      if (noteEl) noteEl.textContent = 'Trình duyệt chặn tự phát — bấm nút Nghe lại để phát nhạc!';
+      syncReplayBtnLabel();
+      if (noteEl) noteEl.textContent = 'Trình duyệt chặn tự phát — bấm nút ▶ Phát đoạn nhạc 5s (đồng hồ sẽ chờ bạn)!';
     }
     return;
   }
 
-  // YouTube IFrame Hidden Player (cho Custom Producer hoặc fallback test tức thì)
+  // YouTube IFrame Hidden Player (Custom Producer / fallback)
   if (!quizState.ytId) {
     if (noteEl) noteEl.textContent = 'Thiếu nguồn YouTube cho bài này.';
     if (swapBtn) swapBtn.style.display = 'inline-flex';
     return;
   }
-  if (noteEl) noteEl.textContent = 'Đang nạp luồng 5 giây từ YouTube...';
+  if (noteEl) noteEl.textContent = 'Đang tải đoạn nhạc 5 giây...';
   const okApi = await ensureYouTubeIframeApi();
   if (!okApi) {
     if (noteEl) noteEl.textContent = 'Không nạp được YouTube IFrame API (kiểm tra trình chặn quảng cáo).';
@@ -6490,7 +7058,10 @@ async function playQuizClip(isReplay = false) {
         onStateChange: e => {
           if (quizState.roundToken !== myToken || quizState.answered) return;
           if (e.data === window.YT.PlayerState.PLAYING) {
+            quizState.hasPlayedOnce = true;
+            syncReplayBtnLabel();
             if (noteEl) noteEl.textContent = '';
+            beginQuizCountdownOnce();
             runWaveProgress(clipLen);
             if (quizState.ytStopTimer) clearTimeout(quizState.ytStopTimer);
             quizState.ytStopTimer = setTimeout(() => {
@@ -6515,30 +7086,6 @@ async function playQuizClip(isReplay = false) {
   } else if (quizState.ytReady) {
     startPlayOnPlayer(quizState.ytPlayer);
   }
-}
-
-function startQuizCountdown(sec) {
-  clearInterval(quizState.timerInterval);
-  quizState.timeLeft = Number(sec || 25);
-  const pill = document.getElementById('quizTimerPill');
-  const renderPill = () => {
-    if (!pill) return;
-    pill.textContent = `⏱ ${quizState.timeLeft}s`;
-    pill.classList.toggle('is-urgent', quizState.timeLeft <= 6);
-  };
-  renderPill();
-  quizState.timerInterval = setInterval(() => {
-    if (!quizState.active || quizState.answered) {
-      clearInterval(quizState.timerInterval);
-      return;
-    }
-    quizState.timeLeft = Math.max(0, quizState.timeLeft - 1);
-    renderPill();
-    if (quizState.timeLeft <= 0) {
-      clearInterval(quizState.timerInterval);
-      submitQuizAnswer({ timeout: true });
-    }
-  }, 1000);
 }
 
 async function startQuizRound(difficulty, producer = '') {
@@ -6584,8 +7131,14 @@ async function startQuizRound(difficulty, producer = '') {
       return;
     }
 
+    if (Array.isArray(data.extraCatalog) && data.extraCatalog.length) {
+      mergeQuizCatalogRows(data.extraCatalog);
+    }
+
     quizState.active = true;
     quizState.answered = false;
+    quizState.hasPlayedOnce = false;
+    quizState.timerStarted = false;
     quizState.roundToken = data.roundToken || '';
     quizState.audioMode = data.audioMode || 'yt_iframe';
     quizState.audioUrl = data.audioUrl ? `${api}${data.audioUrl}` : '';
@@ -6596,24 +7149,33 @@ async function startQuizRound(difficulty, producer = '') {
     quizState.selectedSongId = null;
     quizState.streak = Number(data.streak || 0);
 
-    // Chuyển sang sân khấu thi đấu
+    // Chuyển sang sân khấu thi đấu & cuộn mượt lên đầu khung đĩa nhạc
     document.getElementById('quizLobby').style.display = 'none';
     document.getElementById('quizStage').style.display = 'block';
     document.getElementById('quizFlipScene').classList.remove('revealed');
     document.getElementById('quizRevealBox').style.display = 'none';
     document.getElementById('quizHintBox').style.display = 'none';
     document.getElementById('quizSubActions').style.display = 'flex';
+    scrollToQuizStageTop();
 
     const hintBtn = document.getElementById('btnQuizHint');
-    if (hintBtn) hintBtn.disabled = false;
+    if (hintBtn) {
+      hintBtn.disabled = false;
+      if (quizState.answerMode === 'mcq') {
+        hintBtn.textContent = '💡 Gợi ý (Năm phát hành)';
+      } else if (difficulty === 'custom') {
+        hintBtn.textContent = '💡 Gợi ý (Chữ cái đầu & Năm)';
+      } else {
+        hintBtn.textContent = '💡 Gợi ý (Producer & Năm)';
+      }
+    }
+
     const repBtn = document.getElementById('btnQuizReplay');
     if (repBtn) { repBtn.disabled = false; repBtn.textContent = '🔊 Nghe lại (2)'; }
 
     const diffNames = { easy: 'DỄ', medium: 'TRUNG BÌNH', hard: 'KHÓ', custom: `CUSTOM · ${(quizState.producer || '').toUpperCase()}` };
     const rewTxt = data.reward > 0 ? ` · +${Number(data.reward).toFixed(2)}đ` : ' · 0đ';
     document.getElementById('quizRoundDiffBadge').textContent = `${diffNames[difficulty] || difficulty.toUpperCase()}${rewTxt}`;
-    document.getElementById('quizRoundSrcBadge').textContent =
-      quizState.audioMode === 'local' ? '📦 Kho VPS (Anti-F12)' : '▶ YouTube IFrame 5s';
 
     const typeWrap = document.getElementById('quizTypeWrap');
     const mcqWrap = document.getElementById('quizMcqWrap');
@@ -6621,12 +7183,13 @@ async function startQuizRound(difficulty, producer = '') {
       typeWrap.style.display = 'none';
       mcqWrap.style.display = 'grid';
       const letters = ['A', 'B', 'C', 'D'];
+      // CHỐNG CHEAT: Chỉ hiển thị tên bài hát & Romaji (không hiện Producer / feat. Vocal)
       mcqWrap.innerHTML = data.options.map((opt, idx) => `
         <button type="button" class="quiz-mcq-btn" data-mcq-id="${esc(opt.id)}">
           <span class="quiz-mcq-key mono">${letters[idx] || idx + 1}</span>
           <span class="quiz-mcq-text">
             <div class="quiz-mcq-name">${esc(opt.name)}</div>
-            <div class="quiz-mcq-sub">${esc(opt.romaji ? `${opt.romaji} · ` : '')}${esc(opt.artistString)}</div>
+            ${opt.romaji ? `<div class="quiz-mcq-sub">${esc(opt.romaji)}</div>` : ''}
           </span>
         </button>
       `).join('');
@@ -6641,13 +7204,13 @@ async function startQuizRound(difficulty, producer = '') {
       const inp = document.getElementById('quizAnswerInput');
       const drop = document.getElementById('quizAutoDropdown');
       if (drop) { drop.style.display = 'none'; drop.innerHTML = ''; }
-      if (inp) { inp.value = ''; inp.disabled = false; setTimeout(() => inp.focus(), 60); }
+      if (inp) { inp.value = ''; inp.disabled = false; setTimeout(() => inp.focus({ preventScroll: true }), 80); }
       const subBtn = document.getElementById('btnQuizSubmit');
       if (subBtn) subBtn.disabled = false;
     }
 
     syncQuizHeaderBadges();
-    startQuizCountdown(data.timeLimit || 25);
+    setQuizTimerWaiting(data.timeLimit || 25);
     playQuizClip(false);
   } catch (e) {
     console.error(e);
@@ -6800,6 +7363,7 @@ async function submitQuizAnswer({ songId = null, answer = '', skip = false, time
     }
 
     revBox.style.display = 'flex';
+    scrollToQuizStageTop();
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -6907,7 +7471,6 @@ document.querySelectorAll('#quizQuickProducers button[data-prod]').forEach(btn =
   });
 });
 
-// Producer autocomplete từ 2.523 Producer trong Master CSV
 document.getElementById('quizProducerInput')?.addEventListener('input', e => {
   const drop = document.getElementById('quizProducerDrop');
   if (!drop) return;
@@ -6945,7 +7508,6 @@ document.getElementById('quizProducerInput')?.addEventListener('keydown', e => {
   }
 });
 
-// Answer Autocomplete Input
 const qAnsInp = document.getElementById('quizAnswerInput');
 if (qAnsInp) {
   qAnsInp.addEventListener('input', e => {
@@ -6994,14 +7556,17 @@ document.getElementById('btnQuizSubmit')?.addEventListener('click', () => {
 });
 
 document.getElementById('btnQuizReplay')?.addEventListener('click', () => {
-  if (!quizState.active || quizState.answered || quizState.replaysLeft <= 0) return;
+  if (!quizState.active || quizState.answered) return;
+  // Nếu lần đầu bị trình duyệt chặn autoplay -> bấm phát không trừ lượt Nghe lại!
+  if (!quizState.hasPlayedOnce) {
+    SFX.click();
+    playQuizClip(false);
+    return;
+  }
+  if (quizState.replaysLeft <= 0) return;
   SFX.click();
   quizState.replaysLeft -= 1;
-  const btn = document.getElementById('btnQuizReplay');
-  if (btn) {
-    btn.textContent = `🔊 Nghe lại (${quizState.replaysLeft})`;
-    if (quizState.replaysLeft <= 0) btn.disabled = true;
-  }
+  syncReplayBtnLabel();
   playQuizClip(true);
 });
 
@@ -7019,6 +7584,7 @@ const backToQuizLobby = () => {
   clearInterval(quizState.timerInterval);
   quizState.active = false;
   quizState.answered = false;
+  quizState.timerStarted = false;
   document.getElementById('quizStage').style.display = 'none';
   document.getElementById('quizLobby').style.display = 'flex';
 };

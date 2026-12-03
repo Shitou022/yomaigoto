@@ -1588,7 +1588,7 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 980px) {
-    .album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .album-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
   @media (max-width: 760px) {
     .topbar-inner { padding: 8px 14px; height: auto; flex-wrap: wrap; gap: 8px; }
@@ -5996,4 +5996,1105 @@
   .quiz-input-row { flex-direction: column; }
   .quiz-input-row .btn { width: 100%; }
   .qpb-input-wrap { flex-direction: column; }
+}
+
+/* Quiz v2 hotfix: timer waiting state & mobile-first reveal top bar */
+.quiz-timer-pill.is-waiting {
+  color: var(--ink-2);
+  border-color: var(--border);
+  background: var(--bg-control);
+  font-weight: 600;
+}
+.qrev-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.qrev-top-row .qrev-banner {
+  flex: 1;
+  min-width: 180px;
+  margin-bottom: 0;
+}
+.qrev-next-btn {
+  flex-shrink: 0;
+  padding: 8px 15px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .qrev-top-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .qrev-next-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+}
+
+
+/* =========================================================
+   V3 IDENTITY: JAPANESE CD OBI CARDS, UR VARIANTS, WAVEFORM,
+   PEEK DISC, LINER NOTES MODAL & SLEEVE PULL ANIMATION
+   ========================================================= */
+
+/* Card Shell Wrapper (allows Peek Disc to slide out behind card while clipping Foil/Glare/Obi) */
+.album-card {
+  overflow: visible;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.album-card.rank-SR,
+.album-card.rank-SSR,
+.album-card.rank-UR,
+.album-card.is-sealed {
+  border-color: transparent;
+  box-shadow: none;
+}
+.album-card:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.card-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.26s ease;
+}
+.album-card:hover .card-shell {
+  background: var(--bg-card-hover);
+  border-color: var(--tier-border);
+  box-shadow: var(--shadow-card-hover);
+}
+.album-card.rank-SR .card-shell { border-color: var(--r-sr-border); }
+.album-card.rank-SSR .card-shell {
+  border-color: var(--r-ssr-border);
+  box-shadow: var(--shadow-card), 0 0 18px rgba(245, 184, 65, 0.15);
+}
+.album-card.rank-SSR:hover .card-shell {
+  box-shadow: var(--shadow-card-hover), 0 0 26px rgba(245, 184, 65, 0.26);
+}
+.album-card.rank-UR .card-shell {
+  border-color: var(--r-ur-border);
+  box-shadow: var(--shadow-card), 0 0 20px rgba(244, 63, 94, 0.18), 0 0 28px rgba(245, 158, 11, 0.10);
+}
+.album-card.rank-UR:hover .card-shell {
+  box-shadow: var(--shadow-card-hover), 0 0 28px rgba(244, 63, 94, 0.28), 0 0 36px rgba(245, 158, 11, 0.16);
+}
+[data-theme="light"] .album-card.rank-SSR .card-shell {
+  box-shadow: 0 3px 14px rgba(200, 138, 18, 0.13), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .album-card.rank-UR .card-shell {
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.13), 0 2px 10px rgba(245, 158, 11, 0.09);
+}
+
+/* 3 Distinct UR Material Variants (VCU / 10M / NNL) */
+.album-card.ur-vcu,
+.modal-sheet.ur-vcu {
+  --tier-c: #F59E0B;
+  --tier-border: rgba(245, 158, 11, 0.56);
+  --strip-bg: linear-gradient(90deg, #DC2626 0%, #F59E0B 45%, #FDE047 72%, #EA580C 100%);
+  --badge-bg: linear-gradient(90deg, #DC2626 0%, #D97706 100%);
+  --obi-bg: linear-gradient(180deg, #B91C1C 0%, #D97706 100%);
+  --obi-fg: #FFFBEB;
+}
+.album-card.ur-10m,
+.modal-sheet.ur-10m {
+  --tier-c: #F43F5E;
+  --tier-border: rgba(244, 63, 94, 0.52);
+  --strip-bg: linear-gradient(90deg, #F43F5E 0%, #F59E0B 26%, #10B981 52%, #38BDF8 76%, #A855F7 100%);
+  --badge-bg: linear-gradient(90deg, #E11D48 0%, #9333EA 100%);
+  --obi-bg: linear-gradient(180deg, #E11D48 0%, #7C3AED 55%, #0284C7 100%);
+  --obi-fg: #FFFFFF;
+}
+.album-card.ur-nnl,
+.modal-sheet.ur-nnl {
+  --tier-c: #38BDF8;
+  --tier-border: rgba(56, 189, 248, 0.52);
+  --strip-bg: linear-gradient(90deg, #64748B 0%, #E2E8F0 45%, #38BDF8 80%, #0284C7 100%);
+  --badge-bg: linear-gradient(90deg, #334155 0%, #0284C7 100%);
+  --obi-bg: linear-gradient(180deg, #1E293B 0%, #0369A1 100%);
+  --obi-fg: #E0F2FE;
+}
+.album-card.ur-nnl .card-shell {
+  box-shadow: var(--shadow-card), 0 0 20px rgba(56, 189, 248, 0.18);
+}
+
+/* Move rare sheen sweep onto .card-shell */
+.album-card.rare-pop::after { display: none; }
+.album-card.rare-pop .card-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.24) 50%, transparent 72%);
+  transform: translateX(-130%);
+  animation: sheenSweep 0.9s ease 0.16s forwards;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* Sealed state overrides for .card-shell */
+.album-card.is-sealed .card-shell > .ed-strip,
+.album-card.is-sealed .card-shell > .ed-art-wrap,
+.album-card.is-sealed .card-shell > .ed-body {
+  opacity: 0;
+  pointer-events: none;
+}
+.album-card.is-sealed.rank-SSR .card-shell {
+  border-color: var(--r-ssr-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), 0 0 24px rgba(245, 184, 65, 0.28);
+}
+.album-card.is-sealed.rank-UR .card-shell {
+  border-color: var(--r-ur-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), 0 0 26px rgba(244, 63, 94, 0.30), 0 0 36px rgba(245, 158, 11, 0.16);
+}
+.album-card.is-sealed .card-peek-disc,
+.album-card.is-missing .card-peek-disc {
+  display: none;
+}
+
+/* Left Vertical Japanese CD Obi (帯) Strip */
+.ed-obi {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 21px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0 6px;
+  background: var(--obi-bg, rgba(13, 16, 23, 0.86));
+  color: var(--obi-fg, #F8FAFC);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  user-select: none;
+}
+.rank-SSR .ed-obi {
+  background: linear-gradient(180deg, rgba(20, 17, 10, 0.92) 0%, rgba(180, 120, 18, 0.94) 100%);
+  color: #FEF3C7;
+}
+.rank-SR .ed-obi {
+  background: linear-gradient(180deg, rgba(24, 18, 42, 0.90) 0%, rgba(109, 40, 217, 0.90) 100%);
+  color: #EDE9FE;
+}
+.rank-R .ed-obi {
+  background: linear-gradient(180deg, rgba(10, 24, 38, 0.88) 0%, rgba(2, 132, 199, 0.88) 100%);
+  color: #E0F2FE;
+}
+.rank-UC .ed-obi {
+  background: linear-gradient(180deg, rgba(8, 28, 22, 0.88) 0%, rgba(5, 150, 105, 0.88) 100%);
+  color: #D1FAE5;
+}
+.rank-C .ed-obi {
+  background: rgba(15, 23, 42, 0.82);
+  color: #CBD5E1;
+}
+.ed-obi-jp {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  opacity: 0.94;
+}
+.ed-obi-sub {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  opacity: 0.84;
+}
+
+/* UR Collector Stamps on Artwork Top-Right */
+.ed-ur-stamp {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+.ed-ur-stamp.is-vcu {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(180, 20, 20, 0.92), rgba(217, 119, 6, 0.94));
+  color: #FEF3C7;
+  border: 1px solid rgba(254, 240, 138, 0.65);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+}
+.ed-ur-stamp.is-10m {
+  font-family: 'Noto Sans JP', serif;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 4px;
+  border-radius: 3px;
+  background: rgba(190, 18, 60, 0.92);
+  color: #FFF1F2;
+  border: 1.5px solid rgba(255, 228, 230, 0.82);
+  box-shadow: 0 2px 8px rgba(190, 18, 60, 0.45);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.04em;
+}
+.ed-ur-stamp.is-nnl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #BAE6FD;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Unique Deterministic Studio Waveform per Card */
+.ed-cat-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ed-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+.ed-wave i {
+  display: block;
+  width: 1.8px;
+  border-radius: 1px;
+  background: var(--tier-c, var(--ink-3));
+}
+.album-card:hover .ed-wave { opacity: 1; }
+
+/* Duplicate Disc Certification Badges (SILVER / GOLD / PLATINUM) */
+.ed-qty-tag.cert-silver,
+.meta-pill.cert-silver {
+  background: linear-gradient(135deg, #475569 0%, #94A3B8 55%, #64748B 100%);
+  color: #FFFFFF;
+  border-color: rgba(226, 232, 240, 0.55);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.ed-qty-tag.cert-gold,
+.meta-pill.cert-gold {
+  background: linear-gradient(135deg, #B45309 0%, #F59E0B 50%, #FDE047 100%);
+  color: #1C1304;
+  border-color: rgba(254, 240, 138, 0.72);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.ed-qty-tag.cert-plat,
+.meta-pill.cert-plat {
+  background: linear-gradient(135deg, #0EA5E9 0%, #E0F2FE 48%, #A78BFA 100%);
+  color: #0F172A;
+  border-color: rgba(224, 242, 254, 0.85);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+/* Hover Peek CD Disc behind Card (Desktop pointer only) */
+.card-peek-disc {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-peek-disc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    z-index: 1;
+    top: 12%;
+    right: 6px;
+    width: 66%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center,
+        transparent 0 21%,
+        rgba(255,255,255,0.22) 22%,
+        #131722 23%,
+        #222B3F 40%,
+        #111520 42%,
+        #252E44 64%,
+        #0D1018 100%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    transform: translateX(0) rotate(0deg);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+  .card-peek-disc::after {
+    content: "";
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    background: var(--tier-c, #64748B);
+    box-shadow: inset 0 0 0 5px rgba(13, 16, 23, 0.45);
+  }
+  .album-card:hover .card-peek-disc {
+    transform: translateX(22px) rotate(42deg);
+    opacity: 0.96;
+  }
+  .modal-card-slot .card-peek-disc { display: none !important; }
+}
+
+/* =========================================================
+   REDESIGNED LINER NOTES DETAIL MODAL + FLIP BOOKLET + SPIN DISC
+   ========================================================= */
+.modal-backdrop {
+  transition: opacity 0.22s ease;
+}
+.modal-sheet {
+  max-width: 820px;
+}
+.modal-sheet.is-flip-anim {
+  animation: none !important;
+}
+
+.modal-card-stage {
+  position: relative;
+  width: 100%;
+  max-width: 266px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-card-slot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* Spinning CD Disc behind 3D Card when Music Plays */
+.modal-spin-disc {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  right: 8px;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center,
+      transparent 0 34px,
+      rgba(255,255,255,0.22) 35px,
+      #141925 36px,
+      #232C40 54px,
+      #101520 56px,
+      #263046 76px,
+      #0D111A 98px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateX(-28px) scale(0.92);
+  pointer-events: none;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+.modal-spin-disc.playing {
+  opacity: 1;
+  transform: translateX(46px) scale(1);
+}
+.modal-spin-core {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--tier-c, var(--r-ssr));
+  color: #0D1017;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.32);
+  animation: discSpin 2.6s linear infinite;
+  animation-play-state: paused;
+}
+.modal-spin-disc.playing .modal-spin-core {
+  animation-play-state: running;
+}
+.modal-spin-core::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0D1017;
+  opacity: 0.55;
+}
+
+/* Booklet Unfold Stagger Animation */
+.modal-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-right: 22px;
+}
+.modal-info-col.booklet-unfold .ln-stagger {
+  opacity: 0;
+  transform: translateX(-16px);
+  animation: bookletReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.10s + var(--st, 0) * 45ms);
+}
+@keyframes bookletReveal {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.ln-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ln-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ln-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.ln-head .hero-title {
+  margin-bottom: 0;
+  font-size: 26px;
+}
+
+/* UR Liner Note Editorial Block */
+.ln-note-box {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--tier-soft, var(--bg-tile)) 0%, var(--bg-tile) 80%);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--tier-c, var(--r-ur));
+}
+.ln-note-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--tier-c, var(--r-ur));
+  margin-bottom: 4px;
+}
+.ln-note-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Regular Producer Slim Horizontal 2-Stat Strip */
+.ln-stat-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+}
+.ln-stat-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ln-stat-lbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.ln-stat-val {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ln-stat-val.accent { color: var(--tier-c, var(--ink)); }
+.ln-stat-div {
+  width: 1px;
+  height: 28px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+/* Unified Mini Music Deck */
+.music-deck {
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.deck-main-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deck-play-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  transition: transform 0.14s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.deck-play-btn:hover:not(:disabled) { transform: scale(1.06); background: var(--btn-primary-hover); }
+.deck-play-btn:active:not(:disabled) { transform: scale(0.95); }
+.deck-play-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.deck-play-btn .ico-stop { display: none; }
+.deck-play-btn.playing .ico-play { display: none; }
+.deck-play-btn.playing .ico-stop { display: block; }
+.deck-play-btn.playing {
+  background: var(--tier-c, var(--r-ssr));
+  color: var(--tier-fg, #0D1017);
+}
+
+.deck-track-info {
+  min-width: 0;
+  flex: 1;
+}
+.deck-track-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  margin-bottom: 2px;
+}
+.deck-track-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+.deck-ctrl-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.deck-link-btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+.deck-link-btn:hover { background: var(--bg-control-hover); color: var(--ink); border-color: var(--border-strong); }
+
+.music-deck .player-status { margin-top: 0; }
+.music-deck .embed-box { margin-top: 2px; }
+
+/* Uniform Grid Action Row */
+.modal-action-row {
+  margin-top: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.modal-action-row.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.modal-action-row.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.modal-action-row.cols-1 {
+  grid-template-columns: 1fr;
+}
+.m-act-btn {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  text-decoration: none;
+  margin-top: 0 !important;
+}
+
+/* Mobile Compact Header with Obi Thumb + Square 3D Button */
+.mob-thumb {
+  flex-direction: row !important;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 7px;
+}
+.mob-thumb-obi {
+  width: 9px;
+  height: 100%;
+  flex-shrink: 0;
+  background: var(--obi-bg, var(--strip-bg, var(--tier-c)));
+}
+.mob-head-owned {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.mob-3d-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.mob-3d-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .ed-obi { width: 17px; padding: 5px 0; }
+  .ed-obi-jp { font-size: 7.5px; }
+  .ed-obi-sub { font-size: 7px; }
+  .ed-wave { display: none; }
+
+  .modal-sheet {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-content {
+    padding: 8px 16px 0 !important;
+  }
+  .modal-mob-head {
+    display: flex !important;
+    padding-right: 42px;
+    margin-bottom: 12px;
+  }
+  .modal-info-col {
+    padding-right: 0;
+    gap: 11px;
+  }
+  .modal-info-col .ln-head {
+    display: none;
+  }
+  .modal-spin-disc { display: none; }
+  .modal-action-row {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    margin: 6px -16px 0;
+    padding: 11px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.22);
+  }
+  [data-theme="light"] .modal-action-row {
+    box-shadow: 0 -8px 18px rgba(15, 23, 42, 0.08);
+  }
+  .modal-action-row.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .m-act-btn {
+    height: 40px;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .guide-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   V4 GPU-COMPOSITED TAP-TO-REVEAL SLEEVE PULL (60/120FPS)
+   Pure transform + opacity, zero backdrop-filter/shadow repaint
+   ========================================================= */
+.gacha-overlay {
+  background: radial-gradient(circle at 50% 48%, rgba(18, 24, 38, 0.96) 0%, rgba(6, 9, 15, 0.985) 75%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout style paint;
+  --ov-c: #94A3B8;
+  --ov-c2: #64748B;
+  --ov-glow: rgba(148, 163, 184, 0.30);
+}
+.gacha-overlay.aura-SEALED {
+  --ov-c: #94A3B8;
+  --ov-c2: #64748B;
+  --ov-glow: rgba(203, 213, 225, 0.22);
+}
+.gacha-overlay.aura-UR {
+  --ov-c: #F43F5E;
+  --ov-c2: #38BDF8;
+  --ov-glow: rgba(244, 63, 94, 0.56);
+}
+
+.ov-flash-gpu {
+  position: absolute;
+  inset: -10%;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale3d(0.82, 0.82, 1);
+  will-change: transform, opacity;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 0%, var(--ov-c) 38%, transparent 72%);
+}
+
+.ov-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.ov-sleeve-scene {
+  position: relative;
+  width: 310px;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ov-glow-gpu {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: scale3d(0.75, 0.75, 1);
+  will-change: transform, opacity;
+  background: radial-gradient(circle, var(--ov-glow) 0%, transparent 66%);
+}
+
+.ov-tap-ring {
+  position: absolute;
+  z-index: 1;
+  width: 244px;
+  height: 244px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(226, 232, 240, 0.34);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.gacha-overlay.is-waiting .ov-tap-ring {
+  animation: ovTapPulse 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes ovTapPulse {
+  0%   { opacity: 0.55; transform: scale3d(0.95, 0.95, 1); }
+  100% { opacity: 0;    transform: scale3d(1.16, 1.16, 1); }
+}
+
+.ov-sleeve {
+  position: relative;
+  z-index: 3;
+  width: 214px;
+  height: 214px;
+  border-radius: 11px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(155deg, #202736 0%, #111622 65%, #0A0D15 100%);
+  border: 1.5px solid rgba(226, 232, 240, 0.16);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+  display: flex;
+  will-change: transform, opacity;
+  transform: translate3d(0, 36px, 0) scale3d(0.92, 0.92, 1);
+  opacity: 0;
+}
+
+.ov-sleeve-obi {
+  position: relative;
+  width: 34px;
+  height: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #94A3B8 0%, #64748B 100%);
+  color: #0D1017;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  overflow: hidden;
+}
+.ov-sleeve-obi-color {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, var(--ov-c) 0%, var(--ov-c2) 100%);
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.16s ease-out;
+}
+.gacha-overlay.aura-UR .ov-sleeve-obi-color {
+  background: linear-gradient(180deg, #F43F5E 0%, #F59E0B 34%, #10B981 66%, #38BDF8 100%);
+}
+.gacha-overlay.is-revealed .ov-sleeve-obi-color {
+  opacity: 1;
+}
+.ov-obi-txt-top,
+.ov-sleeve-obi-tag {
+  position: relative;
+  z-index: 1;
+}
+.ov-sleeve-obi-tag {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.88;
+}
+.gacha-overlay.is-revealed.aura-UR .ov-sleeve-obi,
+.gacha-overlay.is-revealed.aura-UC .ov-sleeve-obi,
+.gacha-overlay.is-revealed.aura-C .ov-sleeve-obi {
+  color: #FFFFFF;
+}
+
+.ov-sleeve-face {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-right: 12px;
+}
+.ov-sleeve-wm {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  color: rgba(248, 250, 252, 0.86);
+}
+.ov-sleeve-code {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(148, 163, 184, 0.72);
+}
+.ov-sleeve-tap-chip {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.28);
+  will-change: opacity, transform;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.gacha-overlay.is-revealed .ov-sleeve-tap-chip {
+  opacity: 0;
+  transform: scale3d(0.86, 0.86, 1);
+}
+
+.ov-light-leak {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  background: linear-gradient(90deg, transparent 0%, var(--ov-glow) 70%, var(--ov-c) 100%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 0.18s ease-out;
+}
+.gacha-overlay.is-revealed .ov-light-leak {
+  opacity: 0.92;
+}
+
+.ov-notch {
+  position: absolute;
+  right: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 44px;
+  border-radius: 50%;
+  background: #080B12;
+  border: 1.5px solid rgba(203, 213, 225, 0.24);
+  transition: border-color 0.18s ease;
+}
+.gacha-overlay.is-revealed .ov-notch {
+  border-color: var(--ov-c);
+}
+
+/* Sliding Vinyl / CD Disc (Position & Rotation decoupled into 2 pure GPU layers) */
+.ov-pull-disc {
+  position: absolute;
+  z-index: 2;
+  width: 196px;
+  height: 196px;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale3d(0.94, 0.94, 1);
+}
+.ov-disc-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  will-change: transform;
+  background:
+    radial-gradient(circle at center,
+      transparent 0 36px,
+      rgba(255,255,255,0.22) 37px,
+      #141925 38px,
+      #232C40 58px,
+      #111622 60px,
+      #273148 80px,
+      #0F131D 98px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ov-disc-rotor .ov-disc-holo {
+  opacity: 0.15;
+  transition: opacity 0.22s ease;
+}
+.gacha-overlay.is-revealed.aura-SR .ov-disc-rotor .ov-disc-holo { opacity: 0.45; }
+.gacha-overlay.is-revealed.aura-SSR .ov-disc-rotor .ov-disc-holo { opacity: 0.72; }
+.gacha-overlay.is-revealed.aura-UR .ov-disc-rotor .ov-disc-holo { opacity: 0.95; }
+
+.ov-disc-rotor .ov-disc-core {
+  background: #8B95A5;
+  transition: background-color 0.16s ease;
+}
+.gacha-overlay.is-revealed .ov-disc-rotor .ov-disc-core {
+  background: var(--ov-c);
+}
+.gacha-overlay.is-revealed.aura-UR .ov-disc-rotor .ov-disc-core {
+  background: conic-gradient(from 0deg, #F43F5E, #F59E0B, #10B981, #38BDF8, #A855F7, #F43F5E);
+}
+
+.ov-label {
+  padding: 9px 22px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #E2E8F0;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(203, 213, 225, 0.28);
+  will-change: transform, opacity;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gacha-overlay.is-revealed .ov-label {
+  border-color: var(--ov-c);
+  color: #FFFFFF;
+}
+.gacha-overlay.is-revealed.aura-SSR .ov-label {
+  color: #FEF08A;
+}
+.gacha-overlay.is-revealed.aura-UR .ov-label {
+  color: #FFE4E6;
+}
+
+.ov-hint {
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.82);
+  letter-spacing: 0.02em;
+  text-align: center;
+  padding: 0 18px;
+}
+
+@media (max-width: 520px) {
+  .ov-sleeve-scene { transform: scale3d(0.84, 0.84, 1); }
 }
