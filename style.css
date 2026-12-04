@@ -7475,3 +7475,633 @@ button:focus-visible,
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+
+/* =========================================================
+   YOMAIGOTO LIVE TOUR (BALATRO COMBO ENGINE — PRIVATE BETA)
+   ========================================================= */
+.nav-tour-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-tour-btn[hidden] {
+  display: none !important;
+}
+.tour-eyebrow {
+  color: var(--r-ur) !important;
+  letter-spacing: 0.1em;
+}
+
+.tour-lobby {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 30px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  box-shadow: var(--shadow-card);
+}
+.tour-lobby-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--r-ur-soft);
+  border: 1px solid var(--r-ur-border);
+  color: var(--r-ur);
+}
+.tour-lobby-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  max-width: 620px;
+}
+.tour-lobby-desc {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  max-width: 660px;
+  line-height: 1.6;
+}
+.tour-lobby-desc strong { color: var(--ink); }
+.tour-rules-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 4px;
+}
+.tour-rule-pill {
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+.tour-rule-pill strong { font-size: 13px; color: var(--ink); }
+.tour-rule-pill span { font-size: 12px; color: var(--ink-2); }
+.tour-rule-pill code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--r-ssr);
+}
+.tour-start-btn {
+  margin-top: 6px;
+  padding: 12px 28px;
+  font-size: 14.5px;
+}
+
+/* Active Arena */
+.tour-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tour-hud-bar {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.tour-stage-info {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tour-stage-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.tour-stage-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--r-ur-soft);
+  border: 1px solid var(--r-ur-border);
+  color: var(--r-ur);
+}
+.tour-stage-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.tour-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tour-prog-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-control-hover);
+  overflow: hidden;
+}
+.tour-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #E11D48 0%, #F59E0B 55%, #10B981 100%);
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-prog-num {
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tour-prog-num strong { color: var(--ink); font-size: 14.5px; }
+
+.tour-counters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tour-cnt-box {
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-width: 82px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tour-cnt-box.is-coin {
+  border-color: var(--r-ssr-border);
+  background: var(--r-ssr-soft);
+}
+.tour-cnt-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.tour-cnt-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.tour-cnt-box.is-coin .tour-cnt-val { color: var(--r-ssr); }
+
+.tour-boss-banner {
+  padding: 11px 15px;
+  border-radius: 11px;
+  background: var(--r-ur-soft);
+  border: 1px solid var(--r-ur-border);
+  color: var(--ink);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tour-boss-banner strong { color: var(--r-ur); }
+
+/* Gear Tray */
+.tour-gear-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+}
+.tour-section-bar,
+.tour-hand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tour-section-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.tour-section-tip {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.tour-gear-tray {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.tour-gear-slot {
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 114px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tour-gear-slot.is-empty {
+  border-style: dashed;
+  border-color: var(--border);
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  opacity: 0.65;
+}
+.tour-gear-slot.type-mul_mult { border-color: var(--r-ur-border); }
+.tour-gear-slot.type-add_mult { border-color: var(--r-ssr-border); }
+.tour-gear-slot.type-add_hype { border-color: var(--r-r-border); }
+.tour-gear-slot.is-firing {
+  transform: translateY(-5px) scale(1.04);
+  box-shadow: 0 0 24px rgba(245, 184, 65, 0.45);
+  border-color: var(--r-ssr);
+}
+.tour-gear-slot.type-mul_mult.is-firing {
+  box-shadow: 0 0 28px rgba(244, 63, 94, 0.55);
+  border-color: var(--r-ur);
+}
+.tg-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tg-ico { font-size: 16px; line-height: 1; }
+.tg-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tg-desc {
+  font-size: 11px;
+  color: var(--ink-2);
+  line-height: 1.38;
+  flex: 1;
+}
+.tg-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+}
+.tg-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tg-btn:hover:not(:disabled) { color: var(--ink); background: var(--bg-control-hover); }
+.tg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.tg-btn.is-sell { color: var(--r-ssr); margin-left: auto; }
+
+/* Central Hype x Mult Scoreboard */
+.tour-scoreboard {
+  background: linear-gradient(145deg, rgba(22, 28, 42, 0.94), rgba(14, 18, 28, 0.96));
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+[data-theme="light"] .tour-scoreboard {
+  background: linear-gradient(145deg, #FFFFFF, #F5F7FB);
+}
+.tour-scoreboard.is-shake {
+  animation: tourScoreShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes tourScoreShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) scale(1.015); }
+  50% { transform: translateX(6px) scale(1.02); }
+  80% { transform: translateX(-3px); }
+}
+.tour-combo-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tour-combo-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.tour-combo-lv {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--r-ssr-soft);
+  border: 1px solid var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+.tour-combo-lv:empty { display: none; }
+
+.tour-math-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tour-math-box {
+  min-width: 118px;
+  padding: 8px 16px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 1.5px solid var(--border-strong);
+  transition: transform 0.16s ease;
+}
+.tour-math-box.pop { transform: scale(1.1); }
+.tour-math-box.is-hype {
+  background: var(--r-r-soft);
+  border-color: var(--r-r-border);
+}
+.tour-math-box.is-hype .tour-math-v { color: var(--r-r); }
+.tour-math-box.is-mult {
+  background: var(--r-ur-soft);
+  border-color: var(--r-ur-border);
+}
+.tour-math-box.is-mult .tour-math-v { color: var(--r-ur); }
+.tour-math-box.is-res {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  min-width: 142px;
+}
+.tour-math-box.is-res .tour-math-v { color: var(--r-ssr); }
+.tour-math-k {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.tour-math-v {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.tour-math-x,
+.tour-math-eq {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+.tour-domino-log {
+  font-size: 12px;
+  color: var(--ink-2);
+  min-height: 18px;
+}
+
+/* 8-Card Real Hand Grid */
+.tour-hand-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tour-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.tour-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--tier-c, var(--ink-2));
+}
+.tour-card.is-selected {
+  transform: translateY(-14px);
+  border-color: var(--r-ssr);
+  box-shadow: 0 14px 28px rgba(245, 184, 65, 0.32), 0 0 0 2px var(--r-ssr);
+}
+.tour-card.is-popping {
+  transform: translateY(-22px) scale(1.06);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 30px rgba(244, 63, 94, 0.65);
+  z-index: 5;
+}
+.tc-strip {
+  height: 5px;
+  width: 100%;
+  background: var(--strip-bg, var(--border-strong));
+}
+.tc-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #0F131D;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  font-size: 20px;
+  font-weight: 800;
+}
+.tc-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tc-tags {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  pointer-events: none;
+}
+.tc-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(10, 13, 20, 0.84);
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.tc-tag.is-oshi { background: linear-gradient(90deg, #E11D48, #F59E0B); color: #FFF; }
+.tc-tag.is-loaner { background: rgba(56, 189, 248, 0.85); color: #081822; }
+.tc-body {
+  padding: 7px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tc-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.tc-rank {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--badge-bg, var(--bg-control));
+  color: var(--badge-fg, var(--ink));
+}
+.tc-hype {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--r-r);
+}
+
+.tour-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tour-play-btn {
+  min-width: 190px;
+  padding: 12px 26px;
+  font-size: 14.5px;
+}
+
+/* Backstage Shop */
+.tour-shop-panel,
+.tour-end-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--r-ssr-border);
+  border-radius: 14px;
+  padding: 20px;
+}
+.tour-shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tour-shop-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--r-uc);
+  margin-bottom: 2px;
+}
+.tour-shop-title { font-size: 19px; font-weight: 800; }
+.tour-shop-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tour-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.tour-offer-card {
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tour-offer-card.is-bought { opacity: 0.45; }
+.to-kind {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--r-ssr);
+}
+.to-name { font-size: 13px; font-weight: 800; color: var(--ink); }
+.to-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; flex: 1; }
+
+.tour-end-panel {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border-color: var(--r-ur-border);
+}
+.tour-end-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--r-ur); }
+.tour-end-title { font-size: 22px; font-weight: 800; }
+.tour-end-stats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.tour-end-stats strong { color: var(--ink); }
+
+@media (max-width: 1020px) {
+  .tour-hand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tour-gear-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tour-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .tour-rules-strip { grid-template-columns: 1fr; }
+  .tour-gear-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-hand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .tour-shop-grid { grid-template-columns: 1fr; }
+  .tour-math-box { min-width: 84px; padding: 6px 10px; }
+  .tour-math-box.is-res { min-width: 100px; }
+  .tour-math-v { font-size: 19px; }
+  .tour-action-bar .btn { flex: 1; }
+}

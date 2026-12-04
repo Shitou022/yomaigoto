@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=27">
+<link rel="stylesheet" href="./style.css?v=28">
 </head>
 <body>
 
@@ -40,6 +40,7 @@
       <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
       <button class="nav-btn nav-hol-btn" data-view="hol" id="navHolBtn" hidden>🔥 HOL Chuỗi <span class="nav-beta-pill" id="navHolBetaTag">BETA</span></button>
       <button class="nav-btn nav-quiz-btn" data-view="quiz" id="navQuizBtn" hidden>🎵 Quiz Nhạc <span class="nav-beta-pill" id="navQuizBetaTag">BETA</span></button>
+      <button class="nav-btn nav-tour-btn" data-view="tour" id="navTourBtn" hidden>🎪 Live Tour <span class="nav-beta-pill" id="navTourBetaTag">BETA</span></button>
       <button class="nav-btn" data-view="leaderboard">Bảng xếp hạng</button>
       <button class="nav-btn" data-view="data" id="navDataBtn" style="display:none;">Dữ liệu</button>
     </nav>
@@ -586,6 +587,151 @@
       </div>
       <div class="lb-list" id="quizLbList">
         <div class="lb-empty">Đang tải bảng xếp hạng Quiz...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: YOMAIGOTO LIVE TOUR (BALATRO COMBO ENGINE — PRIVATE BETA MOD/TESTER) -->
+  <section id="view-tour" class="view-panel">
+    <div class="subview-head">
+      <div>
+        <div class="stage-eyebrow tour-eyebrow">YOMAIGOTO LIVE TOUR · COMBO ENGINE</div>
+        <h1 class="subview-title">Live Tour <span class="hol-access-badge" id="tourAccessBadge" style="display:none;">BETA</span></h1>
+      </div>
+      <div class="subview-head-right">
+        <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
+        <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 Kỷ lục: 0</span>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Chạy Tour mới</button>
+      </div>
+    </div>
+
+    <!-- SẢNH KHỞI ĐỘNG TOUR -->
+    <div class="tour-lobby" id="tourLobby">
+      <div class="tour-lobby-kicker mono">ROGUELIKE COMBO BUILDER · KHÔNG BUFF THẺ TRÙNG · KHÔNG CÀY CẤP</div>
+      <h2 class="tour-lobby-title">Lắp bộ combo nổ điểm dây chuyền từ chính tủ đĩa của bạn</h2>
+      <p class="tour-lobby-desc">
+        Mỗi ván hệ thống rút một bộ đĩa phẳng từ tủ đồ thật của bạn (nếu tủ ít thẻ sẽ tự mượn thêm đĩa CLB).
+        Chọn tối đa <strong>5 đĩa</strong> để ghép thành <strong>Song Ca, Tam Ca, Sảnh 5 Bậc, Full House hoặc Bộ Mùa UR</strong>,
+        kết hợp với <strong>Phụ Kiện Sân Khấu</strong> mua bằng Xu Tour trong ván để nhân <strong>Hype × Mult</strong> phá mốc 3 Chặng + chế độ <strong>Endless</strong>!
+      </p>
+      <div class="tour-rules-strip">
+        <div class="tour-rule-pill"><strong>1. Xếp Combo</strong><span>Chọn 1–5 đĩa tạo bộ Hype × Mult</span></div>
+        <div class="tour-rule-pill"><strong>2. Sắp Phụ Kiện</strong><span>Đẩy <code>+Mult</code> sang trái, <code>×Mult</code> sang phải</span></div>
+        <div class="tour-rule-pill"><strong>3. Phá 3 Chặng + Endless</strong><span>Ghi danh BXH Kỷ Lục &amp; Kỷ Lục 1 Tay</span></div>
+      </div>
+      <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
+    </div>
+
+    <!-- SÂN KHẤU ĐANG DIỄN -->
+    <div class="tour-arena" id="tourArena" style="display:none;">
+      <!-- Thanh tiến độ Chặng & Chỉ số -->
+      <div class="tour-hud-bar">
+        <div class="tour-stage-info">
+          <div class="tour-stage-title-row">
+            <span class="tour-stage-badge mono" id="tourStageBadge">CHẶNG 1</span>
+            <strong class="tour-stage-name" id="tourStageName">Sân Khấu Khởi Động</strong>
+          </div>
+          <div class="tour-prog-row">
+            <div class="tour-prog-track"><div class="tour-prog-fill" id="tourProgFill"></div></div>
+            <span class="tour-prog-num mono"><strong id="tourStageScore">0</strong> / <span id="tourStageTarget">1.500</span></span>
+          </div>
+        </div>
+
+        <div class="tour-counters">
+          <div class="tour-cnt-box"><span class="tour-cnt-lbl">LƯỢT DIỄN</span><strong class="tour-cnt-val mono" id="tourHandsLeft">4</strong></div>
+          <div class="tour-cnt-box"><span class="tour-cnt-lbl">ĐỔI BÀI</span><strong class="tour-cnt-val mono" id="tourDiscardsLeft">3</strong></div>
+          <div class="tour-cnt-box is-coin"><span class="tour-cnt-lbl">XU TOUR</span><strong class="tour-cnt-val mono" id="tourCoinsVal">4</strong></div>
+          <div class="tour-cnt-box"><span class="tour-cnt-lbl">TỔNG TOUR</span><strong class="tour-cnt-val mono" id="tourTotalScoreVal">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Cảnh báo Luật Boss (chỉ hiện ở Chặng 3, 6, 9...) -->
+      <div class="tour-boss-banner" id="tourBossBanner" style="display:none;"></div>
+
+      <!-- Khay Phụ Kiện Sân Khấu (Jokers — thứ tự trái -> phải cực quan trọng!) -->
+      <div class="tour-gear-section">
+        <div class="tour-section-bar">
+          <span class="tour-section-lbl mono">PHỤ KIỆN SÂN KHẤU (<span id="tourGearCount">0</span>/5) · KÍCH HOẠT TỪ TRÁI → PHẢI</span>
+          <span class="tour-section-tip">Mẹo: Bấm ◀ ▶ để xếp <strong>+Mult</strong> bên trái và <strong>×Mult</strong> bên phải!</span>
+        </div>
+        <div class="tour-gear-tray" id="tourGearTray"></div>
+      </div>
+
+      <!-- Bảng điểm Hype x Mult trung tâm -->
+      <div class="tour-scoreboard" id="tourScoreboard">
+        <div class="tour-combo-header">
+          <span class="tour-combo-name" id="tourComboName">Chọn 1–5 thẻ bên dưới để tạo Combo</span>
+          <span class="tour-combo-lv mono" id="tourComboLv"></span>
+        </div>
+        <div class="tour-math-row">
+          <div class="tour-math-box is-hype" id="tourHypeBox">
+            <span class="tour-math-k mono">HYPE</span>
+            <strong class="tour-math-v mono" id="tourHypeVal">0</strong>
+          </div>
+          <span class="tour-math-x mono">×</span>
+          <div class="tour-math-box is-mult" id="tourMultBox">
+            <span class="tour-math-k mono">MULT</span>
+            <strong class="tour-math-v mono" id="tourMultVal">0</strong>
+          </div>
+          <span class="tour-math-eq mono">=</span>
+          <div class="tour-math-box is-res" id="tourResBox">
+            <span class="tour-math-k mono">ĐIỂM LƯỢT</span>
+            <strong class="tour-math-v mono" id="tourResVal">0</strong>
+          </div>
+        </div>
+        <div class="tour-domino-log mono" id="tourDominoLog">Chọn đĩa hoặc bấm "✨ Gợi ý tay mạnh" để xem trước Hype × Mult.</div>
+      </div>
+
+      <!-- Khu vực Chơi chính: Tay bài 8 lá & Nút thao tác -->
+      <div id="tourPlayPanel">
+        <div class="tour-hand-bar">
+          <span class="tour-section-lbl mono">TRÊN TAY (<span id="tourSelCount">0</span>/5 ĐÃ CHỌN) · BỘ ĐĨA CÒN <span id="tourDeckLeft">0</span> LÁ</span>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHint">✨ Gợi ý tay mạnh</button>
+        </div>
+        <div class="tour-hand-grid" id="tourHandGrid"></div>
+
+        <div class="tour-action-bar">
+          <button type="button" class="btn btn-primary tour-play-btn" id="btnTourPlay" disabled>▶ DIỄN COMBO</button>
+          <button type="button" class="btn" id="btnTourDiscard" disabled>♻️ Đổi bài đã chọn</button>
+          <button type="button" class="btn btn-subtle" id="btnTourClearSel" disabled>Bỏ chọn</button>
+        </div>
+      </div>
+
+      <!-- Cửa hàng Hậu trường (hiện giữa các Chặng) -->
+      <div class="tour-shop-panel" id="tourShopPanel" style="display:none;">
+        <div class="tour-shop-head">
+          <div>
+            <div class="tour-shop-kicker mono" id="tourShopKicker">QUA CHẶNG THÀNH CÔNG!</div>
+            <h3 class="tour-shop-title" id="tourShopTitle">🏪 Cửa Hàng Hậu Trường</h3>
+          </div>
+          <div class="tour-shop-head-actions">
+            <button type="button" class="btn btn-sm" id="btnTourReroll">↻ Đổi hàng (2 Xu)</button>
+            <button type="button" class="btn btn-primary" id="btnTourNextStage">Tiếp tục Chặng kế →</button>
+          </div>
+        </div>
+        <div class="tour-shop-grid" id="tourShopGrid"></div>
+      </div>
+
+      <!-- Màn kết thúc Game Over -->
+      <div class="tour-end-panel" id="tourEndPanel" style="display:none;">
+        <div class="tour-end-kicker mono" id="tourEndKicker">KẾT THÚC CHUYẾN LƯU DIỄN</div>
+        <h3 class="tour-end-title" id="tourEndTitle">Dừng chân ở Chặng —</h3>
+        <div class="tour-end-stats" id="tourEndStats"></div>
+        <button type="button" class="btn btn-primary" id="btnTourRetry">🎪 Chạy lại Live Tour</button>
+      </div>
+    </div>
+
+    <!-- BXH KỶ LỤC LIVE TOUR -->
+    <div class="hol-lb-section" style="margin-top:24px;">
+      <div class="hol-lb-head">
+        <div>
+          <span class="stage-eyebrow">Live Tour Hall of Fame</span>
+          <h2 class="hol-lb-title">🏆 BXH Kỷ lục Live Tour</h2>
+        </div>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourLbRefresh">↻ Làm mới</button>
+      </div>
+      <div class="lb-list" id="tourLbList">
+        <div class="lb-empty">Đang tải bảng xếp hạng Live Tour...</div>
       </div>
     </div>
   </section>
@@ -1165,6 +1311,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=29"></script>
+<script src="./app.js?v=30"></script>
 </body>
 </html>

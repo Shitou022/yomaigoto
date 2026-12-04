@@ -232,6 +232,18 @@ let discordAuth = {
     quizAdmin: false,
     quizTesterRole: false,
     quizPublic: false,
+    tour: false,
+    tourAdmin: false,
+    tourTesterRole: false,
+    tourPublic: false,
+  },
+  tourStats: {
+    bestScore: 0,
+    bestHand: 0,
+    clears: 0,
+    maxStage: 0,
+    dailyEarned: 0,
+    dailyCap: 0,
   },
   holStats: {
     bestStreak: 0,
@@ -393,6 +405,10 @@ function canAccessQuiz() {
   return Boolean(isLoggedIn() && discordAuth.features && discordAuth.features.quiz === true);
 }
 
+function canAccessTour() {
+  return Boolean(isLoggedIn() && discordAuth.features && discordAuth.features.tour === true);
+}
+
 function switchView(viewName) {
   if (viewName === 'hol' && !canAccessHol()) {
     showToast('HOL Chuỗi hiện chỉ mở thử nghiệm cho đội ngũ Mod & Tester.');
@@ -400,6 +416,10 @@ function switchView(viewName) {
   }
   if (viewName === 'quiz' && !canAccessQuiz()) {
     showToast('Vocaloid Quiz hiện chỉ mở thử nghiệm cho đội ngũ Mod & Tester.');
+    viewName = 'gacha';
+  }
+  if (viewName === 'tour' && !canAccessTour()) {
+    showToast('Live Tour hiện chỉ mở thử nghiệm cho đội ngũ Mod & Tester.');
     viewName = 'gacha';
   }
   if (viewName !== 'quiz' && typeof stopQuizPlayback === 'function') {
@@ -411,6 +431,7 @@ function switchView(viewName) {
   if (viewName === 'leaderboard') { loadLeaderboard(); }
   if (viewName === 'hol') { onEnterHolView(); }
   if (viewName === 'quiz') { onEnterQuizView(); }
+  if (viewName === 'tour') { onEnterTourView(); }
   syncResultDockVisibility();
 }
 
@@ -855,13 +876,15 @@ async function logoutDiscord() {
   discordAuth.bias = '';
   discordAuth.lockedCards = [];
   discordAuth.profileStats = null;
-  discordAuth.features = { hol: false, holAdmin: false, holTesterRole: false, holPublic: false, quiz: false, quizAdmin: false, quizTesterRole: false, quizPublic: false };
+  discordAuth.features = { hol: false, holAdmin: false, holTesterRole: false, holPublic: false, quiz: false, quizAdmin: false, quizTesterRole: false, quizPublic: false, tour: false, tourAdmin: false, tourTesterRole: false, tourPublic: false };
   discordAuth.holStats = { bestStreak: 0, dailyEarned: 0, dailyCap: 30, gamesPlayed: 0, poolSize: 0 };
   discordAuth.quizStats = { wins: 0, bestStreak: 0, dailyEarned: 0, dailyCap: 0, localAudioCount: 0, catalogSize: 0 };
+  discordAuth.tourStats = { bestScore: 0, bestHand: 0, clears: 0, maxStage: 0, dailyEarned: 0, dailyCap: 0 };
   discordAuth.referral = { redeemed: false, invitedCount: 0, newbieReward: 10, referrerReward: 5 };
   if (typeof resetHolClientState === 'function') resetHolClientState();
   if (typeof resetQuizClientState === 'function') resetQuizClientState();
-  if (document.getElementById('view-hol')?.classList.contains('active') || document.getElementById('view-quiz')?.classList.contains('active')) switchView('gacha');
+  if (typeof resetTourClientState === 'function') resetTourClientState();
+  if (document.getElementById('view-hol')?.classList.contains('active') || document.getElementById('view-quiz')?.classList.contains('active') || document.getElementById('view-tour')?.classList.contains('active')) switchView('gacha');
   closeProfilePopover();
   localStorage.removeItem(SESSION_KEY);
   updateUIState();
@@ -909,7 +932,21 @@ async function fetchDiscordProfile(silent = false) {
       quizAdmin: Boolean(data.features?.quizAdmin),
       quizTesterRole: Boolean(data.features?.quizTesterRole),
       quizPublic: Boolean(data.features?.quizPublic),
+      tour: Boolean(data.features?.tour),
+      tourAdmin: Boolean(data.features?.tourAdmin),
+      tourTesterRole: Boolean(data.features?.tourTesterRole),
+      tourPublic: Boolean(data.features?.tourPublic),
     };
+    if (data.tourStats && typeof data.tourStats === 'object') {
+      discordAuth.tourStats = {
+        bestScore: Number(data.tourStats.bestScore || 0),
+        bestHand: Number(data.tourStats.bestHand || 0),
+        clears: Number(data.tourStats.clears || 0),
+        maxStage: Number(data.tourStats.maxStage || 0),
+        dailyEarned: Number(data.tourStats.dailyEarned || 0),
+        dailyCap: Number(data.tourStats.dailyCap ?? 0),
+      };
+    }
     if (data.quizStats && typeof data.quizStats === 'object') {
       discordAuth.quizStats = {
         wins: Number(data.quizStats.wins || 0),
@@ -1081,6 +1118,14 @@ function updateUIState() {
     if (qTag) qTag.style.display = discordAuth.features?.quizPublic ? 'none' : '';
   }
   if (typeof syncQuizHeaderBadges === 'function') syncQuizHeaderBadges();
+  const navTourBtn = document.getElementById('navTourBtn');
+  if (navTourBtn) {
+    const tAllowed = canAccessTour();
+    navTourBtn.hidden = !tAllowed;
+    const tTag = document.getElementById('navTourBetaTag');
+    if (tTag) tTag.style.display = discordAuth.features?.tourPublic ? 'none' : '';
+  }
+  if (typeof syncTourHeaderBadges === 'function') syncTourHeaderBadges();
   updateHeroRates();
   updateRefBadge();
   if (isProfileModalOpen()) renderProfileModal();
@@ -3626,6 +3671,12 @@ function renderProfilePopover() {
         <span>Vocaloid Quiz${discordAuth.features?.quizPublic ? '' : ' (Beta)'}</span>
         <span class="pop-item-sub">🎧 ${fmtNum(discordAuth.quizStats?.wins || 0)}</span>
       </button>` : ''}
+      ${canAccessTour() ? `
+      <button type="button" class="pop-item" id="popBtnTour">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Live Tour${discordAuth.features?.tourPublic ? '' : ' (Beta)'}</span>
+        <span class="pop-item-sub">🎪 ${fmtNum(discordAuth.tourStats?.bestScore || 0)}</span>
+      </button>` : ''}
       <button type="button" class="pop-item" id="popBtnReferral">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         <span>Mời bạn bè (Lùa gà)</span>
@@ -3674,6 +3725,14 @@ function renderProfilePopover() {
       SFX.click();
       closeProfilePopover();
       switchView('quiz');
+    });
+  }
+  const popTour = document.getElementById('popBtnTour');
+  if (popTour) {
+    popTour.addEventListener('click', () => {
+      SFX.click();
+      closeProfilePopover();
+      switchView('tour');
     });
   }
   document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
@@ -8131,6 +8190,727 @@ document.addEventListener('keydown', e => {
     setTimeout(kill, 560);
   }, { passive: true });
 })();
+
+
+// =====================================================================
+// YOMAIGOTO LIVE TOUR (BALATRO COMBO ENGINE — PRIVATE BETA CLIENT)
+// =====================================================================
+const TOUR_RANK_ORDER_JS = { C: 1, UC: 2, R: 3, SR: 4, SSR: 5, UR: 6 };
+const TOUR_DEFAULT_HAND_DEFS = {
+  season_ur:  { name: 'Bộ Mùa UR',       baseHype: 450, baseMult: 7, stepHype: 55, stepMult: 2 },
+  four_kind:  { name: 'Tứ Quý Hạng',     baseHype: 420, baseMult: 6, stepHype: 45, stepMult: 2 },
+  full_house: { name: 'Full House',      baseHype: 360, baseMult: 5, stepHype: 40, stepMult: 2 },
+  straight:   { name: 'Sảnh 5 Bậc',      baseHype: 340, baseMult: 5, stepHype: 40, stepMult: 2 },
+  three_kind: { name: 'Tam Ca Đồng Hạng',baseHype: 220, baseMult: 4, stepHype: 30, stepMult: 1 },
+  two_pair:   { name: 'Hai Cặp Hạng',    baseHype: 180, baseMult: 3, stepHype: 25, stepMult: 1 },
+  pair:       { name: 'Song Ca Hạng',    baseHype: 110, baseMult: 2, stepHype: 20, stepMult: 1 },
+  solo:       { name: 'Đơn Ca',          baseHype: 50,  baseMult: 1, stepHype: 15, stepMult: 1 },
+};
+
+let tourState = {
+  run: null,
+  handDefs: TOUR_DEFAULT_HAND_DEFS,
+  selectedIds: new Set(),
+  busy: false,
+  animating: false,
+  lbLoaded: false,
+  fetchedState: false,
+};
+
+function resetTourClientState() {
+  tourState.run = null;
+  tourState.selectedIds = new Set();
+  tourState.busy = false;
+  tourState.animating = false;
+  tourState.lbLoaded = false;
+  tourState.fetchedState = false;
+  const lobby = document.getElementById('tourLobby');
+  const arena = document.getElementById('tourArena');
+  if (lobby) lobby.style.display = 'flex';
+  if (arena) arena.style.display = 'none';
+}
+
+function syncTourHeaderBadges() {
+  const f = discordAuth.features || {};
+  const ts = discordAuth.tourStats || {};
+  const badge = document.getElementById('tourAccessBadge');
+  if (badge) {
+    if (f.tourPublic) {
+      badge.style.display = 'none';
+    } else {
+      badge.textContent = 'BETA';
+      badge.className = 'hol-access-badge';
+      badge.style.display = 'inline-flex';
+    }
+  }
+  const rewEl = document.getElementById('tourRewardPill');
+  if (rewEl) {
+    if (Number(ts.dailyCap || 0) <= 0) {
+      rewEl.textContent = 'Thử nghiệm Mod · 0đ (không lạm phát)';
+    } else {
+      rewEl.textContent = `Thưởng ngày: ${fmtHolPts(ts.dailyEarned)}/${fmtHolPts(ts.dailyCap)}đ`;
+    }
+  }
+  const bestEl = document.getElementById('tourBestPill');
+  if (bestEl) {
+    bestEl.textContent = `🏆 Kỷ lục: ${fmtNum(ts.bestScore || 0)} · 1 tay: ${fmtNum(ts.bestHand || 0)}`;
+  }
+}
+
+function evaluateTourComboClient(cards, handLevels) {
+  if (!cards || !cards.length) return null;
+  const counts = {};
+  const urTags = {};
+  const rankNums = new Set();
+  for (const c of cards) {
+    counts[c.rank] = (counts[c.rank] || 0) + 1;
+    rankNums.add(TOUR_RANK_ORDER_JS[c.rank] || 1);
+    if (c.rank === 'UR') {
+      const tg = c.urTag || 'UR';
+      urTags[tg] = (urTags[tg] || 0) + 1;
+    }
+  }
+  const freq = Object.values(counts).sort((a, b) => b - a);
+  const minR = Math.min(...rankNums), maxR = Math.max(...rankNums);
+  const isStraight5 = cards.length === 5 && rankNums.size === 5 && (maxR - minR === 4);
+  const hasSeasonUr = Object.values(urTags).some(v => v >= 2);
+
+  let hid = 'solo';
+  if (hasSeasonUr) hid = 'season_ur';
+  else if (freq[0] >= 4) hid = 'four_kind';
+  else if (freq[0] === 3 && freq[1] === 2) hid = 'full_house';
+  else if (isStraight5) hid = 'straight';
+  else if (freq[0] === 3) hid = 'three_kind';
+  else if (freq[0] === 2 && freq[1] === 2) hid = 'two_pair';
+  else if (freq[0] === 2) hid = 'pair';
+
+  const defs = tourState.handDefs || TOUR_DEFAULT_HAND_DEFS;
+  const d = defs[hid] || TOUR_DEFAULT_HAND_DEFS.solo;
+  const lv = Math.max(1, Number((handLevels && handLevels[hid]) || 1));
+  return {
+    id: hid,
+    name: d.name,
+    level: lv,
+    baseHype: d.baseHype + (lv - 1) * d.stepHype,
+    baseMult: d.baseMult + (lv - 1) * d.stepMult,
+  };
+}
+
+function resolveTourCardThumb(tcard) {
+  const real =
+    cardByKey.get(tcard.key) ||
+    cardByRankName.get(`${tcard.rank}::${String(tcard.name || '').toLowerCase()}`);
+  return getCardThumbUrl(real);
+}
+
+function updateTourSelectionPreview() {
+  if (tourState.animating) return;
+  const run = tourState.run;
+  const selCountEl = document.getElementById('tourSelCount');
+  const btnPlay = document.getElementById('btnTourPlay');
+  const btnDisc = document.getElementById('btnTourDiscard');
+  const btnClr = document.getElementById('btnTourClearSel');
+  const cName = document.getElementById('tourComboName');
+  const cLv = document.getElementById('tourComboLv');
+  const hVal = document.getElementById('tourHypeVal');
+  const mVal = document.getElementById('tourMultVal');
+  const rVal = document.getElementById('tourResVal');
+  const logEl = document.getElementById('tourDominoLog');
+
+  if (!run || run.phase !== 'playing') return;
+  const selected = (run.hand || []).filter(c => tourState.selectedIds.has(c.cid));
+  if (selCountEl) selCountEl.textContent = String(selected.length);
+  const canAct = !tourState.busy && selected.length > 0;
+  if (btnPlay) btnPlay.disabled = !canAct || run.handsLeft <= 0;
+  if (btnDisc) btnDisc.disabled = !canAct || run.discardsLeft <= 0;
+  if (btnClr) btnClr.disabled = selected.length === 0 || tourState.busy;
+
+  if (!selected.length) {
+    if (cName) cName.textContent = 'Chọn 1–5 thẻ bên dưới để tạo Combo';
+    if (cLv) cLv.textContent = '';
+    if (hVal) hVal.textContent = '0';
+    if (mVal) mVal.textContent = '0';
+    if (rVal) rVal.textContent = '0';
+    if (logEl) logEl.textContent = 'Bấm chọn đĩa hoặc dùng "✨ Gợi ý tay mạnh" để chọn nhanh combo lớn nhất.';
+    return;
+  }
+
+  const combo = evaluateTourComboClient(selected, run.handLevels);
+  const cardSum = selected.reduce((s, c) => s + Number(c.baseHype || 0), 0);
+  if (cName) cName.textContent = combo.name;
+  if (cLv) cLv.textContent = `Lv.${combo.level}`;
+  if (hVal) hVal.textContent = fmtNum(combo.baseHype + cardSum);
+  if (mVal) mVal.textContent = fmtNum(combo.baseMult);
+  if (rVal) rVal.textContent = `~${fmtNum((combo.baseHype + cardSum) * combo.baseMult)}+`;
+  if (logEl) {
+    logEl.textContent = `Nền ${combo.baseHype} + Thẻ ${cardSum} Hype × ${combo.baseMult} Mult (chưa tính ${run.gears.length} Phụ kiện sân khấu!)`;
+  }
+}
+
+function renderTourRun() {
+  const lobby = document.getElementById('tourLobby');
+  const arena = document.getElementById('tourArena');
+  const run = tourState.run;
+
+  if (!run) {
+    if (lobby) lobby.style.display = 'flex';
+    if (arena) arena.style.display = 'none';
+    return;
+  }
+  if (lobby) lobby.style.display = 'none';
+  if (arena) arena.style.display = 'block';
+
+  const meta = run.stageMeta || { stage: run.stage, title: `Chặng ${run.stage}`, target: 1500, isBoss: false };
+  document.getElementById('tourStageBadge').textContent = meta.isBoss ? `BOSS · CHẶNG ${run.stage}` : `CHẶNG ${run.stage}`;
+  document.getElementById('tourStageName').textContent = meta.title;
+  document.getElementById('tourStageScore').textContent = fmtNum(run.stageScore);
+  document.getElementById('tourStageTarget').textContent = fmtNum(meta.target);
+  const pct = meta.target ? Math.min(100, (run.stageScore / meta.target) * 100) : 0;
+  document.getElementById('tourProgFill').style.width = `${pct.toFixed(1)}%`;
+
+  document.getElementById('tourHandsLeft').textContent = fmtNum(run.handsLeft);
+  document.getElementById('tourDiscardsLeft').textContent = fmtNum(run.discardsLeft);
+  document.getElementById('tourCoinsVal').textContent = `${fmtNum(run.coins)} 🪙`;
+  document.getElementById('tourTotalScoreVal').textContent = fmtNum(run.totalScore);
+  document.getElementById('tourDeckLeft').textContent = fmtNum(run.deckCount);
+  document.getElementById('tourGearCount').textContent = String((run.gears || []).length);
+
+  // Boss Banner
+  const bossEl = document.getElementById('tourBossBanner');
+  if (bossEl) {
+    if (meta.isBoss && meta.bossMod) {
+      bossEl.style.display = 'flex';
+      bossEl.innerHTML = `<strong>⚠ LUẬT BOSS — ${esc(meta.bossMod.name)}:</strong> <span>${esc(meta.bossMod.desc)}</span>`;
+    } else {
+      bossEl.style.display = 'none';
+    }
+  }
+
+  // Gear Tray (5 slots, reorderable)
+  const tray = document.getElementById('tourGearTray');
+  if (tray) {
+    tray.innerHTML = '';
+    const gears = run.gears || [];
+    const maxG = Number(run.maxGears || 5);
+    for (let i = 0; i < maxG; i++) {
+      const g = gears[i];
+      const slot = document.createElement('div');
+      if (!g) {
+        slot.className = 'tour-gear-slot is-empty';
+        slot.textContent = `Ô trống #${i + 1}`;
+        tray.appendChild(slot);
+        continue;
+      }
+      slot.className = `tour-gear-slot type-${g.type}`;
+      slot.dataset.gearIdx = String(i);
+      const sellVal = Math.max(1, Math.floor((g.cost || 4) / 2));
+      slot.innerHTML = `
+        <div class="tg-top">
+          <span class="tg-ico">${esc(g.icon)}</span>
+          <span class="tg-name" title="${esc(g.name)}">${esc(g.name)}</span>
+        </div>
+        <div class="tg-desc">${esc(g.desc)}</div>
+        <div class="tg-ctrl">
+          <button type="button" class="tg-btn" data-gmove="-1" ${i === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀</button>
+          <button type="button" class="tg-btn" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
+          <button type="button" class="tg-btn is-sell" data-gsell="1" title="Bán lấy Xu Tour">Bán +${sellVal}🪙</button>
+        </div>
+      `;
+      slot.querySelectorAll('button[data-gmove]').forEach(btn => {
+        btn.addEventListener('click', () => reorderTourGear(i, Number(btn.dataset.gmove)));
+      });
+      slot.querySelector('button[data-gsell]')?.addEventListener('click', () => sellTourGear(i));
+      tray.appendChild(slot);
+    }
+  }
+
+  const playPanel = document.getElementById('tourPlayPanel');
+  const shopPanel = document.getElementById('tourShopPanel');
+  const endPanel = document.getElementById('tourEndPanel');
+
+  if (run.phase === 'playing') {
+    playPanel.style.display = 'block';
+    shopPanel.style.display = 'none';
+    endPanel.style.display = 'none';
+
+    const handGrid = document.getElementById('tourHandGrid');
+    handGrid.innerHTML = '';
+    const validIds = new Set((run.hand || []).map(c => c.cid));
+    tourState.selectedIds = new Set([...tourState.selectedIds].filter(id => validIds.has(id)));
+
+    (run.hand || []).forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSel = tourState.selectedIds.has(c.cid);
+      const urCls = c.rank === 'UR' && c.urTag === '2026' ? ' ur-2026' : '';
+      btn.className = `tour-card rank-${c.rank}${urCls}${isSel ? ' is-selected' : ''}`;
+      btn.dataset.cid = c.cid;
+      const thumb = resolveTourCardThumb(c);
+      const tagLeft = c.isOshi
+        ? '<span class="tc-tag is-oshi">★ OSHI</span>'
+        : (c.loaner ? '<span class="tc-tag is-loaner">CLB</span>' : (c.isUr && c.urTag ? `<span class="tc-tag">${esc(c.urTag)}</span>` : '<span></span>'));
+      const tagRight = c.isJp ? '<span class="tc-tag">日</span>' : '';
+      btn.innerHTML = `
+        <div class="tc-strip"></div>
+        <div class="tc-art">
+          ${thumb ? `<img src="${esc(thumb)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer">` : esc((c.name || '?').slice(0, 2))}
+          <div class="tc-tags">${tagLeft}${tagRight}</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-name" title="${esc(c.name)}">${esc(c.name)}</div>
+          <div class="tc-foot">
+            <span class="tc-rank">${esc(c.rank)}</span>
+            <span class="tc-hype">+${fmtNum(c.baseHype)}</span>
+          </div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (tourState.busy || tourState.animating) return;
+        if (tourState.selectedIds.has(c.cid)) {
+          tourState.selectedIds.delete(c.cid);
+          btn.classList.remove('is-selected');
+          SFX.click();
+        } else {
+          if (tourState.selectedIds.size >= 5) {
+            SFX.error();
+            showToast('Chỉ chọn tối đa 5 thẻ trong 1 lượt diễn!');
+            return;
+          }
+          tourState.selectedIds.add(c.cid);
+          btn.classList.add('is-selected');
+          SFX.click();
+        }
+        updateTourSelectionPreview();
+      });
+      handGrid.appendChild(btn);
+    });
+    updateTourSelectionPreview();
+  } else if (run.phase === 'shop' || run.phase === 'victory_choice') {
+    playPanel.style.display = 'none';
+    shopPanel.style.display = 'block';
+    endPanel.style.display = 'none';
+
+    const isVic = run.phase === 'victory_choice';
+    document.getElementById('tourShopKicker').textContent = isVic
+      ? '🏆 CHINH PHỤC BOSS CHẶNG 3 THÀNH CÔNG! MỞ KHÓA ENDLESS!'
+      : `✓ QUA CHẶNG ${run.stage} THÀNH CÔNG!`;
+    document.getElementById('tourShopTitle').textContent = isVic
+      ? '🏪 Hậu Trường Endless · Nâng cấp trước khi vào Chặng 4'
+      : '🏪 Cửa Hàng Hậu Trường';
+    document.getElementById('btnTourNextStage').textContent = isVic
+      ? '🔥 Tiếp tục Endless (Chặng 4) →'
+      : `Vào Chặng ${run.stage + 1} →`;
+    const rCost = Number(run.shop?.rerollCost || 2);
+    const rrBtn = document.getElementById('btnTourReroll');
+    if (rrBtn) {
+      rrBtn.textContent = `↻ Đổi hàng (${rCost} 🪙)`;
+      rrBtn.disabled = run.coins < rCost || tourState.busy;
+    }
+
+    const sGrid = document.getElementById('tourShopGrid');
+    sGrid.innerHTML = '';
+    ((run.shop && run.shop.offers) || []).forEach(off => {
+      const card = document.createElement('div');
+      card.className = `tour-offer-card${off.bought ? ' is-bought' : ''}`;
+      const isGear = off.kind === 'gear';
+      const title = isGear ? `${off.gear.icon} ${off.gear.name}` : `📀 ${off.name}`;
+      const desc = isGear ? off.gear.desc : off.desc;
+      const kLbl = isGear ? (off.gear.type === 'mul_mult' ? 'PHỤ KIỆN · ×MULT' : (off.gear.type === 'add_mult' ? 'PHỤ KIỆN · +MULT' : 'PHỤ KIỆN · +HYPE')) : 'ĐĨA NÂNG CẤP';
+      const canBuy = !off.bought && run.coins >= off.cost && !tourState.busy && (!isGear || (run.gears || []).length < (run.maxGears || 5));
+      card.innerHTML = `
+        <span class="to-kind">${esc(kLbl)}</span>
+        <div class="to-name">${esc(title)}</div>
+        <div class="to-desc">${esc(desc)}</div>
+        <button type="button" class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-subtle'}" ${canBuy ? '' : 'disabled'}>
+          ${off.bought ? '✓ Đã mua' : `Mua · ${off.cost} 🪙`}
+        </button>
+      `;
+      card.querySelector('button')?.addEventListener('click', () => buyTourOffer(off.offerId));
+      sGrid.appendChild(card);
+    });
+  } else {
+    playPanel.style.display = 'none';
+    shopPanel.style.display = 'none';
+    endPanel.style.display = 'block';
+    document.getElementById('tourEndKicker').textContent = run.clearedBossOnce ? '🏆 HOÀN THÀNH CHUYẾN LƯU DIỄN ENDLESS' : 'KẾT THÚC CHUYẾN LƯU DIỄN';
+    document.getElementById('tourEndTitle').textContent = `Dừng chân tại Chặng ${run.stage} (${fmtNum(run.stageScore)} / ${fmtNum(meta.target)})`;
+    document.getElementById('tourEndStats').innerHTML = `
+      <span>Tổng điểm Tour: <strong class="mono">${fmtNum(run.totalScore)}</strong></span>
+      <span>•</span>
+      <span>Kỷ lục 1 lượt: <strong class="mono">${fmtNum(run.bestHandScore)}</strong></span>
+      <span>•</span>
+      <span>Phụ kiện đã lắp: <strong class="mono">${(run.gears || []).length}</strong></span>
+    `;
+  }
+}
+
+async function runTourDominoAnimation(timeline) {
+  tourState.animating = true;
+  const hBox = document.getElementById('tourHypeBox');
+  const mBox = document.getElementById('tourMultBox');
+  const rBox = document.getElementById('tourResBox');
+  const hVal = document.getElementById('tourHypeVal');
+  const mVal = document.getElementById('tourMultVal');
+  const rVal = document.getElementById('tourResVal');
+  const logEl = document.getElementById('tourDominoLog');
+  const board = document.getElementById('tourScoreboard');
+
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const popEl = el => {
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 180);
+  };
+
+  let stepIdx = 0;
+  for (const step of (timeline || [])) {
+    if (step.kind === 'combo_init') {
+      document.getElementById('tourComboName').textContent = step.label;
+      hVal.textContent = fmtNum(step.hype);
+      mVal.textContent = fmtNum(step.mult);
+      rVal.textContent = '…';
+      logEl.textContent = `Khởi động ${step.label}: ${fmtNum(step.hype)} × ${step.mult}`;
+      SFX.click();
+      await sleep(220);
+    } else if (step.kind === 'boss') {
+      mVal.textContent = fmtNum(step.mult);
+      popEl(mBox);
+      logEl.textContent = step.label;
+      SFX.dealTick('SR', 0);
+      await sleep(240);
+    } else if (step.kind === 'card') {
+      const cardEl = document.querySelector(`#tourHandGrid .tour-card[data-cid="${CSS.escape(step.cid)}"]`);
+      if (cardEl) cardEl.classList.add('is-popping');
+      hVal.textContent = fmtNum(step.hype);
+      mVal.textContent = fmtNum(step.mult);
+      popEl(hBox);
+      logEl.textContent = `💿 ${step.name} [${step.rank}] → ${step.deltaText}`;
+      SFX.dealTick(step.rank === 'UR' ? 'UR' : (step.rank === 'SSR' ? 'SSR' : 'SR'), 0);
+      stepIdx++;
+      await sleep(230);
+      if (cardEl) cardEl.classList.remove('is-popping');
+    } else if (step.kind === 'gear') {
+      const gEl = document.querySelector(`#tourGearTray .tour-gear-slot[data-gear-idx="${step.gearIndex}"]`);
+      if (gEl) gEl.classList.add('is-firing');
+      hVal.textContent = fmtNum(step.hype);
+      mVal.textContent = fmtNum(step.mult);
+      popEl(step.isMultMul ? mBox : hBox);
+      if (step.isMultMul && board) {
+        board.classList.remove('is-shake');
+        void board.offsetWidth;
+        board.classList.add('is-shake');
+        SFX.fanfare('SSR', 0);
+      } else {
+        SFX.dealTick('SSR', 0);
+      }
+      logEl.textContent = `${step.icon} ${step.name} kích hoạt → ${step.deltaText}!`;
+      await sleep(320);
+      if (gEl) gEl.classList.remove('is-firing');
+    } else if (step.kind === 'final') {
+      hVal.textContent = fmtNum(step.hype);
+      mVal.textContent = fmtNum(step.mult);
+      rVal.textContent = fmtNum(step.handScore);
+      popEl(rBox);
+      logEl.textContent = `💥 NỔ COMBO: ${fmtNum(step.hype)} × ${step.mult} = ${fmtNum(step.handScore)} HYPE!`;
+      if (step.handScore >= 10000) {
+        SFX.fanfare('UR', 0);
+        Confetti.burst({ rank: 'UR', count: 46 });
+      } else if (step.handScore >= 3000) {
+        SFX.fanfare('SSR', 0);
+      }
+      await sleep(560);
+    }
+  }
+  tourState.animating = false;
+}
+
+function autoPickBestTourHand() {
+  const run = tourState.run;
+  if (!run || run.phase !== 'playing' || tourState.busy || tourState.animating) return;
+  const hand = run.hand || [];
+  if (!hand.length) return;
+
+  let bestMask = [];
+  let bestScore = -1;
+  const n = hand.length;
+  // Evaluate all subsets of size 1..5 (for n=8 -> 218 subsets, instant < 1ms!)
+  function dfs(start, picked) {
+    if (picked.length >= 1) {
+      const combo = evaluateTourComboClient(picked, run.handLevels);
+      const cSum = picked.reduce((s, c) => s + Number(c.baseHype || 0), 0);
+      const est = (combo.baseHype + cSum) * combo.baseMult;
+      if (est > bestScore) {
+        bestScore = est;
+        bestMask = picked.map(c => c.cid);
+      }
+    }
+    if (picked.length === 5) return;
+    for (let i = start; i < n; i++) {
+      picked.push(hand[i]);
+      dfs(i + 1, picked);
+      picked.pop();
+    }
+  }
+  dfs(0, []);
+  SFX.click();
+  tourState.selectedIds = new Set(bestMask);
+  renderTourRun();
+}
+
+async function fetchTourState() {
+  if (!canAccessTour()) return;
+  const api = getApiBase();
+  if (!api) return;
+  try {
+    const res = await fetch(`${api}/api/tour/state`, {
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    tourState.fetchedState = true;
+    if (data.handDefs) tourState.handDefs = data.handDefs;
+    if (data.tourStats) {
+      discordAuth.tourStats = data.tourStats;
+      syncTourHeaderBadges();
+    }
+    tourState.run = data.run || null;
+    renderTourRun();
+  } catch (e) {
+    console.warn('Tour state failed:', e);
+  }
+}
+
+async function startTourRun() {
+  if (!canAccessTour() || tourState.busy || tourState.animating) return;
+  const api = getApiBase();
+  if (!api) return;
+  SFX.rollStart();
+  tourState.busy = true;
+  try {
+    const res = await fetch(`${api}/api/tour/start`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể khởi tạo Live Tour.'); return; }
+    if (data.handDefs) tourState.handDefs = data.handDefs;
+    tourState.run = data.run;
+    tourState.selectedIds = new Set();
+    renderTourRun();
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    tourState.busy = false;
+    updateTourSelectionPreview();
+  }
+}
+
+async function playSelectedTourHand() {
+  if (!tourState.run || tourState.busy || tourState.animating) return;
+  const cids = [...tourState.selectedIds];
+  if (!cids.length) return;
+  const api = getApiBase();
+  tourState.busy = true;
+  updateTourSelectionPreview();
+  try {
+    const res = await fetch(`${api}/api/tour/play`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+      body: JSON.stringify({ cardIds: cids }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể diễn lượt này.'); return; }
+
+    await runTourDominoAnimation(data.timeline || []);
+
+    tourState.run = data.run;
+    tourState.selectedIds = new Set();
+    if (typeof data.balance === 'number') discordAuth.balance = data.balance;
+    if (data.tourStats) discordAuth.tourStats = data.tourStats;
+    updateUIState();
+    renderTourRun();
+
+    if (data.stageCleared) {
+      if (data.run?.phase === 'victory_choice') {
+        SFX.fanfare('UR', 0.05);
+        Confetti.burst({ rank: 'UR', count: 60 });
+        showToast(`🏆 Chinh phục Boss Chặng 3! +${data.coinsEarned} Xu Tour` + (data.rewardDelta > 0 ? ` · +${fmtHolPts(data.rewardDelta)}đ` : ''));
+      } else {
+        SFX.fanfare('SSR', 0.04);
+        showToast(`✓ Qua chặng! Nhận +${data.coinsEarned} Xu Tour vào Cửa hàng Hậu trường.`);
+      }
+      loadTourLeaderboard(true);
+    } else if (data.run?.phase === 'gameover') {
+      SFX.error();
+      loadTourLeaderboard(true);
+    }
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    showToast('Mất kết nối tới máy chủ Bot.');
+  } finally {
+    tourState.busy = false;
+    updateTourSelectionPreview();
+  }
+}
+
+async function discardSelectedTourHand() {
+  if (!tourState.run || tourState.busy || tourState.animating) return;
+  const cids = [...tourState.selectedIds];
+  if (!cids.length) return;
+  const api = getApiBase();
+  SFX.click();
+  tourState.busy = true;
+  try {
+    const res = await fetch(`${api}/api/tour/discard`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+      body: JSON.stringify({ cardIds: cids }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể đổi bài.'); return; }
+    tourState.run = data.run;
+    tourState.selectedIds = new Set();
+    renderTourRun();
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+  } finally {
+    tourState.busy = false;
+    updateTourSelectionPreview();
+  }
+}
+
+async function _tourPost(path, payload = {}) {
+  const api = getApiBase();
+  if (!api || tourState.busy || tourState.animating) return null;
+  tourState.busy = true;
+  try {
+    const res = await fetch(`${api}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { SFX.error(); showToast(data.message || 'Thao tác thất bại.'); return null; }
+    if (data.run) {
+      tourState.run = data.run;
+      renderTourRun();
+    }
+    return data;
+  } catch (e) {
+    console.error(e);
+    SFX.error();
+    return null;
+  } finally {
+    tourState.busy = false;
+    renderTourRun();
+  }
+}
+
+async function buyTourOffer(offerId) {
+  SFX.copy();
+  const data = await _tourPost('/api/tour/shop/buy', { offerId });
+  if (data) showToast('Đã trang bị vật phẩm Hậu trường!');
+}
+async function sellTourGear(index) {
+  SFX.click();
+  const data = await _tourPost('/api/tour/shop/sell', { index });
+  if (data) showToast(`Đã bán Phụ kiện (+${data.refund} 🪙)`);
+}
+async function rerollTourShop() {
+  SFX.click();
+  await _tourPost('/api/tour/shop/reroll');
+}
+async function reorderTourGear(index, delta) {
+  SFX.click();
+  await _tourPost('/api/tour/gear/reorder', { index, delta });
+}
+async function goNextTourStage() {
+  SFX.rollStart();
+  tourState.selectedIds = new Set();
+  await _tourPost('/api/tour/next-stage');
+}
+
+async function loadTourLeaderboard(force = false) {
+  const listEl = document.getElementById('tourLbList');
+  if (!listEl || !canAccessTour()) return;
+  if (tourState.lbLoaded && !force) return;
+  const api = getApiBase();
+  if (!api) return;
+  try {
+    const res = await fetch(`${api}/api/tour/leaderboard`, {
+      headers: { Authorization: `Bearer ${discordAuth.token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    tourState.lbLoaded = true;
+    const rows = data.rows || [];
+    const myUid = discordAuth.user?.id || '';
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="lb-empty">Chưa có kỷ lục Live Tour — hãy chạy ván đầu tiên để chiếm Top 1 nhé!</div>';
+      return;
+    }
+    listEl.innerHTML = rows.map(item => {
+      const isMe = Boolean(myUid && item.uid === myUid);
+      const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
+      const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+      return `
+        <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-tour-uid="${esc(item.uid)}" role="button" tabindex="0">
+          <div class="lb-rank">${rankIcon}</div>
+          <img class="lb-avatar" src="${esc(item.avatarUrl)}" alt="${esc(item.displayName)}" loading="lazy" referrerpolicy="no-referrer">
+          <div class="lb-user">
+            <div class="lb-name-line">
+              <span class="lb-name">${esc(item.displayName)}</span>
+              ${isMe ? '<span class="lb-me-badge">BẠN</span>' : ''}
+            </div>
+            <div class="lb-sub mono">1 tay cao nhất: ${fmtNum(item.bestHand)} · Chặng cao nhất: ${fmtNum(item.maxStage || 1)} · Phá Boss: ${fmtNum(item.clears || 0)}</div>
+          </div>
+          <div class="lb-val-col">
+            <div class="lb-val-main gold">${fmtNum(item.bestScore)} Hype</div>
+            <div class="lb-val-sub">Kỷ lục Tour</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    listEl.querySelectorAll('.lb-row[data-tour-uid]').forEach(row => {
+      row.addEventListener('click', () => openPublicProfileModal(row.dataset.tourUid));
+    });
+  } catch (e) {
+    console.warn('Tour leaderboard failed:', e);
+    listEl.innerHTML = '<div class="lb-empty">Không tải được bảng xếp hạng Live Tour lúc này.</div>';
+  }
+}
+
+function onEnterTourView() {
+  syncTourHeaderBadges();
+  if (!tourState.fetchedState) fetchTourState();
+  else renderTourRun();
+  loadTourLeaderboard(false);
+}
+
+document.getElementById('btnTourStart')?.addEventListener('click', startTourRun);
+document.getElementById('btnTourRestart')?.addEventListener('click', startTourRun);
+document.getElementById('btnTourRetry')?.addEventListener('click', startTourRun);
+document.getElementById('btnTourPlay')?.addEventListener('click', playSelectedTourHand);
+document.getElementById('btnTourDiscard')?.addEventListener('click', discardSelectedTourHand);
+document.getElementById('btnTourClearSel')?.addEventListener('click', () => {
+  SFX.click();
+  tourState.selectedIds = new Set();
+  renderTourRun();
+});
+document.getElementById('btnTourHint')?.addEventListener('click', autoPickBestTourHand);
+document.getElementById('btnTourReroll')?.addEventListener('click', rerollTourShop);
+document.getElementById('btnTourNextStage')?.addEventListener('click', goNextTourStage);
+document.getElementById('btnTourLbRefresh')?.addEventListener('click', () => { SFX.click(); loadTourLeaderboard(true); });
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
