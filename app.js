@@ -2887,6 +2887,7 @@ document.addEventListener('keydown', e => {
     else if (isWorkshopModalOpen()) closeWorkshopModal();
     else if (isOshiModalOpen()) closeOshiModal();
     else if (isProfileModalOpen()) closeProfileModal();
+    else if (isTourComboModalOpen()) closeTourComboModal();
     else if (isGuideModalOpen()) closeGuideModal();
     else if (isRefModalOpen()) closeRefModal();
     else if (isInviteModalOpen()) closeInviteModal();
@@ -8215,6 +8216,7 @@ let tourState = {
   animating: false,
   lbLoaded: false,
   fetchedState: false,
+  pinnedGearIdx: -1,
 };
 
 function resetTourClientState() {
@@ -8386,11 +8388,41 @@ function renderTourRun() {
     }
   }
 
-  // Gear Tray (5 slots, reorderable)
+  // Gear Tray (5 slots, reorderable + auto order hint + hover/tap card match spotlight)
   const tray = document.getElementById('tourGearTray');
+  const orderHintEl = document.getElementById('tourGearOrderHint');
+  const gears = run.gears || [];
+  let badMulIdx = -1;
+  let badAddIdx = -1;
+  for (let i = 0; i < gears.length; i++) {
+    if (gears[i].type === 'mul_mult') {
+      for (let j = i + 1; j < gears.length; j++) {
+        if (gears[j].type === 'add_mult') {
+          badMulIdx = i;
+          badAddIdx = j;
+          break;
+        }
+      }
+      if (badMulIdx !== -1) break;
+    }
+  }
+  if (orderHintEl) {
+    if (badMulIdx !== -1 && badAddIdx !== -1) {
+      const mulG = gears[badMulIdx];
+      const addG = gears[badAddIdx];
+      orderHintEl.innerHTML = `<span>💡 <strong>Mẹo tối ưu thứ tự:</strong> Bấm nút <code>▶</code> đẩy <strong>${esc(mulG.icon)} ${esc(mulG.name)}</strong> (<code>×Mult</code>) sang bên phải <strong>${esc(addG.icon)} ${esc(addG.name)}</strong> (<code>+Mult</code>) để phép nhân ăn luôn phần cộng thêm!</span>`;
+      orderHintEl.style.display = 'flex';
+    } else {
+      orderHintEl.style.display = 'none';
+      orderHintEl.innerHTML = '';
+    }
+  }
+
+  tourState.pinnedGearIdx = -1;
+  clearTourGearSpotlight();
+
   if (tray) {
     tray.innerHTML = '';
-    const gears = run.gears || [];
     const maxG = Number(run.maxGears || 5);
     for (let i = 0; i < maxG; i++) {
       const g = gears[i];
@@ -8404,6 +8436,7 @@ function renderTourRun() {
       slot.className = `tour-gear-slot type-${g.type}`;
       slot.dataset.gearIdx = String(i);
       const sellVal = Math.max(1, Math.floor((g.cost || 4) / 2));
+      const suggestRight = (i === badMulIdx);
       slot.innerHTML = `
         <div class="tg-top">
           <span class="tg-ico">${esc(g.icon)}</span>
@@ -8412,14 +8445,30 @@ function renderTourRun() {
         <div class="tg-desc">${esc(g.desc)}</div>
         <div class="tg-ctrl">
           <button type="button" class="tg-btn" data-gmove="-1" ${i === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀</button>
-          <button type="button" class="tg-btn" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
+          <button type="button" class="tg-btn${suggestRight ? ' is-suggested' : ''}" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
           <button type="button" class="tg-btn is-sell" data-gsell="1" title="Bán lấy Xu Tour">Bán +${sellVal}🪙</button>
         </div>
       `;
-      slot.querySelectorAll('button[data-gmove]').forEach(btn => {
-        btn.addEventListener('click', () => reorderTourGear(i, Number(btn.dataset.gmove)));
+      slot.addEventListener('mouseenter', () => {
+        if (tourState.pinnedGearIdx === -1) applyTourGearSpotlight(i);
       });
-      slot.querySelector('button[data-gsell]')?.addEventListener('click', () => sellTourGear(i));
+      slot.addEventListener('mouseleave', () => {
+        if (tourState.pinnedGearIdx === -1) clearTourGearSpotlight();
+      });
+      slot.addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        if (tourState.pinnedGearIdx === i) {
+          tourState.pinnedGearIdx = -1;
+          clearTourGearSpotlight();
+        } else {
+          tourState.pinnedGearIdx = i;
+          applyTourGearSpotlight(i);
+        }
+      });
+      slot.querySelectorAll('button[data-gmove]').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); reorderTourGear(i, Number(btn.dataset.gmove)); });
+      });
+      slot.querySelector('button[data-gsell]')?.addEventListener('click', e => { e.stopPropagation(); sellTourGear(i); });
       tray.appendChild(slot);
     }
   }
@@ -8545,6 +8594,8 @@ function renderTourRun() {
 }
 
 async function runTourDominoAnimation(timeline) {
+  tourState.pinnedGearIdx = -1;
+  clearTourGearSpotlight();
   tourState.animating = true;
   const hBox = document.getElementById('tourHypeBox');
   const mBox = document.getElementById('tourMultBox');
@@ -8914,6 +8965,157 @@ document.getElementById('btnTourHint')?.addEventListener('click', autoPickBestTo
 document.getElementById('btnTourReroll')?.addEventListener('click', rerollTourShop);
 document.getElementById('btnTourNextStage')?.addEventListener('click', goNextTourStage);
 document.getElementById('btnTourLbRefresh')?.addEventListener('click', () => { SFX.click(); loadTourLeaderboard(true); });
+
+
+// ---- Live Tour Beginner Helpers: Combo Cheatsheet Modal & Gear Spotlight ----
+const TOUR_COMBO_GUIDE_ROWS = [
+  { id: 'season_ur',  rule: 'Có ≥ 2 thẻ UR cùng 1 mùa (VD: cùng [2026] hoặc [10M]).', ex: [['UR','2026'], ['UR','2026']] },
+  { id: 'four_kind',  rule: '4 thẻ cùng hạng bất kỳ (kể cả 4 thẻ C!).',                ex: [['R','R'], ['R','R'], ['R','R'], ['R','R']] },
+  { id: 'full_house', rule: '3 thẻ cùng hạng + 2 thẻ cùng hạng khác.',                 ex: [['SR','SR'], ['SR','SR'], ['SR','SR'], ['C','C'], ['C','C']] },
+  { id: 'straight',   rule: '5 thẻ thuộc 5 hạng liên tiếp nhau.',                      ex: [['C','C'], ['UC','UC'], ['R','R'], ['SR','SR'], ['SSR','SSR']] },
+  { id: 'three_kind', rule: '3 thẻ cùng hạng bất kỳ.',                                 ex: [['UC','UC'], ['UC','UC'], ['UC','UC']] },
+  { id: 'two_pair',   rule: '2 cặp đồng hạng khác nhau.',                              ex: [['SR','SR'], ['SR','SR'], ['R','R'], ['R','R']] },
+  { id: 'pair',       rule: '2 thẻ cùng hạng bất kỳ.',                                 ex: [['SSR','SSR'], ['SSR','SSR']] },
+  { id: 'solo',       rule: 'Đánh lẻ khi không ghép được bộ nào phía trên.',           ex: [['UR','UR']] },
+];
+
+function isTourComboModalOpen() {
+  return document.getElementById('tourComboModalBackdrop')?.classList.contains('open');
+}
+
+function renderTourComboModal() {
+  const listEl = document.getElementById('tourComboList');
+  if (!listEl) return;
+  const defs = tourState.handDefs || TOUR_DEFAULT_HAND_DEFS;
+  const run = tourState.run;
+  const levels = (run && run.handLevels) || {};
+
+  // Highlight currently selected hand combo if playing
+  let activeComboId = '';
+  if (run && run.phase === 'playing' && tourState.selectedIds.size > 0) {
+    const sel = (run.hand || []).filter(c => tourState.selectedIds.has(c.cid));
+    const c = evaluateTourComboClient(sel, levels);
+    if (c) activeComboId = c.id;
+  }
+
+  listEl.innerHTML = TOUR_COMBO_GUIDE_ROWS.map(row => {
+    const d = defs[row.id] || TOUR_DEFAULT_HAND_DEFS[row.id];
+    const lv = Math.max(1, Number(levels[row.id] || 1));
+    const h = d.baseHype + (lv - 1) * d.stepHype;
+    const m = d.baseMult + (lv - 1) * d.stepMult;
+    const exHtml = row.ex.map(([rk, lbl]) => `<span class="tcm-chip rk-${rk}">${esc(lbl)}</span>`).join('');
+    return `
+      <div class="tcm-row${row.id === activeComboId ? ' is-active' : ''}">
+        <div class="tcm-name-col">
+          <div class="tcm-title-line">
+            <span class="tcm-name">${esc(d.name)}</span>
+            <span class="tcm-lv${lv > 1 ? ' upgraded' : ''}">Lv.${lv}</span>
+          </div>
+          <div class="tcm-rule">${esc(row.rule)}</div>
+        </div>
+        <div class="tcm-ex">${exHtml}</div>
+        <div class="tcm-val"><span class="vh">${fmtNum(h)}</span> × <span class="vm">${fmtNum(m)}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openTourComboModal() {
+  SFX.caseOpen();
+  renderTourComboModal();
+  document.getElementById('tourComboModalBackdrop')?.classList.add('open');
+}
+
+function closeTourComboModal(silent = false) {
+  const el = document.getElementById('tourComboModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function getTourGearMatchInfo(gear, run) {
+  const hand = (run && run.hand) || [];
+  const gid = gear.id;
+  if (gid === 'underground_amp') {
+    const ids = hand.filter(c => c.rank === 'C' || c.rank === 'UC').map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa C/UC trên tay (+4 Mult mỗi lá)` };
+  }
+  if (gid === 'kanji_lamp') {
+    const ids = hand.filter(c => c.isJp).map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa tên tiếng Nhật (nhãn 日) (+65 Hype mỗi lá)` };
+  }
+  if (gid === 'midtier_synth') {
+    const ids = hand.filter(c => c.rank === 'R' || c.rank === 'SR').map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa R/SR trên tay (+6 Mult mỗi lá)` };
+  }
+  if (gid === 'legend_vinyl') {
+    const ids = hand.filter(c => c.rank === 'SSR' || c.rank === 'UR').map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa SSR/UR trên tay (chỉ cần chọn ≥ 1 lá để kích ×2.2 Mult)` };
+  }
+  if (gid === 'crimson_vip') {
+    const ids = hand.filter(c => c.rank === 'UR').map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa UR trên tay (×1.8 Mult cho MỖI lá UR)` };
+  }
+  if (gid === 'oshi_glowstick') {
+    const ids = hand.filter(c => c.isOshi).map(c => c.cid);
+    return {
+      cardSpecific: true,
+      ids,
+      note: ids.length ? `có thẻ Oshi trên tay! Chọn thẻ Oshi để kích ×2.0 Mult` : `chưa có Oshi trên tay (vẫn cộng +8 Mult mọi lượt)`,
+    };
+  }
+  if (gid === 'soundcheck_coin') {
+    const c = Number(run?.coins || 0);
+    return { cardSpecific: false, ids: [], note: `tự động cộng +${fmtNum(c * 25)} Hype từ ${c} Xu Tour đang có (không cần lọc đĩa)` };
+  }
+  if (gid === 'encore_pedal') {
+    const hl = Number(run?.handsLeft || 0);
+    return { cardSpecific: false, ids: [], note: hl === 1 ? `ĐANG KÍCH HOẠT ×2.5 Mult ở lượt diễn cuối này!` : `sẽ nổ ×2.5 Mult ở lượt cuối (hiện còn ${hl} lượt diễn)` };
+  }
+  return { cardSpecific: false, ids: [], note: gear.desc };
+}
+
+function clearTourGearSpotlight() {
+  document.querySelectorAll('#tourGearTray .tour-gear-slot.is-inspecting').forEach(el => el.classList.remove('is-inspecting'));
+  document.querySelectorAll('#tourHandGrid .tour-card').forEach(el => {
+    el.classList.remove('is-gear-match', 'is-gear-dim');
+  });
+  const hint = document.getElementById('tourGearInspectHint');
+  if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
+}
+
+function applyTourGearSpotlight(gearIdx) {
+  const run = tourState.run;
+  if (!run || !run.gears || !run.gears[gearIdx]) return;
+  const gear = run.gears[gearIdx];
+  clearTourGearSpotlight();
+
+  const slotEl = document.querySelector(`#tourGearTray .tour-gear-slot[data-gear-idx="${gearIdx}"]`);
+  if (slotEl) slotEl.classList.add('is-inspecting');
+
+  const info = getTourGearMatchInfo(gear, run);
+  if (run.phase === 'playing' && info.cardSpecific) {
+    const matchSet = new Set(info.ids);
+    document.querySelectorAll('#tourHandGrid .tour-card').forEach(el => {
+      if (matchSet.has(el.dataset.cid)) el.classList.add('is-gear-match');
+      else el.classList.add('is-gear-dim');
+    });
+  }
+
+  const hint = document.getElementById('tourGearInspectHint');
+  if (hint) {
+    hint.innerHTML = `<span>🔍 <strong>${esc(gear.icon)} ${esc(gear.name)}:</strong> ${esc(info.note)}</span>` +
+      (tourState.pinnedGearIdx === gearIdx ? '<span style="opacity:0.75;">(Chạm lại để tắt soi)</span>' : '');
+    hint.style.display = 'flex';
+  }
+}
+
+document.getElementById('btnTourComboGuide')?.addEventListener('click', openTourComboModal);
+document.getElementById('btnTourComboGuideTop')?.addEventListener('click', openTourComboModal);
+document.getElementById('tourComboModalClose')?.addEventListener('click', () => closeTourComboModal());
+document.getElementById('tourComboModalBackdrop')?.addEventListener('click', e => {
+  if (e.target.id === 'tourComboModalBackdrop') closeTourComboModal();
+});
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();

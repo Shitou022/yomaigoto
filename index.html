@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=28">
+<link rel="stylesheet" href="./style.css?v=29">
 </head>
 <body>
 
@@ -601,6 +601,7 @@
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
         <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 Kỷ lục: 0</span>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourComboGuideTop">📖 Bảng Combo</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Chạy Tour mới</button>
       </div>
     </div>
@@ -655,6 +656,8 @@
           <span class="tour-section-tip">Mẹo: Bấm ◀ ▶ để xếp <strong>+Mult</strong> bên trái và <strong>×Mult</strong> bên phải!</span>
         </div>
         <div class="tour-gear-tray" id="tourGearTray"></div>
+        <div class="tour-gear-order-hint" id="tourGearOrderHint" style="display:none;"></div>
+        <div class="tour-gear-inspect-hint mono" id="tourGearInspectHint" style="display:none;"></div>
       </div>
 
       <!-- Bảng điểm Hype x Mult trung tâm -->
@@ -662,6 +665,7 @@
         <div class="tour-combo-header">
           <span class="tour-combo-name" id="tourComboName">Chọn 1–5 thẻ bên dưới để tạo Combo</span>
           <span class="tour-combo-lv mono" id="tourComboLv"></span>
+          <button type="button" class="tour-combo-guide-btn" id="btnTourComboGuide" title="Tra nhanh 8 bộ Combo &amp; điểm từng hạng đĩa">📖 Bảng Combo</button>
         </div>
         <div class="tour-math-row">
           <div class="tour-math-box is-hype" id="tourHypeBox">
@@ -1194,6 +1198,35 @@
   </div>
 </div>
 
+<!-- LIVE TOUR COMBO CHEATSHEET MODAL -->
+<div class="guide-backdrop" id="tourComboModalBackdrop">
+  <div class="guide-card tour-combo-modal" role="dialog" aria-modal="true" aria-labelledby="tourComboModalTitle">
+    <button class="modal-close" id="tourComboModalClose" aria-label="Đóng">&times;</button>
+
+    <div class="guide-head">
+      <span class="guide-kicker mono">LIVE TOUR · SỔ TAY COMBO</span>
+      <h2 class="guide-title" id="tourComboModalTitle">📖 Bảng 8 Bộ Combo &amp; Luật Tính Điểm</h2>
+      <p class="guide-sub">Mỗi lượt tính theo công thức: <strong class="mono">(Hype Nền + Hype Đĩa + Phụ Kiện) × Mult</strong>. Rê chuột vào Phụ Kiện để soi lá khớp trên tay!</p>
+    </div>
+
+    <div class="tour-combo-list" id="tourComboList"></div>
+
+    <div class="tour-base-hype-box">
+      <div class="tbh-title mono">HYPE CỘNG THÊM THEO HẠNG ĐĨA (0 BUFF THẺ TRÙNG)</div>
+      <div class="tbh-pills mono">
+        <span class="tbh-pill r-c"><b>C</b> +35</span>
+        <span class="tbh-pill r-uc"><b>UC</b> +60</span>
+        <span class="tbh-pill r-r"><b>R</b> +95</span>
+        <span class="tbh-pill r-sr"><b>SR</b> +140</span>
+        <span class="tbh-pill r-ssr"><b>SSR</b> +200</span>
+        <span class="tbh-pill r-ur"><b>UR</b> +260</span>
+        <span class="tbh-pill is-oshi"><b>★ Oshi</b> +50</span>
+      </div>
+      <div class="tbh-tip">💡 <strong>Mẹo xếp Phụ Kiện:</strong> Luôn đẩy các món <strong>+Mult</strong> sang bên <strong>TRÁI</strong> và các món <strong>×Mult</strong> sang bên <strong>PHẢI</strong> để nhân điểm to nhất!</div>
+    </div>
+  </div>
+</div>
+
 <!-- REFERRAL ("LÙA GÀ") MODAL -->
 <div class="ref-backdrop" id="refModalBackdrop">
   <div class="ref-card" role="dialog" aria-modal="true" aria-labelledby="refTitle">
@@ -1311,6 +1344,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=31"></script>
+<script src="./app.js?v=32"></script>
 </body>
 </html>

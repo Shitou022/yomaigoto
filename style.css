@@ -8105,3 +8105,278 @@ button:focus-visible,
   .tour-math-v { font-size: 19px; }
   .tour-action-bar .btn { flex: 1; }
 }
+
+
+/* =========================================================
+   LIVE TOUR BEGINNER UX HELPERS (COMBO GUIDE, ORDER HINT, GEAR HOVER MATCH)
+   ========================================================= */
+.tour-combo-guide-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.tour-combo-guide-btn:hover {
+  background: var(--bg-control-hover);
+  color: var(--ink);
+  border-color: var(--r-ssr-border);
+  transform: translateY(-1px);
+}
+
+/* Auto Gear-Order Warning Banner */
+.tour-gear-order-hint {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: var(--r-ssr-soft);
+  border: 1px solid var(--r-ssr-border);
+  color: var(--ink);
+  font-size: 12.2px;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  animation: cardIn 0.2s ease;
+}
+.tour-gear-order-hint strong { color: var(--r-ssr); }
+[data-theme="light"] .tour-gear-order-hint strong { color: #9A6700; }
+.tour-gear-order-hint code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-control);
+  font-weight: 700;
+}
+
+.tg-btn.is-suggested {
+  background: var(--r-ssr);
+  color: var(--r-ssr-fg);
+  border-color: var(--r-ssr);
+  animation: tourSuggestPulse 1.3s ease-in-out infinite;
+}
+@keyframes tourSuggestPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.55); }
+  50%      { transform: scale(1.1); box-shadow: 0 0 12px rgba(245, 184, 65, 0.7); }
+}
+
+/* Gear Hover / Tap Inspection Status & Card Highlighting */
+.tour-gear-slot:not(.is-empty) {
+  cursor: pointer;
+}
+.tour-gear-slot.is-inspecting {
+  transform: translateY(-3px);
+  border-color: var(--r-ssr);
+  box-shadow: 0 0 18px rgba(245, 184, 65, 0.32);
+}
+.tour-gear-inspect-hint {
+  margin-top: 8px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--bg-tile);
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tour-gear-inspect-hint strong { color: var(--r-ssr); }
+
+.tour-card.is-gear-match {
+  border-color: var(--r-uc) !important;
+  box-shadow: 0 0 0 2px var(--r-uc), 0 0 22px rgba(16, 185, 129, 0.50) !important;
+  transform: translateY(-9px);
+  z-index: 4;
+}
+.tour-card.is-selected.is-gear-match {
+  transform: translateY(-16px);
+  box-shadow: 0 0 0 2.5px var(--r-uc), 0 14px 28px rgba(16, 185, 129, 0.45) !important;
+}
+.tour-card.is-gear-match::after {
+  content: "KHỚP";
+  position: absolute;
+  bottom: 48px;
+  right: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--r-uc);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 4;
+}
+.tour-card.is-gear-dim {
+  opacity: 0.36;
+  filter: saturate(0.45);
+}
+
+/* Combo Cheatsheet Modal */
+.tour-combo-modal {
+  max-width: 650px;
+}
+.tour-combo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  max-height: 52vh;
+  padding-right: 2px;
+  margin-bottom: 14px;
+}
+.tcm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+}
+.tcm-row.is-active {
+  border-color: var(--r-ssr-border);
+  background: var(--r-ssr-soft);
+}
+.tcm-name-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tcm-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tcm-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.tcm-lv {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+}
+.tcm-lv.upgraded {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+.tcm-rule {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.tcm-ex {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tcm-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+.tcm-chip.rk-UR  { background: var(--r-ur);  color: #FFF; }
+.tcm-chip.rk-SSR { background: var(--r-ssr); color: var(--r-ssr-fg); }
+.tcm-chip.rk-SR  { background: var(--r-sr);  color: var(--r-sr-fg); }
+.tcm-chip.rk-R   { background: var(--r-r);   color: var(--r-r-fg); }
+.tcm-chip.rk-UC  { background: var(--r-uc);  color: var(--r-uc-fg); }
+.tcm-chip.rk-C   { background: var(--r-c);   color: var(--r-c-fg); }
+.tcm-val {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tcm-val .vh { color: var(--r-r); }
+.tcm-val .vm { color: var(--r-ur); }
+
+.tour-base-hype-box {
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tbh-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.tbh-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tbh-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--bg-control);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+.tbh-pill b { font-weight: 800; }
+.tbh-pill.r-ur b  { color: var(--r-ur); }
+.tbh-pill.r-ssr b { color: var(--r-ssr); }
+.tbh-pill.r-sr b  { color: var(--r-sr); }
+.tbh-pill.r-r b   { color: var(--r-r); }
+.tbh-pill.r-uc b  { color: var(--r-uc); }
+.tbh-pill.r-c b   { color: var(--r-c); }
+.tbh-pill.is-oshi {
+  border-color: var(--r-ur-border);
+  background: var(--r-ur-soft);
+  color: var(--ink);
+}
+.tbh-pill.is-oshi b { color: var(--r-ur); }
+.tbh-tip {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.tbh-tip strong { color: var(--ink); }
+
+@media (max-width: 680px) {
+  .tcm-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+  .tcm-ex {
+    grid-column: 1 / -1;
+  }
+}
