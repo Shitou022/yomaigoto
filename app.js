@@ -8698,6 +8698,7 @@ async function startTourRun() {
     if (res.status === 401) { SFX.error(); await logoutDiscord(); return; }
     if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể khởi tạo Live Tour.'); return; }
     if (data.handDefs) tourState.handDefs = data.handDefs;
+    tourState.busy = false;
     tourState.run = data.run;
     tourState.selectedIds = new Set();
     renderTourRun();
@@ -8730,6 +8731,7 @@ async function playSelectedTourHand() {
 
     await runTourDominoAnimation(data.timeline || []);
 
+    tourState.busy = false;
     tourState.run = data.run;
     tourState.selectedIds = new Set();
     if (typeof data.balance === 'number') discordAuth.balance = data.balance;
@@ -8757,7 +8759,8 @@ async function playSelectedTourHand() {
     showToast('Mất kết nối tới máy chủ Bot.');
   } finally {
     tourState.busy = false;
-    updateTourSelectionPreview();
+    if (tourState.run && tourState.run.phase !== 'playing') renderTourRun();
+    else updateTourSelectionPreview();
   }
 }
 
@@ -8776,6 +8779,7 @@ async function discardSelectedTourHand() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { SFX.error(); showToast(data.message || 'Không thể đổi bài.'); return; }
+    tourState.busy = false;
     tourState.run = data.run;
     tourState.selectedIds = new Set();
     renderTourRun();
@@ -8802,7 +8806,6 @@ async function _tourPost(path, payload = {}) {
     if (!res.ok) { SFX.error(); showToast(data.message || 'Thao tác thất bại.'); return null; }
     if (data.run) {
       tourState.run = data.run;
-      renderTourRun();
     }
     return data;
   } catch (e) {
