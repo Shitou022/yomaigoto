@@ -6101,7 +6101,53 @@
   box-shadow: 0 4px 16px rgba(225, 29, 72, 0.13), 0 2px 10px rgba(245, 158, 11, 0.09);
 }
 
-/* 3 Distinct UR Material Variants (VCU / 10M / NNL) */
+/* 4 Distinct UR Material Variants (2026 / VCU / 10M / NNL) */
+.album-card.ur-2026,
+.modal-sheet.ur-2026 {
+  --tier-c: #E63946;
+  --tier-fg: #FFF5F5;
+  --tier-soft: rgba(168, 28, 40, 0.22);
+  --tier-border: rgba(196, 30, 58, 0.62);
+  --strip-bg: linear-gradient(90deg, #590D16 0%, #A81C28 38%, #E63946 66%, #75101B 100%);
+  --badge-bg: linear-gradient(135deg, #6E0D1B 0%, #A81C28 55%, #D92638 100%);
+  --badge-fg: #FFF5F5;
+  --obi-bg: linear-gradient(180deg, #4A0810 0%, #8C1420 50%, #B81D2B 100%);
+  --obi-fg: #FFF1F2;
+}
+.album-card.ur-2026 .card-shell {
+  border-color: rgba(196, 30, 58, 0.62);
+  box-shadow: var(--shadow-card), 0 0 22px rgba(168, 28, 40, 0.34), 0 0 32px rgba(230, 57, 70, 0.14);
+}
+.album-card.ur-2026:hover .card-shell {
+  border-color: rgba(235, 64, 78, 0.88);
+  box-shadow: var(--shadow-card-hover), 0 0 30px rgba(168, 28, 40, 0.48), 0 0 40px rgba(230, 57, 70, 0.22);
+}
+[data-theme="light"] .album-card.ur-2026 .card-shell {
+  box-shadow: 0 4px 16px rgba(168, 28, 40, 0.20), 0 2px 8px rgba(117, 16, 27, 0.12);
+}
+[data-theme="light"] .album-card.ur-2026:hover .card-shell {
+  box-shadow: 0 14px 28px rgba(168, 28, 40, 0.28), 0 4px 14px rgba(117, 16, 27, 0.16);
+}
+.album-card.ur-2026 .ed-score {
+  color: #F25C66;
+}
+[data-theme="light"] .album-card.ur-2026 .ed-score {
+  color: #A81C28;
+}
+.album-card.ur-2026 .card-foil {
+  background-image: linear-gradient(
+    var(--ang, 120deg),
+    transparent 14%,
+    rgba(168, 28, 40, 0.30) 34%,
+    rgba(255, 196, 202, 0.36) 50%,
+    rgba(230, 57, 70, 0.28) 66%,
+    transparent 84%
+  );
+}
+.modal-sheet.ur-2026 {
+  border-color: rgba(196, 30, 58, 0.62);
+  box-shadow: var(--shadow-modal), 0 0 42px rgba(168, 28, 40, 0.28);
+}
 .album-card.ur-vcu,
 .modal-sheet.ur-vcu {
   --tier-c: #F59E0B;
@@ -6274,6 +6320,18 @@
   color: #BAE6FD;
   border: 1px solid rgba(56, 189, 248, 0.65);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.ed-ur-stamp.is-2026 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(90, 10, 20, 0.94), rgba(168, 28, 40, 0.95));
+  color: #FFE4E6;
+  border: 1px solid rgba(255, 196, 204, 0.72);
+  box-shadow: 0 2px 10px rgba(120, 12, 24, 0.55);
 }
 
 /* Unique Deterministic Studio Waveform per Card */

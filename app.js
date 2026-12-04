@@ -4,7 +4,7 @@
 const CONFIG = {
   MASTER_CSV_URL: './Data_Gacha_VocaloP_Master_BPlus.csv',
   UR_CSV_URL: './Data_Gacha_UR.csv',
-  CSV_VERSION: '20261202', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
+  CSV_VERSION: '20261204', // Chỉ đổi số này khi bạn cập nhật file CSV mới để trình duyệt tải lại
   API_BASE_URL: 'https://yomaigoto-api.shitoulod9.workers.dev',
   DISCORD_INVITE_URL: 'https://discord.gg/2avAEmGnHN',
   DISCORD_SERVER_NAME: 'Discord Câu lạc bộ xàm xuyên quốc gia 2.0',
@@ -1924,6 +1924,7 @@ function getCardIdentity(card) {
   const rk = card?.rank || 'C';
   const tag = String(card?.urTag || '').toUpperCase();
   if (card?.isUr || rk === 'UR') {
+    if (tag === '2026') return { urCls: 'ur-2026', obiJp: '年間ベスト', stampCls: 'is-2026', stampText: 'BEST 2026' };
     if (tag === 'VCU') return { urCls: 'ur-vcu', obiJp: 'ボカコレ優勝', stampCls: 'is-vcu', stampText: 'CHAMPION' };
     if (tag === '10M') return { urCls: 'ur-10m', obiJp: '神話入り', stampCls: 'is-10m', stampText: '神話' };
     if (tag === 'NNL') return { urCls: 'ur-nnl', obiJp: 'アーカイブ', stampCls: 'is-nnl', stampText: 'ARCHIVE' };
@@ -2148,7 +2149,15 @@ function renderUrSeasonBar() {
   }
   const tagsSet = new Set();
   for (const c of pools.UR) tagsSet.add(c.urTag || 'UR');
-  const tags = Array.from(tagsSet).sort();
+  const seasonOrder = ['2026', '10M', 'VCU', 'NNL', 'UR'];
+  const tags = Array.from(tagsSet).sort((a, b) => {
+    const ia = seasonOrder.indexOf(a);
+    const ib = seasonOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
   if (tags.length <= 1) {
     bar.style.display = 'none';
     return;
@@ -2502,7 +2511,8 @@ function openModal(card, sourceEl = null) {
     if (statStrip) statStrip.style.display = 'none';
     if (linerBox && linerVal) {
       if (linerLbl) {
-        if (card.urTag === 'VCU') linerLbl.textContent = '🏆 LINER NOTES · VOCACOLLE CHAMPION';
+        if (card.urTag === '2026') linerLbl.textContent = '🏆 LINER NOTES · YEAR-END 2026';
+        else if (card.urTag === 'VCU') linerLbl.textContent = '🏆 LINER NOTES · VOCACOLLE CHAMPION';
         else if (card.urTag === '10M') linerLbl.textContent = '✦ LINER NOTES · SHINWA-IRI (10M+)';
         else if (card.urTag === 'NNL') linerLbl.textContent = '💿 LINER NOTES · ARCHIVE PRE-2015';
         else linerLbl.textContent = '✦ LINER NOTES · LIMITED EDITION';
@@ -2522,7 +2532,8 @@ function openModal(card, sourceEl = null) {
   // Mini Music Deck Track Info
   const hitLabelEl = document.getElementById('mHitLabel');
   if (hitLabelEl) {
-    if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'TRACK VÔ ĐỊCH VOCACOLLE';
+    if (card.isUr && card.urTag === '2026') hitLabelEl.textContent = 'TRACK TIÊU BIỂU 2026';
+    else if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'TRACK VÔ ĐỊCH VOCACOLLE';
     else if (card.isUr && card.urTag === 'NNL') hitLabelEl.textContent = 'TRACK TIÊU BIỂU (PRE-2015)';
     else if (card.isUr && card.urTag === '10M') hitLabelEl.textContent = 'TRACK ĐẠT 10M (SHINWA-IRI)';
     else hitLabelEl.textContent = 'TRACK TIÊU BIỂU';
@@ -5279,6 +5290,21 @@ function getShareCardVisual(card) {
   const rk = card?.rank || 'C';
   const tag = String(card?.urTag || '').toUpperCase();
   if (card?.isUr || rk === 'UR') {
+    if (tag === '2026') {
+      return {
+        strip: ['#590D16', '#A81C28', '#E63946', '#75101B'],
+        badge: ['#6E0D1B', '#A81C28', '#D92638'],
+        badgeFg: '#FFF5F5',
+        obi: ['#4A0810', '#8C1420', '#B81D2B'],
+        obiFg: '#FFF1F2',
+        obiJp: '年間ベスト',
+        stampType: '2026',
+        stampText: 'BEST 2026',
+        accent: '#E63946',
+        soft: 'rgba(168,28,40,0.32)',
+        discCore: '#A81C28',
+      };
+    }
     if (tag === 'VCU') {
       return {
         strip: ['#DC2626', '#F59E0B', '#FDE047'],
@@ -5445,7 +5471,14 @@ function drawCanvasUrStamp(ctx, xRight, yTop, vis, compact = false) {
     const sh = compact ? 20 : 36;
     const sx = xRight - sw;
     rrPath(ctx, sx, yTop, sw, sh, compact ? 4 : 7);
-    if (vis.stampType === 'vcu') {
+    if (vis.stampType === '2026') {
+      ctx.fillStyle = makeMultiGradient(ctx, sx, yTop, sx + sw, yTop, ['rgba(90,10,20,0.95)', 'rgba(168,28,40,0.96)']);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,196,204,0.76)';
+      ctx.lineWidth = compact ? 1.2 : 2;
+      ctx.stroke();
+      ctx.fillStyle = '#FFE4E6';
+    } else if (vis.stampType === 'vcu') {
       ctx.fillStyle = makeMultiGradient(ctx, sx, yTop, sx + sw, yTop, ['rgba(180,20,20,0.94)', 'rgba(217,119,6,0.95)']);
       ctx.fill();
       ctx.strokeStyle = 'rgba(254,240,138,0.72)';
