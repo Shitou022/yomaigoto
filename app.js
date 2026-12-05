@@ -8226,6 +8226,12 @@ let tourState = {
   lbLoaded: false,
   fetchedState: false,
   pinnedGearIdx: -1,
+  badMulIdx: -1,
+  pendingPinIdx: -1,
+  justDroppedIdx: -1,
+  reorderPromise: Promise.resolve(),
+  isDraggingGear: false,
+  suppressGearClickUntil: 0,
 };
 
 function resetTourClientState() {
@@ -8507,8 +8513,13 @@ function renderTourRun() {
       slot.addEventListener('mouseleave', () => {
         if (!isMobileLandscapeViewport() && tourState.pinnedGearIdx === -1) clearTourGearSpotlight();
       });
+      if (tourState.justDroppedIdx === i) {
+        slot.classList.add('is-just-dropped');
+      }
+      bindTourGearDrag(slot, i);
       slot.addEventListener('click', e => {
         if (e.target.closest('button')) return;
+        if (Date.now() < (tourState.suppressGearClickUntil || 0)) return;
         e.stopPropagation();
         SFX.click();
         if (tourState.pinnedGearIdx === i) {
@@ -8526,6 +8537,7 @@ function renderTourRun() {
       tray.appendChild(slot);
     }
   }
+  tourState.justDroppedIdx = -1;
   if (restorePin >= 0) {
     tourState.pinnedGearIdx = restorePin;
     setTimeout(() => {
@@ -8847,6 +8859,7 @@ async function playSelectedTourHand() {
   if (!tourState.run || tourState.busy || tourState.animating) return;
   const cids = [...tourState.selectedIds];
   if (!cids.length) return;
+  await (tourState.reorderPromise || Promise.resolve());
   const api = getApiBase();
   tourState.busy = true;
   updateTourSelectionPreview();
@@ -8935,6 +8948,9 @@ async function discardSelectedTourHand() {
 async function _tourPost(path, payload = {}) {
   const api = getApiBase();
   if (!api || tourState.busy || tourState.animating) return null;
+  if (path !== '/api/tour/gear/reorder') {
+    await (tourState.reorderPromise || Promise.resolve());
+  }
   tourState.busy = true;
   try {
     const res = await fetch(`${api}${path}`, {
@@ -8976,6 +8992,218 @@ async function reorderTourGear(index, delta, keepInspect = false) {
   SFX.click();
   if (keepInspect) tourState.pendingPinIdx = index + delta;
   await _tourPost('/api/tour/gear/reorder', { index, delta });
+}
+
+function moveTourGearTo(fromIdx, toIdx) {
+  const run = tourState.run;
+  if (!run || !Array.isArray(run.gears)) return;
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= run.gears.length || toIdx >= run.gears.length) return;
+
+  // 1. Optimistic immediate reorder on client (0ms Balatro feel)
+  const [moved] = run.gears.splice(fromIdx, 1);
+  run.gears.splice(toIdx, 0, moved);
+  tourState.justDroppedIdx = toIdx;
+  SFX.copy();
+  renderTourRun();
+
+  // 2. Sync adjacent swaps sequentially with existing backend /api/tour/gear/reorder
+  const api = getApiBase();
+  if (!api) return;
+  const delta = toIdx > fromIdx ? 1 : -1;
+  const steps = [];
+  for (let cur = fromIdx; cur !== toIdx; cur += delta) {
+    steps.push({ index: cur, delta });
+  }
+
+  const prevPromise = tourState.reorderPromise || Promise.resolve();
+  const job = prevPromise.then(async () => {
+    let lastRun = null;
+    try {
+      for (const st of steps) {
+        const res = await fetch(`${api}/api/tour/gear/reorder`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${discordAuth.token}` },
+          body: JSON.stringify(st),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+        if (data.run) lastRun = data.run;
+      }
+      // Only overwrite local run if no newer drag queued after this job
+      if (lastRun && tourState.reorderPromise === job && !tourState.isDraggingGear && !tourState.animating) {
+        tourState.run = lastRun;
+        renderTourRun();
+      }
+    } catch (e) {
+      console.warn('Drag reorder sync failed:', e);
+      if (tourState.reorderPromise === job) {
+        await fetchTourState();
+      }
+    }
+  });
+  tourState.reorderPromise = job;
+}
+
+function bindTourGearDrag(slotEl, fromIdx) {
+  slotEl.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    const run = tourState.run;
+    if (!run || !Array.isArray(run.gears) || run.gears.length < 2) return;
+    if (tourState.busy || tourState.animating) return;
+
+    const tray = document.getElementById('tourGearTray');
+    if (!tray) return;
+
+    const pointerId = e.pointerId;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const isScrollableTray = tray.scrollWidth > tray.clientWidth + 4;
+    const isTouch = e.pointerType === 'touch';
+
+    let dragging = false;
+    let holdReady = !(isScrollableTray && isTouch);
+    let holdTimer = 0;
+    let ghost = null;
+    let targetIdx = fromIdx;
+    let slotEls = [];
+    let slotCenters = [];
+    let slotPitch = 0;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+    let lastX = startX;
+
+    if (!holdReady) {
+      holdTimer = setTimeout(() => {
+        holdReady = true;
+      }, 170);
+    }
+
+    function beginDrag(curX, curY) {
+      dragging = true;
+      tourState.isDraggingGear = true;
+      tourState.pinnedGearIdx = -1;
+      clearTourGearSpotlight();
+
+      const allOccupied = Array.from(tray.querySelectorAll('.tour-gear-slot:not(.is-empty)'));
+      slotEls = allOccupied;
+      const rects = allOccupied.map(el => el.getBoundingClientRect());
+      slotCenters = rects.map(r => r.left + r.width / 2);
+      const myRect = rects[fromIdx] || slotEl.getBoundingClientRect();
+      slotPitch = rects.length >= 2
+        ? (rects[1].left - rects[0].left)
+        : (myRect.width + 6);
+      grabOffsetX = startX - myRect.left;
+      grabOffsetY = startY - myRect.top;
+
+      // Create lifted floating Balatro clone
+      ghost = slotEl.cloneNode(true);
+      ghost.classList.remove('is-inspecting', 'is-just-dropped');
+      ghost.classList.add('tour-gear-drag-ghost');
+      ghost.style.width = `${myRect.width}px`;
+      ghost.style.height = `${myRect.height}px`;
+      document.body.appendChild(ghost);
+
+      slotEl.classList.add('is-drag-source');
+      document.body.classList.add('tour-gear-dragging');
+      try { slotEl.setPointerCapture(pointerId); } catch {}
+      SFX.click();
+      updateDrag(curX, curY);
+    }
+
+    function updateDrag(curX, curY) {
+      if (!ghost) return;
+      const vx = Math.max(-18, Math.min(18, curX - lastX));
+      lastX = curX;
+      const gx = curX - grabOffsetX;
+      const gy = curY - grabOffsetY;
+      const rot = (vx * 0.45).toFixed(2);
+      ghost.style.transform = `translate3d(${gx.toFixed(1)}px, ${(gy - 4).toFixed(1)}px, 0) scale(1.06) rotate(${rot}deg)`;
+
+      // Determine nearest slot index among occupied gears
+      let bestIdx = fromIdx;
+      let bestDist = Infinity;
+      for (let k = 0; k < slotCenters.length; k++) {
+        const d = Math.abs(curX - slotCenters[k]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = k;
+        }
+      }
+
+      if (bestIdx !== targetIdx) {
+        targetIdx = bestIdx;
+        SFX.click();
+      }
+
+      // Live Balatro card parting animation
+      for (let k = 0; k < slotEls.length; k++) {
+        if (k === fromIdx) continue;
+        let shift = 0;
+        if (targetIdx > fromIdx && k > fromIdx && k <= targetIdx) shift = -slotPitch;
+        else if (targetIdx < fromIdx && k >= targetIdx && k < fromIdx) shift = slotPitch;
+        slotEls[k].style.transform = shift ? `translate3d(${shift.toFixed(1)}px, 0, 0)` : '';
+      }
+    }
+
+    function endDrag(commit) {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+
+      if (!dragging) return;
+      dragging = false;
+      tourState.isDraggingGear = false;
+      tourState.suppressGearClickUntil = Date.now() + 260;
+
+      if (ghost && ghost.parentNode) ghost.remove();
+      ghost = null;
+      slotEl.classList.remove('is-drag-source');
+      document.body.classList.remove('tour-gear-dragging');
+      for (const el of slotEls) el.style.transform = '';
+      try { slotEl.releasePointerCapture(pointerId); } catch {}
+
+      if (commit && targetIdx !== fromIdx) {
+        moveTourGearTo(fromIdx, targetIdx);
+      }
+    }
+
+    function onMove(ev) {
+      if (ev.pointerId !== pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!dragging) {
+        if (!holdReady) {
+          // On scrollable portrait tray, horizontal swipe before holdReady cancels drag so user can scroll tray
+          if (Math.hypot(dx, dy) > 9) {
+            endDrag(false);
+          }
+          return;
+        }
+        if (Math.hypot(dx, dy) >= 6) {
+          beginDrag(ev.clientX, ev.clientY);
+        }
+        return;
+      }
+      ev.preventDefault();
+      updateDrag(ev.clientX, ev.clientY);
+    }
+
+    function onUp(ev) {
+      if (ev.pointerId !== pointerId) return;
+      endDrag(true);
+    }
+
+    function onCancel(ev) {
+      if (ev.pointerId !== pointerId) return;
+      endDrag(false);
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  });
 }
 async function goNextTourStage() {
   SFX.rollStart();
@@ -9553,6 +9781,7 @@ window.addEventListener('orientationchange', () => {
 
 // Block Safari iOS vertical rubber-band & accidental page drag while Stage Locked
 document.addEventListener('touchmove', e => {
+  if (tourState.isDraggingGear) { e.preventDefault(); return; }
   if (!document.body.classList.contains('tour-stage-locked')) return;
   const target = e.target;
   if (!target || !target.closest) { e.preventDefault(); return; }

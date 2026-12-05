@@ -9611,74 +9611,99 @@ body.tour-stage-locked .tour-shop-grid {
     text-overflow: ellipsis;
   }
 
-  /* 3-Row Decoupled Grid: Left tighter (24vw) so Right (5 Gears + 8 Cards / Shop) gets maximum room! */
+  /* 3-Row Decoupled Grid: Left comfortably fits Boss badge + Lock + 4 Counters; Right gets max room */
   body.tour-stage-locked .tour-arena-grid {
     overflow: hidden;
     height: 100%;
-    grid-template-columns: clamp(182px, 24vw, 224px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 34fr) minmax(0, 15fr) minmax(0, 51fr);
+    grid-template-columns: clamp(194px, 24.8vw, 234px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 34fr) minmax(0, 16fr) minmax(0, 50fr);
     align-items: stretch;
     gap: 6px;
   }
 
-  /* LEFT TOP: HUD (spans rows 1..2 -> 49% height) */
+  /* LEFT TOP: HUD (spans rows 1..2 -> 50% height; flex-wrap: nowrap fixes Boss-stage counter disappearing!) */
   body.tour-stage-locked .tour-hud-bar {
     grid-column: 1;
     grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: space-between;
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    padding: 7px 8px;
-    gap: 5px;
-    justify-content: space-between;
+    padding: 6px 8px;
+    gap: 4px;
   }
   body.tour-stage-locked .tour-stage-info {
-    gap: 3px;
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    gap: 2.5px;
   }
   body.tour-stage-locked .tour-stage-title-row {
-    gap: 2px 5px;
+    gap: 2px 4px;
     flex-wrap: wrap;
     align-items: center;
   }
   body.tour-stage-locked .tour-stage-badge {
     order: 1;
-    font-size: 9px;
-    padding: 1.5px 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    padding: 1.5px 5px;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   body.tour-stage-locked .tour-lock-btn {
     order: 2;
     margin-left: auto;
+    padding: 1.5px 6px;
+    font-size: 8.5px;
+    flex-shrink: 0;
   }
   body.tour-stage-locked .tour-stage-name {
     order: 3;
     flex: 1 1 100%;
-    font-size: 11.5px;
-    line-height: 1.22;
+    font-size: 11px;
+    line-height: 1.18;
   }
   body.tour-stage-locked .tour-prog-row {
     gap: 5px;
   }
   body.tour-stage-locked .tour-prog-track {
-    height: 6px;
+    height: 5.5px;
   }
   body.tour-stage-locked .tour-prog-num {
-    font-size: 10.5px;
+    font-size: 10px;
   }
   body.tour-stage-locked .tour-prog-num strong {
-    font-size: 11.5px;
+    font-size: 11px;
   }
   body.tour-stage-locked .tour-counters {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
     gap: 4px;
   }
   body.tour-stage-locked .tour-cnt-box {
-    padding: 4px 4px;
-    gap: 1px;
+    min-height: 0;
+    justify-content: center;
+    padding: 2px 4px;
+    gap: 0.5px;
   }
   body.tour-stage-locked .tour-cnt-lbl {
-    font-size: 7.5px;
+    font-size: 7px;
+    line-height: 1.1;
   }
   body.tour-stage-locked .tour-cnt-val {
-    font-size: clamp(11.5px, 1.6vw, 14px);
+    font-size: clamp(11px, 1.5vw, 13.5px);
     line-height: 1.15;
   }
 
@@ -10117,4 +10142,54 @@ body.tour-stage-locked .tour-shop-grid {
     font-size: 10.5px;
     white-space: nowrap;
   }
+}
+
+/* =========================================================
+   BALATRO-STYLE DRAG & DROP REORDER FOR STAGE GEARS
+   ========================================================= */
+.tour-gear-slot:not(.is-empty) {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.16s ease;
+}
+.tour-gear-slot:not(.is-empty):active {
+  cursor: grabbing;
+}
+body.tour-stage-locked .tour-gear-slot:not(.is-empty) {
+  touch-action: none;
+}
+.tour-gear-slot.is-drag-source {
+  opacity: 0.22 !important;
+  border-style: dashed !important;
+  transform: scale(0.95) !important;
+}
+.tour-gear-slot.is-just-dropped {
+  animation: tourGearDropPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tourGearDropPop {
+  0%   { transform: scale(1.07); border-color: var(--r-ssr); }
+  100% { transform: scale(1); }
+}
+.tour-gear-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  margin: 0 !important;
+  pointer-events: none !important;
+  border-color: var(--r-ssr) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.68), 0 0 0 2px rgba(245, 184, 65, 0.55) !important;
+  will-change: transform;
+  transition: none !important;
+  opacity: 0.96;
+}
+body.tour-gear-dragging {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+body.tour-gear-dragging .tour-gear-slot:not(.is-empty) {
+  cursor: grabbing !important;
 }
