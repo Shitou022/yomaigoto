@@ -10559,3 +10559,616 @@ body.tour-gear-dragging .tour-gear-slot:not(.is-empty) {
     flex: 0 1 auto !important;
   }
 }
+
+/* =========================================================
+   V8 SLIM LIVE TOUR HEADER + ANTI-OVERFLOW SAFEGUARD
+   ========================================================= */
+html, body {
+  overflow-x: clip;
+}
+.subview-head {
+  max-width: 100%;
+}
+.subview-head-right {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tour-help-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tour-help-popover {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 232px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  box-shadow: var(--shadow-modal);
+  padding: 6px;
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: popDropIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-help-popover.open {
+  display: flex;
+}
+.tour-help-popover .pop-item {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  gap: 9px;
+}
+
+@media (max-width: 760px) {
+  #tourBestPill .tb-sub {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  #view-tour .subview-head {
+    min-width: 0;
+    width: 100%;
+    overflow: visible;
+  }
+  #view-tour .subview-head > div:first-child {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  #view-tour .subview-head-right {
+    flex-shrink: 0;
+    gap: 5px;
+  }
+  #tourBestPill .tb-lbl,
+  #tourBestPill .tb-sub {
+    display: none;
+  }
+  #tourBestPill {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* =========================================================
+   V9 MOBILE-FIRST POLISH: HOL CHUỖI & VOCALOID QUIZ
+   ========================================================= */
+.hol-mob-strip {
+  display: none;
+}
+.quiz-vinyl-disc {
+  cursor: pointer;
+}
+#btnQuizReplay.needs-play {
+  border-radius: 999px;
+  font-weight: 700;
+  animation: tourSuggestPulse 1.45s ease-in-out infinite;
+}
+
+@media (max-width: 760px) {
+  /* --- 1. HOL CHUỖI: 1-SCREEN PORTRAIT LAYOUT --- */
+  #view-hol.is-playing .subview-head {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    gap: 8px;
+    align-items: center;
+  }
+  #view-hol.is-playing .stage-eyebrow {
+    display: none;
+  }
+  #view-hol.is-playing .subview-title {
+    font-size: 18px;
+  }
+  #view-hol.is-playing .subview-head-right {
+    width: 100%;
+    gap: 6px;
+  }
+  #view-hol.is-playing .lb-meta-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  #view-hol.is-playing .hol-tier-track,
+  #view-hol.is-playing .hol-hud {
+    display: none !important;
+  }
+
+  /* Compact 1-line mobile HUD strip inside arena */
+  #view-hol.is-playing .hol-mob-strip {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+  }
+  .hol-mob-strip::-webkit-scrollbar { display: none; }
+  .hms-pill {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .hms-pill.is-streak {
+    color: var(--ink);
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-control-hover);
+  }
+  .hms-pill.is-gold {
+    color: var(--r-ssr);
+    font-weight: 800;
+  }
+  .hms-pill.is-range {
+    color: var(--ink-3);
+    font-size: 10.5px;
+  }
+
+  #view-hol .hol-arena {
+    padding: 11px 11px 12px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+  }
+  #view-hol .hol-result-banner {
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  #view-hol .hol-res-title {
+    font-size: 13.5px;
+  }
+  #view-hol .hol-res-sub {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  #view-hol .hol-result-banner .btn {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  #view-hol .hol-vs-grid {
+    gap: 7px;
+  }
+
+  /* Compact Horizontal Anchor Card (#holCardLeft) — score stays visible while tapping Higher/Lower */
+  #holCardLeft {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  #holLeftArt {
+    width: 62px;
+    height: 62px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border-bottom: none;
+    border: 1px solid var(--border);
+    font-size: 18px;
+  }
+  #holCardLeft .hol-song-body {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "role score"
+      "title score"
+      "meta score";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 1px;
+  }
+  #holCardLeft .hol-song-role {
+    grid-area: role;
+    font-size: 8.5px;
+    margin-bottom: 0;
+    letter-spacing: 0.08em;
+  }
+  #holCardLeft .hol-song-title {
+    grid-area: title;
+    font-size: 14px;
+    line-height: 1.22;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #holCardLeft .hol-song-romaji {
+    display: none;
+  }
+  #holCardLeft .hol-song-meta {
+    grid-area: meta;
+    margin-top: 1px;
+    font-size: 11px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    gap: 5px;
+  }
+  #holCardLeft .hol-song-meta > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #holCardLeft .hol-score-box {
+    grid-area: score;
+    margin-top: 0;
+    padding-top: 0;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  #holCardLeft .hol-score-lbl {
+    font-size: 8px;
+    margin-bottom: 1px;
+  }
+  #holCardLeft .hol-score-num {
+    font-size: 20px;
+    line-height: 1.05;
+  }
+
+  /* Slim Center VS Divider */
+  #view-hol .hol-vs-col {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+  }
+  #view-hol .hol-vs-badge {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+    border-width: 1.5px;
+  }
+  #view-hol .hol-vs-diff {
+    min-height: 0;
+    font-size: 11px;
+  }
+
+  /* Compact Challenger Card (#holCardRight) — shorter banner + thumb-friendly Higher/Lower */
+  #holCardRight {
+    border-radius: 12px;
+  }
+  #holRightArt {
+    aspect-ratio: 21 / 9;
+    max-height: 138px;
+  }
+  #holCardRight .hol-song-body {
+    padding: 10px 12px 12px;
+  }
+  #holCardRight .hol-song-role {
+    font-size: 9px;
+    margin-bottom: 3px;
+  }
+  #holCardRight .hol-song-title {
+    font-size: 16.5px;
+    line-height: 1.2;
+  }
+  #holCardRight .hol-song-romaji {
+    font-size: 11.5px;
+    min-height: 0;
+  }
+  #holCardRight .hol-song-meta {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  #holCardRight .hol-score-box {
+    padding-top: 8px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #holCardRight .hol-score-lbl {
+    margin-bottom: 0;
+  }
+  #holCardRight .hol-score-num {
+    font-size: 24px;
+  }
+  #holCardRight .hol-guess-btns {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  #holCardRight .hol-guess-btn {
+    padding: 12px 10px;
+    font-size: 14.5px;
+    border-radius: 10px;
+  }
+  #view-hol .hol-arena-foot {
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* --- 2. VOCALOID QUIZ: 2x2 LOBBY + MINI-PLAYER + KEYBOARD-SAFE AUTOCOMPLETE --- */
+  #view-quiz .subview-head {
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  #view-quiz .subview-head-right {
+    width: 100%;
+    gap: 6px;
+  }
+  #view-quiz .lb-meta-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  /* 2x2 Lobby Grid (all 4 difficulties visible without scrolling!) */
+  .quiz-mode-bar {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .quiz-mode-note {
+    min-width: 0;
+    font-size: 11.5px;
+  }
+  .quiz-diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px;
+  }
+  .quiz-diff-card {
+    padding: 12px 11px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .qdc-top {
+    flex-wrap: wrap;
+    gap: 5px 6px;
+  }
+  .qdc-title {
+    font-size: 14.5px;
+  }
+  .qdc-pts {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+  .qdc-desc {
+    font-size: 11.5px;
+    line-height: 1.38;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .qdc-meta {
+    font-size: 10px;
+  }
+
+  /* Active Quiz Stage: Compact Mini-Player Horizontal Bar */
+  .quiz-stage {
+    padding: 12px 12px 14px;
+    border-radius: 14px;
+  }
+  .quiz-stage-top {
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    gap: 8px;
+  }
+  .qst-badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
+  .quiz-timer-pill {
+    font-size: 11.5px;
+    padding: 3px 9px;
+  }
+  .quiz-arena-main {
+    gap: 12px !important;
+  }
+
+  .quiz-vinyl-col {
+    flex-direction: row;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+  }
+  .quiz-flip-scene {
+    width: 62px !important;
+    height: 62px !important;
+    flex-shrink: 0;
+  }
+  .quiz-stage.is-revealed .quiz-flip-scene {
+    width: 82px !important;
+    height: 82px !important;
+  }
+  .quiz-vinyl-disc {
+    width: 60px !important;
+    height: 60px !important;
+  }
+  .quiz-vinyl-label {
+    width: 24px;
+    height: 24px;
+  }
+  .quiz-vinyl-q {
+    font-size: 13px;
+  }
+  .quiz-vinyl-hole {
+    width: 5px;
+    height: 5px;
+  }
+  .quiz-audio-bar {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+  .quiz-audio-meta {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .quiz-audio-btns .btn-sm {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .quiz-audio-note {
+    text-align: left;
+    min-height: 0;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Keyboard-safe Horizontal Input Row & Prevent iOS Auto-Zoom (16px font!) */
+  .quiz-type-wrap {
+    gap: 6px;
+    scroll-margin-top: 12px;
+  }
+  .quiz-input-label {
+    font-size: 11.5px;
+  }
+  .quiz-input-row {
+    flex-direction: row !important;
+    gap: 6px;
+  }
+  .quiz-input-row input,
+  .qpb-input-wrap input {
+    font-size: 16px;
+    padding: 10px 11px;
+  }
+  .quiz-input-row .btn {
+    width: auto !important;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .quiz-ac-list {
+    max-height: min(230px, 34dvh);
+  }
+  .quiz-ac-item {
+    padding: 10px 11px;
+  }
+
+  /* Compact 4-Choice MCQ so all 4 buttons fit in 1 viewport */
+  .quiz-mcq-grid {
+    gap: 7px;
+  }
+  .quiz-mcq-btn {
+    padding: 10px 11px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+  .quiz-mcq-name {
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .quiz-sub-actions .btn-sm {
+    flex: 1;
+    justify-content: center;
+  }
+  .quiz-reveal-box {
+    padding: 12px;
+  }
+  .qrev-song-title {
+    font-size: 17px;
+  }
+}
+
+/* Mobile Landscape Support for HOL & Quiz */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  #view-hol.is-playing .hol-tier-track,
+  #view-hol.is-playing .hol-hud {
+    display: none !important;
+  }
+  #view-hol.is-playing .hol-mob-strip {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+  }
+  #view-hol .hol-arena {
+    padding: 10px 12px;
+  }
+  #view-hol .hol-vs-grid {
+    grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr) !important;
+    gap: 10px;
+  }
+  #holCardLeft {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  #holLeftArt,
+  #view-hol .hol-song-art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 21 / 8;
+    max-height: 98px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+  }
+  #holCardLeft .hol-song-body {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px 10px;
+  }
+  #holCardLeft .hol-score-box {
+    margin-top: auto;
+    padding-top: 6px;
+    text-align: left;
+  }
+  #view-hol .hol-vs-col {
+    flex-direction: column;
+  }
+  #view-hol .hol-song-body {
+    padding: 8px 10px 10px;
+  }
+  #view-hol .hol-song-title {
+    font-size: 14px;
+  }
+  #view-hol .hol-score-num {
+    font-size: 22px;
+  }
+  #view-hol .hol-guess-btn {
+    padding: 8px 8px;
+    font-size: 12.5px;
+  }
+
+  #view-quiz .quiz-arena-main {
+    grid-template-columns: 185px 1fr !important;
+    gap: 14px !important;
+  }
+  #view-quiz .quiz-vinyl-col {
+    flex-direction: column;
+    padding: 10px;
+  }
+  #view-quiz .quiz-audio-note {
+    text-align: center;
+  }
+  #view-quiz .quiz-flip-scene {
+    width: 120px !important;
+    height: 120px !important;
+  }
+  #view-quiz .quiz-vinyl-disc {
+    width: 116px !important;
+    height: 116px !important;
+  }
+}

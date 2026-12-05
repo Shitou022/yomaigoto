@@ -6532,6 +6532,9 @@ function resetHolClientState() {
   if (grid) grid.style.display = 'none';
   if (banner) banner.style.display = 'none';
   if (foot) foot.style.display = 'none';
+  const mobStrip = document.getElementById('holMobStrip');
+  if (mobStrip) mobStrip.style.display = 'none';
+  document.getElementById('view-hol')?.classList.remove('is-playing');
 }
 
 function fmtHolPts(v) {
@@ -6592,6 +6595,15 @@ function updateHolHudAndTiers() {
   if (rEl) rEl.textContent = `+${fmtHolPts(tier.reward)}đ`;
   if (eEl) eEl.textContent = `+${fmtHolPts(holState.runEarned)}đ`;
   if (rgEl) rgEl.textContent = tier.rangeText || '—';
+  const mobStrip = document.getElementById('holMobStrip');
+  if (mobStrip) {
+    mobStrip.innerHTML = `
+      <span class="hms-pill is-streak">🔥 ${fmtNum(holState.streak)}</span>
+      <span class="hms-pill">Câu ${fmtNum(holState.questionNum)}</span>
+      <span class="hms-pill is-gold">+${fmtHolPts(tier.reward)}đ</span>
+      <span class="hms-pill is-range">${esc(tier.rangeText || '—')}</span>
+    `;
+  }
 }
 
 function mountHolSongArt(container, song) {
@@ -6632,6 +6644,9 @@ function renderHolPair({ animateSlide = false } = {}) {
   if (startOv) startOv.style.display = 'none';
   if (grid) grid.style.display = 'grid';
   if (foot) foot.style.display = 'block';
+  const mobStrip = document.getElementById('holMobStrip');
+  if (mobStrip) mobStrip.style.display = '';
+  document.getElementById('view-hol')?.classList.add('is-playing');
 
   cardL.className = `hol-song-card is-anchor${animateSlide ? ' slide-in' : ''}`;
   cardR.className = `hol-song-card is-challenger${animateSlide ? ' slide-in' : ''}`;
@@ -6733,6 +6748,13 @@ async function startHolRun() {
 
     updateUIState();
     renderHolPair({ animateSlide: false });
+    if (window.innerWidth <= 760) {
+      const aEl = document.getElementById('holArena');
+      if (aEl) {
+        const y = aEl.getBoundingClientRect().top + window.scrollY - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -7482,15 +7504,18 @@ function runWaveProgress(durationSec) {
   quizState.waveRaf = requestAnimationFrame(tick);
 }
 
-function syncReplayBtnLabel() {
+function syncReplayBtnLabel(autoplayBlocked = false) {
   const repBtn = document.getElementById('btnQuizReplay');
   if (!repBtn) return;
   if (!quizState.hasPlayedOnce) {
-    repBtn.textContent = '▶ Phát đoạn nhạc 5s';
+    repBtn.textContent = '▶ Phát nhạc 5s';
     repBtn.disabled = false;
+    repBtn.classList.toggle('btn-primary', Boolean(autoplayBlocked));
+    repBtn.classList.toggle('needs-play', Boolean(autoplayBlocked));
   } else {
     repBtn.textContent = `🔊 Nghe lại (${quizState.replaysLeft})`;
     repBtn.disabled = quizState.replaysLeft <= 0;
+    repBtn.classList.remove('btn-primary', 'needs-play');
   }
 }
 
@@ -7531,8 +7556,8 @@ async function playQuizClip(isReplay = false) {
     try {
       await audio.play();
     } catch {
-      syncReplayBtnLabel();
-      if (noteEl) noteEl.textContent = 'Trình duyệt chặn tự phát — bấm nút ▶ Phát đoạn nhạc 5s (đồng hồ sẽ chờ bạn)!';
+      syncReplayBtnLabel(true);
+      if (noteEl) noteEl.textContent = 'Chạm nút ▶ Phát nhạc 5s hoặc đĩa nhạc để bắt đầu (đồng hồ đang chờ bạn).';
     }
     return;
   }
@@ -7652,6 +7677,7 @@ async function startQuizRound(difficulty, producer = '') {
   if (lobbyEl) lobbyEl.style.display = 'none';
   if (stageEl) {
     stageEl.style.display = 'block';
+    stageEl.classList.remove('is-revealed');
     stageEl.classList.add('is-loading');
   }
   document.getElementById('quizFlipScene')?.classList.remove('revealed');
@@ -7667,7 +7693,7 @@ async function startQuizRound(difficulty, producer = '') {
   const waveTimeEl = document.getElementById('quizWaveTime');
   if (waveTimeEl) waveTimeEl.textContent = '0.0s / 5.0s';
   const repBtn0 = document.getElementById('btnQuizReplay');
-  if (repBtn0) { repBtn0.disabled = true; repBtn0.textContent = '⏳ Đang tải...'; }
+  if (repBtn0) { repBtn0.disabled = true; repBtn0.classList.remove('btn-primary', 'needs-play'); repBtn0.textContent = '⏳ Đang tải...'; }
 
   const diffNames = { easy: 'DỄ', medium: 'TRUNG BÌNH', hard: 'KHÓ', custom: `CUSTOM · ${prodClean.toUpperCase()}` };
   const estRew = (QUIZ_REWARD_TABLE[reqMode] || QUIZ_REWARD_TABLE.type)[difficulty] || 0;
@@ -7899,6 +7925,7 @@ async function submitQuizAnswer({ songId = null, answer = '', skip = false, time
       }
     }
     document.getElementById('quizFlipScene').classList.add('revealed');
+    document.getElementById('quizStage')?.classList.add('is-revealed');
 
     const revBox = document.getElementById('quizRevealBox');
     const revBanner = document.getElementById('quizRevealBanner');
@@ -8095,6 +8122,17 @@ document.getElementById('quizProducerInput')?.addEventListener('keydown', e => {
 
 const qAnsInp = document.getElementById('quizAnswerInput');
 if (qAnsInp) {
+  qAnsInp.addEventListener('focus', () => {
+    if (window.innerWidth <= 760) {
+      setTimeout(() => {
+        const wrap = document.getElementById('quizTypeWrap');
+        if (wrap) {
+          const y = wrap.getBoundingClientRect().top + window.scrollY - 12;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      }, 140);
+    }
+  });
   qAnsInp.addEventListener('input', e => {
     quizState.selectedSongId = null;
     renderQuizAutocomplete(e.target.value);
@@ -8140,6 +8178,9 @@ document.getElementById('btnQuizSubmit')?.addEventListener('click', () => {
   submitQuizAnswer({ songId: quizState.selectedSongId, answer: val });
 });
 
+document.getElementById('quizVinylDisc')?.addEventListener('click', () => {
+  document.getElementById('btnQuizReplay')?.click();
+});
 document.getElementById('btnQuizReplay')?.addEventListener('click', () => {
   if (!quizState.active || quizState.answered) return;
   // Nếu lần đầu bị trình duyệt chặn autoplay -> bấm phát không trừ lượt Nghe lại!
@@ -8173,7 +8214,7 @@ const backToQuizLobby = () => {
   quizState.answered = false;
   quizState.timerStarted = false;
   const st = document.getElementById('quizStage');
-  if (st) { st.classList.remove('is-loading'); st.style.display = 'none'; }
+  if (st) { st.classList.remove('is-loading', 'is-revealed'); st.style.display = 'none'; }
   document.getElementById('quizLobby').style.display = 'flex';
 };
 document.getElementById('btnQuizBackLobby')?.addEventListener('click', backToQuizLobby);
@@ -8296,7 +8337,8 @@ function syncTourHeaderBadges() {
   }
   const bestEl = document.getElementById('tourBestPill');
   if (bestEl) {
-    bestEl.textContent = `🏆 Kỷ lục: ${fmtNum(ts.bestScore || 0)} · 1 tay: ${fmtNum(ts.bestHand || 0)}`;
+    bestEl.innerHTML = `🏆 <span class="tb-lbl">Kỷ lục: </span>${fmtNum(ts.bestScore || 0)}<span class="tb-sub"> · 1 tay: ${fmtNum(ts.bestHand || 0)}</span>`;
+    bestEl.title = `Kỷ lục Tour: ${fmtNum(ts.bestScore || 0)} · 1 tay cao nhất: ${fmtNum(ts.bestHand || 0)}`;
   }
 }
 
@@ -9929,8 +9971,11 @@ function isMiniDropdownOpen() {
 function isUtilPopoverOpen() {
   return Boolean(document.getElementById('utilPopover')?.classList.contains('open'));
 }
+function isTourHelpOpen() {
+  return Boolean(document.getElementById('tourHelpPopover')?.classList.contains('open'));
+}
 function isAnyNavDropdownOpen() {
-  return isMiniDropdownOpen() || isUtilPopoverOpen();
+  return isMiniDropdownOpen() || isUtilPopoverOpen() || isTourHelpOpen();
 }
 function closeNavDropdowns() {
   const mm = document.getElementById('navMiniMenu');
@@ -9942,6 +9987,11 @@ function closeNavDropdowns() {
   const ub = document.getElementById('btnUtilMenu');
   if (um) um.classList.remove('open');
   if (ub) { ub.classList.remove('open'); ub.setAttribute('aria-expanded', 'false'); }
+
+  const th = document.getElementById('tourHelpPopover');
+  const tb = document.getElementById('btnTourHelpMenu');
+  if (th) th.classList.remove('open');
+  if (tb) { tb.classList.remove('open'); tb.setAttribute('aria-expanded', 'false'); }
 }
 
 document.getElementById('btnNavMinigames')?.addEventListener('click', e => {
@@ -9970,7 +10020,20 @@ document.getElementById('btnUtilMenu')?.addEventListener('click', e => {
   }
 });
 
-['btnGuide', 'btnReferral', 'btnInstallPwa'].forEach(id => {
+document.getElementById('btnTourHelpMenu')?.addEventListener('click', e => {
+  e.stopPropagation();
+  SFX.click();
+  const willOpen = !isTourHelpOpen();
+  closeNavDropdowns();
+  closeProfilePopover();
+  if (willOpen) {
+    document.getElementById('tourHelpPopover')?.classList.add('open');
+    const b = document.getElementById('btnTourHelpMenu');
+    if (b) { b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+  }
+});
+
+['btnGuide', 'btnReferral', 'btnInstallPwa', 'btnTourHowToPlayTop', 'btnTourComboGuideTop'].forEach(id => {
   document.getElementById(id)?.addEventListener('click', () => closeNavDropdowns());
 });
 
@@ -9982,6 +10045,10 @@ document.addEventListener('click', e => {
   if (isUtilPopoverOpen()) {
     const u = document.getElementById('utilAnchor');
     if (u && !u.contains(e.target)) closeNavDropdowns();
+  }
+  if (isTourHelpOpen()) {
+    const t = document.getElementById('tourHelpAnchor');
+    if (t && !t.contains(e.target)) closeNavDropdowns();
   }
 });
 

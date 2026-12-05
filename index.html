@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=39">
+<link rel="stylesheet" href="./style.css?v=41">
 </head>
 <body>
 
@@ -380,6 +380,7 @@
         <button type="button" class="btn btn-primary hol-start-btn" id="btnHolStart">🔥 Bắt đầu chuỗi ngay</button>
       </div>
 
+      <div class="hol-mob-strip mono" id="holMobStrip" style="display:none;"></div>
       <div class="hol-result-banner" id="holResultBanner" style="display:none;"></div>
 
       <div class="hol-vs-grid" id="holVsGrid" style="display:none;">
@@ -662,11 +663,23 @@
       </div>
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
-        <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 Kỷ lục: 0</span>
-        <button type="button" class="btn btn-sm btn-subtle pwa-install-btn" id="btnTourInstallPwa">📲 Thêm vào Màn hình chính</button>
-        <button type="button" class="btn btn-sm btn-subtle" id="btnTourHowToPlayTop">❓ Cách chơi</button>
-        <button type="button" class="btn btn-sm btn-subtle" id="btnTourComboGuideTop">📖 Bảng Combo</button>
-        <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Chạy Tour mới</button>
+        <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 <span class="tb-lbl">Kỷ lục: </span>0</span>
+        <div class="tour-help-anchor" id="tourHelpAnchor">
+          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHelpMenu" aria-haspopup="menu" aria-expanded="false">📖 Sổ tay ▾</button>
+          <div class="tour-help-popover" id="tourHelpPopover" role="menu" aria-label="Sổ tay Live Tour">
+            <button type="button" class="pop-item" id="btnTourHowToPlayTop" role="menuitem">
+              <span>❓</span><span>Cách chơi (1 phút)</span>
+            </button>
+            <button type="button" class="pop-item" id="btnTourComboGuideTop" role="menuitem">
+              <span>📖</span><span>Bảng 8 Bộ Combo</span>
+            </button>
+            <a class="pop-item" href="./wiki.html#gears" role="menuitem" style="text-decoration:none;">
+              <span>📚</span><span>Từ điển 22 Phụ Kiện</span>
+              <span class="pop-item-sub">Wiki ↗</span>
+            </a>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Tour mới</button>
       </div>
     </div>
 
@@ -1589,6 +1602,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=40"></script>
+<script src="./app.js?v=42"></script>
 </body>
 </html>
