@@ -2838,6 +2838,7 @@ function stopPlayer() {
   if (eq) eq.classList.remove('active');
   const spinDisc = document.getElementById('mSpinDisc');
   if (spinDisc) spinDisc.classList.remove('playing');
+  document.getElementById('modalSheet')?.classList.remove('is-music-playing');
   const wrap = document.getElementById('embedWrap');
   wrap.innerHTML = '';
   wrap.classList.remove('active');
@@ -2871,6 +2872,7 @@ function renderEmbed(pv) {
     isPlaying = true;
     if (eq) eq.classList.add('active');
     if (spinDisc) spinDisc.classList.add('playing');
+    document.getElementById('modalSheet')?.classList.add('is-music-playing');
     if (playBtn) { playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Dừng phát'); }
     SFX.playDisc();
   } else if (src === 'nico' && pv.nico) {
@@ -2880,6 +2882,7 @@ function renderEmbed(pv) {
     isPlaying = true;
     if (eq) eq.classList.add('active');
     if (spinDisc) spinDisc.classList.add('playing');
+    document.getElementById('modalSheet')?.classList.add('is-music-playing');
     if (playBtn) { playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Dừng phát'); }
     SFX.playDisc();
   } else {

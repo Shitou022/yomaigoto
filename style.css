@@ -14495,3 +14495,86 @@ body.ui2 .mob-3d-btn[aria-pressed="true"] {
     box-shadow: none;
   }
 }
+
+/* =====================================================================
+   UI 2.2.1 HOTFIX — MOBILE MODAL 1-COL STACK + DESKTOP MAT & SPIN DISC
+   ===================================================================== */
+
+/* 1. Desktop Modal: keep left card mat compact at top & keep spinning disc inside mat */
+body.ui2 .modal-card-col {
+  align-self: start;
+  overflow: hidden;
+  padding: 18px 14px 13px;
+}
+body.ui2 .modal-info-col {
+  align-self: stretch;
+  min-height: 0;
+}
+body.ui2 .modal-card-stage {
+  max-width: 100%;
+}
+body.ui2 .modal-card-slot {
+  max-width: 234px;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.ui2 .modal-sheet.is-music-playing .modal-card-slot {
+  transform: translateX(-16px);
+}
+body.ui2 .modal-spin-disc {
+  width: 172px;
+  height: 172px;
+  top: 26px;
+  right: 18px;
+  transform: translateX(-22px) scale(0.92);
+}
+body.ui2 .modal-spin-disc.playing {
+  opacity: 1;
+  transform: translateX(14px) scale(1);
+}
+body.ui2 .modal-spin-core {
+  width: 60px;
+  height: 60px;
+}
+
+/* 2. Mobile Portrait (<= 760px): Force 1-column stack inside Card Detail Modal */
+@media (max-width: 760px) {
+  body.ui2 .modal-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+    align-items: start;
+  }
+  body.ui2 .modal-card-col {
+    display: none;
+    width: 100%;
+    align-self: stretch;
+    padding: 12px 12px 10px;
+    margin-bottom: 2px;
+  }
+  body.ui2 .modal-sheet.mob-card-open .modal-card-col {
+    display: flex;
+  }
+  body.ui2 .modal-sheet.is-music-playing .modal-card-slot {
+    transform: none;
+  }
+  body.ui2 .modal-card-slot {
+    max-width: 214px;
+  }
+  body.ui2 .modal-info-col {
+    min-height: 0;
+    width: 100%;
+  }
+}
+
+/* 3. Mobile Landscape: keep Archive shelves stacked vertically with 5-col card grids inside */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  #archiveGrid.arch-shelves-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px;
+  }
+  #archiveGrid .arch-shelf-grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+}
