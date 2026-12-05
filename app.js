@@ -8371,7 +8371,14 @@ function renderTourRun() {
     return;
   }
   if (lobby) lobby.style.display = 'none';
-  if (arena) arena.style.display = 'block';
+  if (arena) {
+    arena.style.display = 'block';
+    const isPlayingPhase = run.phase === 'playing';
+    const isShopPhase = run.phase === 'shop' || run.phase === 'victory_choice';
+    arena.classList.toggle('is-phase-playing', isPlayingPhase);
+    arena.classList.toggle('is-phase-shop', isShopPhase);
+    arena.classList.toggle('is-phase-end', !isPlayingPhase && !isShopPhase);
+  }
   if (typeof syncTourAutoLock === 'function') syncTourAutoLock();
 
   const meta = run.stageMeta || { stage: run.stage, title: `Chặng ${run.stage}`, target: 1500, isBoss: false };
@@ -8663,6 +8670,8 @@ async function runTourDominoAnimation(timeline) {
   for (const step of (timeline || [])) {
     if (step.kind === 'combo_init') {
       document.getElementById('tourComboName').textContent = step.label;
+      const lvBadge = document.getElementById('tourComboLv');
+      if (lvBadge && /Lv\./i.test(String(step.label || ''))) lvBadge.textContent = '';
       hVal.textContent = fmtNum(step.hype);
       mVal.textContent = fmtNum(step.mult);
       rVal.textContent = '…';
@@ -9443,9 +9452,9 @@ document.addEventListener('touchmove', e => {
   const modalScroll = target.closest('.tour-combo-list, .guide-body');
   if (modalScroll && modalScroll.scrollHeight > modalScroll.clientHeight + 2) return;
 
-  // Allow horizontal swipe inside gear tray / shop grid ONLY if horizontally scrollable
-  const hScroll = target.closest('.tour-gear-tray, .tour-shop-grid');
-  if (hScroll && hScroll.scrollWidth > hScroll.clientWidth + 2) return;
+  // Allow scroll inside gear tray / shop grid / end panel if overflowing
+  const boxScroll = target.closest('.tour-gear-tray, .tour-shop-grid, .tour-end-panel');
+  if (boxScroll && (boxScroll.scrollWidth > boxScroll.clientWidth + 2 || boxScroll.scrollHeight > boxScroll.clientHeight + 2)) return;
 
   // In portrait locked mode, allow inner arena grid scroll ONLY if screen is too short to fit all items
   if (!isMobileLandscapeViewport()) {
