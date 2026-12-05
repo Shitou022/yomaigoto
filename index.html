@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=38">
+<link rel="stylesheet" href="./style.css?v=39">
 </head>
 <body>
 
@@ -43,9 +43,37 @@
 
     <nav class="nav-seg" aria-label="Điều hướng chính">
       <button class="nav-btn active" data-view="gacha">Quay thẻ</button>
-      <button class="nav-btn nav-hol-btn" data-view="hol" id="navHolBtn" hidden>🔥 HOL Chuỗi <span class="nav-beta-pill" id="navHolBetaTag">BETA</span></button>
-      <button class="nav-btn nav-quiz-btn" data-view="quiz" id="navQuizBtn" hidden>🎵 Quiz Nhạc <span class="nav-beta-pill" id="navQuizBetaTag">BETA</span></button>
-      <button class="nav-btn nav-tour-btn" data-view="tour" id="navTourBtn" hidden>🎪 Live Tour <span class="nav-beta-pill" id="navTourBetaTag">BETA</span></button>
+
+      <div class="nav-dd-anchor" id="navMiniAnchor" hidden>
+        <button type="button" class="nav-btn nav-dd-trigger" id="btnNavMinigames" aria-haspopup="menu" aria-expanded="false">
+          <span id="navMiniLabel">🎮 Minigame</span>
+          <span class="nav-dd-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-dropdown" id="navMiniMenu" role="menu" aria-label="Danh sách Minigame">
+          <button type="button" class="nav-dd-item" data-view="hol" id="navHolBtn" hidden role="menuitem">
+            <span class="ndd-ico">🔥</span>
+            <span class="ndd-text">
+              <strong>HOL Chuỗi <span class="nav-beta-pill" id="navHolBetaTag">BETA</span></strong>
+              <span>Đoán điểm VocaDB · Giữ chuỗi leo tầng</span>
+            </span>
+          </button>
+          <button type="button" class="nav-dd-item" data-view="quiz" id="navQuizBtn" hidden role="menuitem">
+            <span class="ndd-ico">🎵</span>
+            <span class="ndd-text">
+              <strong>Quiz Nhạc <span class="nav-beta-pill" id="navQuizBetaTag">BETA</span></strong>
+              <span>Nghe 5 giây đoán tên bài Vocaloid</span>
+            </span>
+          </button>
+          <button type="button" class="nav-dd-item" data-view="tour" id="navTourBtn" hidden role="menuitem">
+            <span class="ndd-ico">🎪</span>
+            <span class="ndd-text">
+              <strong>Live Tour <span class="nav-beta-pill" id="navTourBetaTag">BETA</span></strong>
+              <span>Xếp Combo Hype × Mult kiểu Balatro</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
       <button class="nav-btn" data-view="leaderboard">Bảng xếp hạng</button>
       <button class="nav-btn" data-view="data" id="navDataBtn" style="display:none;">Dữ liệu</button>
     </nav>
@@ -55,21 +83,47 @@
         <div id="authSlot"></div>
         <div class="profile-popover" id="profilePopover" role="menu" aria-label="Menu hồ sơ"></div>
       </div>
-      <button class="icon-btn pwa-install-btn" id="btnInstallPwa" title="Thêm vào Màn hình chính (Cài App)" aria-label="Thêm vào Màn hình chính">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9.5 11.5L12 14l2.5-2.5"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
-      </button>
-      <button class="icon-btn" id="btnGuide" title="Hướng dẫn người mới" aria-label="Hướng dẫn người mới">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      </button>
-      <button class="icon-btn" id="btnReferral" title="Mời bạn bè (Lùa gà · +10đ / +5đ)" aria-label="Mời bạn bè nhận điểm">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-      </button>
-      <button class="icon-btn" id="btnSfx" title="Bật / tắt âm thanh hiệu ứng (SFX)" aria-label="Bật tắt âm thanh">
-        <svg id="sfxIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-      </button>
-      <button class="icon-btn" id="btnTheme" title="Đổi giao diện sáng / tối" aria-label="Đổi giao diện">
-        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      </button>
+
+      <div class="util-anchor" id="utilAnchor">
+        <button type="button" class="icon-btn" id="btnUtilMenu" title="Tiện ích, Wiki &amp; Cài đặt" aria-label="Tiện ích, Wiki và Cài đặt" aria-haspopup="menu" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <div class="util-popover" id="utilPopover" role="menu" aria-label="Menu tiện ích">
+          <div class="util-quick-row">
+            <button type="button" class="util-toggle-btn" id="btnSfx" title="Bật / tắt âm thanh hiệu ứng (SFX)">
+              <svg id="sfxIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span id="sfxBtnText">SFX: Bật</span>
+            </button>
+            <button type="button" class="util-toggle-btn" id="btnTheme" title="Đổi giao diện sáng / tối">
+              <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <span id="themeBtnText">Nền: Tối</span>
+            </button>
+          </div>
+          <div class="pop-sep"></div>
+          <div class="pop-menu">
+            <a class="pop-item" href="./wiki.html" id="utilBtnWiki" style="text-decoration:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Wiki Bách khoa</span>
+              <span class="pop-item-sub">Tra cứu</span>
+            </a>
+            <button type="button" class="pop-item" id="btnGuide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Hướng dẫn tân thủ</span>
+              <span class="pop-item-sub">1 phút</span>
+            </button>
+            <button type="button" class="pop-item" id="btnReferral">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+              <span>Mời bạn bè (Lùa gà)</span>
+              <span class="pop-item-sub">+10đ</span>
+            </button>
+            <button type="button" class="pop-item pwa-install-btn" id="btnInstallPwa">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9.5 11.5L12 14l2.5-2.5"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+              <span>Thêm vào Màn hình chính</span>
+              <span class="pop-item-sub">App</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -631,7 +685,8 @@
       </div>
       <div class="tour-lobby-actions">
         <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
-        <button type="button" class="btn btn-subtle tour-guide-btn" id="btnTourHowToPlayLobby">❓ Hướng dẫn người mới (1 phút)</button>
+        <button type="button" class="btn btn-subtle tour-guide-btn" id="btnTourHowToPlayLobby">❓ Hướng dẫn (1 phút)</button>
+        <a class="btn btn-subtle tour-guide-btn" href="./wiki.html#gears" style="text-decoration:none;">📚 Từ điển 22 Phụ Kiện ↗</a>
       </div>
     </div>
 
@@ -1224,6 +1279,7 @@
 
     <div class="guide-foot">
       <span class="guide-step-counter mono" id="guideStepCounter">Bước 1 / 5</span>
+      <a class="btn btn-sm btn-subtle" href="./wiki.html" style="text-decoration:none;margin-right:auto;">📚 Mở Wiki đầy đủ ↗</a>
       <div class="guide-foot-btns">
         <button type="button" class="btn btn-sm btn-subtle" id="btnGuidePrev" style="display:none;">← Trước</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnGuideNext">Tiếp theo →</button>
@@ -1533,6 +1589,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=39"></script>
+<script src="./app.js?v=40"></script>
 </body>
 </html>

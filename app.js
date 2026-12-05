@@ -426,7 +426,14 @@ function switchView(viewName) {
   if (viewName !== 'quiz' && typeof stopQuizPlayback === 'function') {
     stopQuizPlayback();
   }
-  document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  if (typeof closeNavDropdowns === 'function') closeNavDropdowns();
+  document.querySelectorAll('.nav-btn[data-view], .nav-dd-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  const miniBtn = document.getElementById('btnNavMinigames');
+  const miniLbl = document.getElementById('navMiniLabel');
+  const miniLabels = { hol: '🔥 HOL Chuỗi', quiz: '🎵 Quiz Nhạc', tour: '🎪 Live Tour' };
+  const isMiniView = Boolean(miniLabels[viewName]);
+  if (miniBtn) miniBtn.classList.toggle('active', isMiniView);
+  if (miniLbl) miniLbl.textContent = isMiniView ? miniLabels[viewName] : '🎮 Minigame';
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
   if (viewName === 'leaderboard') { loadLeaderboard(); }
@@ -1126,6 +1133,10 @@ function updateUIState() {
     navTourBtn.hidden = !tAllowed;
     const tTag = document.getElementById('navTourBetaTag');
     if (tTag) tTag.style.display = discordAuth.features?.tourPublic ? 'none' : '';
+  }
+  const navMiniAnchor = document.getElementById('navMiniAnchor');
+  if (navMiniAnchor) {
+    navMiniAnchor.hidden = !(canAccessHol() || canAccessQuiz() || canAccessTour());
   }
   if (typeof syncTourHeaderBadges === 'function') syncTourHeaderBadges();
   updateHeroRates();
@@ -2741,6 +2752,8 @@ function updateSfxIcon() {
   const btn = document.getElementById('btnSfx');
   btn.classList.toggle('sfx-off', !on);
   btn.title = on ? 'Âm thanh hiệu ứng: Đang bật (nhấn để tắt)' : 'Âm thanh hiệu ứng: Đang tắt (nhấn để bật)';
+  const lbl = document.getElementById('sfxBtnText');
+  if (lbl) lbl.textContent = on ? 'SFX: Bật' : 'SFX: Tắt';
   document.getElementById('sfxIcon').innerHTML = on
     ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
     : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
@@ -2752,6 +2765,8 @@ function applyTheme(t) {
   document.getElementById('themeIcon').innerHTML = t === 'dark'
     ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
     : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  const tLbl = document.getElementById('themeBtnText');
+  if (tLbl) tLbl.textContent = t === 'dark' ? 'Nền: Tối' : 'Nền: Sáng';
   saveGuestState();
 }
 
@@ -2759,7 +2774,7 @@ document.getElementById('btnBrandHome').addEventListener('click', () => {
   SFX.click();
   resetToHomeStage();
 });
-document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+document.querySelectorAll('.nav-btn[data-view], .nav-dd-item[data-view]').forEach(btn => {
   btn.addEventListener('click', () => { SFX.click(); switchView(btn.dataset.view); });
 });
 document.getElementById('btnSfx').addEventListener('click', () => {
@@ -2897,6 +2912,7 @@ document.addEventListener('keydown', e => {
     else if (isRefModalOpen()) closeRefModal();
     else if (isInviteModalOpen()) closeInviteModal();
     else if (activeCard) closeModal();
+    else if (typeof isAnyNavDropdownOpen === 'function' && isAnyNavDropdownOpen()) closeNavDropdowns();
     else if (isProfilePopoverOpen()) closeProfilePopover();
   }
 });
@@ -3229,13 +3245,14 @@ function captureRefFromUrl() {
 
 function updateRefBadge() {
   const btn = document.getElementById('btnReferral');
-  if (!btn) return;
+  const utilBtn = document.getElementById('btnUtilMenu');
   const pending = getPendingRef();
   const showDot = Boolean(
     pending &&
     (!isLoggedIn() || (!discordAuth.referral.redeemed && pending !== discordAuth.user?.id))
   );
-  btn.classList.toggle('has-badge', showDot);
+  if (btn) btn.classList.toggle('has-badge', showDot);
+  if (utilBtn) utilBtn.classList.toggle('has-badge', showDot);
 }
 
 function isRefModalOpen() {
@@ -3592,6 +3609,7 @@ function closeProfilePopover() {
 }
 
 function toggleProfilePopover() {
+  if (typeof closeNavDropdowns === 'function') closeNavDropdowns();
   if (isProfilePopoverOpen()) {
     SFX.click();
     closeProfilePopover();
@@ -3688,6 +3706,11 @@ function renderProfilePopover() {
         <span>Mời bạn bè (Lùa gà)</span>
         <span class="pop-item-sub">+10đ</span>
       </button>
+      <a class="pop-item" href="./wiki.html" style="text-decoration:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Wiki Bách khoa</span>
+        <span class="pop-item-sub">Tra cứu</span>
+      </a>
       <button type="button" class="pop-item" id="popBtnGuide">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>Hướng dẫn tân thủ</span>
@@ -9897,6 +9920,70 @@ document.addEventListener('touchmove', e => {
 
   e.preventDefault();
 }, { passive: false });
+
+
+// ---- Slim Topbar Dropdown Controllers (Minigame ▾ & Utility ☰) ----
+function isMiniDropdownOpen() {
+  return Boolean(document.getElementById('navMiniMenu')?.classList.contains('open'));
+}
+function isUtilPopoverOpen() {
+  return Boolean(document.getElementById('utilPopover')?.classList.contains('open'));
+}
+function isAnyNavDropdownOpen() {
+  return isMiniDropdownOpen() || isUtilPopoverOpen();
+}
+function closeNavDropdowns() {
+  const mm = document.getElementById('navMiniMenu');
+  const mb = document.getElementById('btnNavMinigames');
+  if (mm) mm.classList.remove('open');
+  if (mb) { mb.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
+
+  const um = document.getElementById('utilPopover');
+  const ub = document.getElementById('btnUtilMenu');
+  if (um) um.classList.remove('open');
+  if (ub) { ub.classList.remove('open'); ub.setAttribute('aria-expanded', 'false'); }
+}
+
+document.getElementById('btnNavMinigames')?.addEventListener('click', e => {
+  e.stopPropagation();
+  SFX.click();
+  const willOpen = !isMiniDropdownOpen();
+  closeNavDropdowns();
+  closeProfilePopover();
+  if (willOpen) {
+    document.getElementById('navMiniMenu')?.classList.add('open');
+    const b = document.getElementById('btnNavMinigames');
+    if (b) { b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+  }
+});
+
+document.getElementById('btnUtilMenu')?.addEventListener('click', e => {
+  e.stopPropagation();
+  SFX.click();
+  const willOpen = !isUtilPopoverOpen();
+  closeNavDropdowns();
+  closeProfilePopover();
+  if (willOpen) {
+    document.getElementById('utilPopover')?.classList.add('open');
+    const b = document.getElementById('btnUtilMenu');
+    if (b) { b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+  }
+});
+
+['btnGuide', 'btnReferral', 'btnInstallPwa'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', () => closeNavDropdowns());
+});
+
+document.addEventListener('click', e => {
+  if (isMiniDropdownOpen()) {
+    const a = document.getElementById('navMiniAnchor');
+    if (a && !a.contains(e.target)) closeNavDropdowns();
+  }
+  if (isUtilPopoverOpen()) {
+    const u = document.getElementById('utilAnchor');
+    if (u && !u.contains(e.target)) closeNavDropdowns();
+  }
+});
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();

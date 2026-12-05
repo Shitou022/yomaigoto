@@ -10353,3 +10353,209 @@ body.tour-gear-dragging .tour-gear-slot:not(.is-empty) {
     padding-top: 9px;
   }
 }
+
+/* =========================================================
+   V7 SLIM TOPBAR: MINIGAME DROPDOWN + COMPACT UTILITY MENU
+   ========================================================= */
+.nav-dd-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-dd-anchor[hidden] {
+  display: none !important;
+}
+.nav-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.nav-dd-caret {
+  font-size: 11px;
+  opacity: 0.72;
+  transition: transform 0.18s ease;
+}
+.nav-dd-trigger.open .nav-dd-caret {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 274px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-modal);
+  padding: 6px;
+  z-index: 96;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  animation: popDropIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-dropdown.open {
+  display: flex;
+}
+.nav-dd-item {
+  width: 100%;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+.nav-dd-item[hidden] {
+  display: none !important;
+}
+.nav-dd-item:hover {
+  background: var(--bg-control-hover);
+  transform: translateX(2px);
+}
+.nav-dd-item.active {
+  background: var(--bg-control);
+  border-color: var(--border-strong);
+}
+.ndd-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ndd-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.ndd-text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ndd-text span {
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+
+/* Compact Right Utility Menu (☰) */
+.util-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.util-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 266px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  box-shadow: var(--shadow-modal);
+  padding: 9px;
+  z-index: 96;
+  display: none;
+  transform-origin: top right;
+  animation: popDropIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.util-popover.open {
+  display: block;
+}
+.util-quick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.util-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-tile);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 8px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.14s, border-color 0.14s, opacity 0.14s;
+}
+.util-toggle-btn:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--border-strong);
+}
+.util-toggle-btn.sfx-off {
+  opacity: 0.56;
+}
+
+/* Ensure .nav-seg does NOT clip the Minigame dropdown on mobile/landscape */
+@media (max-width: 760px) {
+  .nav-seg {
+    overflow: visible !important;
+    justify-content: space-between !important;
+  }
+  .nav-seg > .nav-btn,
+  .nav-dd-anchor {
+    flex: 1 1 0;
+  }
+  .nav-dd-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  .nav-dd-anchor {
+    position: static;
+  }
+  .nav-dropdown {
+    left: 12px;
+    right: 12px;
+    top: calc(100% + 4px);
+    width: auto;
+    transform: none;
+  }
+  .util-anchor {
+    position: static;
+  }
+  .util-popover {
+    left: 12px;
+    right: 12px;
+    top: calc(100% + 6px);
+    width: auto;
+    max-width: 340px;
+    margin: 0 auto;
+    transform-origin: top center;
+  }
+  .nav-beta-pill {
+    display: inline-block;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  .nav-seg {
+    overflow: visible !important;
+    flex: 0 1 auto !important;
+  }
+}

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wiki Bách Khoa · Yomaigoto VocaloidP Gacha</title>
+<meta name="description" content="Bách khoa toàn thư Yomaigoto: Luật Gacha, 5 mùa UR, Xưởng thẻ, Từ điển 22 Phụ Kiện & 6 Boss Live Tour, HOL Chuỗi, Quiz Nhạc và trọn bộ lệnh Discord.">
+<meta name="theme-color" content="#0D1017">
+<link rel="icon" type="image/png" sizes="any" href="./logo.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #0D1017;
+    --bg-elevated: #141925;
+    --bg-card: #161C29;
+    --bg-tile: rgba(11, 15, 24, 0.68);
+    --bg-glass: rgba(13, 16, 23, 0.88);
+    --bg-control: rgba(255, 255, 255, 0.055);
+    --bg-control-hover: rgba(255, 255, 255, 0.11);
+    --ink: #F1F5F9;
+    --ink-2: #94A3B8;
+    --ink-3: #64748B;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --btn-primary-bg: #F1F5F9;
+    --btn-primary-fg: #0D1017;
+    --r-ur: #F43F5E; --r-ur-soft: rgba(244, 63, 94, 0.14); --r-ur-border: rgba(244, 63, 94, 0.42);
+    --r-ssr: #F5B841; --r-ssr-fg: #14120B; --r-ssr-soft: rgba(245, 184, 65, 0.13); --r-ssr-border: rgba(245, 184, 65, 0.42);
+    --r-sr: #A78BFA; --r-sr-soft: rgba(167, 139, 250, 0.13); --r-sr-border: rgba(167, 139, 250, 0.34);
+    --r-r: #38BDF8; --r-r-soft: rgba(56, 189, 248, 0.12); --r-r-border: rgba(56, 189, 248, 0.32);
+    --r-uc: #10B981; --r-uc-soft: rgba(16, 185, 129, 0.12); --r-uc-border: rgba(16, 185, 129, 0.32);
+    --r-c: #7E8A9F; --r-c-soft: rgba(126, 138, 159, 0.14); --r-c-border: rgba(126, 138, 159, 0.28);
+    --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.32);
+  }
+  [data-theme="light"] {
+    --bg: #F2F4F8;
+    --bg-elevated: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-tile: #F4F6FA;
+    --bg-glass: rgba(242, 244, 248, 0.90);
+    --bg-control: rgba(15, 23, 42, 0.05);
+    --bg-control-hover: rgba(15, 23, 42, 0.09);
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --ink-3: #64748B;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --btn-primary-bg: #0F172A;
+    --btn-primary-fg: #FFFFFF;
+    --r-ur: #E11D48; --r-ur-soft: rgba(225, 29, 72, 0.10); --r-ur-border: rgba(225, 29, 72, 0.35);
+    --r-ssr: #C88A12; --r-ssr-fg: #FFFFFF; --r-ssr-soft: rgba(200, 138, 18, 0.11); --r-ssr-border: rgba(200, 138, 18, 0.36);
+    --r-sr: #7C3AED; --r-sr-soft: rgba(124, 58, 237, 0.10); --r-sr-border: rgba(124, 58, 237, 0.28);
+    --r-r: #0284C7; --r-r-soft: rgba(2, 132, 199, 0.10); --r-r-border: rgba(2, 132, 199, 0.28);
+    --r-uc: #059669; --r-uc-soft: rgba(5, 150, 105, 0.10); --r-uc-border: rgba(5, 150, 105, 0.28);
+    --r-c: #64748B; --r-c-soft: rgba(100, 116, 139, 0.10); --r-c-border: rgba(100, 116, 139, 0.22);
+    --shadow-card: 0 3px 14px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.56;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  [data-theme="dark"] body {
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.06), transparent 65%),
+      radial-gradient(ellipse 50% 40% at 90% 10%, rgba(244, 63, 94, 0.04), transparent 60%);
+    background-attachment: fixed;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--r-r); text-decoration: none; }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 1.5px 6px;
+    border-radius: 5px;
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  /* Topbar */
+  .wiki-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .wiki-topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .wiki-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .wiki-brand img { height: 32px; width: auto; display: block; }
+  .wiki-brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .wiki-brand-pill {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--r-r-soft);
+    border: 1px solid var(--r-r-border);
+    color: var(--r-r);
+  }
+  .wiki-search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 390px;
+  }
+  .wiki-search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+  .wiki-search-wrap input {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 12px 8px 34px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .wiki-search-wrap input:focus { outline: none; border-color: var(--r-r); }
+  .wiki-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-control);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 7px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  }
+  .btn:hover { background: var(--bg-control-hover); transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: transparent;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .icon-btn {
+    width: 34px; height: 34px; padding: 0; justify-content: center;
+  }
+
+  /* Layout: Sticky Sidebar + Main Article */
+  .wiki-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .wiki-toc {
+    position: sticky;
+    top: 80px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .wiki-toc-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 2px 10px 6px;
+  }
+  .wiki-toc a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: background-color 0.14s, color 0.14s;
+  }
+  .wiki-toc a:hover, .wiki-toc a.active {
+    background: var(--bg-control-hover);
+    color: var(--ink);
+  }
+  .wiki-toc-sub {
+    padding-left: 28px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+  }
+  .wiki-toc-sep { height: 1px; background: var(--border); margin: 6px 8px; }
+
+  .wiki-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  /* Hero */
+  .wiki-hero {
+    position: relative;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 26px 26px 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .wiki-hero-wm {
+    position: absolute;
+    right: 16px;
+    top: -6px;
+    font-size: 96px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+  }
+  .wiki-kicker {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--r-ssr);
+    background: var(--r-ssr-soft);
+    border: 1px solid var(--r-ssr-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .wiki-hero h1 {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .wiki-hero p {
+    color: var(--ink-2);
+    font-size: 13.8px;
+    max-width: 680px;
+  }
+  .wiki-stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .wiki-stat {
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .wiki-stat-k { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); }
+  .wiki-stat-v { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+  /* Section Card */
+  .wiki-sec {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .wiki-sec-head {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .wiki-sec-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 3px;
+  }
+  .wiki-sec h2 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .wiki-sec h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .wiki-sec p.lead {
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  .wiki-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .wiki-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .wiki-tile {
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .wiki-tile strong { color: var(--ink); font-size: 13.5px; }
+  .wiki-tile p { color: var(--ink-2); font-size: 12.6px; line-height: 1.5; }
+  .wiki-tile.is-gold { border-color: var(--r-ssr-border); background: linear-gradient(145deg, var(--r-ssr-soft), var(--bg-tile) 65%); }
+  .wiki-tile.is-red  { border-color: var(--r-ur-border);  background: linear-gradient(145deg, var(--r-ur-soft), var(--bg-tile) 65%); }
+  .wiki-tile.is-blue { border-color: var(--r-r-border);   background: linear-gradient(145deg, var(--r-r-soft), var(--bg-tile) 65%); }
+  .wiki-tile.is-green { border-color: var(--r-uc-border); background: linear-gradient(145deg, var(--r-uc-soft), var(--bg-tile) 65%); }
+
+  /* Tables */
+  .wiki-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg-tile);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--bg-control);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td strong { color: var(--ink); }
+
+  /* Badges */
+  .tier-chip {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    line-height: 1.3;
+  }
+  .t-UR  { background: linear-gradient(90deg, #E11D48, #D97706); color: #FFF; }
+  .t-SSR { background: var(--r-ssr); color: var(--r-ssr-fg); }
+  .t-SR  { background: var(--r-sr);  color: #130F21; }
+  .t-R   { background: var(--r-r);   color: #081822; }
+  .t-UC  { background: var(--r-uc);  color: #FFF; }
+  .t-C   { background: var(--r-c);   color: #FFF; }
+
+  .pill-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-control);
+    color: var(--ink-2);
+  }
+  .pill-tag.is-hype { background: var(--r-r-soft); border-color: var(--r-r-border); color: var(--r-r); }
+  .pill-tag.is-amult { background: var(--r-ssr-soft); border-color: var(--r-ssr-border); color: var(--r-ssr); }
+  .pill-tag.is-mmult { background: var(--r-ur-soft); border-color: var(--r-ur-border); color: var(--r-ur); }
+  .pill-tag.is-scale { background: var(--r-uc-soft); border-color: var(--r-uc-border); color: var(--r-uc); }
+
+  /* Filter Chips */
+  .chip-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .fchip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-tile);
+    color: var(--ink-2);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .fchip:hover { color: var(--ink); border-color: var(--border-strong); }
+  .fchip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* Gear Catalog Cards */
+  .gear-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gear-card {
+    background: var(--bg-tile);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gear-card.type-mul_mult { border-color: var(--r-ur-border); }
+  .gear-card.type-add_mult { border-color: var(--r-ssr-border); }
+  .gear-card.type-add_hype { border-color: var(--r-r-border); }
+  .gc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gc-name { font-size: 13.8px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .gc-cost { font-size: 11.5px; font-weight: 800; color: var(--r-ssr); white-space: nowrap; }
+  .gc-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .gc-desc { font-size: 12.4px; color: var(--ink-2); line-height: 1.45; }
+
+  /* Command List */
+  .cmd-list { display: flex; flex-direction: column; gap: 7px; }
+  .cmd-row {
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: start;
+  }
+  .cmd-name { font-size: 13.5px; font-weight: 800; color: var(--r-ssr); }
+  .cmd-aliases { font-size: 11px; color: var(--ink-3); margin-top: 2px; word-break: break-word; }
+  .cmd-usage { font-size: 11.5px; color: var(--r-r); margin-bottom: 3px; font-weight: 600; }
+  .cmd-desc { font-size: 12.6px; color: var(--ink-2); line-height: 1.48; }
+
+  /* Search Notice */
+  .search-notice {
+    display: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--r-r-soft);
+    border: 1px solid var(--r-r-border);
+    color: var(--ink);
+    font-size: 12.5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .search-notice.show { display: flex; }
+  .is-hidden-search { display: none !important; }
+
+  /* Mobile TOC Bar */
+  .wiki-mob-nav {
+    display: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+  .wiki-mob-nav::-webkit-scrollbar { display: none; }
+  .wiki-mob-nav a {
+    flex: 0 0 auto;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-control);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .wiki-shell { grid-template-columns: 1fr; padding: 16px 14px 64px; gap: 18px; }
+    .wiki-toc { display: none; }
+    .wiki-mob-nav { display: flex; }
+    .wiki-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wiki-grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .wiki-topbar-inner { height: auto; padding: 8px 12px; flex-wrap: wrap; gap: 8px; }
+    .wiki-search-wrap { order: 3; flex: 1 1 100%; max-width: 100%; }
+    .wiki-grid-2, .gear-grid { grid-template-columns: 1fr; }
+    .cmd-row { grid-template-columns: 1fr; gap: 5px; }
+    .wiki-sec { padding: 16px 14px; }
+    .wiki-hero { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wiki-topbar">
+  <div class="wiki-topbar-inner">
+    <a class="wiki-brand" href="./index.html" title="Quay về Yomaigoto Web">
+      <img src="./logo.png?v=3" alt="Yomaigoto" onerror="this.style.display='none'">
+      <span class="wiki-brand-title">Yomaigoto</span>
+      <span class="wiki-brand-pill mono">WIKI</span>
+    </a>
+
+    <div class="wiki-search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="wikiGlobalSearch" placeholder="Tìm nhanh: Phụ Kiện, Boss, !cf, Pity, UR 2026...">
+    </div>
+
+    <div class="wiki-top-actions">
+      <a class="btn btn-primary" href="./index.html">← Về Web Gacha</a>
+      <button type="button" class="btn icon-btn" id="wikiThemeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">☀️</button>
+    </div>
+  </div>
+  <nav class="wiki-mob-nav" aria-label="Mục lục nhanh">
+    <a href="#start">🚀 Khởi đầu</a>
+    <a href="#gacha">💿 Gacha &amp; UR</a>
+    <a href="#economy">♻️ Xưởng &amp; Kinh tế</a>
+    <a href="#live-tour">🎪 Live Tour</a>
+    <a href="#gears">🧩 22 Phụ Kiện</a>
+    <a href="#bosses">⚠️ 6 Luật Boss</a>
+    <a href="#minigames">🔥 HOL &amp; Quiz</a>
+    <a href="#commands">🤖 Lệnh Discord</a>
+  </nav>
+</header>
+
+<div class="wiki-shell">
+  <aside class="wiki-toc" aria-label="Mục lục Wiki">
+    <div class="wiki-toc-lbl mono">MỤC LỤC BÁCH KHOA</div>
+    <a href="#start">🚀 Khởi đầu &amp; Cày điểm</a>
+    <a href="#gacha">💿 Gacha &amp; 5 Mùa UR</a>
+    <a href="#economy">♻️ Xưởng thẻ &amp; Kinh tế</a>
+    <div class="wiki-toc-sep"></div>
+    <a href="#live-tour">🎪 Live Tour (Balatro)</a>
+    <a href="#combos" class="wiki-toc-sub">• 8 Bộ Combo &amp; Hype</a>
+    <a href="#gears" class="wiki-toc-sub">• 22 Phụ Kiện Sân Khấu</a>
+    <a href="#bosses" class="wiki-toc-sub">• 6 Luật Boss &amp; Chặng</a>
+    <div class="wiki-toc-sep"></div>
+    <a href="#minigames">🔥 HOL Chuỗi &amp; Quiz</a>
+    <a href="#commands">🤖 Danh bạ Lệnh (!)</a>
+  </aside>
+
+  <main class="wiki-main">
+    <div class="search-notice" id="searchNotice">
+      <span id="searchNoticeText">Đang lọc kết quả...</span>
+      <button type="button" class="btn" id="btnClearSearch" style="padding:4px 10px;font-size:11.5px;">Xóa tìm kiếm</button>
+    </div>
+
+    <!-- HERO -->
+    <section class="wiki-hero">
+      <div class="wiki-hero-wm" aria-hidden="true">世迷言</div>
+      <span class="wiki-kicker mono">YOMAIGOTO 3.0 · OFFICIAL ARCHIVE WIKI</span>
+      <h1>Bách khoa toàn thư Yomaigoto</h1>
+      <p>Toàn bộ luật chơi, tỷ lệ Gacha, công thức Lò Luyện Kim, từ điển <strong>22 Phụ Kiện &amp; 6 Luật Boss Live Tour</strong>, cơ chế <strong>HOL Chuỗi / Quiz Nhạc</strong> và danh bạ đầy đủ các lệnh <code>!</code> trên server Discord CLB.</p>
+      <div class="wiki-stat-row mono">
+        <div class="wiki-stat"><div class="wiki-stat-k">TỔNG KHO ĐĨA</div><div class="wiki-stat-v">2.628 đĩa</div></div>
+        <div class="wiki-stat"><div class="wiki-stat-k">PRODUCER THƯỜNG</div><div class="wiki-stat-v">2.523 P</div></div>
+        <div class="wiki-stat"><div class="wiki-stat-k">THẺ GIỚI HẠN UR</div><div class="wiki-stat-v">105 UR</div></div>
+        <div class="wiki-stat"><div class="wiki-stat-k">PHỤ KIỆN LIVE TOUR</div><div class="wiki-stat-v">22 món</div></div>
+      </div>
+    </section>
+
+    <!-- 1. START & EARNING POINTS -->
+    <section class="wiki-sec" id="start" data-searchable="khởi đầu cày điểm đăng nhập discord khách điểm danh chat giới thiệu lùa gà">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono">SECTION 01 · GETTING STARTED</div>
+        <h2>🚀 Khởi đầu &amp; Các nguồn cày điểm (đ)</h2>
+      </div>
+      <p class="lead">Trang Web <strong>yomaigoto.app</strong> và Bot Discord dùng chung một kho dữ liệu thời gian thực. Bấm <strong>Đăng nhập Discord</strong> (tài khoản đã vào server CLB) để tự động đồng bộ điểm, Pity, tủ đĩa, thẻ khóa, Oshi và BXH.</p>
+      <div class="wiki-grid-2">
+        <div class="wiki-tile is-gold">
+          <strong>💬 Cày chat trên Discord (+0,25đ / tin)</strong>
+          <p>Mỗi tin nhắn trò chuyện bình thường (không bắt đầu bằng dấu <code>!</code>) trong server tự động thưởng <strong>+0,25 điểm</strong> thẳng vào ví.</p>
+        </div>
+        <div class="wiki-tile is-green">
+          <strong>📅 Điểm danh hàng ngày (+5,0đ / ngày)</strong>
+          <p>Gõ <code>!diemdanh</code> trên Discord mỗi ngày nhận <strong>+5,0 điểm</strong> (đủ 1 cú Rút 10 đĩa!) và tích lũy chuỗi ngày. Bot tự nhắc lúc <strong>7:00 sáng</strong>.</p>
+        </div>
+        <div class="wiki-tile is-blue">
+          <strong>🎁 Mời bạn bè / Lùa gà (+10đ / +5đ)</strong>
+          <p>Nhập ID Discord người mời bằng nút <strong>Mời bạn bè</strong> trên Web hoặc lệnh <code>!gt</code>: Tân thủ nhận <strong>+10đ</strong>, người mời nhận <strong>+5đ</strong> hoa hồng cho mỗi bạn mới.</p>
+        </div>
+        <div class="wiki-tile">
+          <strong>🎮 Chơi Minigame &amp; Xưởng thẻ</strong>
+          <p>Kiếm thêm điểm qua <strong>HOL Chuỗi</strong>, <strong>Quiz Nhạc</strong> (Web &amp; Discord), <strong>Tung xu <code>!cf</code></strong>, hoặc bán các bản đĩa trùng hạng C/UC trong Xưởng thẻ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GACHA & 5 UR SEASONS -->
+    <section class="wiki-sec" id="gacha" data-searchable="gacha tỷ lệ pity bảo hiểm ssr ur 2026 10m vcu nnl chứng nhận silver gold platinum oshi bias khóa thẻ">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono">SECTION 02 · DISCOGRAPHY GACHA</div>
+        <h2>💿 Hệ thống Gacha, Tỷ lệ rơi &amp; 5 Mùa UR</h2>
+      </div>
+      <p class="lead">Giá quay khi đồng bộ Discord: <strong>1 đĩa = 0,25đ</strong> · <strong>10 đĩa = 5,0đ</strong> (đảm bảo ít nhất 1 thẻ từ <span class="tier-chip t-SR">SR</span> trở lên). <strong>Bảo hiểm SSR (Pity 50/50):</strong> quay 49 lượt chưa nổ hiếm thì lượt thứ 50 chắc chắn ra <span class="tier-chip t-SSR">SSR</span> (reset khi nổ SSR hoặc UR).</p>
+
+      <div class="wiki-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Hạng</th><th>Tỷ lệ rơi</th><th>Số lượng hiện có</th><th>Tiêu chuẩn / Đặc điểm</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="tier-chip t-UR">UR</span></td><td class="mono"><strong>0,25%</strong></td><td class="mono">105 thẻ</td><td>Thẻ giới hạn chia theo 5 mùa sưu tầm, không thể bán.</td></tr>
+            <tr><td><span class="tier-chip t-SSR">SSR</span></td><td class="mono"><strong>2,50%</strong></td><td class="mono">96 thẻ</td><td>Producer đỉnh cao trên VocaDB, có bảo hiểm Pity 50 lượt.</td></tr>
+            <tr><td><span class="tier-chip t-SR">SR</span></td><td class="mono"><strong>7,25%</strong></td><td class="mono">146 thẻ</td><td>Top 5 VocaDB ≥ 800 P · Có hiệu ứng foil ánh tím.</td></tr>
+            <tr><td><span class="tier-chip t-R">R</span></td><td class="mono"><strong>13,0%</strong></td><td class="mono">353 thẻ</td><td>Top 5 VocaDB ≥ 300 P · Nhãn Obi xanh dương.</td></tr>
+            <tr><td><span class="tier-chip t-UC">UC</span></td><td class="mono"><strong>27,0%</strong></td><td class="mono">813 thẻ</td><td>Top 5 VocaDB ≥ 120 P · Nhãn Obi xanh ngọc.</td></tr>
+            <tr><td><span class="tier-chip t-C">C</span></td><td class="mono"><strong>50,0%</strong></td><td class="mono">1.115 thẻ</td><td>Thẻ nền tảng, dùng để bán xoay điểm hoặc đúc Lò Luyện Kim.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>✦ 5 Mùa thẻ giới hạn UR (105 thẻ)</h3>
+      <div class="wiki-grid-3">
+        <div class="wiki-tile is-red">
+          <strong>🏆 [2026] Year-End 2026 <span class="mono" style="color:var(--ink-3);font-size:11px;">(20 thẻ)</span></strong>
+          <p>Tổng kết tinh hoa Vocaloid năm 2026 (Billboard Japan &amp; YouTube). Tông màu đỏ đô sang trọng kèm tem <code>BEST 2026</code>.</p>
+        </div>
+        <div class="wiki-tile">
+          <strong>⛩️ [10M] Vocaloid Shinwa-Iri <span class="mono" style="color:var(--ink-3);font-size:11px;">(29 thẻ)</span></strong>
+          <p>Câu lạc bộ Thần Thoại 10 Triệu View trên Niconico. Mang con dấu đỏ dọc <code>神話</code> và ánh cầu vồng.</p>
+        </div>
+        <div class="wiki-tile is-gold">
+          <strong>🔮 [VCU] VocaColle Ultimate <span class="mono" style="color:var(--ink-3);font-size:11px;">(23 thẻ)</span></strong>
+          <p>Vinh danh các Quán quân bảng Top 100 &amp; Rookie của sự kiện VocaColle. Tem vàng đỏ <code>CHAMPION</code>.</p>
+        </div>
+        <div class="wiki-tile is-blue">
+          <strong>📺 [NNL] Nico Nico Legend <span class="mono" style="color:var(--ink-3);font-size:11px;">(21 thẻ)</span></strong>
+          <p>Kho lưu trữ các huyền thoại thánh địa Niconico giai đoạn tiền 2015. Tông bạc lam cùng tem <code>ARCHIVE</code>.</p>
+        </div>
+        <div class="wiki-tile">
+          <strong>🌟 [UR] Khởi Nguyên — Season 1 <span class="mono" style="color:var(--ink-3);font-size:11px;">(12 thẻ)</span></strong>
+          <p>Bậc thẻ Ultra Rare đời đầu tiên của hệ thống Yomaigoto.</p>
+        </div>
+        <div class="wiki-tile">
+          <strong>🏅 Chứng nhận bản trùng &amp; Oshi</strong>
+          <p>Sở hữu bản trùng lên huy hiệu: <strong>SILVER (×3+)</strong> · <strong>GOLD (×5+)</strong> · <strong>PLATINUM (×10+)</strong>. Ghim <strong>★ Oshi</strong> (<code>!bias</code>) &amp; <strong>🔒 Khóa</strong> (<code>!khoa</code>) bảo vệ thẻ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. WORKSHOP & ECONOMY -->
+    <section class="wiki-sec" id="economy" data-searchable="xưởng thẻ bán thẻ banthe lò luyện kim luyenkim đúc thẻ lực chiến bảng xếp hạng tuần trao đổi traodoi tung xu cf">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono">SECTION 03 · WORKSHOP &amp; ECONOMY</div>
+        <h2>♻️ Xưởng thẻ, Lò Luyện Kim &amp; Bảng xếp hạng</h2>
+      </div>
+      <div class="wiki-grid-2">
+        <div class="wiki-table-wrap">
+          <table>
+            <thead><tr><th>Hạng</th><th>Giá bán (!banthe)</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tier-chip t-C">C</span></td><td class="mono"><strong>0,05 đ</strong></td><td>Bán rác nhanh theo lô</td></tr>
+              <tr><td><span class="tier-chip t-UC">UC</span></td><td class="mono"><strong>0,10 đ</strong></td><td>Bán rác nhanh theo lô</td></tr>
+              <tr><td><span class="tier-chip t-R">R</span></td><td class="mono"><strong>0,20 đ</strong></td><td>Bán lô riêng hoặc bán lẻ</td></tr>
+              <tr><td><span class="tier-chip t-SR">SR</span></td><td class="mono"><strong>1,00 đ</strong></td><td>Chỉ bán lẻ</td></tr>
+              <tr><td><span class="tier-chip t-SSR">SSR</span></td><td class="mono"><strong>3,00 đ</strong></td><td>Chỉ bán lẻ</td></tr>
+              <tr><td><span class="tier-chip t-UR">UR</span></td><td class="mono" style="color:var(--r-ur);">Không bán</td><td>Bảo vệ tuyệt đối</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="wiki-table-wrap">
+          <table>
+            <thead><tr><th>Công thức Lò Luyện Kim</th><th>Thành phẩm</th></tr></thead>
+            <tbody>
+              <tr><td class="mono"><strong>10 C</strong></td><td>→ 1 thẻ <span class="tier-chip t-UC">UC</span> ngẫu nhiên</td></tr>
+              <tr><td class="mono"><strong>10 UC</strong></td><td>→ 1 thẻ <span class="tier-chip t-R">R</span> ngẫu nhiên</td></tr>
+              <tr><td class="mono"><strong>10 R</strong></td><td>→ 1 thẻ <span class="tier-chip t-SR">SR</span> ngẫu nhiên</td></tr>
+              <tr><td class="mono"><strong>20 SR</strong></td><td>→ 1 thẻ <span class="tier-chip t-SSR">SSR</span> ngẫu nhiên</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="wiki-grid-2">
+        <div class="wiki-tile">
+          <strong>⚡ Tổng Lực chiến (P) &amp; Mẹo giữ 1 bản</strong>
+          <p><strong>Lực chiến</strong> là tổng điểm Top 5 VocaDB của tất cả <em>Producer khác nhau</em> bạn đang giữ (bản trùng không cộng thêm lực chiến). Luôn bật công tắc <strong>"Chỉ dùng bản trùng (giữ 1)"</strong> trong Xưởng thẻ để không bị tụt Lực chiến.</p>
+        </div>
+        <div class="wiki-tile">
+          <strong>🏆 BXH Tuần &amp; Toàn thời gian</strong>
+          <p><strong>BXH Tuần</strong> theo dõi 4 hạng mục (<em>Cày điểm · Quay thẻ · Tăng lực chiến · Nhân phẩm</em>) và tự chốt sổ vào <strong>00:00 Thứ Hai</strong> hàng tuần. Bấm vào bất kỳ thành viên nào trên BXH để xem Hồ sơ &amp; tủ UR/SSR của họ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE TOUR (BALATRO MODE) -->
+    <section class="wiki-sec" id="live-tour" data-searchable="live tour balatro combo hype mult phụ kiện boss chặng endless">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono" style="color:var(--r-ur);">SECTION 04 · LIVE TOUR ENCYCLOPEDIA</div>
+        <h2>🎪 Từ điển Live Tour (Chế độ xếp Combo kiểu Balatro)</h2>
+      </div>
+      <p class="lead">Rút bộ đĩa phẳng từ chính tủ đồ thật của bạn (tủ ít đĩa tự mượn đĩa <code>CLB</code>, không buff thẻ trùng). Mỗi chặng có <strong>4 Lượt Diễn</strong> và <strong>3 Lượt Đổi bài</strong> để vượt mốc điểm mục tiêu. Phá đảo <strong>Boss Chung Kết Chặng 6</strong> để thắng Tour và mở khóa <strong>Endless Chặng 7+</strong>.</p>
+
+      <div class="wiki-grid-2">
+        <div class="wiki-tile is-gold">
+          <strong>⚡ Quy tắc vàng: +Mult bên TRÁI · ×Mult bên PHẢI</strong>
+          <p>Phụ Kiện kích hoạt dây chuyền từ <strong>Trái → Phải</strong>. Hãy <strong>kéo–thả</strong> mọi món <code>+Mult</code> sang trái và <code>×Mult</code> sang phải để phép nhân ăn luôn phần cộng thêm (VD: <code>(5 + 10) × 2 = 30</code> thay vì <code>(5 × 2) + 10 = 20</code>).</p>
+        </div>
+        <div class="wiki-tile is-blue">
+          <strong>🪙 Mốc Chặng &amp; Thưởng điểm</strong>
+          <p>6 Chặng chính: <span class="mono">1.500 → 4.500 → 13.500 (Mini-Boss) → 32.000 → 75.000 → 180.000 (Grand Boss)</span>. Khi mở thưởng ngày: Mini-Boss Chặng 3 <strong>+1,5đ</strong> · Thắng Chặng 6 <strong>+3,5đ</strong> · mỗi Boss Endless (9, 12, 15...) <strong>+1,0đ</strong>.</p>
+        </div>
+      </div>
+
+      <h3 id="combos">📖 8 Bộ Combo &amp; Hype gốc từng hạng đĩa</h3>
+      <p class="lead">Hype từng đĩa khi đánh ra: <code>C +35</code> · <code>UC +60</code> · <code>R +95</code> · <code>SR +140</code> · <code>SSR +200</code> · <code>UR +260</code> · <strong>★ Oshi +50 Hype</strong>.</p>
+      <div class="wiki-table-wrap">
+        <table>
+          <thead><tr><th>Bộ Combo</th><th>Điều kiện ghép (1–5 đĩa)</th><th>Lv.1 (Hype × Mult)</th><th>Mỗi Đĩa Nâng Cấp</th></tr></thead>
+          <tbody id="wikiComboBody"></tbody>
+        </table>
+      </div>
+
+      <h3 id="gears">🧩 Toàn bộ 22 Phụ Kiện Sân Khấu (Jokers)</h3>
+      <div class="chip-bar" id="gearTypeChips">
+        <button type="button" class="fchip active" data-gtype="ALL">Tất cả (22)</button>
+        <button type="button" class="fchip" data-gtype="add_hype">🔵 +Hype</button>
+        <button type="button" class="fchip" data-gtype="add_mult">🟡 +Mult</button>
+        <button type="button" class="fchip" data-gtype="mul_mult">🔴 ×Mult</button>
+        <button type="button" class="fchip" data-gtype="scaling">📈 Tích Lũy (8)</button>
+      </div>
+      <div class="chip-bar" id="gearArchChips">
+        <button type="button" class="fchip active" data-garch="ALL">Mọi lối chơi</button>
+      </div>
+      <div class="gear-grid" id="wikiGearGrid"></div>
+
+      <h3 id="bosses">⚠️ 6 Luật Boss (Chặng 3, 6, 9, 12...)</h3>
+      <div class="wiki-grid-2" id="wikiBossGrid"></div>
+    </section>
+
+    <!-- 5. HOL & QUIZ & COUNTING -->
+    <section class="wiki-sec" id="minigames" data-searchable="hol chuỗi higher or lower quiz nhạc đoán nhạc 5 giây vocadb counting đếm số">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono">SECTION 05 · MINIGAMES</div>
+        <h2>🔥 HOL Chuỗi, 🎵 Quiz Nhạc &amp; 🔢 Đếm số</h2>
+      </div>
+
+      <div class="wiki-grid-2">
+        <div class="wiki-tile is-red">
+          <strong>🔥 HOL Chuỗi (Web) vs !hol (Discord)</strong>
+          <p>Đoán xem bài hát bên phải có <strong>Điểm VocaDB</strong> (Like +2đ · Favorite +3đ, <em>không phải view YouTube</em>) cao hơn hay thấp hơn bài mốc. Bể dữ liệu gồm <strong>5.000 bài</strong>.</p>
+          <p style="margin-top:4px;">• <strong>Trên Discord (<code>!hol</code>):</strong> Đúng <strong>+2đ</strong> · Sai <strong>-1đ</strong> · Bằng điểm <strong>+10đ</strong> (hồi 5 giây).<br>
+          • <strong>Trên Web (HOL Chuỗi):</strong> Bài thắng tự trượt sang trái làm mốc, 4 tầng độ khó siết dần (xem bảng dưới).</p>
+        </div>
+
+        <div class="wiki-tile is-blue">
+          <strong>🎵 Vocaloid Quiz (Web &amp; Discord)</strong>
+          <p>Nghe đoạn nhạc <strong>5 giây</strong> đoán đúng tên bài hát (hỗ trợ tiếng Nhật, Romaji và gõ gần đúng). Hỗ trợ chế độ <strong>Custom Producer (0đ)</strong> chỉ đoán nhạc của 1 Producer bạn chọn.</p>
+          <p style="margin-top:4px;">• <strong>Web Tự gõ (Autocomplete):</strong> Dễ <code>+0,50đ</code> · TB <code>+1,50đ</code> · Khó <code>+5,00đ</code>.<br>
+          • <strong>Web 4 Đáp án:</strong> Dễ <code>+0,25đ</code> · TB <code>+0,75đ</code> · Khó <code>+2,50đ</code>.<br>
+          • <strong>Discord (<code>!quiz</code>):</strong> Dễ <code>+1,0đ</code> · TB <code>+3,0đ</code> · Khó <code>+10,0đ</code>.</p>
+        </div>
+      </div>
+
+      <div class="wiki-table-wrap">
+        <table>
+          <thead><tr><th>Tầng HOL Chuỗi (Web)</th><th>Câu số</th><th>Độ lệch điểm giữa 2 bài</th><th>Thưởng mỗi câu</th><th>Sai / Bằng điểm</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tầng 1 · Khởi động</strong></td><td class="mono">Câu 1–4</td><td class="mono">Lệch ≥ 150đ</td><td class="mono" style="color:var(--r-uc);"><strong>+0,50đ</strong></td><td rowspan="4" class="mono">Sai: <strong>-1đ</strong> (reset chuỗi)<br>Bằng điểm: <strong>+10đ</strong></td></tr>
+            <tr><td><strong>Tầng 2 · Tăng tốc</strong></td><td class="mono">Câu 5–7</td><td class="mono">Lệch 40–150đ</td><td class="mono" style="color:var(--r-ssr);"><strong>+0,75đ</strong></td></tr>
+            <tr><td><strong>Tầng 3 · Cân não</strong></td><td class="mono">Câu 8–9</td><td class="mono">Lệch 12–40đ</td><td class="mono" style="color:var(--r-sr);"><strong>+1,00đ</strong></td></tr>
+            <tr><td><strong>Tầng 4 · Tử thần</strong></td><td class="mono">Câu 10+</td><td class="mono" style="color:var(--r-ur);"><strong>Lệch 1–9đ</strong></td><td class="mono" style="color:var(--r-ur);"><strong>+2,00đ</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="wiki-tile">
+        <strong>🔢 Kênh Đếm số (Counting) trên Discord</strong>
+        <p>Mọi người thay phiên nhau nhắn số tăng dần <code>1, 2, 3...</code> ở kênh đếm số. Quy tắc: <strong>không được đếm 2 lần liên tiếp</strong> và không được nhảy cóc — vi phạm sẽ bị bot thả ❌ và reset toàn bộ về <strong>0</strong>!</p>
+      </div>
+    </section>
+
+    <!-- 6. DISCORD COMMANDS DIRECTORY -->
+    <section class="wiki-sec" id="commands" data-searchable="lệnh discord command gacha tui profile xemthe khoethe bias oshi khoa lock banthe luyenkim banner traodoi diemdanh cf tungxu chuyentien topmoney gt hol quiz topquiz song vocaloid utaite trogiup">
+      <div class="wiki-sec-head">
+        <div class="wiki-sec-eyebrow mono">SECTION 06 · DISCORD COMMANDS</div>
+        <h2>🤖 Danh bạ đầy đủ lệnh Bot Discord (Prefix <code>!</code>)</h2>
+      </div>
+      <div class="chip-bar" id="cmdCatChips">
+        <button type="button" class="fchip active" data-ccat="ALL">Tất cả</button>
+        <button type="button" class="fchip" data-ccat="gacha">🎰 Gacha &amp; Thẻ</button>
+        <button type="button" class="fchip" data-ccat="economy">💰 Kinh tế</button>
+        <button type="button" class="fchip" data-ccat="music">🎵 Nhạc &amp; Minigame</button>
+        <button type="button" class="fchip" data-ccat="util">🧰 Tiện ích</button>
+      </div>
+      <div class="cmd-list" id="wikiCmdList"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const WIKI_DATA = {"archetypes": {"under": {"label": "Hệ Underground", "short": "Underground (C/UC)", "icon": "🎸"}, "vip": {"label": "Hệ VIP Đỏ Đô", "short": "VIP (SSR/UR)", "icon": "💎"}, "jp": {"label": "Hệ Nhật Bản", "short": "Nhật Bản (日)", "icon": "🌸"}, "pair": {"label": "Hệ Đồng Hạng", "short": "Đồng Hạng / Full House", "icon": "👑"}, "straight": {"label": "Hệ Sảnh 5 Bậc", "short": "Sảnh 5 Bậc", "icon": "🌈"}, "scale": {"label": "Hệ Tích Lũy", "short": "Tích Lũy / Endless", "icon": "📈"}}, "handDefs": {"season_ur": {"name": "Bộ Mùa UR", "baseHype": 450, "baseMult": 7, "stepHype": 55, "stepMult": 2, "tags": ["vip", "pair"]}, "four_kind": {"name": "Tứ Quý Hạng", "baseHype": 420, "baseMult": 6, "stepHype": 45, "stepMult": 2, "tags": ["pair", "under"]}, "full_house": {"name": "Full House", "baseHype": 360, "baseMult": 5, "stepHype": 40, "stepMult": 2, "tags": ["pair"]}, "straight": {"name": "Sảnh 5 Bậc", "baseHype": 340, "baseMult": 5, "stepHype": 40, "stepMult": 2, "tags": ["straight"]}, "three_kind": {"name": "Tam Ca Đồng Hạng", "baseHype": 220, "baseMult": 4, "stepHype": 30, "stepMult": 1, "tags": ["pair", "under"]}, "two_pair": {"name": "Hai Cặp Hạng", "baseHype": 180, "baseMult": 3, "stepHype": 25, "stepMult": 1, "tags": ["pair"]}, "pair": {"name": "Song Ca Hạng", "baseHype": 110, "baseMult": 2, "stepHype": 20, "stepMult": 1, "tags": ["pair", "vip"]}, "solo": {"name": "Đơn Ca", "baseHype": 50, "baseMult": 1, "stepHype": 15, "stepMult": 1, "tags": ["vip"]}}, "gears": [{"id": "underground_amp", "name": "Loa Underground", "icon": "🔊", "type": "add_mult", "cost": 4, "tags": ["under"], "scaling": false, "desc": "+4 Mult cho mỗi thẻ C hoặc UC trong tay bài."}, {"id": "kanji_lamp", "name": "Đèn Kanji", "icon": "🏮", "type": "add_hype", "cost": 4, "tags": ["jp"], "scaling": false, "desc": "+65 Hype cho mỗi Producer có tên tiếng Nhật (Kanji/Kana)."}, {"id": "midtier_synth", "name": "Synth Mid-tier", "icon": "🎹", "type": "add_mult", "cost": 5, "tags": ["pair", "straight"], "scaling": false, "desc": "+6 Mult cho mỗi thẻ R hoặc SR đánh ra."}, {"id": "crowdsurf_mic", "name": "Micro Đám Đông", "icon": "🎤", "type": "add_hype", "cost": 4, "tags": ["straight", "pair"], "scaling": false, "desc": "+120 Hype khi đánh đủ 5 thẻ trong 1 lượt."}, {"id": "duet_harmony", "name": "Hòa Âm Đồng Bộ", "icon": "🎶", "type": "add_mult", "cost": 5, "tags": ["pair"], "scaling": false, "desc": "+10 Mult nếu tay bài là Song Ca, Hai Cặp, Tam Ca hoặc Full House."}, {"id": "rainbow_strobe", "name": "Đèn Cầu Vồng", "icon": "🌈", "type": "mul_mult", "cost": 6, "tags": ["straight"], "scaling": false, "desc": "×2.0 Mult nếu tay bài là Sảnh 5 Bậc hoặc có ≥ 4 hạng khác nhau."}, {"id": "legend_vinyl", "name": "Đĩa Than Huyền Thoại", "icon": "💿", "type": "mul_mult", "cost": 7, "tags": ["vip"], "scaling": false, "desc": "×2.2 Mult nếu tay bài có ít nhất 1 thẻ SSR hoặc UR."}, {"id": "crimson_vip", "name": "Vé VIP Đỏ Đô", "icon": "🎟️", "type": "mul_mult", "cost": 7, "tags": ["vip"], "scaling": false, "desc": "×1.8 Mult cho MỖI thẻ UR trong tay bài."}, {"id": "oshi_glowstick", "name": "Lightstick Oshi", "icon": "⭐", "type": "mul_mult", "cost": 5, "tags": ["vip", "pair"], "scaling": false, "desc": "×2.0 Mult nếu có thẻ Oshi (!bias), hoặc +8 Mult mọi lượt."}, {"id": "minimal_solo", "name": "Sân Khấu Tối Giản", "icon": "🕯️", "type": "mul_mult", "cost": 5, "tags": ["pair", "vip"], "scaling": false, "desc": "×1.75 Mult nếu chỉ đánh tối đa 3 thẻ trong lượt này."}, {"id": "encore_pedal", "name": "Pedal Chốt Hạ", "icon": "⚡", "type": "mul_mult", "cost": 6, "tags": ["scale"], "scaling": false, "desc": "×2.5 Mult ở Lượt Diễn cuối cùng của chặng."}, {"id": "soundcheck_coin", "name": "Bàn Mixer Lãi Kép", "icon": "🎛️", "type": "add_hype", "cost": 5, "tags": ["scale"], "scaling": true, "desc": "+25 Hype cho mỗi Xu Tour bạn đang cầm trong túi."}, {"id": "tour_bus", "name": "Xe Bus Lưu Diễn", "icon": "🚌", "type": "mul_mult", "cost": 7, "tags": ["scale"], "scaling": true, "desc": "Khởi điểm ×1.25 Mult. Tích lũy +0.35× Mult vĩnh viễn sau mỗi Chặng vượt qua!"}, {"id": "practice_disc", "name": "Máy Đọc Đĩa Luyện", "icon": "📀", "type": "mul_mult", "cost": 6, "tags": ["scale", "pair"], "scaling": true, "desc": "Khởi điểm ×1.2 Mult. Tích lũy +0.3× Mult vĩnh viễn mỗi lần mua Đĩa Nâng Cấp!"}, {"id": "discard_burner", "name": "Lò Xáo Đĩa", "icon": "🔥", "type": "add_mult", "cost": 5, "tags": ["scale"], "scaling": true, "desc": "Khởi điểm +4 Mult. Tích lũy +3 Mult vĩnh viễn mỗi lần bấm Đổi bài!"}, {"id": "fan_chant", "name": "Dàn Đồng Ca Fan", "icon": "📣", "type": "add_hype", "cost": 5, "tags": ["scale", "pair"], "scaling": true, "desc": "Khởi điểm +50 Hype. Tích lũy +35 Hype vĩnh viễn mỗi lần đánh Combo từ Song Ca trở lên!"}, {"id": "vip_interest", "name": "Quỹ Tài Trợ Tour", "icon": "🏦", "type": "mul_mult", "cost": 7, "tags": ["scale"], "scaling": true, "desc": "×(1.0 + 0.08 × Xu Tour) Mult (tối đa ×5.0) và thưởng thêm +3 Xu Tour khi qua chặng."}, {"id": "indie_rebellion", "name": "Nổi Loạn Underground", "icon": "🎸", "type": "mul_mult", "cost": 6, "tags": ["under", "scale"], "scaling": true, "desc": "×2.4 Mult nếu tay bài KHÔNG có SSR/UR, và tích lũy thêm +0.15× mỗi lần kích hoạt!"}, {"id": "sakura_stage", "name": "Sân Khấu Anh Đào", "icon": "🌸", "type": "mul_mult", "cost": 7, "tags": ["jp"], "scaling": false, "desc": "×1.45 Mult cho MỖI Producer tên tiếng Nhật (日) đánh ra (5 lá = ×6.41 Mult!)."}, {"id": "quad_crown", "name": "Vương Miện Đồng Hạng", "icon": "👑", "type": "mul_mult", "cost": 7, "tags": ["pair"], "scaling": false, "desc": "×3.0 Mult khi đánh Tam Ca, Full House, Tứ Quý hoặc Bộ Mùa UR."}, {"id": "rainbow_ladder", "name": "Thang Âm Vô Cực", "icon": "🪜", "type": "mul_mult", "cost": 6, "tags": ["straight", "scale"], "scaling": true, "desc": "Khởi điểm ×1.5 Mult. Mỗi lần đánh Sảnh 5 Bậc tích lũy +0.6× Mult vĩnh viễn!"}, {"id": "extra_encore", "name": "Vé Diễn Thêm Giờ", "icon": "⏱️", "type": "add_mult", "cost": 6, "tags": ["scale"], "scaling": false, "desc": "+1 Lượt Diễn & +1 Lượt Đổi bài mỗi đầu Chặng, cộng thêm +12 Mult mọi lượt."}], "bossMods": [{"id": "indie_night", "name": "Đêm Underground", "desc": "Thẻ C & UC được ×2 Hype gốc; thẻ SSR bị giảm 30% Hype gốc."}, {"id": "strict_discard", "name": "Sân Khấu Gấp Rút", "desc": "Giảm 1 lượt Đổi bài, nhưng mỗi lượt diễn được +4 Mult khởi điểm."}, {"id": "jp_spotlight", "name": "Ánh Đèn Tokyo", "desc": "Producer tên tiếng Nhật được +50 Hype gốc; tên Latin mất 20 Hype gốc."}, {"id": "finale_rush", "name": "Sóng Nhiệt Đại Nhạc Hội", "desc": "Mỗi thẻ đánh ra đều cộng thêm +2 Mult ở 2 lượt diễn cuối."}, {"id": "pair_tax", "name": "Đêm Phá Cách", "desc": "Song Ca & Hai Cặp bị -1 Mult nền; Tam Ca, Sảnh 5 Bậc trở lên được +8 Mult."}, {"id": "opening_solo", "name": "Sân Khấu Mở Màn", "desc": "Lượt diễn ĐẦU TIÊN mỗi chặng được ×1.5 Mult; các lượt sau giảm 15% Hype gốc thẻ."}], "commands": [{"cmd": "!gacha", "aliases": "!roll, !x10, !roll10, !gacha10", "cat": "gacha", "usage": "!gacha", "desc": "Mở máy Gacha quay thẻ VocaloidP ngay trên Discord (1x: 0,25đ · 10x: 5,0đ, đảm bảo ≥ 1 thẻ SR+)."}, {"cmd": "!tui", "aliases": "!khodo, !bag, !inventory", "cat": "gacha", "usage": "!tui [@User]", "desc": "Xem tủ thẻ, số dư điểm, thanh Pity 50/50 và tiến độ sưu tầm của bạn hoặc người được tag."}, {"cmd": "!profile", "aliases": "!ho_so, !me, !hoso, !cccd", "cat": "gacha", "usage": "!profile [@User]", "desc": "Xem thẻ căn cước sưu tầm: tài chính, tổng thẻ, UR/SSR, Lực chiến (P), Oshi và thứ hạng trên server."}, {"cmd": "!xemthe", "aliases": "!xem, !preview, !dex", "cat": "gacha", "usage": "!xem <tên thẻ>", "desc": "Tra cứu thông số chi tiết (điểm Top 5 VocaDB, Sub YouTube, bài nổi bật, ảnh bìa) của bất kỳ thẻ nào."}, {"cmd": "!khoethe", "aliases": "!khoe", "cat": "gacha", "usage": "!khoe [tên thẻ]", "desc": "Trưng bày thẻ hiếm hoặc Oshi đang sở hữu ra kênh chat cho cả CLB chiêm ngưỡng."}, {"cmd": "!bias", "aliases": "!oshi, !bía", "cat": "gacha", "usage": "!bias <tên thẻ>", "desc": "Ghim Producer ruột (Oshi) lên đầu tủ đồ, Hồ sơ, BXH và nhận +50 Hype gốc trong Live Tour."}, {"cmd": "!khoa", "aliases": "!lock", "cat": "gacha", "usage": "!khoa <tên thẻ>", "desc": "Khóa/mở khóa bảo vệ thẻ quý khỏi bị bán hoặc đưa vào Lò Luyện Kim nhầm."}, {"cmd": "!banthe", "aliases": "!ban_the, !sell, !banrac, !recycle", "cat": "gacha", "usage": "!banthe [rác / hạng / tên thẻ]", "desc": "Phân giải thẻ thừa lấy điểm quay tiếp (C: 0,05đ · UC: 0,10đ · R: 0,20đ · SR: 1đ · SSR: 3đ). Không bán thẻ UR & thẻ đã khóa."}, {"cmd": "!luyenkim", "aliases": "!ghepthe, !nangcap, !craft, !ep", "cat": "gacha", "usage": "!luyenkim [UC / R / SR / SSR]", "desc": "Lò Luyện Kim ghép thẻ bậc thấp lên bậc cao: 10 C → UC · 10 UC → R · 10 R → SR · 20 SR → SSR."}, {"cmd": "!banner", "aliases": "!xem_banner, !pool, !rate", "cat": "gacha", "usage": "!banner [UR / SSR / 2026 / 10M / VCU / NNL...]", "desc": "Xem danh sách thẻ trong bể Gacha và tỷ lệ rơi theo từng bậc hoặc từng mùa UR."}, {"cmd": "!traodoi", "aliases": "!trao_doi, !trade, !doithe", "cat": "gacha", "usage": "!traodoi @User <Thẻ của bạn> | <Thẻ muốn nhận>", "desc": "Mở kèo trao đổi thẻ 1–1 trực tiếp với thành viên khác (lưu ý dấu | ngăn cách 2 tên thẻ)."}, {"cmd": "!diemdanh", "aliases": "—", "cat": "economy", "usage": "!diemdanh", "desc": "Điểm danh hàng ngày nhận ngay +5,0 điểm vào ví và tích chuỗi ngày (bot nhắc lúc 7h sáng mỗi ngày)."}, {"cmd": "!cf", "aliases": "!tung_xu, !tungxu, !coinflip, !tx", "cat": "economy", "usage": "!cf <số điểm | all>", "desc": "Tung xu 50/50 Sấp/Ngửa ăn gấp đôi hoặc mất trắng. Gõ !cf all để tất tay (có nút Quay xe phút chót)."}, {"cmd": "!chuyentien", "aliases": "!chuyen_tien, !chuyendiem, !donate, !pay, !give", "cat": "economy", "usage": "!chuyentien @User <số điểm>", "desc": "Chuyển điểm, lì xì hoặc tài trợ vốn quay Gacha cho thành viên khác trong server."}, {"cmd": "!topmoney", "aliases": "!top_money, !topdiem, !topcoin", "cat": "economy", "usage": "!topmoney", "desc": "Xem Top 10 đại gia giàu điểm nhất trên server Discord."}, {"cmd": "!gt", "aliases": "!nhap_code, !gioithieu, !nhapcode, !referral, !ref, !luaga", "cat": "economy", "usage": "!gt", "desc": "Hệ thống Mời bạn bè (Lùa gà): Tân thủ nhập ID người mời nhận +10đ, người mời nhận +5đ hoa hồng (đồng bộ Web)."}, {"cmd": "!hol", "aliases": "!higherlower, !hl", "cat": "music", "usage": "!hol", "desc": "Higher or Lower bản Discord: Đoán bài nào có điểm VocaDB cao hơn (Đúng +2đ · Sai -1đ · Bằng điểm nổ hũ +10đ · hồi 5s)."}, {"cmd": "!quiz", "aliases": "!q", "cat": "music", "usage": "!quiz", "desc": "Mở phòng đoán nhạc Vocaloid 5 giây trên Discord (Dễ +1đ · Trung bình +3đ · Khó +10đ · Custom Producer 0đ)."}, {"cmd": "!topquiz", "aliases": "—", "cat": "music", "usage": "!topquiz", "desc": "Xem Bảng Phong Thần những đôi tai vàng đoán trúng nhiều bài Quiz nhất (gộp chung thành tích Discord + Web)."}, {"cmd": "!song", "aliases": "!baihat, !timnhac", "cat": "music", "usage": "!song <tên bài hát>", "desc": "Tra cứu nhanh hồ sơ bài hát Vocaloid trên VocaDB: Producer, Vocaloid hát, thể loại, link YouTube & NicoNico."}, {"cmd": "!vocaloid", "aliases": "—", "cat": "music", "usage": "!vocaloid [tên Producer / Artist]", "desc": "Bốc ngẫu nhiên 1 bài Vocaloid kèm link YouTube (thêm tên Producer để bốc đúng nhạc của idol đó)."}, {"cmd": "!utaite", "aliases": "!ut", "cat": "music", "usage": "!utaite", "desc": "Bốc ngẫu nhiên 1 bản cover / bài hát Utaite từ kho 100 bài UtaiteDB kèm link YouTube."}, {"cmd": "!trogiup", "aliases": "!help_menu, !menu, !huongdan", "cat": "util", "usage": "!trogiup", "desc": "Mở bảng menu hướng dẫn tương tác trực tiếp trong Discord theo từng nhóm tính năng."}]};
+
+const COMBO_RULES = {
+  season_ur:  '≥ 2 thẻ UR cùng 1 mùa (VD: cùng [2026] hoặc [10M])',
+  four_kind:  '4 thẻ cùng hạng bất kỳ (kể cả 4 thẻ C)',
+  full_house: '3 thẻ cùng hạng + 2 thẻ cùng hạng khác',
+  straight:   '5 thẻ thuộc 5 hạng liên tiếp nhau (VD: C-UC-R-SR-SSR)',
+  three_kind: '3 thẻ cùng hạng bất kỳ',
+  two_pair:   '2 cặp đồng hạng khác nhau',
+  pair:       '2 thẻ cùng hạng bất kỳ',
+  solo:       'Đánh lẻ khi không ghép được bộ nào phía trên',
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+// Sync theme with main app localStorage ('yomaigoto_album_v2')
+const STORE_KEY = 'yomaigoto_album_v2';
+function loadTheme() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return raw.theme === 'light' ? 'light' : 'dark';
+  } catch { return 'dark'; }
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('wikiThemeBtn');
+  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    raw.theme = t;
+    localStorage.setItem(STORE_KEY, JSON.stringify(raw));
+  } catch {}
+}
+applyTheme(loadTheme());
+document.getElementById('wikiThemeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+// Render Combos Table
+const comboBody = document.getElementById('wikiComboBody');
+Object.entries(WIKI_DATA.handDefs).forEach(([id, d]) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><strong>${esc(d.name)}</strong></td>
+    <td>${esc(COMBO_RULES[id] || '')}</td>
+    <td class="mono"><span style="color:var(--r-r);font-weight:800;">${d.baseHype}</span> × <span style="color:var(--r-ur);font-weight:800;">${d.baseMult}</span></td>
+    <td class="mono">+${d.stepHype} Hype · +${d.stepMult} Mult</td>
+  `;
+  comboBody.appendChild(tr);
+});
+
+// Render Archetype Filter Chips
+const archBar = document.getElementById('gearArchChips');
+Object.entries(WIKI_DATA.archetypes).forEach(([key, a]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'fchip';
+  b.dataset.garch = key;
+  b.textContent = `${a.icon} ${a.short}`;
+  archBar.appendChild(b);
+});
+
+// Render Boss Mods
+const bossGrid = document.getElementById('wikiBossGrid');
+WIKI_DATA.bossMods.forEach(b => {
+  const div = document.createElement('div');
+  div.className = 'wiki-tile is-red';
+  div.dataset.searchItem = `${b.name} ${b.desc} boss`.toLowerCase();
+  div.innerHTML = `<strong>⚠️ ${esc(b.name)}</strong><p>${esc(b.desc)}</p>`;
+  bossGrid.appendChild(div);
+});
+
+// Interactive Gears Filter & Render
+let curGearType = 'ALL';
+let curGearArch = 'ALL';
+let curCmdCat = 'ALL';
+let globalQuery = '';
+
+function renderGears() {
+  const grid = document.getElementById('wikiGearGrid');
+  const q = globalQuery.trim().toLowerCase();
+  const list = WIKI_DATA.gears.filter(g => {
+    if (curGearType === 'scaling' && !g.scaling) return false;
+    if (curGearType !== 'ALL' && curGearType !== 'scaling' && g.type !== curGearType) return false;
+    if (curGearArch !== 'ALL' && !(g.tags || []).includes(curGearArch)) return false;
+    if (q) {
+      const archNames = (g.tags || []).map(t => WIKI_DATA.archetypes[t]?.label || t).join(' ');
+      const hay = `${g.name} ${g.desc} ${g.type} ${archNames} ${g.scaling ? 'tích lũy scaling' : ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--ink-3);font-size:13px;">Không có Phụ Kiện nào khớp bộ lọc hiện tại.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(g => {
+    const typePill = g.type === 'mul_mult'
+      ? '<span class="pill-tag is-mmult">×MULT</span>'
+      : (g.type === 'add_mult' ? '<span class="pill-tag is-amult">+MULT</span>' : '<span class="pill-tag is-hype">+HYPE</span>');
+    const scalePill = g.scaling ? '<span class="pill-tag is-scale">📈 TÍCH LŨY</span>' : '';
+    const archPills = (g.tags || []).map(t => {
+      const a = WIKI_DATA.archetypes[t];
+      return a ? `<span class="pill-tag">${esc(a.icon)} ${esc(a.short)}</span>` : '';
+    }).join('');
+    return `
+      <div class="gear-card type-${esc(g.type)}">
+        <div class="gc-top">
+          <div class="gc-name"><span>${esc(g.icon)}</span><span>${esc(g.name)}</span></div>
+          <span class="gc-cost mono">${g.cost} 🪙</span>
+        </div>
+        <div class="gc-badges">${typePill}${scalePill}${archPills}</div>
+        <div class="gc-desc">${esc(g.desc)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCommands() {
+  const listEl = document.getElementById('wikiCmdList');
+  const q = globalQuery.trim().toLowerCase();
+  const list = WIKI_DATA.commands.filter(c => {
+    if (curCmdCat !== 'ALL' && c.cat !== curCmdCat) return false;
+    if (q) {
+      const hay = `${c.cmd} ${c.aliases} ${c.usage} ${c.desc} ${c.cat}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!list.length) {
+    listEl.innerHTML = '<div style="text-align:center;padding:22px;color:var(--ink-3);font-size:13px;">Không tìm thấy lệnh Discord nào khớp từ khóa.</div>';
+    return;
+  }
+  listEl.innerHTML = list.map(c => `
+    <div class="cmd-row">
+      <div>
+        <div class="cmd-name mono">${esc(c.cmd)}</div>
+        ${c.aliases && c.aliases !== '—' ? `<div class="cmd-aliases mono">Alias: ${esc(c.aliases)}</div>` : ''}
+      </div>
+      <div>
+        <div class="cmd-usage mono">${esc(c.usage)}</div>
+        <div class="cmd-desc">${esc(c.desc)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function applyGlobalSearch() {
+  const q = globalQuery.trim().toLowerCase();
+  const notice = document.getElementById('searchNotice');
+  const noticeTxt = document.getElementById('searchNoticeText');
+
+  renderGears();
+  renderCommands();
+
+  const sections = document.querySelectorAll('.wiki-sec');
+  if (!q) {
+    notice.classList.remove('show');
+    sections.forEach(s => s.classList.remove('is-hidden-search'));
+    return;
+  }
+
+  let visibleSecs = 0;
+  sections.forEach(sec => {
+    const textMatch = (sec.textContent || '').toLowerCase().includes(q) || (sec.dataset.searchable || '').toLowerCase().includes(q);
+    sec.classList.toggle('is-hidden-search', !textMatch);
+    if (textMatch) visibleSecs++;
+  });
+  notice.classList.add('show');
+  noticeTxt.textContent = visibleSecs
+    ? `Đang lọc theo "${globalQuery.trim()}" — tìm thấy trong ${visibleSecs} chuyên mục.`
+    : `Không tìm thấy mục nào khớp "${globalQuery.trim()}".`;
+}
+
+document.getElementById('gearTypeChips').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-gtype]');
+  if (!btn) return;
+  curGearType = btn.dataset.gtype;
+  document.querySelectorAll('#gearTypeChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
+  renderGears();
+});
+document.getElementById('gearArchChips').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-garch]');
+  if (!btn) return;
+  curGearArch = btn.dataset.garch;
+  document.querySelectorAll('#gearArchChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
+  renderGears();
+});
+document.getElementById('cmdCatChips').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-ccat]');
+  if (!btn) return;
+  curCmdCat = btn.dataset.ccat;
+  document.querySelectorAll('#cmdCatChips .fchip').forEach(b => b.classList.toggle('active', b === btn));
+  renderCommands();
+});
+
+const searchInp = document.getElementById('wikiGlobalSearch');
+searchInp.addEventListener('input', () => {
+  globalQuery = searchInp.value || '';
+  applyGlobalSearch();
+});
+document.getElementById('btnClearSearch').addEventListener('click', () => {
+  searchInp.value = '';
+  globalQuery = '';
+  applyGlobalSearch();
+  searchInp.focus();
+});
+
+renderGears();
+renderCommands();
+</script>
+</body>
+</html>
