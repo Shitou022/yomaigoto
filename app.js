@@ -278,6 +278,7 @@ let activePv = null;
 let archiveFilter = 'OWNED';
 let archiveUrSeason = 'ALL';
 let archiveSort = 'default';
+let archiveViewMode = (localStorage.getItem('yomaigoto_arch_view_v1') === 'list') ? 'list' : 'shelf';
 let archiveLimit = 60;
 let resetArmed = false;
 
@@ -2259,11 +2260,90 @@ function renderUrSeasonBar() {
   });
 }
 
+const ARCH_SHELF_META = {
+  'UR:UR':   { badge: 'UR',   rank: 'UR',  title: 'Limited UR · Legend Edition' },
+  'UR:2026': { badge: '2026', rank: 'UR',  title: 'Year-End 2026 · Limited UR' },
+  'UR:VCU':  { badge: 'VCU',  rank: 'UR',  title: 'VocaColle Champion · VCU' },
+  'UR:10M':  { badge: '10M',  rank: 'UR',  title: 'Shinwa-iri 10M+ · Huyền thoại' },
+  'UR:NNL':  { badge: 'NNL',  rank: 'UR',  title: 'Archive Pre-2015 · NNL' },
+  'SSR':     { badge: 'SSR',  rank: 'SSR', title: 'Hạng SSR · Siêu hiếm' },
+  'SR':      { badge: 'SR',   rank: 'SR',  title: 'Hạng SR · Chọn lọc' },
+  'R':       { badge: 'R',    rank: 'R',   title: 'Hạng R · Rare' },
+  'UC':      { badge: 'UC',   rank: 'UC',  title: 'Hạng UC · Uncommon' },
+  'C':       { badge: 'C',    rank: 'C',   title: 'Hạng C · Common' },
+};
+
+function getArchShelfKey(card) {
+  if (card.isUr || card.rank === 'UR') {
+    const tg = String(card.urTag || 'UR').toUpperCase();
+    return ARCH_SHELF_META['UR:' + tg] ? ('UR:' + tg) : 'UR:UR';
+  }
+  return card.rank || 'C';
+}
+
+function getArchShelfTotals(shelfKey, ownedMap) {
+  let owned = 0, total = 0;
+  for (const c of allCards) {
+    if (getArchShelfKey(c) === shelfKey) {
+      total++;
+      if (Number(ownedMap[c.key] || 0) > 0) owned++;
+    }
+  }
+  return { owned, total };
+}
+
+function buildArchiveListRow(card, { count = 0, isMissing = false, isLocked = false, isOshi = false } = {}) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  const ident = getCardIdentity(card);
+  row.className = `arch-list-row rank-${card.rank}${ident.urCls ? ' ' + ident.urCls : ''}${isMissing ? ' is-missing' : ''}`;
+  const thumb = getCardThumbUrl(card);
+  const rankLabel = card.isUr ? card.urTag : card.rank;
+  const scoreTxt = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
+  const cert = count > 0 ? getDupCertification(count) : null;
+  const badges = [];
+  if (isLocked) badges.push('<span class="ed-lock-tag" title="Đang khóa">🔒</span>');
+  if (isOshi) badges.push('<span class="ed-oshi-tag">★ OSHI</span>');
+  if (cert) badges.push(`<span class="ed-qty-tag${cert.cls ? ' ' + cert.cls : ''}">${esc(cert.label)}</span>`);
+  else if (isMissing) badges.push('<span class="ed-miss-tag">CHƯA CÓ</span>');
+
+  row.innerHTML = `
+    <span class="alr-thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc((card.name || '?').slice(0, 2))}</span>
+    <span class="alr-cat mono">${esc(catalogCode(card))}</span>
+    <span class="alr-main">
+      <strong class="alr-name">${esc(card.name)}</strong>
+      <span class="alr-hit">${esc(card.hit ? `♪ ${card.hit}` : (card.seasonLabel || 'Vocaloid Producer'))}</span>
+    </span>
+    <span class="alr-badges">${badges.join('')}</span>
+    <span class="alr-rank tier-chip tier-${card.rank}">${esc(rankLabel)}</span>
+    <span class="alr-score mono">${esc(scoreTxt)}</span>
+  `;
+  row.addEventListener('click', () => openModal(card));
+  return row;
+}
+
+function syncArchiveHeaderProgress(ownedMap) {
+  const uniqueOwned = Object.values(ownedMap).filter(v => Number(v) > 0).length;
+  const total = allCards.length;
+  const pct = total ? Math.min(100, (uniqueOwned / total) * 100) : 0;
+  const txtEl = document.getElementById('archProgText');
+  const fillEl = document.getElementById('archProgFill');
+  if (txtEl) {
+    txtEl.textContent = `${fmtNum(uniqueOwned)} / ${fmtNum(total)} đĩa (${pct.toFixed(pct >= 10 || pct === 0 ? 1 : 2).replace(/\.0$/, '')}%)`;
+  }
+  if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+
+  document.querySelectorAll('#archViewSeg .arch-view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.aview === archiveViewMode);
+  });
+}
+
 function renderArchive() {
   renderUrSeasonBar();
   const q = (document.getElementById('archiveSearch').value || '').trim().toLowerCase();
   const ownedMap = getActiveOwnedMap();
   const oshiCard = getActiveBiasCard();
+  syncArchiveHeaderProgress(ownedMap);
 
   const list = allCards.filter(c => {
     const cnt = Number(ownedMap[c.key] || 0);
@@ -2278,19 +2358,23 @@ function renderArchive() {
     return true;
   });
 
+  const shelfOrder = ['UR:UR', 'UR:2026', 'UR:VCU', 'UR:10M', 'UR:NNL', 'SSR', 'SR', 'R', 'UC', 'C'];
   if (archiveSort === 'score_desc') {
     list.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.isUr ? 1 : 0) - (a.isUr ? 1 : 0));
   } else if (archiveSort === 'qty_desc') {
     list.sort((a, b) => Number(ownedMap[b.key] || 0) - Number(ownedMap[a.key] || 0) || (b.score || 0) - (a.score || 0));
   } else if (archiveSort === 'locked_first') {
     list.sort((a, b) => (isCardLocked(b) ? 1 : 0) - (isCardLocked(a) ? 1 : 0) || (b.score || 0) - (a.score || 0));
-  } else if (oshiCard && archiveFilter === 'OWNED' && !q) {
-    // Ghim thẻ Oshi lên vị trí đầu tiên trong Bộ sưu tập (giống !tui / !khoe trên Discord)
-    const idx = list.findIndex(c => c.key === oshiCard.key);
-    if (idx > 0) {
-      const [item] = list.splice(idx, 1);
-      list.unshift(item);
-    }
+  } else {
+    // Default curated shelf ordering: group UR seasons & ranks cleanly so colors never clash
+    list.sort((a, b) => {
+      const sa = shelfOrder.indexOf(getArchShelfKey(a));
+      const sb = shelfOrder.indexOf(getArchShelfKey(b));
+      if (sa !== sb) return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
+      if (oshiCard && a.key === oshiCard.key) return -1;
+      if (oshiCard && b.key === oshiCard.key) return 1;
+      return (a.no || 0) - (b.no || 0);
+    });
   }
 
   const grid = document.getElementById('archiveGrid');
@@ -2298,27 +2382,78 @@ function renderArchive() {
   const modeNote = archiveFilter === 'MISSING' ? ' · Đang săn thẻ chưa có' : '';
   document.getElementById('archiveSummary').textContent =
     `Hiển thị ${Math.min(archiveLimit, list.length)} / ${fmtNum(list.length)} đĩa` +
-    (isLoggedIn() ? ` · Bộ sưu tập của ${discordAuth.user.displayName}` : ' · Chế độ Khách') + modeNote;
+    (isLoggedIn() ? ` · Tủ đĩa của ${discordAuth.user.displayName}` : ' · Chế độ Khách') + modeNote;
 
   if (!list.length) {
+    grid.className = 'arch-shelves-wrap';
     grid.innerHTML = `<div class="empty-stage"><p>Chưa có đĩa nào khớp với bộ lọc hiện tại.</p></div>`;
     document.getElementById('btnArchiveMore').style.display = 'none';
     return;
   }
 
-  list.slice(0, archiveLimit).forEach(c => {
-    const cnt = Number(ownedMap[c.key] || 0);
-    grid.appendChild(buildAlbumCardEl(c, {
-      count: cnt,
-      isMissing: cnt <= 0,
-      isLocked: cnt > 0 && isCardLocked(c),
-      isOshi: Boolean(oshiCard && oshiCard.key === c.key),
-    }));
-  });
+  const sliced = list.slice(0, archiveLimit);
+  const useShelves = archiveSort === 'default' && !q;
+  grid.className = 'arch-shelves-wrap';
+
+  const appendItems = (container, cards) => {
+    cards.forEach(c => {
+      const cnt = Number(ownedMap[c.key] || 0);
+      const opts = {
+        count: cnt,
+        isMissing: cnt <= 0,
+        isLocked: cnt > 0 && isCardLocked(c),
+        isOshi: Boolean(oshiCard && oshiCard.key === c.key),
+      };
+      container.appendChild(archiveViewMode === 'list' ? buildArchiveListRow(c, opts) : buildAlbumCardEl(c, opts));
+    });
+  };
+
+  if (useShelves) {
+    const groups = new Map();
+    for (const c of sliced) {
+      const sk = getArchShelfKey(c);
+      if (!groups.has(sk)) groups.set(sk, []);
+      groups.get(sk).push(c);
+    }
+
+    for (const [sk, cards] of groups.entries()) {
+      const meta = ARCH_SHELF_META[sk] || { badge: sk, rank: 'C', title: sk };
+      const tot = getArchShelfTotals(sk, ownedMap);
+      const sec = document.createElement('section');
+      sec.className = `arch-shelf rank-${meta.rank}`;
+      sec.innerHTML = `
+        <div class="arch-shelf-head">
+          <span class="tier-chip tier-${meta.rank} arch-shelf-badge">${esc(meta.badge)}</span>
+          <h2 class="arch-shelf-title">${esc(meta.title)}</h2>
+          <span class="arch-shelf-rule" aria-hidden="true"></span>
+          <span class="arch-shelf-count mono"><strong>${fmtNum(tot.owned)}</strong> / ${fmtNum(tot.total)}</span>
+        </div>
+      `;
+      const body = document.createElement('div');
+      body.className = archiveViewMode === 'list' ? 'arch-list-stack' : 'album-grid arch-shelf-grid';
+      appendItems(body, cards);
+      sec.appendChild(body);
+      grid.appendChild(sec);
+    }
+  } else {
+    const body = document.createElement('div');
+    body.className = archiveViewMode === 'list' ? 'arch-list-stack' : 'album-grid arch-shelf-grid';
+    appendItems(body, sliced);
+    grid.appendChild(body);
+  }
 
   document.getElementById('btnArchiveMore').style.display =
     list.length > archiveLimit ? 'inline-flex' : 'none';
 }
+
+document.querySelectorAll('#archViewSeg .arch-view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    archiveViewMode = btn.dataset.aview === 'list' ? 'list' : 'shelf';
+    try { localStorage.setItem('yomaigoto_arch_view_v1', archiveViewMode); } catch {}
+    renderArchive();
+  });
+});
 
 // =====================================================================
 // VOCADB COMPOSER-STRICT MUSIC LOOKUP
@@ -2514,7 +2649,7 @@ function openModal(card, sourceEl = null) {
   const mobToggleBtn = document.getElementById('btnMobToggleCard');
   if (mobToggleBtn) {
     mobToggleBtn.setAttribute('aria-pressed', 'false');
-    mobToggleBtn.textContent = '3D';
+    mobToggleBtn.textContent = '🪪 3D';
   }
 
   const ambient = document.getElementById('modalAmbient');
@@ -2576,6 +2711,14 @@ function openModal(card, sourceEl = null) {
     ownedPill.textContent = ownedCnt > 0 ? cert.label : 'Chưa sở hữu';
   }
   document.getElementById('mTitle').textContent = card.name;
+  const subNameEl = document.getElementById('mSubName');
+  if (subNameEl) {
+    const subTxt = (card.tenGoc && card.tenGoc.toLowerCase() !== String(card.name || '').toLowerCase())
+      ? card.tenGoc
+      : (card.isUr && card.seasonLabel ? card.seasonLabel : '');
+    subNameEl.textContent = subTxt;
+    subNameEl.style.display = subTxt ? 'block' : 'none';
+  }
 
   // Toggle Liner Note (UR) vs Slim 2-Stat Strip (SSR–C)
   const linerBox = document.getElementById('mLinerNote');
@@ -2836,7 +2979,7 @@ document.getElementById('btnMobToggleCard').addEventListener('click', () => {
   const btn = document.getElementById('btnMobToggleCard');
   const open = sheet.classList.toggle('mob-card-open');
   btn.setAttribute('aria-pressed', open ? 'true' : 'false');
-  btn.textContent = open ? '✕' : '3D';
+  btn.textContent = open ? '▲ Ẩn 3D' : '🪪 3D';
 });
 
 document.getElementById('btnCopy').addEventListener('click', () => {
@@ -3739,6 +3882,79 @@ function closeProfileModal(silent = false) {
   el.classList.remove('open');
 }
 
+function buildProfileShowcasePanelHtml({ urItems = [], ssrItems = [] } = {}) {
+  const hasUr = urItems.length > 0;
+  const hasSsr = ssrItems.length > 0;
+  if (!hasUr && !hasSsr) return '';
+
+  const buildCards = (items, rank, limit) => items.slice(0, limit).map(it => {
+    const card = it.card || findCardByRankAndName(rank, it.name);
+    const label = card ? card.name : it.name;
+    const thumb = getCardThumbUrl(card);
+    return `
+      <button type="button" class="prof-sc-card rank-${rank}" data-sc-rank="${rank}" data-sc-name="${esc(it.name)}" title="${esc(label)}">
+        <span class="prof-sc-thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc((label || '?').slice(0, 2))}</span>
+        <span class="prof-sc-name">${esc(label)}</span>
+        <span class="prof-sc-qty mono">×${fmtNum(it.count)}</span>
+      </button>
+    `;
+  }).join('');
+
+  const initTab = hasUr ? 'UR' : 'SSR';
+  const renderPane = (items, rank, active) => {
+    const total = items.length;
+    const initialCap = 10;
+    const cardsHtml = buildCards(items, rank, total);
+    return `
+      <div class="prof-sc-pane${active ? ' active' : ''}" data-sc-pane="${rank}" data-sc-cap="${initialCap}">
+        <div class="prof-sc-grid${total > initialCap ? ' is-clamped' : ''}">${cardsHtml}</div>
+        ${total > initialCap ? `<button type="button" class="prof-sc-more mono" data-sc-toggle="${rank}">Xem tất cả (${fmtNum(total)}) ▾</button>` : ''}
+      </div>
+    `;
+  };
+
+  return `
+    <div class="prof-panel prof-sc-panel">
+      <div class="prof-sc-head">
+        <div class="prof-sc-tabs" role="tablist">
+          ${hasUr ? `<button type="button" class="prof-sc-tab${initTab === 'UR' ? ' active' : ''}" data-sc-tab="UR">✦ Cực phẩm UR <span class="mono">(${fmtNum(urItems.length)})</span></button>` : ''}
+          ${hasSsr ? `<button type="button" class="prof-sc-tab${initTab === 'SSR' ? ' active' : ''}" data-sc-tab="SSR">★ Tiêu biểu SSR <span class="mono">(${fmtNum(ssrItems.length)})</span></button>` : ''}
+        </div>
+      </div>
+      ${hasUr ? renderPane(urItems, 'UR', initTab === 'UR') : ''}
+      ${hasSsr ? renderPane(ssrItems, 'SSR', initTab === 'SSR') : ''}
+    </div>
+  `;
+}
+
+function bindProfileShowcaseEvents(body) {
+  body.querySelectorAll('.prof-sc-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      SFX.click();
+      const t = tab.dataset.scTab;
+      body.querySelectorAll('.prof-sc-tab').forEach(b => b.classList.toggle('active', b === tab));
+      body.querySelectorAll('.prof-sc-pane').forEach(p => p.classList.toggle('active', p.dataset.scPane === t));
+    });
+  });
+  body.querySelectorAll('.prof-sc-more').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.click();
+      const pane = btn.closest('.prof-sc-pane');
+      const grid = pane?.querySelector('.prof-sc-grid');
+      if (!grid) return;
+      const expanded = !grid.classList.toggle('is-clamped');
+      const total = grid.children.length;
+      btn.textContent = expanded ? 'Thu gọn ▲' : `Xem tất cả (${fmtNum(total)}) ▾`;
+    });
+  });
+  body.querySelectorAll('.prof-sc-card[data-sc-name]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = findCardByRankAndName(btn.dataset.scRank, btn.dataset.scName);
+      if (c) { closeProfileModal(true); openModal(c); }
+    });
+  });
+}
+
 function renderProfileModal() {
   const body = document.getElementById('profModalBody');
   if (!body) return;
@@ -3756,6 +3972,8 @@ function renderProfileModal() {
   let totalPower = 0;
   let urCopies = 0;
   let ssrCopies = 0;
+  const ownUrItems = [];
+  const ownSsrItems = [];
 
   for (const r of ranks) {
     const bucket = pools[r] || [];
@@ -3767,12 +3985,14 @@ function renderProfileModal() {
         totalUniqueOwned++;
         totalCopies += cnt;
         totalPower += (c.score || 0);
-        if (r === 'UR') urCopies += cnt;
-        if (r === 'SSR') ssrCopies += cnt;
+        if (r === 'UR') { urCopies += cnt; ownUrItems.push({ name: c.botName, count: cnt, card: c }); }
+        if (r === 'SSR') { ssrCopies += cnt; ownSsrItems.push({ name: c.botName, count: cnt, card: c }); }
       }
     }
     tierStats[r] = { owned: uOwned, total: bucket.length };
   }
+  ownUrItems.sort((a, b) => b.count - a.count);
+  ownSsrItems.sort((a, b) => b.count - a.count || (b.card.score || 0) - (a.card.score || 0));
 
   const u = logged ? discordAuth.user : {
     id: 'guest',
@@ -3783,6 +4003,7 @@ function renderProfileModal() {
   const balText = logged ? `${fmtNum(discordAuth.balance)} đ` : 'Miễn phí';
   const stats = logged && discordAuth.profileStats ? discordAuth.profileStats : null;
   const cardsTotal = logged ? discordAuth.totalCards : totalCopies;
+  const pctAll = allCards.length ? Math.min(100, (totalUniqueOwned / allCards.length) * 100) : 0;
 
   const oshiStripCls = oshiCard ? `rank-${oshiCard.rank}` : '';
   const oshiScoreText = oshiCard ? (oshiCard.isUr ? 'LIMITED' : `${fmtNum(oshiCard.score)} P`) : '';
@@ -3800,70 +4021,85 @@ function renderProfileModal() {
     `;
   }).join('');
 
+  const showcaseHtml = buildProfileShowcasePanelHtml({
+    urItems: ownUrItems,
+    ssrItems: ownSsrItems.slice(0, 24),
+  });
+
   body.innerHTML = `
-    <div class="prof-top">
+    <div class="prof-banner">
       <img class="prof-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
       <div class="prof-id-col">
+        <div class="prof-kicker mono">YOMAIGOTO MEMBER PASS</div>
         <h2 class="prof-title" id="profTitle">${esc(u.displayName)}</h2>
         <div class="prof-sub mono">
           <span>@${esc(u.username || u.id)}</span>
           <span>•</span>
-          <span>Bảo hiểm SSR: ${logged ? discordAuth.pity : guestState.pity}/50</span>
-          ${logged ? `<span>•</span><span>Đã mời: ${fmtNum(discordAuth.referral?.invitedCount || 0)}</span>` : ''}
+          <span>Pity ${logged ? discordAuth.pity : guestState.pity}/50</span>
+          ${logged ? `<span>•</span><span>Mời: ${fmtNum(discordAuth.referral?.invitedCount || 0)}</span>` : ''}
         </div>
       </div>
-      <div class="prof-head-actions">
-        <button type="button" class="btn btn-sm btn-share" id="profShareBtn">📸 Khoe Hồ sơ</button>
+      <div class="prof-banner-right">
+        <div class="prof-power-stamp mono">
+          <span class="pps-k">LỰC CHIẾN${stats?.rankPower && stats.rankPower !== '—' ? ` · ${esc(stats.rankPower)}` : ''}</span>
+          <strong class="pps-v">${fmtNum(totalPower)} P</strong>
+        </div>
+        <button type="button" class="btn btn-sm btn-share" id="profShareBtn">📸 Khoe</button>
       </div>
     </div>
 
-    <div class="prof-oshi-box ${oshiStripCls}">
-      <div class="prof-oshi-cover">
-        <div class="prof-oshi-strip"></div>
-        <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
-      </div>
-      <div class="prof-oshi-meta">
-        <div class="prof-oshi-label">★ Idol Ruột (Oshi)</div>
-        <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (oshiRaw || 'Chưa ghim thẻ Oshi nào'))}</div>
-        <div class="prof-oshi-sub">
-          ${oshiTierHtml}
-          ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : '<span>Chọn 1 thẻ bạn sở hữu để trưng bày lên Hồ sơ</span>'}
+    <div class="prof-layout">
+      <div class="prof-col-left">
+        <div class="prof-oshi-box ${oshiStripCls}">
+          <div class="prof-oshi-cover">
+            <div class="prof-oshi-strip"></div>
+            <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
+          </div>
+          <div class="prof-oshi-meta">
+            <div class="prof-oshi-label">★ IDOL RUỘT (OSHI)</div>
+            <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (oshiRaw || 'Chưa ghim Oshi'))}</div>
+            <div class="prof-oshi-sub">
+              ${oshiTierHtml}
+              ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : '<span>Chọn 1 thẻ yêu thích</span>'}
+            </div>
+          </div>
+          <div class="prof-oshi-actions">
+            ${oshiCard ? '<button type="button" class="btn btn-sm btn-subtle" id="profViewOshi">Xem thẻ</button>' : ''}
+            <button type="button" class="btn btn-sm" id="profChangeOshi">${oshiRaw ? 'Đổi' : 'Chọn'}</button>
+          </div>
+        </div>
+
+        <div class="prof-kpi-grid">
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TÀI CHÍNH</span><span class="prof-kpi-rank mono">${esc(stats?.rankMoney || '—')}</span></div>
+            <div class="prof-kpi-v mono is-gold">${esc(balText)}</div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TỔNG ĐĨA</span><span class="prof-kpi-rank mono">${esc(stats?.rankCards || '—')}</span></div>
+            <div class="prof-kpi-v mono">${fmtNum(cardsTotal)}</div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">NHÂN PHẨM</span><span class="prof-kpi-rank mono">${esc(stats?.rankVip || '—')}</span></div>
+            <div class="prof-kpi-v mono is-vip"><span>${fmtNum(urCopies)} UR</span><span class="prof-vip-sep">·</span><span>${fmtNum(ssrCopies)} SSR</span></div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">QUIZ NHẠC</span><span class="prof-kpi-rank mono">${esc(stats?.rankQuiz || '—')}</span></div>
+            <div class="prof-kpi-v mono">${fmtNum(stats?.quizWins || 0)} bài</div>
+          </div>
         </div>
       </div>
-      <div class="prof-oshi-actions">
-        ${oshiCard ? '<button type="button" class="btn btn-sm btn-subtle" id="profViewOshi">Xem thẻ</button>' : ''}
-        <button type="button" class="btn btn-sm" id="profChangeOshi">${oshiRaw ? 'Đổi Oshi' : 'Chọn Oshi'}</button>
-      </div>
-    </div>
 
-    <div class="prof-kpi-grid">
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Tài chính</div>
-        <div class="prof-kpi-v mono" style="color:var(--r-ssr);">${esc(balText)}</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankMoney || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Tổng số đĩa</div>
-        <div class="prof-kpi-v mono">${fmtNum(cardsTotal)}</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankCards || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Nhân phẩm</div>
-        <div class="prof-kpi-v mono">${fmtNum(urCopies)} UR · ${fmtNum(ssrCopies)} SSR</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankVip || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Quiz âm nhạc</div>
-        <div class="prof-kpi-v mono">${fmtNum(stats?.quizWins || 0)} bài</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats?.rankQuiz || '—')}</div>
+      <div class="prof-col-right">
+        <div class="prof-panel">
+          <div class="prof-section-head">
+            <span class="prof-section-title">Tiến độ tủ đĩa</span>
+            <span class="prof-pct-pill mono">${fmtNum(totalUniqueOwned)} / ${fmtNum(allCards.length)} · ${pctAll.toFixed(1)}%</span>
+          </div>
+          <div class="prof-tier-list">${tierRowsHtml}</div>
+        </div>
+        ${showcaseHtml}
       </div>
     </div>
-
-    <div class="prof-section-head">
-      <span class="prof-section-title">Tiến độ Bộ sưu tập (${fmtNum(totalUniqueOwned)} / ${fmtNum(allCards.length)})</span>
-      <span class="prof-power">Tổng lực chiến: ${fmtNum(totalPower)} P${stats?.rankPower && stats.rankPower !== "—" ? ` (Rank ${esc(stats.rankPower)})` : ""}</span>
-    </div>
-    <div class="prof-tier-list">${tierRowsHtml}</div>
   `;
 
   const profShareBtn = document.getElementById('profShareBtn');
@@ -3892,9 +4128,7 @@ function renderProfileModal() {
       openModal(oshiCard);
     });
   }
-  document.getElementById('profChangeOshi').addEventListener('click', () => {
-    openOshiModal();
-  });
+  document.getElementById('profChangeOshi').addEventListener('click', () => openOshiModal());
   body.querySelectorAll('.prof-tier-row[data-jump-rank]').forEach(row => {
     row.addEventListener('click', () => {
       SFX.click();
@@ -3906,6 +4140,7 @@ function renderProfileModal() {
       switchView('archive');
     });
   });
+  bindProfileShowcaseEvents(body);
 }
 
 /* ---- Oshi Picker Modal ---- */
@@ -5052,88 +5287,87 @@ function renderPublicProfileModal(data) {
   const urCopies = Number(tierCounts.UR?.copies || 0);
   const ssrCopies = Number(tierCounts.SSR?.copies || 0);
   const power = Number(stats.power || 0);
+  const uniqueCards = Number(data.uniqueCards || 0);
+  const pctAll = allCards.length ? Math.min(100, (uniqueCards / allCards.length) * 100) : 0;
 
-  const buildShowcaseChips = (items, rank) => (items || []).map(it => {
-    const card = findCardByRankAndName(rank, it.name);
-    const label = card ? card.name : it.name;
-    return `<button type="button" class="prof-mini-card rank-${rank}" data-pub-rank="${rank}" data-pub-name="${esc(it.name)}"><span class="prof-mini-dot"></span><span>${esc(label)}</span><span class="prof-mini-qty">×${it.count}</span></button>`;
-  }).join('');
-
-  const urChips = buildShowcaseChips(data.showcaseUr, 'UR');
-  const ssrChips = buildShowcaseChips(data.showcaseSsr, 'SSR');
-  const showcaseHtml = (urChips || ssrChips) ? `
-    <div class="prof-showcase-wrap">
-      ${urChips ? `<div class="prof-section-title" style="margin-bottom:2px;">✦ Cực phẩm UR (${fmtNum((data.showcaseUr || []).length)})</div><div class="prof-showcase-grid" style="margin-bottom:12px;">${urChips}</div>` : ''}
-      ${ssrChips ? `<div class="prof-section-title" style="margin-bottom:2px;">★ Thẻ SSR tiêu biểu (${fmtNum((data.showcaseSsr || []).length)})</div><div class="prof-showcase-grid">${ssrChips}</div>` : ''}
-    </div>
-  ` : '';
+  const showcaseHtml = buildProfileShowcasePanelHtml({
+    urItems: data.showcaseUr || [],
+    ssrItems: data.showcaseSsr || [],
+  });
 
   const oshiStripCls = oshiCard ? `rank-${oshiCard.rank}` : '';
   const oshiScoreText = oshiCard ? (oshiCard.isUr ? 'LIMITED' : `${fmtNum(oshiCard.score)} P`) : '';
   const oshiTierHtml = oshiCard ? `<span class="tier-chip tier-${oshiCard.rank}">${esc(oshiCard.isUr ? oshiCard.urTag : oshiCard.rank)}</span>` : '';
 
   body.innerHTML = `
-    <div class="prof-top">
+    <div class="prof-banner">
       <img class="prof-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
       <div class="prof-id-col">
+        <div class="prof-kicker mono">HỒ SƠ CÔNG KHAI · YOMAIGOTO</div>
         <h2 class="prof-title" id="profTitle">${esc(u.displayName)}</h2>
         <div class="prof-sub mono">
-          <span>Hồ sơ công khai</span>
-          <span>•</span>
-          <span>Bảo hiểm SSR: ${fmtNum(data.pity || 0)}/50</span>
-          ${data.invitedCount ? `<span>•</span><span>Đã mời: ${fmtNum(data.invitedCount)}</span>` : ''}
+          <span>Pity ${fmtNum(data.pity || 0)}/50</span>
+          ${data.invitedCount ? `<span>•</span><span>Mời: ${fmtNum(data.invitedCount)}</span>` : ''}
         </div>
       </div>
-      <div class="prof-head-actions">
+      <div class="prof-banner-right">
+        <div class="prof-power-stamp mono">
+          <span class="pps-k">LỰC CHIẾN${stats.rankPower && stats.rankPower !== '—' ? ` · ${esc(stats.rankPower)}` : ''}</span>
+          <strong class="pps-v">${fmtNum(power)} P</strong>
+        </div>
         <button type="button" class="btn btn-sm btn-share" id="pubProfShareBtn">📸 Khoe</button>
       </div>
     </div>
 
-    <div class="prof-oshi-box ${oshiStripCls}">
-      <div class="prof-oshi-cover">
-        <div class="prof-oshi-strip"></div>
-        <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
-      </div>
-      <div class="prof-oshi-meta">
-        <div class="prof-oshi-label">★ Idol Ruột (Oshi)</div>
-        <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (biasRaw || 'Chưa ghim thẻ Oshi'))}</div>
-        <div class="prof-oshi-sub">
-          ${oshiTierHtml}
-          ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : ''}
+    <div class="prof-layout">
+      <div class="prof-col-left">
+        <div class="prof-oshi-box ${oshiStripCls}">
+          <div class="prof-oshi-cover">
+            <div class="prof-oshi-strip"></div>
+            <div class="prof-oshi-img">${oshiImg ? `<img src="${esc(oshiImg)}" alt="" referrerpolicy="no-referrer">` : '★'}</div>
+          </div>
+          <div class="prof-oshi-meta">
+            <div class="prof-oshi-label">★ IDOL RUỘT (OSHI)</div>
+            <div class="prof-oshi-name">${esc(oshiCard ? oshiCard.name : (biasRaw || 'Chưa ghim Oshi'))}</div>
+            <div class="prof-oshi-sub">
+              ${oshiTierHtml}
+              ${oshiScoreText ? `<span class="mono">${esc(oshiScoreText)}</span>` : ''}
+            </div>
+          </div>
+          ${oshiCard ? '<div class="prof-oshi-actions"><button type="button" class="btn btn-sm btn-subtle" id="pubViewOshi">Xem thẻ</button></div>' : ''}
+        </div>
+
+        <div class="prof-kpi-grid">
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TÀI CHÍNH</span><span class="prof-kpi-rank mono">${esc(stats.rankMoney || '—')}</span></div>
+            <div class="prof-kpi-v mono is-gold">${fmtNum(data.balance || 0)} đ</div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TỔNG ĐĨA</span><span class="prof-kpi-rank mono">${esc(stats.rankCards || '—')}</span></div>
+            <div class="prof-kpi-v mono">${fmtNum(data.totalCards || 0)}</div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">NHÂN PHẨM</span><span class="prof-kpi-rank mono">${esc(stats.rankVip || '—')}</span></div>
+            <div class="prof-kpi-v mono is-vip"><span>${fmtNum(urCopies)} UR</span><span class="prof-vip-sep">·</span><span>${fmtNum(ssrCopies)} SSR</span></div>
+          </div>
+          <div class="prof-kpi">
+            <div class="prof-kpi-top"><span class="prof-kpi-k">QUIZ NHẠC</span><span class="prof-kpi-rank mono">${esc(stats.rankQuiz || '—')}</span></div>
+            <div class="prof-kpi-v mono">${fmtNum(stats.quizWins || 0)} bài</div>
+          </div>
         </div>
       </div>
-      ${oshiCard ? '<div class="prof-oshi-actions"><button type="button" class="btn btn-sm btn-subtle" id="pubViewOshi">Xem thẻ</button></div>' : ''}
-    </div>
 
-    <div class="prof-kpi-grid">
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Tài chính</div>
-        <div class="prof-kpi-v mono" style="color:var(--r-ssr);">${fmtNum(data.balance || 0)} đ</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankMoney || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Tổng số đĩa</div>
-        <div class="prof-kpi-v mono">${fmtNum(data.totalCards || 0)}</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankCards || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Nhân phẩm</div>
-        <div class="prof-kpi-v mono">${fmtNum(urCopies)} UR · ${fmtNum(ssrCopies)} SSR</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankVip || '—')}</div>
-      </div>
-      <div class="prof-kpi">
-        <div class="prof-kpi-k">Quiz âm nhạc</div>
-        <div class="prof-kpi-v mono">${fmtNum(stats.quizWins || 0)} bài</div>
-        <div class="prof-kpi-r mono">Rank: ${esc(stats.rankQuiz || '—')}</div>
+      <div class="prof-col-right">
+        <div class="prof-panel">
+          <div class="prof-section-head">
+            <span class="prof-section-title">Tiến độ tủ đĩa</span>
+            <span class="prof-pct-pill mono">${fmtNum(uniqueCards)} / ${fmtNum(allCards.length)} · ${pctAll.toFixed(1)}%</span>
+          </div>
+          <div class="prof-tier-list">${tierRowsHtml}</div>
+        </div>
+        ${showcaseHtml}
       </div>
     </div>
-
-    <div class="prof-section-head">
-      <span class="prof-section-title">Tiến độ Bộ sưu tập (${fmtNum(data.uniqueCards || 0)} / ${fmtNum(allCards.length)})</span>
-      <span class="prof-power">Tổng lực chiến: ${fmtNum(power)} P${stats.rankPower && stats.rankPower !== '—' ? ` (Rank ${esc(stats.rankPower)})` : ''}</span>
-    </div>
-    <div class="prof-tier-list">${tierRowsHtml}</div>
-    ${showcaseHtml}
   `;
 
   const viewOshi = document.getElementById('pubViewOshi');
@@ -5147,7 +5381,7 @@ function renderPublicProfileModal(data) {
         user: u,
         balanceText: `${fmtNum(data.balance || 0)} đ`,
         totalCards: Number(data.totalCards || 0),
-        uniqueOwned: Number(data.uniqueCards || 0),
+        uniqueOwned: uniqueCards,
         totalPool: allCards.length,
         urCopies,
         ssrCopies,
@@ -5159,12 +5393,7 @@ function renderPublicProfileModal(data) {
       });
     });
   }
-  body.querySelectorAll('.prof-mini-card[data-pub-name]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const c = findCardByRankAndName(btn.dataset.pubRank, btn.dataset.pubName);
-      if (c) { closeProfileModal(true); openModal(c); }
-    });
-  });
+  bindProfileShowcaseEvents(body);
 }
 
 // =====================================================================

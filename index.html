@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=51">
+<link rel="stylesheet" href="./style.css?v=52">
 </head>
 <body class="ui2">
 
@@ -266,47 +266,61 @@
     <div id="singlePullBar" class="single-pull-bar"></div>
   </section>
 
-  <!-- VIEW 2: ARCHIVE (MỞ TỪ MENU HỒ SƠ) -->
+  <!-- VIEW 2: ARCHIVE (TỦ ĐĨA PHÂN KỆ & MỤC LỤC) -->
   <section id="view-archive" class="view-panel">
-    <div class="subview-head">
-      <div>
-        <div class="stage-eyebrow">Personal Collection</div>
-        <h1 class="subview-title">Bộ sưu tập của tôi</h1>
-      </div>
-      <div class="subview-head-right">
-        <span class="subview-power-pill mono" id="archivePowerPill">Lực chiến: 0 P</span>
-        <button type="button" class="btn btn-sm" id="btnOpenWorkshop">♻️ Bán &amp; Đúc thẻ</button>
-        <button type="button" class="btn btn-sm btn-subtle" id="btnBackFromArchive">← Quay thẻ</button>
-      </div>
-    </div>
-    <div class="archive-toolbar">
-      <div class="chip-row" id="filterChips">
-        <button class="fchip active" data-filter="OWNED">Đã mở</button>
-        <button class="fchip" data-filter="MISSING">Chưa có</button>
-        <button class="fchip" data-filter="ALL">Tất cả</button>
-        <button class="fchip" data-filter="UR">UR</button>
-        <button class="fchip" data-filter="SSR">SSR</button>
-        <button class="fchip" data-filter="SR">SR</button>
-        <button class="fchip" data-filter="R">R</button>
-        <button class="fchip" data-filter="UC">UC</button>
-        <button class="fchip" data-filter="C">C</button>
-      </div>
-      <div class="archive-controls-right">
-        <select id="archiveSort" class="sort-select" aria-label="Sắp xếp bộ sưu tập">
-          <option value="default">Mặc định</option>
-          <option value="score_desc">Điểm P cao nhất</option>
-          <option value="qty_desc">Số lượng trùng (×N)</option>
-          <option value="locked_first">Đang khóa (🔒)</option>
-        </select>
-        <div class="search-box">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="archiveSearch" placeholder="Tìm Producer, bài hát, mã YMG...">
+    <div class="arch-head-card">
+      <div class="arch-head-top">
+        <div class="arch-head-title-col">
+          <div class="arch-head-kicker mono">YOMAIGOTO PERSONAL ARCHIVE</div>
+          <h1 class="arch-head-title">Bộ sưu tập của tôi</h1>
+          <div class="arch-prog-row">
+            <span class="arch-prog-txt mono" id="archProgText">0 / 0 đĩa (0%)</span>
+            <div class="arch-prog-track"><div class="arch-prog-fill" id="archProgFill"></div></div>
+          </div>
+        </div>
+        <div class="arch-head-actions">
+          <span class="subview-power-pill mono" id="archivePowerPill">Lực chiến: 0 P</span>
+          <button type="button" class="btn btn-sm" id="btnOpenWorkshop">♻️ Bán &amp; Đúc thẻ</button>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnBackFromArchive">← Quay thẻ</button>
         </div>
       </div>
+
+      <div class="arch-controls-box">
+        <div class="chip-row" id="filterChips">
+          <button class="fchip active" data-filter="OWNED">Đã mở</button>
+          <button class="fchip" data-filter="MISSING">Chưa có</button>
+          <button class="fchip" data-filter="ALL">Tất cả</button>
+          <button class="fchip" data-filter="UR">UR</button>
+          <button class="fchip" data-filter="SSR">SSR</button>
+          <button class="fchip" data-filter="SR">SR</button>
+          <button class="fchip" data-filter="R">R</button>
+          <button class="fchip" data-filter="UC">UC</button>
+          <button class="fchip" data-filter="C">C</button>
+        </div>
+
+        <div class="archive-controls-right">
+          <div class="arch-view-seg" id="archViewSeg" role="tablist" aria-label="Kiểu hiển thị tủ đĩa">
+            <button type="button" class="arch-view-btn active" data-aview="shelf" title="Xem theo kệ phân hạng">⊞ Kệ đĩa</button>
+            <button type="button" class="arch-view-btn" data-aview="list" title="Xem dạng mục lục gọn">☰ Mục lục</button>
+          </div>
+          <select id="archiveSort" class="sort-select" aria-label="Sắp xếp bộ sưu tập">
+            <option value="default">Xếp theo kệ</option>
+            <option value="score_desc">Điểm P cao nhất</option>
+            <option value="qty_desc">Số lượng trùng (×N)</option>
+            <option value="locked_first">Đang khóa (🔒)</option>
+          </select>
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="archiveSearch" placeholder="Tìm Producer, bài hát, mã YMG...">
+          </div>
+        </div>
+      </div>
+
+      <div class="ur-season-bar" id="urSeasonBar" style="display:none;"></div>
     </div>
-    <div class="ur-season-bar" id="urSeasonBar" style="display:none;"></div>
+
     <div id="archiveSummary" class="archive-count"></div>
-    <div id="archiveGrid" class="album-grid"></div>
+    <div id="archiveGrid" class="arch-shelves-wrap"></div>
     <div class="archive-more">
       <button class="btn btn-sm btn-subtle" id="btnArchiveMore" style="display:none;">Xem thêm</button>
     </div>
@@ -935,6 +949,7 @@
 <!-- ALBUM DETAIL MODAL (LINER NOTES + MINI MUSIC DECK + FLIP BOOKLET) -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true">
+    <div class="modal-top-accent" aria-hidden="true"></div>
     <div class="modal-ambient" id="modalAmbient"></div>
     <div class="modal-grab-bar" aria-hidden="true"></div>
     <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
@@ -954,7 +969,7 @@
             <span class="mob-head-owned mono" id="mMobOwned">×0</span>
           </div>
         </div>
-        <button type="button" class="mob-3d-btn mono" id="btnMobToggleCard" aria-pressed="false" title="Xem &amp; nghiêng thẻ 3D">3D</button>
+        <button type="button" class="mob-3d-btn mono" id="btnMobToggleCard" aria-pressed="false" title="Xem &amp; nghiêng thẻ 3D">🪪 3D</button>
       </div>
 
       <div class="modal-grid">
@@ -978,6 +993,7 @@
               <span class="meta-pill" id="mOwnedPill">×0</span>
             </div>
             <h2 class="hero-title" id="mTitle">—</h2>
+            <div class="ln-sub-name" id="mSubName" style="display:none;"></div>
           </div>
 
           <!-- UR Liner Note (Editorial CD Booklet Note) -->
@@ -1709,6 +1725,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=51"></script>
+<script src="./app.js?v=52"></script>
 </body>
 </html>

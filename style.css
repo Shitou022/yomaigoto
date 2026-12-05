@@ -13546,3 +13546,952 @@ body.ui2 .data-card {
     padding-top: 0;
   }
 }
+
+/* =====================================================================
+   YOMAIGOTO UI 2.2 — CURATED ARCHIVE SHELVES + 2-COL MEMBER PROFILE
+   + BALANCED EDITORIAL CARD DETAIL MODAL (DESKTOP & MOBILE)
+   ===================================================================== */
+
+/* ---------- 1. ARCHIVE (BỘ SƯU TẬP PHÂN KỆ & MỤC LỤC) ---------- */
+.arch-head-card {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 11px;
+  box-shadow: var(--u2-shadow-md);
+  padding: 15px 17px 14px;
+  margin-bottom: 14px;
+}
+.arch-head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 13px;
+  margin-bottom: 13px;
+  border-bottom: 1.5px dashed var(--border-strong);
+}
+.arch-head-title-col {
+  min-width: 0;
+  flex: 1;
+}
+.arch-head-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--u2-cobalt);
+  margin-bottom: 3px;
+}
+.arch-head-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.arch-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 420px;
+}
+.arch-prog-txt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.arch-prog-track {
+  flex: 1;
+  min-width: 90px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+.arch-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--u2-vermilion) 0%, var(--r-ssr) 55%, var(--u2-cobalt) 100%);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.arch-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+body.ui2 .subview-power-pill {
+  border-radius: 6px;
+  border: 1.2px solid var(--border-strong);
+  background: var(--bg-tile);
+  color: var(--ink);
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+.arch-controls-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.arch-view-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2.5px;
+  border-radius: 8px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+}
+.arch-view-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.arch-view-btn:hover { color: var(--ink); }
+[data-theme="light"] .arch-view-btn.active {
+  background: #1B1917;
+  color: #FCF9F2;
+}
+[data-theme="dark"] .arch-view-btn.active {
+  background: #F3EFE6;
+  color: #12151B;
+}
+
+.arch-head-card .ur-season-bar {
+  margin-top: 11px;
+  margin-bottom: 0;
+  border-style: dashed;
+  border-width: 1.2px;
+  background: var(--bg-tile);
+}
+
+/* Grouped Curated Shelves */
+.arch-shelves-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.arch-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.arch-shelf-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arch-shelf-badge {
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+.arch-shelf-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.arch-shelf-rule {
+  flex: 1;
+  height: 0;
+  border-top: 1.5px dashed var(--border-strong);
+  min-width: 24px;
+}
+.arch-shelf-count {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.arch-shelf-count strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* Calmer, Curated Card Frames inside Archive (eliminates rainbow frame clutter!) */
+body.ui2 #view-archive .album-card .card-shell {
+  border-color: var(--u2-card-border) !important;
+  box-shadow: var(--u2-shadow-sm) !important;
+}
+body.ui2 #view-archive .album-card:hover .card-shell {
+  box-shadow: var(--u2-shadow-md) !important;
+}
+body.ui2 #view-archive .album-card.rank-SSR:hover .card-shell {
+  border-color: #B4760E !important;
+  box-shadow: 4px 4px 0 #B4760E !important;
+}
+body.ui2 #view-archive .album-card.rank-UR:hover .card-shell {
+  border-color: var(--u2-vermilion) !important;
+  box-shadow: 4px 4px 0 var(--u2-vermilion) !important;
+}
+body.ui2 #view-archive .album-card.ur-nnl:hover .card-shell {
+  border-color: #0369A1 !important;
+  box-shadow: 4px 4px 0 #0369A1 !important;
+}
+
+/* Compact Discography Index View (☰ Mục lục) */
+.arch-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arch-list-row {
+  width: 100%;
+  appearance: none;
+  display: grid;
+  grid-template-columns: 42px 74px minmax(0, 1fr) auto 58px 86px;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+.arch-list-row:hover {
+  background: var(--bg-card-hover);
+  transform: translateX(2px);
+  box-shadow: var(--u2-shadow-md);
+}
+.arch-list-row.is-missing { opacity: 0.72; }
+.arch-list-row.is-missing .alr-thumb img { filter: grayscale(0.75); }
+.alr-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.2px solid var(--u2-card-border);
+  background: #10141D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #CBD5E1;
+  flex-shrink: 0;
+}
+.alr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.alr-cat {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.alr-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.alr-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alr-hit {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alr-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.alr-rank {
+  text-align: center;
+  font-size: 10px;
+  padding: 2.5px 6px;
+}
+.alr-score {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.arch-list-row.rank-SSR .alr-score { color: var(--r-ssr); }
+.arch-list-row.rank-UR .alr-score  { color: var(--r-ur); font-size: 10.5px; }
+
+/* ---------- 2. PROFILE MODAL — 2-COLUMN EDITORIAL MEMBER PASS ---------- */
+body.ui2 .prof-card {
+  max-width: 840px;
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 13px;
+  box-shadow: var(--u2-shadow-lg), 0 24px 60px rgba(0, 0, 0, 0.36);
+  padding: 20px 22px 22px;
+}
+body.ui2 .prof-card .modal-close {
+  top: 14px;
+  right: 14px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  color: var(--ink);
+}
+
+.prof-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 15px;
+  padding-right: 44px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px dashed var(--border-strong);
+  flex-wrap: wrap;
+}
+body.ui2 .prof-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 11px;
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+}
+.prof-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--u2-cobalt);
+  margin-bottom: 2px;
+}
+body.ui2 .prof-title {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.prof-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.prof-power-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--u2-kraft);
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+  line-height: 1.18;
+}
+[data-theme="dark"] .prof-power-stamp {
+  background: var(--bg-tile);
+}
+.pps-k {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.pps-v {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+[data-theme="dark"] .pps-v { color: var(--r-ssr); }
+
+.prof-banner-right .btn-share {
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow: var(--u2-shadow-sm);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* 2-Column Dossier Layout */
+.prof-layout {
+  display: grid;
+  grid-template-columns: 294px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.prof-col-left,
+.prof-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+body.ui2 .prof-oshi-box {
+  margin-bottom: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--bg-tile);
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+body.ui2 .prof-oshi-cover {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  border: 1.5px solid var(--u2-card-border);
+}
+body.ui2 .prof-oshi-name { font-size: 15.5px; }
+body.ui2 .prof-oshi-actions {
+  width: 100%;
+  display: flex;
+  gap: 6px;
+}
+body.ui2 .prof-oshi-actions .btn {
+  flex: 1;
+  border: 1.2px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 7px;
+}
+
+body.ui2 .prof-kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 0;
+}
+body.ui2 .prof-kpi {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.prof-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+body.ui2 .prof-kpi-k {
+  margin-bottom: 0;
+  font-size: 9.5px;
+}
+.prof-kpi-rank {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+}
+body.ui2 .prof-kpi-v {
+  font-size: 14.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.ui2 .prof-kpi-v.is-gold { color: var(--r-ssr); }
+body.ui2 .prof-kpi-v.is-vip {
+  font-size: 12.2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.prof-vip-sep { opacity: 0.45; }
+
+/* Right Column Panels */
+.prof-panel {
+  background: var(--bg-tile);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 12px 13px;
+}
+.prof-pct-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+body.ui2 .prof-tier-list { gap: 6px; }
+body.ui2 .prof-tier-row {
+  grid-template-columns: 48px 1fr 88px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  border: 1.2px solid var(--border-strong);
+}
+body.ui2 .prof-tier-bar {
+  height: 8px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+}
+
+/* Visual Thumbnail Mini-Card Showcase (replaces chaotic red pill cloud!) */
+.prof-sc-head {
+  margin-bottom: 10px;
+}
+.prof-sc-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1.2px solid var(--u2-card-border);
+}
+.prof-sc-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s;
+}
+.prof-sc-tab:hover { color: var(--ink); }
+[data-theme="light"] .prof-sc-tab.active {
+  background: #1B1917;
+  color: #FCF9F2;
+}
+[data-theme="dark"] .prof-sc-tab.active {
+  background: #F3EFE6;
+  color: #12151B;
+}
+
+.prof-sc-pane { display: none; }
+.prof-sc-pane.active { display: block; }
+.prof-sc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.prof-sc-grid.is-clamped .prof-sc-card:nth-child(n + 11) {
+  display: none;
+}
+.prof-sc-card {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  border: 1.2px solid var(--border-strong);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.prof-sc-card:hover {
+  border-color: var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+  transform: translateY(-1px);
+}
+.prof-sc-card.rank-UR { border-left: 3.5px solid var(--u2-vermilion); }
+.prof-sc-card.rank-SSR { border-left: 3.5px solid var(--r-ssr); }
+.prof-sc-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #111622;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #CBD5E1;
+  flex-shrink: 0;
+}
+.prof-sc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prof-sc-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prof-sc-qty {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+.prof-sc-more {
+  margin-top: 9px;
+  width: 100%;
+  appearance: none;
+  border: 1.2px dashed var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prof-sc-more:hover { color: var(--ink); border-color: var(--u2-card-border); }
+
+/* ---------- 3. CARD DETAIL MODAL — EDITORIAL BOOKLET & FIXED MOBILE 3D ---------- */
+.modal-top-accent {
+  height: 6px;
+  width: 100%;
+  background: var(--strip-bg, var(--u2-vermilion));
+  flex-shrink: 0;
+  position: relative;
+  z-index: 4;
+}
+body.ui2 .modal-sheet {
+  max-width: 848px;
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 13px;
+  box-shadow: var(--u2-shadow-lg), 0 26px 64px rgba(0, 0, 0, 0.42);
+}
+body.ui2 .modal-sheet.rank-UR,
+body.ui2 .modal-sheet.rank-SSR,
+body.ui2 .modal-sheet.ur-2026 {
+  border-color: var(--u2-card-border);
+}
+body.ui2 .modal-sheet .modal-close {
+  top: 18px;
+  right: 16px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  color: var(--ink);
+}
+body.ui2 .modal-content {
+  padding: 22px 24px 24px;
+}
+body.ui2 .modal-grid {
+  grid-template-columns: 294px minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Left Column: Recessed Inspection Desk Mat */
+body.ui2 .modal-card-col {
+  background: var(--bg-tile);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 11px;
+  padding: 18px 16px 13px;
+  justify-content: center;
+  gap: 11px;
+}
+body.ui2 .modal-card-slot {
+  max-width: 248px;
+}
+body.ui2 .modal-card-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+
+/* Right Column: Full-Height Balanced Editorial Liner Notes */
+body.ui2 .modal-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-right: 0;
+  min-height: 100%;
+}
+body.ui2 .ln-head {
+  padding-right: 40px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed var(--border-strong);
+  gap: 6px;
+}
+body.ui2 .ln-head .hero-title {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.ln-sub-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+body.ui2 .ln-note-box {
+  background: var(--u2-kraft);
+  border: 1.5px solid var(--u2-card-border);
+  border-left: 5px solid var(--tier-c, var(--u2-vermilion));
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 12px 14px;
+}
+[data-theme="dark"] body.ui2 .ln-note-box {
+  background: var(--bg-tile);
+}
+body.ui2 .ln-stat-strip {
+  background: var(--bg-tile);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 11px 15px;
+}
+body.ui2 .ln-stat-val {
+  font-size: 17px;
+}
+
+/* Tactile CD Mini-Deck */
+body.ui2 .music-deck {
+  background: var(--bg-tile);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 13px 15px;
+  gap: 11px;
+}
+body.ui2 .deck-play-btn {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+}
+[data-theme="light"] body.ui2 .deck-play-btn {
+  background: #1B1917;
+  color: #FCF9F2;
+}
+[data-theme="light"] body.ui2 .deck-play-btn.playing {
+  background: #1D4ED8;
+  color: #FFFFFF;
+}
+body.ui2 .deck-ctrl-row {
+  border-top: 1.2px dashed var(--border-strong);
+  padding-top: 10px;
+}
+body.ui2 .seg-mini {
+  border: 1.2px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  border-radius: 7px;
+}
+[data-theme="light"] body.ui2 .seg-mini button.active {
+  background: #1B1917;
+  color: #FCF9F2;
+  box-shadow: none;
+}
+[data-theme="dark"] body.ui2 .seg-mini button.active {
+  background: #F3EFE6;
+  color: #12151B;
+  box-shadow: none;
+}
+body.ui2 .deck-link-btn {
+  border: 1.2px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border-radius: 7px;
+}
+
+/* Crisp Tactile Action Bar anchored to bottom of right column */
+body.ui2 .modal-action-row {
+  margin-top: auto !important;
+  padding-top: 4px;
+  gap: 8px;
+}
+body.ui2 .m-act-btn {
+  height: 40px;
+  border-radius: 8px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow: var(--u2-shadow-sm);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+body.ui2 .m-act-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .btn-oshi-pin.active {
+  background: var(--u2-vermilion);
+  border-color: var(--u2-card-border);
+  color: #FFFBF5;
+}
+body.ui2 .btn-lock-pin.locked {
+  background: var(--r-ssr);
+  border-color: var(--u2-card-border);
+  color: var(--r-ssr-fg);
+}
+body.ui2 .btn-share-pin:hover:not(:disabled) {
+  background: var(--u2-cobalt);
+  border-color: var(--u2-card-border);
+  color: #FFFFFF;
+}
+
+/* Mobile 3D Toggle Pill (NO MORE DOUBLE X!) */
+body.ui2 .mob-3d-btn {
+  width: auto;
+  min-width: 64px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+body.ui2 .mob-3d-btn[aria-pressed="true"] {
+  background: var(--u2-cobalt);
+  border-color: var(--u2-card-border);
+  color: #FFFFFF;
+}
+[data-theme="dark"] body.ui2 .mob-3d-btn[aria-pressed="true"] {
+  color: #0B1220;
+}
+
+/* ---------- 4. MOBILE RESPONSIVE FOR UI 2.2 ---------- */
+@media (max-width: 760px) {
+  /* Archive Mobile */
+  .arch-head-card {
+    padding: 12px 12px 11px;
+    margin-bottom: 11px;
+  }
+  .arch-head-top {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    gap: 9px;
+  }
+  .arch-head-title { font-size: 20px; }
+  .arch-prog-row { max-width: 100%; margin-top: 6px; }
+  .arch-head-actions { width: 100%; }
+  .arch-head-actions .subview-power-pill { flex: 1 1 100%; text-align: center; }
+  .arch-head-actions .btn-sm { flex: 1; }
+
+  .arch-controls-box { gap: 8px; }
+  body.ui2 .archive-controls-right {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  body.ui2 .archive-controls-right .arch-view-seg { order: 1; }
+  body.ui2 .archive-controls-right .sort-select {
+    order: 2;
+    max-width: none;
+    width: 100%;
+  }
+  body.ui2 .archive-controls-right .search-box {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .arch-shelves-wrap { gap: 18px; }
+  .arch-shelf { gap: 9px; }
+  .arch-shelf-title { font-size: 13px; }
+
+  /* Compact Index Row on Mobile */
+  .arch-list-row {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 7px 9px;
+  }
+  .alr-cat,
+  .alr-rank { display: none; }
+  .alr-badges { display: none; }
+  .alr-thumb { width: 38px; height: 38px; }
+  .alr-name { font-size: 13px; }
+  .alr-hit { font-size: 11px; }
+  .alr-score { font-size: 11.5px; }
+
+  /* Profile Modal Mobile */
+  body.ui2 .prof-card {
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+    padding: 16px 14px 22px;
+  }
+  .prof-banner {
+    padding-right: 36px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  body.ui2 .prof-avatar { width: 48px; height: 48px; }
+  body.ui2 .prof-title { font-size: 18px; }
+  .prof-banner-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .prof-power-stamp { align-items: flex-start; flex: 1; }
+  .prof-layout { grid-template-columns: 1fr; gap: 11px; }
+  .prof-sc-grid { grid-template-columns: 1fr; }
+
+  /* Card Detail Modal Mobile */
+  body.ui2 .modal-sheet {
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+  }
+  body.ui2 .modal-sheet .modal-close {
+    top: 16px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+  }
+  body.ui2 .modal-mob-head {
+    padding-right: 40px;
+    padding-bottom: 10px;
+    margin-bottom: 11px;
+    border-bottom: 1.5px dashed var(--border-strong);
+  }
+  body.ui2 .modal-card-col {
+    padding: 12px 12px 10px;
+    margin-bottom: 2px;
+  }
+  body.ui2 .modal-card-slot { max-width: 214px; }
+  body.ui2 .modal-action-row {
+    margin-top: 8px !important;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1.5px solid var(--u2-card-border);
+  }
+  body.ui2 .m-act-btn {
+    height: 39px;
+    font-size: 11.8px;
+    box-shadow: none;
+  }
+}
