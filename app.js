@@ -9173,5 +9173,22 @@ document.getElementById('tourComboModalBackdrop')?.addEventListener('click', e =
   if (e.target.id === 'tourComboModalBackdrop') closeTourComboModal();
 });
 
+// Dismissible portrait rotate tip for Live Tour mobile
+(function initTourRotateTip() {
+  const tip = document.getElementById('tourRotateTip');
+  const btn = document.getElementById('btnDismissRotateTip');
+  if (!tip) return;
+  try {
+    if (sessionStorage.getItem('ymg_tour_rot_dismissed') === '1') {
+      tip.classList.add('is-dismissed');
+    }
+  } catch {}
+  btn?.addEventListener('click', () => {
+    SFX.click();
+    tip.classList.add('is-dismissed');
+    try { sessionStorage.setItem('ymg_tour_rot_dismissed', '1'); } catch {}
+  });
+})();
+
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();

@@ -1,0 +1,19 @@
+{
+  "name": "Yomaigoto VocaloidP Gacha & Live Tour",
+  "short_name": "Yomaigoto",
+  "description": "Gacha VocaloidP, HOL Chuỗi, Vocaloid Quiz & Live Tour Combo Builder",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D1017",
+  "theme_color": "#0D1017",
+  "icons": [
+    {
+      "src": "./logo.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

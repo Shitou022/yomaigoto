@@ -2,7 +2,12 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yomaigoto">
+<link rel="manifest" href="./manifest.json">
 <title>Yomaigoto VocaloidP Gacha</title>
 <meta name="description" content="Gacha VocaloidP đầu tiên trên thế giới (hoặc không :v)">
 <meta name="theme-color" content="#0D1017">
@@ -21,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=31">
+<link rel="stylesheet" href="./style.css?v=32">
 </head>
 <body>
 
@@ -624,6 +629,16 @@
 
     <!-- SÂN KHẤU ĐANG DIỄN -->
     <div class="tour-arena" id="tourArena" style="display:none;">
+      <!-- Gợi ý xoay ngang (chỉ hiện trên điện thoại cầm dọc) -->
+      <div class="tour-rotate-tip" id="tourRotateTip">
+        <span>📱 <strong>Mẹo:</strong> Xoay ngang máy để chơi toàn màn hình chuẩn Balatro (5 Phụ Kiện + 8 lá không cần cuộn)!</span>
+        <button type="button" class="tour-rotate-close" id="btnDismissRotateTip" aria-label="Ẩn gợi ý">&times;</button>
+      </div>
+
+      <!-- Cảnh báo Luật Boss (chỉ hiện ở Chặng 3, 6, 9...) -->
+      <div class="tour-boss-banner" id="tourBossBanner" style="display:none;"></div>
+
+      <div class="tour-arena-grid">
       <!-- Thanh tiến độ Chặng & Chỉ số -->
       <div class="tour-hud-bar">
         <div class="tour-stage-info">
@@ -644,9 +659,6 @@
           <div class="tour-cnt-box"><span class="tour-cnt-lbl">TỔNG TOUR</span><strong class="tour-cnt-val mono" id="tourTotalScoreVal">0</strong></div>
         </div>
       </div>
-
-      <!-- Cảnh báo Luật Boss (chỉ hiện ở Chặng 3, 6, 9...) -->
-      <div class="tour-boss-banner" id="tourBossBanner" style="display:none;"></div>
 
       <!-- Khay Phụ Kiện Sân Khấu (Jokers — thứ tự trái -> phải cực quan trọng!) -->
       <div class="tour-gear-section">
@@ -723,6 +735,7 @@
         <h3 class="tour-end-title" id="tourEndTitle">Dừng chân ở Chặng —</h3>
         <div class="tour-end-stats" id="tourEndStats"></div>
         <button type="button" class="btn btn-primary" id="btnTourRetry">🎪 Chạy lại Live Tour</button>
+      </div>
       </div>
     </div>
 
@@ -1345,6 +1358,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=33"></script>
+<script src="./app.js?v=34"></script>
 </body>
 </html>

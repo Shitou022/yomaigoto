@@ -8782,3 +8782,537 @@ button:focus-visible,
     padding: 3px 6px;
   }
 }
+
+
+/* =========================================================
+   LIVE TOUR MOBILE LANDSCAPE (BALATRO TABLETOP MODE) + PORTRAIT HINT
+   ========================================================= */
+.tour-arena-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tour-boss-banner {
+  margin-bottom: 10px;
+}
+
+/* Portrait-only subtle rotate suggestion */
+.tour-rotate-tip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: var(--r-r-soft);
+  border: 1px solid var(--r-r-border);
+  color: var(--ink);
+  font-size: 11.2px;
+  line-height: 1.35;
+}
+.tour-rotate-tip.is-dismissed {
+  display: none !important;
+}
+.tour-rotate-tip strong {
+  color: var(--r-r);
+}
+.tour-rotate-close {
+  appearance: none;
+  border: none;
+  background: var(--bg-control);
+  color: var(--ink-2);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Auto-scale big Endless scores (10M - 999M+) on portrait mobile */
+@media (max-width: 760px) {
+  .tour-arena-grid {
+    gap: 10px;
+  }
+  .tour-boss-banner {
+    margin-bottom: 8px;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .tour-math-v {
+    font-size: clamp(12.5px, 3.8vw, 17px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .tour-cnt-val {
+    font-size: clamp(11px, 3.2vw, 13.5px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .tour-rotate-tip {
+    display: flex;
+  }
+}
+
+/* =========================================================
+   MOBILE LANDSCAPE BALATRO TABLETOP LAYOUT
+   (Triggers on phones rotated horizontally: max-height <= 560px)
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  /* Unstick & ultra-compact topbar for maximum playfield height */
+  .topbar {
+    position: relative;
+  }
+  .topbar-inner {
+    height: 40px;
+    padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .brand-logo { height: 24px; }
+  .brand-title { font-size: 13px; }
+  .brand-sub { display: none; }
+  .nav-seg {
+    order: 0;
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
+    gap: 2px;
+  }
+  .nav-seg::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  .nav-beta-pill { display: none; }
+  .top-right {
+    width: auto;
+    gap: 5px;
+  }
+  .user-pill-btn {
+    padding: 2px 7px 2px 3px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .user-pill-btn img { width: 20px; height: 20px; }
+  .user-pill-name { max-width: 68px; }
+  .icon-btn { width: 28px; height: 28px; }
+
+  /* Safe-area horizontal padding for iPhone Notch / Dynamic Island */
+  .wrap {
+    max-width: 100%;
+    padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  /* Slim single-row Live Tour header */
+  #view-tour .subview-head {
+    padding-bottom: 6px;
+    margin-bottom: 7px;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  #view-tour .stage-eyebrow { display: none; }
+  #view-tour .subview-title {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  #view-tour .subview-head-right {
+    width: auto;
+    margin-left: auto;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  #tourRewardPill { display: none; }
+  #view-tour .lb-meta-pill {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  #view-tour .subview-head-right .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  /* Boss Banner: slim 1-line strip across top */
+  .tour-boss-banner {
+    margin-bottom: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    gap: 6px;
+    border-radius: 8px;
+  }
+
+  /* BALATRO 2-COLUMN TABLETOP GRID */
+  .tour-arena-grid {
+    display: grid;
+    grid-template-columns: clamp(204px, 27.5vw, 258px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 7px;
+    align-items: start;
+  }
+
+  /* LEFT COLUMN: HUD (row 1) + SCOREBOARD (row 2) */
+  .tour-hud-bar {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 8px 9px;
+    gap: 7px;
+    border-radius: 11px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tour-stage-info {
+    min-width: 0;
+    width: 100%;
+    gap: 5px;
+  }
+  .tour-stage-title-row {
+    gap: 5px;
+  }
+  .tour-stage-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+  .tour-stage-name {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tour-prog-row {
+    gap: 6px;
+  }
+  .tour-prog-track {
+    height: 7px;
+  }
+  .tour-prog-num {
+    font-size: 10.5px;
+  }
+  .tour-prog-num strong {
+    font-size: 11.5px;
+  }
+  .tour-counters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+  }
+  .tour-cnt-box {
+    min-width: 0;
+    padding: 4px 5px;
+    border-radius: 7px;
+    gap: 1px;
+  }
+  .tour-cnt-lbl {
+    font-size: 7.5px;
+    letter-spacing: 0.04em;
+  }
+  .tour-cnt-val {
+    font-size: clamp(11px, 1.6vw, 13.5px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tour-scoreboard {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 8px 9px;
+    gap: 6px;
+    border-radius: 11px;
+    align-self: stretch;
+    justify-content: center;
+  }
+  .tour-combo-header {
+    gap: 5px;
+  }
+  .tour-combo-name {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .tour-combo-lv {
+    font-size: 9.5px;
+    padding: 1px 6px;
+  }
+  .tour-combo-guide-btn {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+  .tour-math-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+  .tour-math-eq {
+    display: none;
+  }
+  .tour-math-box {
+    min-width: 0;
+    width: 100%;
+    padding: 4px 3px;
+    border-radius: 8px;
+  }
+  .tour-math-box.is-res {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 4px 6px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .tour-math-k {
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+  .tour-math-v {
+    font-size: clamp(12px, 1.9vw, 15.5px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tour-math-x {
+    font-size: 12px;
+  }
+  .tour-domino-log {
+    font-size: 9.5px;
+    line-height: 1.3;
+    min-height: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* RIGHT COLUMN: 5 GEARS (row 1) + 8-CARD HAND / SHOP / END (row 2) */
+  .tour-gear-section {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 7px 8px;
+    border-radius: 11px;
+  }
+  .tour-section-bar {
+    margin-bottom: 5px;
+    gap: 4px;
+  }
+  .tour-section-lbl {
+    font-size: 9px;
+  }
+  .tour-section-tip {
+    display: none;
+  }
+  .tour-playstyle-bar {
+    padding: 4px 8px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    gap: 4px 8px;
+    border-radius: 7px;
+  }
+  .tps-tip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex-basis: auto;
+  }
+  .tour-gear-tray {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(84px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    padding-bottom: 0;
+  }
+  .tour-gear-tray::-webkit-scrollbar { display: none; }
+  .tour-gear-slot {
+    flex: none;
+    min-height: 76px;
+    padding: 5px 6px 4px;
+    gap: 2px;
+    border-radius: 8px;
+  }
+  .tour-gear-slot.is-empty {
+    flex: none;
+    min-height: 76px;
+    font-size: 9.5px;
+    padding: 4px;
+  }
+  .tg-top { gap: 3px; }
+  .tg-ico { font-size: 12px; }
+  .tg-name { font-size: 10px; }
+  .tg-meta-row { display: none; }
+  .tg-desc {
+    font-size: 9px;
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tg-live-stat {
+    font-size: 8.5px;
+    padding: 1px 4px;
+  }
+  .tg-ctrl {
+    gap: 2px;
+    margin-top: 1px;
+  }
+  .tg-btn {
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+  .tour-gear-order-hint,
+  .tour-gear-inspect-hint {
+    margin-top: 5px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  /* Play Panel: All 8 cards in ONE horizontal row */
+  #tourPlayPanel,
+  #tourShopPanel,
+  #tourEndPanel {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .tour-hand-bar {
+    margin-bottom: 5px;
+  }
+  .tour-hand-bar .btn-sm {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+  .tour-hand-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+    padding-top: 8px;
+    margin-bottom: 7px;
+  }
+  .tour-card {
+    border-radius: 7px;
+    border-width: 1px;
+  }
+  .tour-card:hover { transform: none; }
+  .tour-card.is-selected {
+    transform: translateY(-8px);
+    box-shadow: 0 6px 14px rgba(245, 184, 65, 0.34), 0 0 0 1.5px var(--r-ssr);
+  }
+  .tour-card.is-popping {
+    transform: translateY(-12px) scale(1.05);
+  }
+  .tour-card.is-gear-match {
+    transform: translateY(-5px);
+  }
+  .tour-card.is-selected.is-gear-match {
+    transform: translateY(-10px);
+  }
+  .tour-card.is-gear-match::after {
+    bottom: 30px;
+    right: 2px;
+    font-size: 6.5px;
+    padding: 1px 3px;
+  }
+  .tc-strip { height: 3.5px; }
+  .tc-tags { top: 2px; left: 2px; right: 2px; }
+  .tc-tag {
+    font-size: 7px;
+    padding: 1px 3px;
+  }
+  .tc-body {
+    padding: 3px 4px 4px;
+    gap: 2px;
+  }
+  .tc-name {
+    font-size: 9px;
+  }
+  .tc-rank {
+    font-size: 7.5px;
+    padding: 1px 3px;
+  }
+  .tc-hype {
+    font-size: 8.5px;
+  }
+
+  .tour-action-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .tour-play-btn {
+    min-width: 0;
+    flex: 1.5;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .tour-action-bar .btn:not(.tour-play-btn) {
+    flex: 1;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  /* Backstage Shop in Landscape */
+  .tour-shop-panel,
+  .tour-end-panel {
+    padding: 9px 10px;
+    border-radius: 11px;
+  }
+  .tour-shop-head {
+    margin-bottom: 7px;
+    gap: 6px;
+  }
+  .tour-shop-kicker { font-size: 9px; }
+  .tour-shop-title { font-size: 14px; }
+  .tour-shop-head-actions .btn {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .tour-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(104px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+  .tour-shop-grid::-webkit-scrollbar { display: none; }
+  .tour-offer-card {
+    padding: 7px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .to-kind, .to-rec-pill { font-size: 7.5px; }
+  .to-name { font-size: 10.5px; }
+  .to-desc { font-size: 9.5px; line-height: 1.28; }
+  .to-reason { font-size: 8.8px; padding: 2px 5px; }
+  .tour-offer-card .btn-sm {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  /* Combo modal compact in landscape */
+  .tour-combo-modal {
+    max-height: 92dvh;
+    padding: 14px 16px 12px;
+  }
+  .tour-combo-list {
+    max-height: 46dvh;
+  }
+}
