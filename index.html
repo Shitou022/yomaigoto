@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=32">
+<link rel="stylesheet" href="./style.css?v=33">
 </head>
 <body>
 
@@ -55,6 +55,9 @@
         <div id="authSlot"></div>
         <div class="profile-popover" id="profilePopover" role="menu" aria-label="Menu hồ sơ"></div>
       </div>
+      <button class="icon-btn pwa-install-btn" id="btnInstallPwa" title="Thêm vào Màn hình chính (Cài App)" aria-label="Thêm vào Màn hình chính">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9.5 11.5L12 14l2.5-2.5"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+      </button>
       <button class="icon-btn" id="btnGuide" title="Hướng dẫn người mới" aria-label="Hướng dẫn người mới">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </button>
@@ -606,6 +609,7 @@
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
         <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 Kỷ lục: 0</span>
+        <button type="button" class="btn btn-sm btn-subtle pwa-install-btn" id="btnTourInstallPwa">📲 Thêm vào Màn hình chính</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourComboGuideTop">📖 Bảng Combo</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Chạy Tour mới</button>
       </div>
@@ -645,6 +649,7 @@
           <div class="tour-stage-title-row">
             <span class="tour-stage-badge mono" id="tourStageBadge">CHẶNG 1</span>
             <strong class="tour-stage-name" id="tourStageName">Sân Khấu Khởi Động</strong>
+            <button type="button" class="tour-lock-btn mono" id="btnTourLockStage" aria-pressed="false" title="Khóa cứng màn hình vào bàn chơi để tránh vuốt nhầm">🔒 Khóa màn</button>
           </div>
           <div class="tour-prog-row">
             <div class="tour-prog-track"><div class="tour-prog-fill" id="tourProgFill"></div></div>
@@ -1356,8 +1361,21 @@
 <!-- CELEBRATION CONFETTI LAYER -->
 <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
 
+<!-- PWA ADD TO HOME SCREEN MODAL (iOS SAFARI & BROWSER GUIDE) -->
+<div class="guide-backdrop" id="pwaModalBackdrop">
+  <div class="guide-card pwa-modal-card" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+    <button class="modal-close" id="pwaModalClose" aria-label="Đóng">&times;</button>
+    <div class="guide-head">
+      <span class="guide-kicker mono">YOMAIGOTO · CHẾ ĐỘ ỨNG DỤNG TOÀN MÀN HÌNH</span>
+      <h2 class="guide-title" id="pwaModalTitle">📲 Thêm vào Màn hình chính</h2>
+      <p class="guide-sub">Mở thẳng từ màn hình chính như app gốc — ẩn thanh địa chỉ trình duyệt và chơi Live Tour xoay ngang cực thoáng.</p>
+    </div>
+    <div id="pwaModalBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=34"></script>
+<script src="./app.js?v=35"></script>
 </body>
 </html>

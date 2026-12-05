@@ -431,6 +431,7 @@ function switchView(viewName) {
   if (viewName === 'leaderboard') { loadLeaderboard(); }
   if (viewName === 'hol') { onEnterHolView(); }
   if (viewName === 'quiz') { onEnterQuizView(); }
+  if (viewName !== 'tour' && typeof setTourStageLock === 'function') { setTourStageLock(false, { silent: true }); }
   if (viewName === 'tour') { onEnterTourView(); }
   syncResultDockVisibility();
 }
@@ -2887,7 +2888,9 @@ document.addEventListener('keydown', e => {
     else if (isWorkshopModalOpen()) closeWorkshopModal();
     else if (isOshiModalOpen()) closeOshiModal();
     else if (isProfileModalOpen()) closeProfileModal();
+    else if (isPwaModalOpen()) closePwaModal();
     else if (isTourComboModalOpen()) closeTourComboModal();
+    else if (document.body.classList.contains('tour-stage-locked')) { setTourStageLock(false, { manual: true }); }
     else if (isGuideModalOpen()) closeGuideModal();
     else if (isRefModalOpen()) closeRefModal();
     else if (isInviteModalOpen()) closeInviteModal();
@@ -3687,6 +3690,11 @@ function renderProfilePopover() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>Hướng dẫn tân thủ</span>
       </button>
+      <button type="button" class="pop-item pwa-install-btn" id="popBtnInstallPwa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9.5 11.5L12 14l2.5-2.5"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+        <span>Thêm vào Màn hình chính</span>
+        <span class="pop-item-sub">App</span>
+      </button>
       <div class="pop-sep"></div>
       <button type="button" class="pop-item danger" id="popBtnLogout">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -3738,6 +3746,7 @@ function renderProfilePopover() {
   }
   document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
   document.getElementById('popBtnGuide').addEventListener('click', () => { closeProfilePopover(); openGuideModal(0); });
+  document.getElementById('popBtnInstallPwa')?.addEventListener('click', () => { closeProfilePopover(); triggerPwaInstall(); });
   document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
 }
 
@@ -8230,6 +8239,7 @@ function resetTourClientState() {
   const arena = document.getElementById('tourArena');
   if (lobby) lobby.style.display = 'flex';
   if (arena) arena.style.display = 'none';
+  if (typeof setTourStageLock === 'function') setTourStageLock(false, { silent: true });
 }
 
 function syncTourHeaderBadges() {
@@ -8357,10 +8367,12 @@ function renderTourRun() {
   if (!run) {
     if (lobby) lobby.style.display = 'flex';
     if (arena) arena.style.display = 'none';
+    if (typeof setTourStageLock === 'function') setTourStageLock(false, { silent: true });
     return;
   }
   if (lobby) lobby.style.display = 'none';
   if (arena) arena.style.display = 'block';
+  if (typeof syncTourAutoLock === 'function') syncTourAutoLock();
 
   const meta = run.stageMeta || { stage: run.stage, title: `Chặng ${run.stage}`, target: 1500, isBoss: false };
   document.getElementById('tourStageBadge').textContent = meta.isBoss ? `BOSS · CHẶNG ${run.stage}` : `CHẶNG ${run.stage}`;
@@ -9189,6 +9201,260 @@ document.getElementById('tourComboModalBackdrop')?.addEventListener('click', e =
     try { sessionStorage.setItem('ymg_tour_rot_dismissed', '1'); } catch {}
   });
 })();
+
+
+// =====================================================================
+// PWA INSTALL (THÊM VÀO MÀN HÌNH CHÍNH) & LIVE TOUR STAGE LOCK
+// =====================================================================
+let deferredPwaPrompt = null;
+
+function isPwaStandalone() {
+  return Boolean(
+    window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+  );
+}
+
+function isIosDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|Instagram|Messenger|Zalo|Line|Discord|CriOS|FxiOS|EdgiOS/i.test(ua);
+}
+
+function syncPwaStandaloneClass() {
+  document.documentElement.classList.toggle('is-pwa-standalone', isPwaStandalone());
+}
+
+function isPwaModalOpen() {
+  return Boolean(document.getElementById('pwaModalBackdrop')?.classList.contains('open'));
+}
+
+function closePwaModal(silent = false) {
+  const el = document.getElementById('pwaModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+}
+
+function openPwaGuideModal() {
+  const body = document.getElementById('pwaModalBody');
+  if (!body) return;
+  const ios = isIosDevice();
+  const inApp = isInAppBrowser();
+
+  let html = '';
+  if (ios) {
+    if (inApp) {
+      html += `<div class="pwa-inapp-warn">⚠️ <strong>Lưu ý:</strong> Trên iPhone/iPad, chỉ trình duyệt <strong>Safari</strong> mới có nút Thêm vào Màn hình chính. Hãy mở link <code>yomaigoto.app</code> bằng Safari trước nhé!</div>`;
+    }
+    html += `
+      <div class="pwa-step-list">
+        <div class="pwa-step">
+          <span class="pwa-step-num">1</span>
+          <div>Chạm biểu tượng <strong>Chia sẻ</strong> <span class="pwa-inline-ico">⎋</span> ở thanh công cụ phía dưới màn hình Safari (hoặc góc trên phải trên iPad).</div>
+        </div>
+        <div class="pwa-step">
+          <span class="pwa-step-num">2</span>
+          <div>Vuốt xuống chọn <strong>Thêm vào Màn hình chính</strong> <span class="pwa-inline-ico">＋</span> rồi bấm <strong>Thêm</strong> ở góc trên phải.</div>
+        </div>
+        <div class="pwa-step">
+          <span class="pwa-step-num">3</span>
+          <div>Mở icon <strong>Yomaigoto</strong> vừa tạo ngoài Màn hình chính — web sẽ chạy toàn màn hình, ẩn thanh địa chỉ và chơi Live Tour xoay ngang cực mượt!</div>
+        </div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="pwa-step-list">
+        <div class="pwa-step">
+          <span class="pwa-step-num">1</span>
+          <div>Bấm nút menu <strong>⋮</strong> (3 chấm) ở góc trên bên phải trình duyệt Chrome / Edge.</div>
+        </div>
+        <div class="pwa-step">
+          <span class="pwa-step-num">2</span>
+          <div>Chọn <strong>Thêm vào Màn hình chính</strong> (hoặc <strong>Cài đặt ứng dụng</strong>) rồi xác nhận <strong>Cài đặt</strong>.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="pwa-modal-foot">
+      <button type="button" class="btn btn-primary btn-sm" id="btnPwaModalOk">Đã hiểu!</button>
+    </div>
+  `;
+  body.innerHTML = html;
+  document.getElementById('btnPwaModalOk')?.addEventListener('click', () => closePwaModal());
+
+  SFX.caseOpen();
+  document.getElementById('pwaModalBackdrop')?.classList.add('open');
+}
+
+async function triggerPwaInstall() {
+  if (isPwaStandalone()) {
+    showToast('Bạn đang mở Yomaigoto ở chế độ ứng dụng rồi!');
+    return;
+  }
+  if (deferredPwaPrompt) {
+    SFX.click();
+    try {
+      deferredPwaPrompt.prompt();
+      const choice = await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        SFX.copy();
+        showToast('Đang thêm Yomaigoto vào Màn hình chính!');
+      }
+      return;
+    } catch (e) {
+      console.warn('PWA prompt failed:', e);
+    }
+  }
+  openPwaGuideModal();
+}
+
+(function initPwaSupport() {
+  syncPwaStandaloneClass();
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    syncPwaStandaloneClass();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPwaPrompt = null;
+    document.documentElement.classList.add('is-pwa-standalone');
+    showToast('Đã cài Yomaigoto vào Màn hình chính!');
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  document.getElementById('btnInstallPwa')?.addEventListener('click', triggerPwaInstall);
+  document.getElementById('btnTourInstallPwa')?.addEventListener('click', triggerPwaInstall);
+  document.getElementById('pwaModalClose')?.addEventListener('click', () => closePwaModal());
+  document.getElementById('pwaModalBackdrop')?.addEventListener('click', e => {
+    if (e.target.id === 'pwaModalBackdrop') closePwaModal();
+  });
+})();
+
+// ---- Live Tour Stage Lock (Khóa cứng màn chơi, chống cuộn & kéo nảy iOS Safari) ----
+let tourLockedScrollY = 0;
+let tourLandscapeManualUnlock = false;
+
+function isMobileLandscapeViewport() {
+  return window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 560px) and (max-width: 1040px)').matches;
+}
+
+function updateTourLockButtonUI(locked) {
+  const btn = document.getElementById('btnTourLockStage');
+  if (!btn) return;
+  btn.classList.toggle('is-locked', locked);
+  btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+  btn.textContent = locked ? '🔓 Thoát khóa' : '🔒 Khóa màn';
+  btn.title = locked ? 'Nhả khóa để cuộn xem BXH hoặc chuyển tab' : 'Khóa cứng màn hình vào bàn chơi để tránh vuốt nhầm';
+}
+
+function setTourStageLock(locked, { silent = false, manual = false } = {}) {
+  const htmlEl = document.documentElement;
+  const bodyEl = document.body;
+  const isCurrentlyLocked = bodyEl.classList.contains('tour-stage-locked');
+
+  if (manual && !locked && isMobileLandscapeViewport()) {
+    tourLandscapeManualUnlock = true;
+  } else if (manual && locked) {
+    tourLandscapeManualUnlock = false;
+  }
+
+  if (locked === isCurrentlyLocked) {
+    updateTourLockButtonUI(locked);
+    return;
+  }
+
+  if (locked) {
+    tourLockedScrollY = window.scrollY || window.pageYOffset || 0;
+    htmlEl.classList.add('tour-stage-locked');
+    bodyEl.classList.add('tour-stage-locked');
+    bodyEl.style.top = `-${tourLockedScrollY}px`;
+    if (!silent) {
+      SFX.click();
+      showToast('🔒 Đã khóa cứng bàn chơi — bấm "🔓 Thoát khóa" khi muốn thoát.');
+    }
+  } else {
+    htmlEl.classList.remove('tour-stage-locked');
+    bodyEl.classList.remove('tour-stage-locked');
+    bodyEl.style.top = '';
+    if (tourLockedScrollY > 0) {
+      window.scrollTo(0, tourLockedScrollY);
+    }
+    if (!silent) {
+      SFX.click();
+    }
+  }
+  updateTourLockButtonUI(locked);
+}
+
+function syncTourAutoLock() {
+  const tourView = document.getElementById('view-tour');
+  const arena = document.getElementById('tourArena');
+  const inActiveRun = Boolean(
+    tourView && tourView.classList.contains('active') &&
+    arena && arena.style.display !== 'none' &&
+    tourState.run
+  );
+
+  if (!inActiveRun) {
+    tourLandscapeManualUnlock = false;
+    setTourStageLock(false, { silent: true });
+    return;
+  }
+
+  if (isMobileLandscapeViewport()) {
+    if (!tourLandscapeManualUnlock && !document.body.classList.contains('tour-stage-locked')) {
+      setTourStageLock(true, { silent: true });
+    }
+  } else {
+    // Returning to portrait resets manual-unlock memory so next landscape rotation auto-locks again
+    tourLandscapeManualUnlock = false;
+  }
+}
+
+document.getElementById('btnTourLockStage')?.addEventListener('click', () => {
+  const next = !document.body.classList.contains('tour-stage-locked');
+  setTourStageLock(next, { manual: true });
+});
+
+window.addEventListener('resize', () => {
+  syncTourAutoLock();
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(syncTourAutoLock, 120);
+});
+
+// Block Safari iOS vertical rubber-band & accidental page drag while Stage Locked
+document.addEventListener('touchmove', e => {
+  if (!document.body.classList.contains('tour-stage-locked')) return;
+  const target = e.target;
+  if (!target || !target.closest) { e.preventDefault(); return; }
+
+  // Allow vertical scroll inside Combo Cheatsheet or PWA modal if opened on top
+  const modalScroll = target.closest('.tour-combo-list, .guide-body');
+  if (modalScroll && modalScroll.scrollHeight > modalScroll.clientHeight + 2) return;
+
+  // Allow horizontal swipe inside gear tray / shop grid ONLY if horizontally scrollable
+  const hScroll = target.closest('.tour-gear-tray, .tour-shop-grid');
+  if (hScroll && hScroll.scrollWidth > hScroll.clientWidth + 2) return;
+
+  // In portrait locked mode, allow inner arena grid scroll ONLY if screen is too short to fit all items
+  if (!isMobileLandscapeViewport()) {
+    const grid = target.closest('.tour-arena-grid');
+    if (grid && grid.scrollHeight > grid.clientHeight + 4) return;
+  }
+
+  e.preventDefault();
+}, { passive: false });
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
