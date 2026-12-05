@@ -296,9 +296,15 @@ function getOwnedCount(card) {
   return Number(getActiveOwnedMap()[card.key] || 0);
 }
 
+const UI2_THEME_INIT_KEY = 'yomaigoto_ui2_theme_init_v1';
 function loadGuestState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let theme = raw.theme === 'dark' ? 'dark' : 'light';
+    if (!localStorage.getItem(UI2_THEME_INIT_KEY)) {
+      theme = 'light';
+      localStorage.setItem(UI2_THEME_INIT_KEY, '1');
+    }
     return {
       pulls: Number(raw.pulls || 0),
       pity: Number(raw.pity || 0),
@@ -306,10 +312,10 @@ function loadGuestState() {
       bias: typeof raw.bias === 'string' ? raw.bias : '',
       locked: Array.isArray(raw.locked) ? raw.locked : [],
       balance: Number(raw.balance || 0),
-      theme: raw.theme === 'light' ? 'light' : 'dark',
+      theme,
     };
   } catch {
-    return { pulls: 0, pity: 0, owned: {}, bias: '', locked: [], balance: 0, theme: 'dark' };
+    return { pulls: 0, pity: 0, owned: {}, bias: '', locked: [], balance: 0, theme: 'light' };
   }
 }
 function saveGuestState() {
@@ -442,6 +448,7 @@ function switchView(viewName) {
   if (viewName !== 'tour' && typeof setTourStageLock === 'function') { setTourStageLock(false, { silent: true }); }
   if (viewName === 'tour') { onEnterTourView(); }
   syncResultDockVisibility();
+  if (typeof syncUi2BottomNav === 'function') syncUi2BottomNav();
 }
 
 function getInitialEmptyMsg() {
@@ -1141,6 +1148,7 @@ function updateUIState() {
   if (typeof syncTourHeaderBadges === 'function') syncTourHeaderBadges();
   updateHeroRates();
   updateRefBadge();
+  if (typeof syncUi2Shell === 'function') syncUi2Shell();
   if (isProfileModalOpen()) renderProfileModal();
 }
 
@@ -2141,10 +2149,10 @@ function buildAlbumCardEl(card, opts = {}) {
       <div class="seal-inner">
         <span class="seal-top-tag">NIÊM PHONG · ???</span>
         <div class="seal-emblem">
-          <div class="seal-kanji">世迷言</div>
+          <div class="seal-wax" aria-hidden="true">封</div>
           <span class="seal-rank-pill">${card.rank === 'UR' ? 'LIMITED UR' : 'SSR DISC'}</span>
         </div>
-        <span class="seal-cta">CHẠM ĐỂ KHUI</span>
+        <span class="seal-cta">CHẠM ĐỂ XÉ SEAL</span>
       </div>
     `;
     shell.appendChild(cover);
@@ -2777,6 +2785,8 @@ function applyTheme(t) {
     : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
   const tLbl = document.getElementById('themeBtnText');
   if (tLbl) tLbl.textContent = t === 'dark' ? 'Nền: Tối' : 'Nền: Sáng';
+  const metaTc = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+  if (metaTc) metaTc.setAttribute('content', t === 'dark' ? '#0D1014' : '#F4EFE6');
   saveGuestState();
 }
 
@@ -5368,14 +5378,14 @@ function drawEllipsisText(ctx, text, x, y, maxW, align = 'left') {
 function getSharePalette(theme) {
   if (theme === 'light') {
     return {
-      bg: '#F2F4F8',
-      card: '#FFFFFF',
-      tile: '#F4F6FA',
-      ink: '#0F172A',
-      ink2: '#475569',
-      ink3: '#64748B',
-      border: 'rgba(15,23,42,0.12)',
-      wm: 'rgba(15,23,42,0.045)',
+      bg: '#F4EFE6',
+      card: '#FCF9F2',
+      tile: '#EFE9DD',
+      ink: '#1B1917',
+      ink2: '#57534E',
+      ink3: '#857E75',
+      border: 'rgba(27,25,23,0.18)',
+      wm: 'rgba(27,25,23,0.05)',
     };
   }
   return {
@@ -10060,6 +10070,164 @@ document.addEventListener('click', e => {
     const t = document.getElementById('tourHelpAnchor');
     if (t && !t.contains(e.target)) closeNavDropdowns();
   }
+});
+
+
+// =====================================================================
+// YOMAIGOTO UI 2.0 CONTROLLER (STAMP CARD, QUICK TOGGLE & MOBILE BOTTOM NAV)
+// =====================================================================
+function syncUi2Shell() {
+  const logged = isLoggedIn();
+  document.body.classList.toggle('ui2-is-live', logged);
+
+  const powVal = document.getElementById('ui2PowerVal');
+  const statPow = document.getElementById('statPower');
+  if (powVal && statPow) powVal.textContent = statPow.textContent || '0 P';
+
+  const poolEl = document.getElementById('ui2PoolBadge');
+  if (poolEl) {
+    const mCnt = Array.isArray(currentMasterList) ? currentMasterList.length : 0;
+    const uCnt = Array.isArray(currentUrList) ? currentUrList.length : 0;
+    poolEl.textContent = (mCnt || uCnt) ? `POOL ${fmtNum(mCnt)} P · ${fmtNum(uCnt)} UR` : 'POOL: —';
+  }
+
+  // 10-Stamp SSR Pity Card (each stamp = 5 pulls)
+  const pityVal = logged ? Number(discordAuth.pity || 0) : Number(guestState.pity || 0);
+  const rem = Math.max(0, 50 - pityVal);
+  const pNum = document.getElementById('ui2PityNum');
+  const pRem = document.getElementById('ui2PityRem');
+  if (pNum) pNum.textContent = `${pityVal}/50`;
+  if (pRem) pRem.textContent = rem === 0 ? '· Lượt sau chắc SSR!' : `(còn ${rem})`;
+
+  const grid = document.getElementById('ui2StampGrid');
+  if (grid) {
+    const filled = pityVal === 0 ? 0 : Math.min(10, Math.floor(pityVal / 5) + (pityVal >= 49 ? 1 : 0));
+    grid.querySelectorAll('span').forEach((cell, idx) => {
+      const isLit = idx < filled;
+      cell.classList.toggle('stamped', isLit);
+      if (isLit) {
+        cell.textContent = '済';
+      } else {
+        cell.textContent = idx === 9 ? 'SSR' : String(idx + 1);
+      }
+    });
+  }
+
+  // Quick Toggle & Guest Boost Sync
+  const chkSkip = document.getElementById('chkSkipAnim');
+  const qBtn = document.getElementById('ui2QuickBtn');
+  if (qBtn && chkSkip) {
+    const on = Boolean(chkSkip.checked);
+    qBtn.classList.toggle('is-on', on);
+    qBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  const chkBoost = document.getElementById('chkBoost');
+  const bBtn = document.getElementById('ui2BoostBtn');
+  if (bBtn && chkBoost) {
+    bBtn.style.display = logged ? 'none' : 'inline-flex';
+    const on = Boolean(chkBoost.checked);
+    bBtn.classList.toggle('is-on', on);
+    bBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  // Minigame Sheet Permissions Sync
+  const hasHol = canAccessHol();
+  const hasQuiz = canAccessQuiz();
+  const hasTour = canAccessTour();
+  const mHol = document.getElementById('ui2MiniHol');
+  const mQuiz = document.getElementById('ui2MiniQuiz');
+  const mTour = document.getElementById('ui2MiniTour');
+  const mEmpty = document.getElementById('ui2MiniEmpty');
+  if (mHol) mHol.hidden = !hasHol;
+  if (mQuiz) mQuiz.hidden = !hasQuiz;
+  if (mTour) mTour.hidden = !hasTour;
+  if (mEmpty) mEmpty.style.display = (hasHol || hasQuiz || hasTour) ? 'none' : 'block';
+}
+
+function syncUi2BottomNav() {
+  const activePanel = document.querySelector('.view-panel.active');
+  const vid = activePanel ? activePanel.id.replace(/^view-/, '') : 'gacha';
+  const isMini = ['hol', 'quiz', 'tour'].includes(vid);
+
+  document.querySelectorAll('#ui2BottomNav .ui2-bnav-btn').forEach(btn => {
+    if (btn.dataset.u2Action === 'minigames') {
+      btn.classList.toggle('active', isMini);
+    } else {
+      btn.classList.toggle('active', btn.dataset.u2View === vid);
+    }
+  });
+  document.querySelectorAll('#ui2MiniList .ui2-mini-card').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.u2Mini === vid);
+  });
+}
+
+function isUi2MiniSheetOpen() {
+  return Boolean(document.getElementById('ui2MiniBackdrop')?.classList.contains('open'));
+}
+function openUi2MiniSheet() {
+  syncUi2Shell();
+  syncUi2BottomNav();
+  const bd = document.getElementById('ui2MiniBackdrop');
+  if (!bd) return;
+  SFX.caseOpen();
+  bd.classList.add('open');
+  bd.setAttribute('aria-hidden', 'false');
+}
+function closeUi2MiniSheet(silent = false) {
+  const bd = document.getElementById('ui2MiniBackdrop');
+  if (!bd || !bd.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  bd.classList.remove('open');
+  bd.setAttribute('aria-hidden', 'true');
+}
+
+document.getElementById('ui2QuickBtn')?.addEventListener('click', () => {
+  const chk = document.getElementById('chkSkipAnim');
+  if (!chk) return;
+  chk.checked = !chk.checked;
+  chk.dispatchEvent(new Event('change', { bubbles: true }));
+  syncUi2Shell();
+});
+document.getElementById('chkSkipAnim')?.addEventListener('change', syncUi2Shell);
+
+document.getElementById('ui2BoostBtn')?.addEventListener('click', () => {
+  const chk = document.getElementById('chkBoost');
+  if (!chk) return;
+  chk.checked = !chk.checked;
+  chk.dispatchEvent(new Event('change', { bubbles: true }));
+  syncUi2Shell();
+});
+document.getElementById('chkBoost')?.addEventListener('change', syncUi2Shell);
+
+document.querySelectorAll('#ui2BottomNav .ui2-bnav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.u2Action === 'minigames') {
+      openUi2MiniSheet();
+      return;
+    }
+    const target = btn.dataset.u2View;
+    if (!target) return;
+    SFX.click();
+    switchView(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('#ui2MiniList .ui2-mini-card').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.u2Mini;
+    closeUi2MiniSheet(true);
+    SFX.click();
+    switchView(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+document.getElementById('ui2MiniClose')?.addEventListener('click', () => closeUi2MiniSheet());
+document.getElementById('ui2MiniBackdrop')?.addEventListener('click', e => {
+  if (e.target.id === 'ui2MiniBackdrop') closeUi2MiniSheet();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && isUi2MiniSheetOpen()) closeUi2MiniSheet();
 });
 
 window.addEventListener('hashchange', handleOAuthHash);

@@ -11576,3 +11576,1119 @@ html, body {
     font-size: 10.5px;
   }
 }
+
+/* =====================================================================
+   YOMAIGOTO UI 2.0 — COMPLETE EDITORIAL PAPER-JACKET OVERHAUL
+   Default: Warm Japanese Cream Paper (light) + Cohesive Late-Night Ink (dark)
+   Zero "chubby" multi-row mobile headers · 100% pure Yomaigoto identity
+   ===================================================================== */
+
+/* ---------- 1. CORE PALETTE & SURFACE TOKENS ---------- */
+[data-theme="light"] {
+  --bg: #F4EFE6;
+  --bg-elevated: #FCF9F2;
+  --bg-card: #FCF9F2;
+  --bg-card-hover: #FFFDF8;
+  --bg-tile: #EFE9DD;
+  --bg-glass: rgba(244, 239, 230, 0.92);
+  --bg-control: rgba(27, 25, 23, 0.055);
+  --bg-control-hover: rgba(27, 25, 23, 0.10);
+
+  --ink: #1B1917;
+  --ink-2: #57534E;
+  --ink-3: #78716C;
+
+  --border: rgba(27, 25, 23, 0.14);
+  --border-strong: rgba(27, 25, 23, 0.28);
+  --art-ring: inset 0 0 0 1px rgba(27, 25, 23, 0.16);
+
+  --btn-primary-bg: #1B1917;
+  --btn-primary-fg: #FCF9F2;
+  --btn-primary-hover: #2E2A26;
+
+  --u2-ink: #1B1917;
+  --u2-vermilion: #C83E2B;
+  --u2-vermilion-soft: rgba(200, 62, 43, 0.11);
+  --u2-cobalt: #1D4ED8;
+  --u2-cobalt-soft: rgba(29, 78, 216, 0.10);
+  --u2-kraft: #E8DEC8;
+  --u2-kraft-deep: #D8C9AA;
+  --u2-shadow-sm: 2px 2px 0 #1B1917;
+  --u2-shadow-md: 3px 3px 0 #1B1917;
+  --u2-shadow-lg: 5px 5px 0 #1B1917;
+  --u2-card-border: #1B1917;
+
+  --r-ur: #C83E2B;
+  --r-ur-fg: #FFFBF5;
+  --r-ur-soft: rgba(200, 62, 43, 0.11);
+  --r-ur-border: rgba(200, 62, 43, 0.45);
+
+  --r-ssr: #B4760E;
+  --r-ssr-fg: #FFFBF5;
+  --r-ssr-soft: rgba(180, 118, 14, 0.12);
+  --r-ssr-border: rgba(180, 118, 14, 0.44);
+
+  --r-sr: #6D28D9;
+  --r-sr-fg: #FFFFFF;
+  --r-sr-soft: rgba(109, 40, 217, 0.10);
+  --r-sr-border: rgba(109, 40, 217, 0.34);
+
+  --r-r: #1D4ED8;
+  --r-r-fg: #FFFFFF;
+  --r-r-soft: rgba(29, 78, 216, 0.10);
+  --r-r-border: rgba(29, 78, 216, 0.34);
+
+  --r-uc: #15803D;
+  --r-uc-fg: #FFFFFF;
+  --r-uc-soft: rgba(21, 128, 61, 0.10);
+  --r-uc-border: rgba(21, 128, 61, 0.34);
+
+  --r-c: #57534E;
+  --r-c-fg: #FFFFFF;
+  --r-c-soft: rgba(87, 83, 78, 0.10);
+  --r-c-border: rgba(87, 83, 78, 0.28);
+
+  --shadow-card: 3px 3px 0 #1B1917;
+  --shadow-card-hover: 5px 5px 0 #1B1917;
+  --shadow-modal: 0 24px 60px rgba(27, 25, 23, 0.26);
+}
+
+[data-theme="dark"] {
+  --bg: #0E1116;
+  --bg-elevated: #151921;
+  --bg-card: #171C25;
+  --bg-card-hover: #1D232E;
+  --bg-tile: #10141B;
+  --bg-glass: rgba(14, 17, 22, 0.90);
+  --bg-control: rgba(243, 239, 230, 0.06);
+  --bg-control-hover: rgba(243, 239, 230, 0.11);
+
+  --ink: #F3EFE6;
+  --ink-2: #ABA59A;
+  --ink-3: #787268;
+
+  --border: rgba(243, 239, 230, 0.13);
+  --border-strong: rgba(243, 239, 230, 0.25);
+
+  --btn-primary-bg: #F3EFE6;
+  --btn-primary-fg: #12151B;
+  --btn-primary-hover: #FFFFFF;
+
+  --u2-ink: #07090D;
+  --u2-vermilion: #E5533D;
+  --u2-vermilion-soft: rgba(229, 83, 61, 0.16);
+  --u2-cobalt: #38BDF8;
+  --u2-cobalt-soft: rgba(56, 189, 248, 0.14);
+  --u2-kraft: #26221C;
+  --u2-kraft-deep: #1D1A15;
+  --u2-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.72);
+  --u2-shadow-md: 3px 3px 0 rgba(0, 0, 0, 0.78);
+  --u2-shadow-lg: 5px 5px 0 rgba(0, 0, 0, 0.85);
+  --u2-card-border: rgba(243, 239, 230, 0.26);
+}
+
+/* Warm subtle paper grain dot grid on Light; warm night lamp glow on Dark */
+[data-theme="light"] body.ui2 {
+  background-color: #F4EFE6;
+  background-image: radial-gradient(rgba(27, 25, 23, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+[data-theme="dark"] body.ui2 {
+  background-color: #0E1116;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -10%, rgba(245, 184, 65, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 88% 12%, rgba(45, 212, 191, 0.055), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ---------- 2. SLIM TOPBAR + VERMILION HANKO SEAL ---------- */
+body.ui2 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+[data-theme="light"] body.ui2 .topbar {
+  border-bottom-color: #1B1917;
+}
+body.ui2 .topbar-inner {
+  height: 56px;
+}
+
+.ui2-hanko-brand {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1.8px solid var(--u2-vermilion);
+  color: var(--u2-vermilion);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-3deg);
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+}
+body.ui2 .brand-title {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+body.ui2 .nav-seg {
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-tile);
+  border-radius: 9px;
+}
+[data-theme="light"] body.ui2 .nav-btn.active {
+  background: #1B1917;
+  color: #FCF9F2;
+  box-shadow: none;
+}
+[data-theme="light"] body.ui2 .nav-btn.active .nav-count {
+  color: rgba(252, 249, 242, 0.72);
+}
+
+/* Live Discord sync green dot right on Avatar pill */
+body.ui2 .user-pill-btn {
+  position: relative;
+  border-width: 1.5px;
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+body.ui2.ui2-is-live .user-pill-btn::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--online);
+  border: 1.5px solid var(--bg-elevated);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.7);
+  pointer-events: none;
+}
+body.ui2 .icon-btn {
+  border-width: 1.5px;
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+/* Hide redundant 2-row .sub-strip on Home (stats live cleanly inside the Hero Card) */
+body.ui2 #view-gacha.is-home .sub-strip {
+  display: none !important;
+}
+body.ui2 #view-gacha:not(.is-home) .sub-strip {
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  border-width: 1.5px;
+  border-color: var(--border-strong);
+}
+
+/* ---------- 3. HERO CARD + 10-STAMP SSR PITY CARD ---------- */
+.ui2-home {
+  padding-top: 2px;
+}
+
+.ui2-hero-card {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 12px;
+  box-shadow: var(--u2-shadow-md);
+  padding: 16px 18px 15px;
+  margin-bottom: 22px;
+}
+
+.ui2-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 11px;
+  margin-bottom: 13px;
+  border-bottom: 1.5px dashed var(--border-strong);
+  flex-wrap: wrap;
+}
+.ui2-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.ui2-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--u2-vermilion);
+  flex-shrink: 0;
+}
+body.ui2.ui2-is-live .ui2-kicker-dot {
+  background: var(--online);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.65);
+}
+
+.ui2-hero-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ui2-meta-tag,
+.ui2-power-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 5px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.ui2-power-tag strong {
+  color: var(--r-ssr);
+  font-weight: 800;
+}
+
+.ui2-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ui2-hero-left,
+.ui2-hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ui2-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ui2-hanko-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 5px;
+  border: 2px solid var(--u2-vermilion);
+  color: var(--u2-vermilion);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.05;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+  transform: rotate(-3deg);
+  margin-top: 2px;
+  background: var(--u2-vermilion-soft);
+}
+.ui2-title-copy { min-width: 0; }
+.ui2-hero-title {
+  font-size: clamp(21px, 2.5vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.ui2-hero-sub {
+  font-size: 12.6px;
+  color: var(--ink-2);
+  line-height: 1.46;
+}
+
+/* 10-Stamp Japanese Point Card for SSR Pity */
+.ui2-stamp-card {
+  background: var(--bg-tile);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ui2-stamp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+}
+.ui2-stamp-lbl {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.ui2-stamp-num {
+  color: var(--ink-3);
+}
+.ui2-stamp-num strong {
+  color: var(--u2-vermilion);
+  font-weight: 800;
+}
+.ui2-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+.ui2-stamp-grid span {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.2px dashed var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-3);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.ui2-stamp-grid span.is-goal {
+  border-style: solid;
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+  font-size: 7.5px;
+  font-weight: 800;
+}
+.ui2-stamp-grid span.stamped {
+  border: 1.6px solid var(--u2-vermilion);
+  background: var(--u2-vermilion-soft);
+  color: var(--u2-vermilion);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  font-weight: 900;
+  transform: rotate(-8deg);
+}
+
+/* Primary Roll Controls + Quick Toggle */
+.ui2-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 68px;
+  gap: 8px;
+  align-items: stretch;
+}
+.ui2-btn-roll10,
+.ui2-btn-roll1 {
+  min-height: 46px;
+  border-radius: 9px !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+[data-theme="light"] .ui2-btn-roll10 {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border: 1.5px solid #1B1917;
+  box-shadow: 2.5px 2.5px 0 #1B1917;
+}
+[data-theme="light"] .ui2-btn-roll10:hover:not(:disabled) {
+  background: #1E40AF;
+  box-shadow: 3.5px 3.5px 0 #1B1917;
+}
+[data-theme="dark"] .ui2-btn-roll10 {
+  background: #E5533D;
+  color: #FFFBF5;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.72);
+}
+[data-theme="dark"] .ui2-btn-roll10:hover:not(:disabled) {
+  background: #F0624C;
+}
+.ui2-btn-roll1 {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+}
+
+.ui2-quick-btn {
+  appearance: none;
+  border-radius: 9px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-elevated);
+  box-shadow: var(--u2-shadow-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.ui2-quick-btn:active { transform: scale(0.95); }
+.ui2-qb-ico { font-size: 13px; line-height: 1; }
+.ui2-qb-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; }
+.ui2-quick-btn.is-on {
+  background: var(--u2-vermilion);
+  border-color: var(--u2-card-border);
+  color: #FFFBF5;
+}
+
+/* Progress Box & Drop Rates */
+.ui2-prog-box {
+  margin: 0 !important;
+  padding: 7px 10px !important;
+  border-radius: 8px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ui2-prog-box .ed-prog-track {
+  flex: 1;
+  width: auto;
+  min-width: 56px;
+}
+.ui2-prog-box .ed-prog-fill {
+  background: linear-gradient(90deg, var(--u2-vermilion) 0%, var(--r-ssr) 55%, var(--u2-cobalt) 100%);
+}
+.ui2-prog-box .ed-prog-cta {
+  color: var(--u2-cobalt);
+}
+
+.ui2-rates-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ui2-rates {
+  gap: 5px;
+}
+.ui2-rates .rate-pill {
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+.ui2-foot-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui2-mini-chip {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-tile);
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ui2-mini-chip:hover { color: var(--ink); background: var(--bg-control-hover); }
+.ui2-mini-chip.is-on {
+  border-color: var(--u2-vermilion);
+  background: var(--u2-vermilion-soft);
+  color: var(--u2-vermilion);
+}
+
+.ui2-feat-head {
+  margin-bottom: 14px;
+}
+.ui2-feat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+.ui2-pick-pill {
+  background: var(--u2-vermilion);
+  color: #FFFBF5;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ---------- 4. REDESIGNED PAPER-JACKET CD CARDS (紙ジャケット) ---------- */
+body.ui2 .card-shell {
+  border-radius: 5px;
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-card);
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .album-card:hover .card-shell {
+  border-color: var(--u2-card-border);
+  box-shadow: var(--u2-shadow-lg);
+}
+body.ui2 .album-card.rank-SR .card-shell {
+  border-color: var(--u2-card-border);
+}
+body.ui2 .album-card.rank-SSR .card-shell {
+  border-color: #B4760E;
+  box-shadow: 3px 3px 0 #B4760E;
+}
+body.ui2 .album-card.rank-SSR:hover .card-shell {
+  box-shadow: 5px 5px 0 #B4760E;
+}
+body.ui2 .album-card.rank-UR .card-shell {
+  border-color: var(--u2-vermilion);
+  box-shadow: 3px 3px 0 var(--u2-vermilion);
+}
+body.ui2 .album-card.rank-UR:hover .card-shell {
+  box-shadow: 5px 5px 0 var(--u2-vermilion);
+}
+body.ui2 .album-card.ur-2026 .card-shell {
+  border-color: #9B1B26;
+  box-shadow: 3px 3px 0 #9B1B26;
+}
+body.ui2 .album-card.ur-2026:hover .card-shell {
+  box-shadow: 5px 5px 0 #9B1B26;
+}
+body.ui2 .album-card.ur-nnl .card-shell {
+  border-color: #0369A1;
+  box-shadow: 3px 3px 0 #0369A1;
+}
+
+body.ui2 .ed-strip {
+  height: 5px;
+}
+
+/* 6px Paper Matte Frame around 1:1 Square Artwork */
+body.ui2 .ed-art-wrap {
+  padding: 6px;
+  background: var(--bg-card);
+  border-bottom: none;
+}
+body.ui2 .ed-art-wrap > img,
+body.ui2 .ed-art-wrap > .art-fallback {
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  transform: none;
+}
+body.ui2 .album-card:hover .ed-art-wrap > img {
+  transform: scale(1.03);
+}
+body.ui2 .ed-obi {
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+body.ui2 .ed-ur-stamp {
+  top: 11px;
+  right: 11px;
+}
+body.ui2 .play-hover {
+  right: 12px;
+  bottom: 12px;
+}
+
+/* Perforated Tear-Line + Tilted Stamp Rank + Price-Tag Score */
+body.ui2 .ed-body {
+  padding: 6px 10px 10px;
+}
+body.ui2 .ed-meta-row {
+  margin-bottom: 4px;
+}
+body.ui2 .ed-name {
+  font-size: 15.5px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+body.ui2 .ed-foot {
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--border-strong);
+}
+body.ui2 .ed-rank-badge {
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  transform: rotate(-1.5deg);
+  border: 1px solid rgba(27, 25, 23, 0.22);
+}
+body.ui2 .ed-score {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+body.ui2 .rank-SSR .ed-score {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+body.ui2 .rank-UR .ed-score {
+  background: var(--r-ur-soft);
+  border-color: var(--r-ur-border);
+  color: var(--r-ur);
+  font-size: 10px;
+}
+
+/* Kraft Paper Sealed Envelope with Wax Stamp (封) for Unrevealed SSR / UR */
+body.ui2 .seal-cover {
+  background:
+    repeating-linear-gradient(-45deg, rgba(27,25,23,0.03) 0px, rgba(27,25,23,0.03) 2px, transparent 2px, transparent 6px),
+    linear-gradient(160deg, var(--u2-kraft) 0%, var(--u2-kraft-deep) 100%);
+  border-radius: 4px;
+}
+body.ui2 .album-card.rank-UR .seal-cover {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px),
+    linear-gradient(160deg, #4B151B 0%, #2B0D12 100%);
+}
+body.ui2 .seal-inner {
+  margin: 8px;
+  border: 1.5px dashed rgba(27, 25, 23, 0.30);
+  border-radius: 4px;
+  background: transparent;
+}
+body.ui2 .album-card.rank-UR .seal-inner {
+  border-color: rgba(255, 235, 225, 0.28);
+}
+[data-theme="dark"] body.ui2 .album-card.rank-SSR .seal-inner {
+  border-color: rgba(245, 184, 65, 0.34);
+}
+body.ui2 .seal-top-tag {
+  color: var(--ink-2);
+  font-size: 9px;
+}
+body.ui2 .album-card.rank-UR .seal-top-tag {
+  color: rgba(255, 235, 225, 0.78);
+}
+.seal-wax {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #E5B95C 0%, #B4760E 65%, #7C4F06 100%);
+  color: #FFFBF0;
+  border: 2px solid rgba(255, 248, 220, 0.65);
+  box-shadow: 0 4px 14px rgba(27, 25, 23, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 24px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+}
+body.ui2 .album-card.rank-UR .seal-wax {
+  background: radial-gradient(circle at 35% 32%, #E85A47 0%, #C83E2B 62%, #7F1D1D 100%);
+  border-color: rgba(255, 228, 220, 0.68);
+}
+body.ui2 .seal-rank-pill {
+  background: var(--bg-elevated);
+  color: var(--r-ssr);
+  border: 1px solid var(--r-ssr-border);
+  box-shadow: none;
+}
+body.ui2 .album-card.rank-UR .seal-rank-pill {
+  background: rgba(15, 8, 10, 0.72);
+  color: #FDA4AF;
+  border-color: rgba(253, 164, 175, 0.45);
+}
+body.ui2 .seal-cta {
+  background: #1B1917;
+  color: #FCF9F2;
+  border: none;
+  font-size: 9.5px;
+  padding: 5px 12px;
+}
+body.ui2 .album-card.rank-UR .seal-cta {
+  background: #C83E2B;
+  color: #FFFBF5;
+}
+
+/* Gacha Opening Overlay: Crisp Vermilion Tap Chip */
+body.ui2 .ov-sleeve-tap-chip {
+  background: var(--u2-vermilion);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFBF5;
+  padding: 5px 13px;
+}
+
+/* ---------- 5. COHESIVE PRINT STYLING FOR ALL OTHER VIEWS & MODALS ---------- */
+body.ui2 .fchip {
+  border-width: 1.5px;
+}
+[data-theme="light"] body.ui2 .fchip.active,
+[data-theme="light"] body.ui2 .lb-tab.active {
+  background: #1B1917;
+  color: #FCF9F2;
+  border-color: #1B1917;
+  box-shadow: 2px 2px 0 rgba(27, 25, 23, 0.25);
+}
+[data-theme="light"] body.ui2 .lb-row,
+[data-theme="light"] body.ui2 .hol-arena,
+[data-theme="light"] body.ui2 .quiz-stage,
+[data-theme="light"] body.ui2 .quiz-diff-card,
+[data-theme="light"] body.ui2 .tour-lobby,
+[data-theme="light"] body.ui2 .tour-hud-bar,
+[data-theme="light"] body.ui2 .tour-gear-section,
+[data-theme="light"] body.ui2 .tour-scoreboard,
+[data-theme="light"] body.ui2 .tour-shop-panel {
+  border-color: rgba(27, 25, 23, 0.24);
+}
+[data-theme="light"] body.ui2 .modal-sheet,
+[data-theme="light"] body.ui2 .prof-card,
+[data-theme="light"] body.ui2 .oshi-card,
+[data-theme="light"] body.ui2 .ws-card,
+[data-theme="light"] body.ui2 .share-card,
+[data-theme="light"] body.ui2 .guide-card,
+[data-theme="light"] body.ui2 .ref-card,
+[data-theme="light"] body.ui2 .invite-card {
+  border: 1.5px solid #1B1917;
+}
+[data-theme="light"] body.ui2 .result-dock {
+  background: rgba(252, 249, 242, 0.96);
+  border: 1.5px solid #1B1917;
+  box-shadow: 0 12px 32px rgba(27, 25, 23, 0.18), 3px 3px 0 #1B1917;
+}
+
+/* ---------- 6. MOBILE BOTTOM TAB BAR & MINIGAME SHEET ---------- */
+.ui2-bottom-nav {
+  display: none;
+}
+
+.ui2-mini-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 148;
+  background: rgba(15, 13, 11, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ui2-mini-backdrop.open { display: flex; }
+
+.ui2-mini-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-bottom: none;
+  border-radius: 18px 18px 0 0;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-modal);
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ui2-mini-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 10px;
+}
+.ui2-mini-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-right: 34px;
+}
+.ui2-mini-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--u2-vermilion);
+  margin-bottom: 2px;
+}
+.ui2-mini-head h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.ui2-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ui2-mini-card {
+  width: 100%;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px 10px 9px;
+  border-radius: 10px;
+  background: var(--bg-tile);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.ui2-mini-card[hidden] { display: none !important; }
+.ui2-mini-card:active { transform: scale(0.98); }
+.ui2-mini-card.active {
+  border-color: var(--u2-cobalt);
+  background: var(--u2-cobalt-soft);
+}
+.ui2-mini-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFBF5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ui2-mini-num.is-hol  { background: #C83E2B; }
+.ui2-mini-num.is-quiz { background: #1D4ED8; }
+.ui2-mini-num.is-tour { background: #6D28D9; }
+.ui2-mini-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ui2-mini-body strong {
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui2-mini-body span {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.32;
+}
+.ui2-mini-go {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+.ui2-mini-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--bg-tile);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+}
+
+/* ---------- 7. MOBILE PORTRAIT (<= 760px): ZERO CHUBBY · 1-ROW 48px TOPBAR + BOTTOM BAR ---------- */
+@media (max-width: 760px) {
+  body.ui2 .topbar {
+    position: sticky;
+    top: 0;
+  }
+  body.ui2 .topbar-inner {
+    height: 48px !important;
+    padding: 0 10px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  body.ui2 .brand {
+    padding: 2px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  body.ui2 .brand-logo { height: 25px !important; }
+  .ui2-hanko-brand { width: 20px; height: 20px; font-size: 11px; }
+  body.ui2 .brand-title { font-size: 14px !important; }
+  body.ui2 .brand-sub { display: none !important; }
+
+  /* Hide desktop nav bar on portrait mobile — replaced by Bottom Tab Bar */
+  body.ui2 .nav-seg {
+    display: none !important;
+  }
+
+  body.ui2 .top-right {
+    width: auto !important;
+    margin-left: auto;
+    gap: 6px !important;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  body.ui2 .auth-anchor {
+    margin-right: 0 !important;
+    min-width: 0;
+  }
+  body.ui2 .user-pill-btn {
+    padding: 2px 8px 2px 3px;
+    gap: 5px;
+    font-size: 12px;
+    max-width: 190px;
+  }
+  body.ui2 .user-pill-btn img { width: 23px; height: 23px; }
+  body.ui2 .user-pill-name { max-width: 64px; }
+  body.ui2 .user-pill-bal { font-size: 11px; padding-left: 5px; }
+  body.ui2 .btn-discord { padding: 6px 10px; font-size: 11.5px; }
+  body.ui2 .icon-btn { width: 32px; height: 32px; }
+
+  /* Breathing room above Bottom Tab Bar */
+  body.ui2 .wrap {
+    padding: 10px 11px calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Compact Hero Card on Mobile (fits entire pull zone cleanly in 1st screen!) */
+  .ui2-hero-card {
+    padding: 12px 12px 11px;
+    margin-bottom: 14px;
+    border-radius: 11px;
+  }
+  .ui2-hero-top {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    gap: 6px;
+  }
+  .ui2-hero-kicker { font-size: 9px; letter-spacing: 0.06em; }
+  .ui2-meta-tag { display: none; }
+  .ui2-power-tag { font-size: 10px; padding: 2px 7px; }
+
+  .ui2-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ui2-hero-left,
+  .ui2-hero-right { gap: 9px; }
+
+  .ui2-hanko-seal { width: 34px; height: 34px; font-size: 11px; }
+  .ui2-hero-title { font-size: 19px; margin-bottom: 2px; }
+  .ui2-hero-sub { font-size: 11.8px; line-height: 1.38; }
+
+  .ui2-stamp-card { padding: 8px 9px; gap: 6px; }
+  .ui2-stamp-head { font-size: 9.8px; }
+  .ui2-stamp-grid { gap: 4px; }
+  .ui2-stamp-grid span { font-size: 8.5px; }
+  .ui2-stamp-grid span.stamped { font-size: 10px; }
+
+  .ui2-action-row {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) 60px;
+    gap: 7px;
+  }
+  .ui2-btn-roll10,
+  .ui2-btn-roll1 {
+    min-height: 44px;
+    padding: 9px 8px !important;
+    font-size: 12.8px;
+  }
+  .ui2-btn-roll10 .cost-tag,
+  .ui2-btn-roll1 .cost-tag { font-size: 10.5px; }
+  .ui2-qb-ico { font-size: 12px; }
+  .ui2-qb-lbl { font-size: 8px; }
+
+  .ui2-prog-box { padding: 6px 8px !important; gap: 7px; }
+  .ui2-prog-box .ed-prog-label { font-size: 10.5px; }
+  .ui2-prog-box .ed-prog-cta { font-size: 10.5px; }
+  .ui2-rates-foot { gap: 6px; }
+  #heroOpenGuide { display: none; }
+
+  /* Tighter Paper-Jacket Cards on 2-col Mobile Grid */
+  body.ui2 .card-shell {
+    box-shadow: 2px 2px 0 var(--u2-ink);
+  }
+  body.ui2 .album-card.rank-SSR .card-shell { box-shadow: 2px 2px 0 #B4760E; }
+  body.ui2 .album-card.rank-UR .card-shell { box-shadow: 2px 2px 0 var(--u2-vermilion); }
+  body.ui2 .ed-art-wrap { padding: 4px; }
+  body.ui2 .ed-obi { top: 4px; bottom: 4px; left: 4px; width: 16px; }
+  body.ui2 .ed-ur-stamp { top: 8px; right: 8px; }
+  body.ui2 .ed-name { font-size: 13.5px; margin-bottom: 6px; }
+  body.ui2 .ed-score { font-size: 10.5px; padding: 1px 5px; }
+  body.ui2 .seal-wax { width: 46px; height: 46px; font-size: 20px; }
+
+  /* Mobile Bottom Tab Bar */
+  .ui2-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 65;
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1.5px solid var(--u2-card-border);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.10);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .ui2-bnav-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  }
+  .ui2-bnav-btn:active { transform: scale(0.94); }
+  .ui2-bnav-ico { font-size: 17px; line-height: 1.1; }
+  .ui2-bnav-lbl { font-size: 10px; font-weight: 700; }
+  .ui2-bnav-btn.active {
+    color: var(--ink);
+    background: var(--bg-control);
+  }
+  .ui2-bnav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 26%;
+    right: 26%;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--u2-vermilion);
+  }
+
+  /* Auto-hide Bottom Tab Bar when Floating Result Dock is open OR Live Tour Stage Lock is active */
+  body.ui2.dock-visible .ui2-bottom-nav,
+  body.ui2.tour-stage-locked .ui2-bottom-nav {
+    transform: translateY(110%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.ui2:not(.dock-visible) .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Landscape Mobile: hide bottom tab bar and use slim desktop-like topbar */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  body.ui2 .ui2-bottom-nav {
+    display: none !important;
+  }
+  body.ui2 .nav-seg {
+    display: flex !important;
+  }
+  .ui2-hero-card {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .ui2-hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+}

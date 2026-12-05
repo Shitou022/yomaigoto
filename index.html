@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <title>Yomaigoto VocaloidP Gacha</title>
 <meta name="description" content="Gacha VocaloidP đầu tiên trên thế giới (hoặc không :v)">
-<meta name="theme-color" content="#0D1017">
+<meta name="theme-color" content="#F4EFE6" id="metaThemeColor">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Yomaigoto VocaloidP Gacha">
 <meta property="og:description" content="Gacha VocaloidP đầu tiên trên thế giới (hoặc không :v)">
@@ -25,16 +25,17 @@
 <link rel="apple-touch-icon" href="./logo.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=42">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=50">
 </head>
-<body>
+<body class="ui2">
 
 <header class="topbar">
   <div class="topbar-inner">
     <button type="button" class="brand" id="btnBrandHome" title="Về trang khởi đầu" aria-label="Về trang khởi đầu">
       <img class="brand-logo" src="./logo.png?v=3" alt="Logo CLB" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
       <span class="brand-disc" style="display:none;" aria-hidden="true"></span>
+      <span class="ui2-hanko-brand" aria-hidden="true">世</span>
       <span class="brand-wordmark">
         <span class="brand-title">Yomaigoto</span>
         <span class="brand-sub">世迷言</span>
@@ -74,6 +75,7 @@
         </div>
       </div>
 
+      <button class="nav-btn" data-view="archive" id="navArchiveBtn">Tủ đĩa <span class="nav-count mono" id="navOwned">0</span></button>
       <button class="nav-btn" data-view="leaderboard">Bảng xếp hạng</button>
       <button class="nav-btn" data-view="data" id="navDataBtn" style="display:none;">Dữ liệu</button>
     </nav>
@@ -153,49 +155,89 @@
       </div>
     </div>
 
-    <!-- SẢNH TRIỂN LÃM TẠP CHÍ ĐĨA NHẬT (HƯỚNG 2) -->
-    <div id="homeHeroStage" class="ed-home">
-      <div class="ed-masthead">
-        <div class="ed-watermark" aria-hidden="true">世迷言</div>
-
-        <div class="ed-mast-grid">
-          <div class="ed-mast-left">
-            <div class="ed-mast-kicker">Vocaloid Producer Discography · Archive</div>
-            <h1 class="ed-mast-title">Yomaigoto VocaloidP Gacha</h1>
-            <p class="ed-mast-sub" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
+    <!-- SẢNH QUAY THẺ YOMAIGOTO UI 2.0 -->
+    <div id="homeHeroStage" class="ed-home ui2-home">
+      <section class="ui2-hero-card" id="ui2HeroCard" aria-label="Bảng quay thẻ Yomaigoto">
+        <div class="ui2-hero-top">
+          <div class="ui2-hero-kicker mono">
+            <span class="ui2-kicker-dot" aria-hidden="true"></span>
+            <span>VOCALOID PRODUCER DISCOGRAPHY · ARCHIVE</span>
           </div>
-
-          <div class="ed-mast-actions">
-            <button class="btn btn-primary" id="heroRoll10">Rút 10 đĩa</button>
-            <button class="btn btn-pill" id="heroRoll1">Rút 1 đĩa</button>
-            <button type="button" class="btn btn-sm btn-subtle" id="heroOpenGuide">? Hướng dẫn</button>
+          <div class="ui2-hero-badges">
+            <span class="ui2-meta-tag mono" id="ui2PoolBadge">POOL: —</span>
+            <span class="ui2-power-tag mono">PWR <strong id="ui2PowerVal">0 P</strong></span>
           </div>
         </div>
 
-        <div class="ed-mast-stats">
-          <div class="ed-prog-wrap" id="heroProgLink" role="button" tabindex="0" title="Mở Bộ sưu tập của bạn">
-            <span class="ed-prog-label">
-              Tiến độ: <strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> đĩa (<span id="heroOwnedPct">0%</span>)
-            </span>
-            <div class="ed-prog-track">
-              <div class="ed-prog-fill" id="heroProgressFill"></div>
+        <div class="ui2-hero-grid">
+          <div class="ui2-hero-left">
+            <div class="ui2-title-row">
+              <span class="ui2-hanko-seal" aria-hidden="true">世<br>迷</span>
+              <div class="ui2-title-copy">
+                <h1 class="ui2-hero-title">Yomaigoto VocaloidP Gacha</h1>
+                <p class="ui2-hero-sub" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
+              </div>
             </div>
-            <span class="ed-prog-cta">Xem tủ →</span>
+
+            <!-- Phiếu đóng dấu bảo hiểm SSR (10 ô) -->
+            <div class="ui2-stamp-card" id="ui2StampCard">
+              <div class="ui2-stamp-head mono">
+                <span class="ui2-stamp-lbl">BẢO HIỂM SSR · PITY</span>
+                <span class="ui2-stamp-num"><strong id="ui2PityNum">0/50</strong> <span id="ui2PityRem">(còn 50)</span></span>
+              </div>
+              <div class="ui2-stamp-grid" id="ui2StampGrid" aria-hidden="true">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                <span>6</span><span>7</span><span>8</span><span>9</span><span class="is-goal">SSR</span>
+              </div>
+            </div>
           </div>
 
-          <div class="hero-rates" id="heroRates">
-            <span class="rate-pill r-ur" id="ratePillUr"><b>UR</b> 0.25%</span>
-            <span class="rate-pill r-ssr" id="ratePillSsr"><b>SSR</b> 2.5%</span>
-            <span class="rate-pill r-sr"><b>SR</b> 7.25%</span>
-            <span class="rate-pill r-r"><b>R</b> 13%</span>
-            <span class="rate-pill r-uc"><b>UC</b> 27%</span>
-            <span class="rate-pill r-c" id="ratePillC"><b>C</b> 50%</span>
+          <div class="ui2-hero-right">
+            <!-- Nút rút đĩa + nút gạt Mở nhanh trên cùng 1 hàng -->
+            <div class="ui2-action-row">
+              <button class="btn btn-primary ui2-btn-roll10" id="heroRoll10">Rút 10 đĩa</button>
+              <button class="btn btn-pill ui2-btn-roll1" id="heroRoll1">Rút 1 đĩa</button>
+              <button type="button" class="ui2-quick-btn" id="ui2QuickBtn" aria-pressed="false" title="Bật/tắt Mở nhanh (bỏ qua hiệu ứng khui đĩa)">
+                <span class="ui2-qb-ico">⚡</span>
+                <span class="ui2-qb-lbl mono">NHANH</span>
+              </button>
+            </div>
+
+            <!-- Thanh tiến độ bộ sưu tập -->
+            <div class="ui2-prog-box ed-prog-wrap" id="heroProgLink" role="button" tabindex="0" title="Mở Bộ sưu tập của bạn">
+              <span class="ed-prog-label">
+                Tủ đĩa: <strong id="heroOwnedNum">0</strong> / <span id="heroTotalNum">0</span> (<span id="heroOwnedPct">0%</span>)
+              </span>
+              <div class="ed-prog-track">
+                <div class="ed-prog-fill" id="heroProgressFill"></div>
+              </div>
+              <span class="ed-prog-cta">Xem tủ →</span>
+            </div>
+
+            <!-- Tỷ lệ rơi đĩa + nút phụ -->
+            <div class="ui2-rates-foot">
+              <div class="hero-rates ui2-rates" id="heroRates">
+                <span class="rate-pill r-ur" id="ratePillUr"><b>UR</b> 0.25%</span>
+                <span class="rate-pill r-ssr" id="ratePillSsr"><b>SSR</b> 2.5%</span>
+                <span class="rate-pill r-sr"><b>SR</b> 7.25%</span>
+                <span class="rate-pill r-r"><b>R</b> 13%</span>
+                <span class="rate-pill r-uc"><b>UC</b> 27%</span>
+                <span class="rate-pill r-c" id="ratePillC"><b>C</b> 50%</span>
+              </div>
+              <div class="ui2-foot-btns">
+                <button type="button" class="ui2-mini-chip" id="ui2BoostBtn" style="display:none;" aria-pressed="false">×4 UR/SSR</button>
+                <button type="button" class="ui2-mini-chip" id="heroOpenGuide">? Hướng dẫn</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="ed-featured-head">
-        <span class="ed-featured-label">Tiêu điểm trong kho · Limited &amp; Featured</span>
+      <div class="ed-featured-head ui2-feat-head">
+        <span class="ed-featured-label ui2-feat-label">
+          <span class="ui2-pick-pill mono">PICK UP</span>
+          <span>Tiêu điểm trong kho · Limited &amp; Featured</span>
+        </span>
         <div class="ed-featured-actions">
           <button type="button" class="btn btn-sm btn-subtle" id="btnShuffleFeatured">↻ Đổi mẫu</button>
         </div>
@@ -1600,8 +1642,72 @@
   </div>
 </div>
 
+
+<!-- MOBILE BOTTOM TAB BAR (UI 2.0) -->
+<nav class="ui2-bottom-nav" id="ui2BottomNav" aria-label="Điều hướng điện thoại">
+  <button type="button" class="ui2-bnav-btn active" data-u2-view="gacha">
+    <span class="ui2-bnav-ico" aria-hidden="true">💿</span>
+    <span class="ui2-bnav-lbl">Quay thẻ</span>
+  </button>
+  <button type="button" class="ui2-bnav-btn" id="ui2BnavMiniBtn" data-u2-action="minigames">
+    <span class="ui2-bnav-ico" aria-hidden="true">🎮</span>
+    <span class="ui2-bnav-lbl">Minigame</span>
+  </button>
+  <button type="button" class="ui2-bnav-btn" data-u2-view="archive">
+    <span class="ui2-bnav-ico" aria-hidden="true">📚</span>
+    <span class="ui2-bnav-lbl">Tủ đĩa</span>
+  </button>
+  <button type="button" class="ui2-bnav-btn" data-u2-view="leaderboard">
+    <span class="ui2-bnav-ico" aria-hidden="true">🏆</span>
+    <span class="ui2-bnav-lbl">BXH</span>
+  </button>
+</nav>
+
+<!-- MINIGAME BOTTOM SHEET (MOBILE) -->
+<div class="ui2-mini-backdrop" id="ui2MiniBackdrop" aria-hidden="true">
+  <div class="ui2-mini-sheet" role="dialog" aria-modal="true" aria-label="Danh sách Minigame">
+    <div class="ui2-mini-grab" aria-hidden="true"></div>
+    <div class="ui2-mini-head">
+      <div>
+        <div class="ui2-mini-kicker mono">YOMAIGOTO · MINIGAME</div>
+        <h3>Chọn Minigame</h3>
+      </div>
+      <button type="button" class="modal-close" id="ui2MiniClose" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="ui2-mini-list" id="ui2MiniList">
+      <button type="button" class="ui2-mini-card" data-u2-mini="hol" id="ui2MiniHol">
+        <span class="ui2-mini-num mono is-hol">01</span>
+        <span class="ui2-mini-body">
+          <strong>🔥 HOL Chuỗi <span class="nav-beta-pill">BETA</span></strong>
+          <span>Đoán điểm VocaDB · Giữ chuỗi leo tầng tử thần</span>
+        </span>
+        <span class="ui2-mini-go mono">VÀO →</span>
+      </button>
+      <button type="button" class="ui2-mini-card" data-u2-mini="quiz" id="ui2MiniQuiz">
+        <span class="ui2-mini-num mono is-quiz">02</span>
+        <span class="ui2-mini-body">
+          <strong>🎵 Vocaloid Quiz <span class="nav-beta-pill">BETA</span></strong>
+          <span>Nghe 5 giây đoán tên bài · Tự gõ &amp; 4 đáp án</span>
+        </span>
+        <span class="ui2-mini-go mono">VÀO →</span>
+      </button>
+      <button type="button" class="ui2-mini-card" data-u2-mini="tour" id="ui2MiniTour">
+        <span class="ui2-mini-num mono is-tour">03</span>
+        <span class="ui2-mini-body">
+          <strong>🎪 Live Tour <span class="nav-beta-pill">BETA</span></strong>
+          <span>Xếp Combo Hype × Mult kiểu Balatro · 22 Phụ Kiện</span>
+        </span>
+        <span class="ui2-mini-go mono">VÀO →</span>
+      </button>
+    </div>
+    <div class="ui2-mini-empty" id="ui2MiniEmpty" style="display:none;">
+      Đăng nhập Discord (Mod / Tester Beta) để mở khóa các Minigame tại đây nhé!
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=43"></script>
+<script src="./app.js?v=50"></script>
 </body>
 </html>
