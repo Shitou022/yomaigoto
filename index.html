@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=37">
+<link rel="stylesheet" href="./style.css?v=38">
 </head>
 <body>
 
@@ -610,6 +610,7 @@
         <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
         <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 Kỷ lục: 0</span>
         <button type="button" class="btn btn-sm btn-subtle pwa-install-btn" id="btnTourInstallPwa">📲 Thêm vào Màn hình chính</button>
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourHowToPlayTop">❓ Cách chơi</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourComboGuideTop">📖 Bảng Combo</button>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourRestart">↻ Chạy Tour mới</button>
       </div>
@@ -628,7 +629,10 @@
         <div class="tour-rule-pill"><strong>2. Nuôi Đồ Tích Lũy</strong><span>Đẩy <code>+Mult</code> trái, <code>×Mult</code> phải để nổ triệu điểm</span></div>
         <div class="tour-rule-pill"><strong>3. Thắng Chặng 6 + Endless</strong><span>Phá Boss Chặng 6 thắng Tour · Leo vô tận Chặng 7+</span></div>
       </div>
-      <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
+      <div class="tour-lobby-actions">
+        <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
+        <button type="button" class="btn btn-subtle tour-guide-btn" id="btnTourHowToPlayLobby">❓ Hướng dẫn người mới (1 phút)</button>
+      </div>
     </div>
 
     <!-- SÂN KHẤU ĐANG DIỄN -->
@@ -683,7 +687,10 @@
         <div class="tour-combo-header">
           <span class="tour-combo-name" id="tourComboName">Chọn 1–5 thẻ bên dưới để tạo Combo</span>
           <span class="tour-combo-lv mono" id="tourComboLv"></span>
-          <button type="button" class="tour-combo-guide-btn" id="btnTourComboGuide" title="Tra nhanh 8 bộ Combo &amp; điểm từng hạng đĩa">📖 Bảng Combo</button>
+          <div class="tour-combo-btns">
+            <button type="button" class="tour-combo-guide-btn" id="btnTourComboGuide" title="Tra nhanh 8 bộ Combo &amp; điểm từng hạng đĩa">📖 Bảng Combo</button>
+            <button type="button" class="tour-combo-guide-btn is-help" id="btnTourHowToPlayArena" title="Hướng dẫn chơi Live Tour (4 bước)" aria-label="Hướng dẫn chơi Live Tour">?</button>
+          </div>
         </div>
         <div class="tour-math-row">
           <div class="tour-math-box is-hype" id="tourHypeBox">
@@ -1134,6 +1141,13 @@
               <br>• <strong>🔘 4 Đáp án:</strong> Chọn nhanh 1 trong 4 bài, nhận <strong>+0,25 / +0,75 / +2,50đ</strong> (gợi ý năm phát hành).
             </div>
           </div>
+          <div class="guide-item" id="guideLiveTourItem">
+            <span class="guide-ico">🎪</span>
+            <div>
+              <strong>Live Tour (Xếp Combo kiểu Balatro):</strong> Lắp bộ <strong>1–5 đĩa</strong> từ tủ của bạn cùng <strong>5 Phụ Kiện Sân Khấu</strong> để nổ điểm theo công thức <span class="mono">Hype × Mult</span>, vượt 6 Chặng chính và leo Endless Chặng 7+.
+              <div style="margin-top:7px;"><button type="button" class="btn btn-sm btn-subtle" id="btnOpenTourGuideFromGeneral">📖 Xem hướng dẫn Live Tour (4 bước) →</button></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1243,6 +1257,148 @@
         <span class="tbh-pill is-oshi"><b>★ Oshi</b> +50</span>
       </div>
       <div class="tbh-tip">💡 <strong>Mẹo xếp Phụ Kiện:</strong> Luôn đẩy các món <strong>+Mult</strong> sang bên <strong>TRÁI</strong> và các món <strong>×Mult</strong> sang bên <strong>PHẢI</strong> để nhân điểm to nhất!</div>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE TOUR BEGINNER GUIDE MODAL (HƯỚNG DẪN CHƠI LIVE TOUR · 4 BƯỚC) -->
+<div class="guide-backdrop" id="tourGuideModalBackdrop">
+  <div class="guide-card tour-guide-modal" role="dialog" aria-modal="true" aria-labelledby="tourGuideTitle">
+    <button class="modal-close" id="tourGuideClose" aria-label="Đóng">&times;</button>
+
+    <div class="guide-head">
+      <span class="guide-kicker mono" style="color:var(--r-ur);background:var(--r-ur-soft);border-color:var(--r-ur-border);">LIVE TOUR · HƯỚNG DẪN TÂN THỦ</span>
+      <h2 class="guide-title" id="tourGuideTitle">Làm quen Live Tour trong 1 phút</h2>
+      <p class="guide-sub">Chưa từng chơi Balatro vẫn nắm trọn cách ghép bài, xếp Phụ Kiện và nổ điểm triệu Hype.</p>
+    </div>
+
+    <div class="guide-tabs tour-guide-tabs" id="tourGuideTabs" role="tablist">
+      <button type="button" class="guide-tab active" data-tgstep="0">1. Mục tiêu</button>
+      <button type="button" class="guide-tab" data-tgstep="1">2. Ghép Combo</button>
+      <button type="button" class="guide-tab" data-tgstep="2">3. Phụ Kiện</button>
+      <button type="button" class="guide-tab" data-tgstep="3">4. Shop &amp; Mẹo</button>
+    </div>
+
+    <div class="guide-body" id="tourGuideBody">
+      <!-- BƯỚC 1: MỤC TIÊU & LUẬT CHẶNG -->
+      <div class="guide-pane active" data-tgpane="0">
+        <div class="guide-callout">
+          <div class="guide-callout-title">🎯 Vượt mốc điểm của từng Chặng trước khi hết Lượt Diễn</div>
+          <p>Mỗi Chặng yêu cầu đạt đủ <strong>điểm mục tiêu</strong> (VD: Chặng 1 cần <strong class="mono">1.500</strong> điểm). Bạn có sẵn <strong>4 Lượt Diễn</strong> để đánh bài ghi điểm và <strong>3 Lượt Đổi bài</strong> để bỏ lá xấu rút lá mới.</p>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🏆</span>
+            <div>
+              <strong>Lộ trình 6 Chặng + Endless:</strong> Vượt <strong>Mini-Boss Chặng 3</strong> và phá đảo <strong>Boss Chung Kết Chặng 6</strong> để <strong>Thắng Tour</strong>. Sau đó bạn có thể đi tiếp <strong>Endless (Chặng 7+)</strong> để cày điểm kỷ lục lên BXH!
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">⚠️</span>
+            <div>
+              <strong>Chặng Boss có Luật riêng:</strong> Ở các Chặng 3, 6, 9... sẽ có thanh <strong>LUẬT BOSS</strong> ở đầu bàn (VD: buff thẻ tên Nhật <span class="mono">日</span>, giảm thẻ Latin, thưởng thêm Mult ở 2 lượt cuối...) — nhớ đọc kỹ trước khi đánh!
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">⚖️</span>
+            <div>
+              <strong>Công bằng 100% cho mọi tủ đĩa:</strong> Không tính buff thẻ trùng. Nếu tủ của bạn còn ít đĩa, hệ thống tự cho mượn đĩa CLB (nhãn <span class="mono">CLB</span>) để luôn đủ bộ bài đẹp.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: GHÉP COMBO & HYPE × MULT -->
+      <div class="guide-pane" data-tgpane="1">
+        <div class="tg-formula-box">
+          <span class="tg-f-pill is-hype mono">HYPE (Nền + Thẻ)</span>
+          <span class="tg-f-op mono">×</span>
+          <span class="tg-f-pill is-mult mono">MULT (Hệ số nhân)</span>
+          <span class="tg-f-op mono">=</span>
+          <span class="tg-f-pill is-res mono">ĐIỂM LƯỢT</span>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🃏</span>
+            <div>
+              <strong>Chọn 1 đến 5 đĩa cùng lúc:</strong> Ghép các đĩa trên tay thành 1 trong <strong>8 bộ Combo</strong> (giống bài Poker nhưng tính theo <strong>Hạng đĩa</strong>: <span class="mono">C · UC · R · SR · SSR · UR</span>). VD: 3 đĩa <span class="mono">SR</span> + 2 đĩa <span class="mono">R</span> = <strong>Full House</strong>; 5 đĩa 5 hạng liên tiếp = <strong>Sảnh 5 Bậc</strong>; 2 đĩa <span class="mono">UR</span> cùng mùa = <strong>Bộ Mùa UR</strong>.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">💿</span>
+            <div>
+              <strong>Hạng đĩa càng cao càng nhiều Hype:</strong> Mỗi đĩa đánh ra cộng thêm Hype nền (<span class="mono">C +35</span> · <span class="mono">UC +60</span> · <span class="mono">R +95</span> · <span class="mono">SR +140</span> · <span class="mono">SSR +200</span> · <span class="mono">UR +260</span>), riêng thẻ <strong>★ Oshi</strong> được cộng thêm <strong>+50 Hype</strong>!
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">✨</span>
+            <div>
+              <strong>Chưa quen mặt bài?</strong> Bấm ngay <strong>✨ Gợi ý tay mạnh</strong> phía trên tay bài để máy chọn hộ combo to nhất, hoặc bấm <strong>📖 Bảng Combo</strong> để xem đủ 8 bộ bài &amp; cấp độ hiện tại.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3: PHỤ KIỆN SÂN KHẤU & THỨ TỰ TRÁI -> PHẢI -->
+      <div class="guide-pane" data-tgpane="2">
+        <div class="guide-callout" style="border-color:var(--r-ssr-border);">
+          <div class="guide-callout-title">⚡ Quy tắc vàng: Luôn xếp <span class="mono" style="color:var(--r-ssr);">+Mult</span> bên TRÁI · <span class="mono" style="color:var(--r-ur);">×Mult</span> bên PHẢI!</div>
+          <p>Tối đa <strong>5 Phụ Kiện Sân Khấu</strong> sẽ kích hoạt dây chuyền lần lượt từ <strong>TRÁI → PHẢI</strong>. Đổi đúng vị trí giúp phép nhân ăn trọn cả phần cộng thêm:</p>
+          <div class="tg-order-demo mono">
+            <div class="tg-od-row is-bad">❌ Xếp sai: <span>×2</span> → <span>+10</span> = (5 × 2) + 10 = <b>20 Mult</b></div>
+            <div class="tg-od-row is-good">✅ Xếp đúng: <span>+10</span> → <span>×2</span> = (5 + 10) × 2 = <b>30 Mult</b></div>
+          </div>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🖐️</span>
+            <div>
+              <strong>Kéo–thả để đổi vị trí tức thì:</strong> Cầm giữ và <strong>kéo ngang</strong> thẻ Phụ Kiện để sắp xếp lại thứ tự trái–phải ngay trên bàn chơi (hoặc bấm <strong>◀ / ▶</strong> khi mở chi tiết).
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🔍</span>
+            <div>
+              <strong>Chạm vào Phụ Kiện để soi bài khớp:</strong> Chạm vào bất kỳ Phụ Kiện nào để xem mô tả đầy đủ, bật nút <strong>Bán lấy Xu</strong> và tự động <strong>soi sáng (nhãn KHỚP)</strong> các đĩa trên tay ăn khớp với món đó!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 4: CỬA HÀNG, LỐI CHƠI & MẸO ĐIỆN THOẠI -->
+      <div class="guide-pane" data-tgpane="3">
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="guide-ico">🏪</span>
+            <div>
+              <strong>Cửa Hàng Hậu Trường (giữa các Chặng):</strong> Dùng <strong>Xu Tour (🪙)</strong> thưởng sau mỗi chặng để mua <strong>Phụ Kiện mới</strong> hoặc <strong>Đĩa Nâng Cấp</strong> tăng vĩnh viễn Hype &amp; Mult nền cho bộ Combo bạn hay đánh (<span class="mono">Lv.1 → Lv.2+</span>).
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">📈</span>
+            <div>
+              <strong>Ưu tiên đồ Tích Lũy &amp; món viền xanh <span class="mono" style="color:var(--r-uc);">HỢP BUILD</span>:</strong> Các món <em>Tích Lũy</em> (như Dàn Đồng Ca Fan, Máy Đọc Đĩa Luyện, Xe Bus Lưu Diễn...) sẽ mạnh dần theo ván để gánh Boss Chặng 6 &amp; Endless. Shop sẽ tự tô xanh các món hợp với <strong>🎯 Lối chơi</strong> bạn đang xây.
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">📱</span>
+            <div>
+              <strong>Chơi cực mượt trên điện thoại:</strong> Xoay ngang máy để bàn chơi tự khóa toàn màn hình chuẩn Balatro (bấm <strong>🔓 Thoát khóa</strong> khi muốn xem BXH). Nên bấm <strong>📲 Thêm vào Màn hình chính</strong> để ẩn thanh địa chỉ trình duyệt và chơi rộng thoáng nhất!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-foot">
+      <span class="guide-step-counter mono" id="tourGuideStepCounter">Bước 1 / 4</span>
+      <div class="guide-foot-btns">
+        <button type="button" class="btn btn-sm btn-subtle" id="btnTourGuidePrev" style="display:none;">← Trước</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnTourGuideNext">Tiếp theo →</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1377,6 +1533,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=38"></script>
+<script src="./app.js?v=39"></script>
 </body>
 </html>

@@ -10193,3 +10193,163 @@ body.tour-gear-dragging {
 body.tour-gear-dragging .tour-gear-slot:not(.is-empty) {
   cursor: grabbing !important;
 }
+
+/* =========================================================
+   LIVE TOUR BEGINNER GUIDE MODAL & CONTROLS
+   ========================================================= */
+.tour-lobby-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.tour-lobby-actions .tour-start-btn {
+  margin-top: 0;
+}
+.tour-guide-btn {
+  padding: 11px 18px;
+  font-size: 13.5px;
+  border-radius: 999px;
+}
+
+.tour-combo-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.tour-combo-guide-btn.is-help {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+
+.tour-guide-modal {
+  max-width: 610px;
+}
+.tour-guide-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tg-formula-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+}
+.tg-f-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+}
+.tg-f-pill.is-hype {
+  background: var(--r-r-soft);
+  border-color: var(--r-r-border);
+  color: var(--r-r);
+}
+.tg-f-pill.is-mult {
+  background: var(--r-ur-soft);
+  border-color: var(--r-ur-border);
+  color: var(--r-ur);
+}
+.tg-f-pill.is-res {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+.tg-f-op {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+
+.tg-order-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: 11.5px;
+}
+.tg-od-row {
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.tg-od-row span {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-weight: 800;
+}
+.tg-od-row.is-bad {
+  border-color: var(--r-ur-border);
+  background: var(--r-ur-soft);
+}
+.tg-od-row.is-bad b { color: var(--r-ur); }
+.tg-od-row.is-good {
+  border-color: var(--r-uc-border);
+  background: var(--r-uc-soft);
+}
+.tg-od-row.is-good b { color: var(--r-uc); }
+
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  body.tour-stage-locked .tour-combo-guide-btn.is-help {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+  .tour-guide-modal {
+    max-width: min(640px, 94vw);
+    max-height: 92dvh;
+    padding: 13px 16px 12px;
+  }
+  .tour-guide-modal .guide-head {
+    margin-bottom: 8px;
+  }
+  .tour-guide-modal .guide-kicker {
+    margin-bottom: 3px;
+    font-size: 9px;
+  }
+  .tour-guide-modal .guide-title {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .tour-guide-modal .guide-sub {
+    font-size: 11.5px;
+  }
+  .tour-guide-modal .guide-tabs {
+    margin-bottom: 10px;
+  }
+  .tour-guide-modal .guide-tab {
+    padding: 5px 6px;
+    font-size: 11.5px;
+  }
+  .tour-guide-modal .guide-item,
+  .tour-guide-modal .guide-callout {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .tour-guide-modal .guide-foot {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+}

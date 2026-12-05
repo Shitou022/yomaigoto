@@ -29,6 +29,7 @@ const SFX_KEY = 'yomaigoto_sfx_v1';
 const SKIP_ANIM_KEY = 'yomaigoto_skip_anim_v1';
 const PENDING_REF_KEY = 'yomaigoto_pending_ref_v1';
 const GUIDE_SEEN_KEY = 'yomaigoto_guide_seen_v1';
+const TOUR_GUIDE_SEEN_KEY = 'yomaigoto_tour_guide_seen_v1';
 
 const DISCORD_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
 
@@ -2889,6 +2890,7 @@ document.addEventListener('keydown', e => {
     else if (isOshiModalOpen()) closeOshiModal();
     else if (isProfileModalOpen()) closeProfileModal();
     else if (isPwaModalOpen()) closePwaModal();
+    else if (isTourGuideModalOpen()) closeTourGuideModal();
     else if (isTourComboModalOpen()) closeTourComboModal();
     else if (document.body.classList.contains('tour-stage-locked')) { setTourStageLock(false, { manual: true }); }
     else if (isGuideModalOpen()) closeGuideModal();
@@ -9267,6 +9269,7 @@ function onEnterTourView() {
   if (!tourState.fetchedState) fetchTourState();
   else renderTourRun();
   loadTourLeaderboard(false);
+  maybeAutoOpenTourGuide();
 }
 
 document.getElementById('btnTourStart')?.addEventListener('click', startTourRun);
@@ -9529,6 +9532,98 @@ document.getElementById('btnTourComboGuideTop')?.addEventListener('click', openT
 document.getElementById('tourComboModalClose')?.addEventListener('click', () => closeTourComboModal());
 document.getElementById('tourComboModalBackdrop')?.addEventListener('click', e => {
   if (e.target.id === 'tourComboModalBackdrop') closeTourComboModal();
+});
+
+// ---- Live Tour 4-Step Beginner Guide Modal ----
+let tourGuideStep = 0;
+const TOUR_GUIDE_TOTAL_STEPS = 4;
+
+function isTourGuideModalOpen() {
+  return Boolean(document.getElementById('tourGuideModalBackdrop')?.classList.contains('open'));
+}
+
+function setTourGuideStep(step) {
+  tourGuideStep = Math.max(0, Math.min(TOUR_GUIDE_TOTAL_STEPS - 1, Number(step || 0)));
+  document.querySelectorAll('#tourGuideTabs .guide-tab').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.tgstep) === tourGuideStep);
+  });
+  document.querySelectorAll('#tourGuideBody .guide-pane').forEach(p => {
+    p.classList.toggle('active', Number(p.dataset.tgpane) === tourGuideStep);
+  });
+  const counter = document.getElementById('tourGuideStepCounter');
+  if (counter) counter.textContent = `Bước ${tourGuideStep + 1} / ${TOUR_GUIDE_TOTAL_STEPS}`;
+
+  const prevBtn = document.getElementById('btnTourGuidePrev');
+  const nextBtn = document.getElementById('btnTourGuideNext');
+  if (prevBtn) prevBtn.style.display = tourGuideStep > 0 ? 'inline-flex' : 'none';
+  if (nextBtn) {
+    nextBtn.textContent = tourGuideStep === TOUR_GUIDE_TOTAL_STEPS - 1
+      ? 'Bắt đầu diễn thôi! 🎪'
+      : 'Tiếp theo →';
+  }
+  const bodyEl = document.getElementById('tourGuideBody');
+  if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function openTourGuideModal(step = 0, { silent = false } = {}) {
+  if (!silent) SFX.caseOpen();
+  setTourGuideStep(step);
+  document.getElementById('tourGuideModalBackdrop')?.classList.add('open');
+}
+
+function closeTourGuideModal(silent = false) {
+  const el = document.getElementById('tourGuideModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  if (!silent) SFX.caseClose();
+  el.classList.remove('open');
+  try { localStorage.setItem(TOUR_GUIDE_SEEN_KEY, '1'); } catch {}
+}
+
+function maybeAutoOpenTourGuide() {
+  try {
+    if (localStorage.getItem(TOUR_GUIDE_SEEN_KEY) === '1') return;
+  } catch { return; }
+  // Don't interrupt if user already cleared or reached a high score before
+  if ((discordAuth.tourStats?.bestScore || 0) > 0) {
+    try { localStorage.setItem(TOUR_GUIDE_SEEN_KEY, '1'); } catch {}
+    return;
+  }
+  setTimeout(() => {
+    const view = document.getElementById('view-tour');
+    if (!view || !view.classList.contains('active')) return;
+    if (isTourGuideModalOpen() || isTourComboModalOpen() || isGuideModalOpen() || isPwaModalOpen() || activeCard) return;
+    openTourGuideModal(0, { silent: true });
+  }, 320);
+}
+
+document.getElementById('btnTourHowToPlayTop')?.addEventListener('click', () => openTourGuideModal(0));
+document.getElementById('btnTourHowToPlayLobby')?.addEventListener('click', () => openTourGuideModal(0));
+document.getElementById('btnTourHowToPlayArena')?.addEventListener('click', () => openTourGuideModal(0));
+document.getElementById('btnOpenTourGuideFromGeneral')?.addEventListener('click', () => {
+  closeGuideModal(true);
+  openTourGuideModal(0);
+});
+document.getElementById('tourGuideClose')?.addEventListener('click', () => closeTourGuideModal());
+document.getElementById('tourGuideModalBackdrop')?.addEventListener('click', e => {
+  if (e.target.id === 'tourGuideModalBackdrop') closeTourGuideModal();
+});
+document.querySelectorAll('#tourGuideTabs .guide-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    setTourGuideStep(Number(btn.dataset.tgstep));
+  });
+});
+document.getElementById('btnTourGuidePrev')?.addEventListener('click', () => {
+  SFX.click();
+  setTourGuideStep(tourGuideStep - 1);
+});
+document.getElementById('btnTourGuideNext')?.addEventListener('click', () => {
+  if (tourGuideStep >= TOUR_GUIDE_TOTAL_STEPS - 1) {
+    closeTourGuideModal();
+    return;
+  }
+  SFX.click();
+  setTourGuideStep(tourGuideStep + 1);
 });
 
 // Dismissible portrait rotate tip for Live Tour mobile
