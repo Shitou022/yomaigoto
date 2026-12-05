@@ -3662,9 +3662,13 @@ function renderProfilePopover() {
 
   pop.innerHTML = `
     <div class="pop-header-card">
-      <img class="pop-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
-      <div class="pop-name">${esc(u.displayName)}</div>
-      <div class="pop-handle mono">@${esc(u.username || u.id)}</div>
+      <div class="pop-id-row">
+        <img class="pop-avatar" src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
+        <div class="pop-id-text">
+          <div class="pop-name">${esc(u.displayName)}</div>
+          <div class="pop-handle mono">@${esc(u.username || u.id)}</div>
+        </div>
+      </div>
       <div class="pop-stats-row">
         <span class="pop-stat-chip bal">${fmtNum(discordAuth.balance)} đ</span>
         <span class="pop-stat-chip">Pity ${discordAuth.pity}/50</span>
@@ -3674,7 +3678,7 @@ function renderProfilePopover() {
     <div class="pop-oshi-bar">
       <div class="pop-oshi-thumb">${oshiThumbHtml}</div>
       <div class="pop-oshi-text">
-        <div class="pop-oshi-kicker">★ Oshi đang ghim</div>
+        <div class="pop-oshi-kicker">★ Oshi</div>
         <div class="pop-oshi-name">${esc(oshiCard ? oshiCard.name : (oshiRaw || 'Chưa chọn Oshi'))}</div>
       </div>
       <button type="button" class="pop-oshi-edit" id="popBtnEditOshi">${oshiRaw ? 'Đổi' : 'Chọn'}</button>
@@ -3682,67 +3686,22 @@ function renderProfilePopover() {
 
     <div class="pop-menu">
       <button type="button" class="pop-item" id="popBtnProfile">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Hồ sơ &amp; Thống kê</span>
         <span class="pop-item-sub">${esc(discordAuth.profileStats?.rankCards || '')}</span>
       </button>
-      <button type="button" class="pop-item" id="popBtnOshi">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Đổi thẻ Oshi</span>
-      </button>
       <button type="button" class="pop-item" id="popBtnCollection">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span>Bộ sưu tập của tôi</span>
         <span class="pop-item-sub">${fmtNum(ownedUnique)}</span>
       </button>
       <button type="button" class="pop-item" id="popBtnWorkshop">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         <span>Bán thẻ &amp; Lò Luyện Kim</span>
-      </button>
-      <button type="button" class="pop-item" id="popBtnLeaderboard">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M5 4h2v3a3 3 0 0 1-3-3z"/><path d="M19 4h-2v3a3 3 0 0 0 3-3z"/></svg>
-        <span>Bảng xếp hạng CLB</span>
-      </button>
-      ${canAccessHol() ? `
-      <button type="button" class="pop-item" id="popBtnHol">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2-5.5-4-8.5z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 21a3.5 3.5 0 0 0 3.5-6.5"/></svg>
-        <span>HOL Chuỗi${discordAuth.features?.holPublic ? '' : ' (Beta)'}</span>
-        <span class="pop-item-sub">🏆 ${fmtNum(discordAuth.holStats?.bestStreak || 0)}</span>
-      </button>` : ''}
-      ${canAccessQuiz() ? `
-      <button type="button" class="pop-item" id="popBtnQuiz">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <span>Vocaloid Quiz${discordAuth.features?.quizPublic ? '' : ' (Beta)'}</span>
-        <span class="pop-item-sub">🎧 ${fmtNum(discordAuth.quizStats?.wins || 0)}</span>
-      </button>` : ''}
-      ${canAccessTour() ? `
-      <button type="button" class="pop-item" id="popBtnTour">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>Live Tour${discordAuth.features?.tourPublic ? '' : ' (Beta)'}</span>
-        <span class="pop-item-sub">🎪 ${fmtNum(discordAuth.tourStats?.bestScore || 0)}</span>
-      </button>` : ''}
-      <button type="button" class="pop-item" id="popBtnReferral">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        <span>Mời bạn bè (Lùa gà)</span>
-        <span class="pop-item-sub">+10đ</span>
-      </button>
-      <a class="pop-item" href="./wiki.html" style="text-decoration:none;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Wiki Bách khoa</span>
-        <span class="pop-item-sub">Tra cứu</span>
-      </a>
-      <button type="button" class="pop-item" id="popBtnGuide">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span>Hướng dẫn tân thủ</span>
-      </button>
-      <button type="button" class="pop-item pwa-install-btn" id="popBtnInstallPwa">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9.5 11.5L12 14l2.5-2.5"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
-        <span>Thêm vào Màn hình chính</span>
-        <span class="pop-item-sub">App</span>
       </button>
       <div class="pop-sep"></div>
       <button type="button" class="pop-item danger" id="popBtnLogout">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         <span>Đăng xuất Discord</span>
       </button>
     </div>
@@ -3750,7 +3709,6 @@ function renderProfilePopover() {
 
   document.getElementById('popBtnEditOshi').addEventListener('click', () => { closeProfilePopover(); openOshiModal(); });
   document.getElementById('popBtnProfile').addEventListener('click', () => { closeProfilePopover(); openProfileModal(); });
-  document.getElementById('popBtnOshi').addEventListener('click', () => { closeProfilePopover(); openOshiModal(); });
   document.getElementById('popBtnCollection').addEventListener('click', () => {
     SFX.click();
     closeProfilePopover();
@@ -3760,38 +3718,6 @@ function renderProfilePopover() {
     closeProfilePopover();
     openWorkshopModal('sell');
   });
-  document.getElementById('popBtnLeaderboard').addEventListener('click', () => {
-    SFX.click();
-    closeProfilePopover();
-    switchView('leaderboard');
-  });
-  const popHol = document.getElementById('popBtnHol');
-  if (popHol) {
-    popHol.addEventListener('click', () => {
-      SFX.click();
-      closeProfilePopover();
-      switchView('hol');
-    });
-  }
-  const popQuiz = document.getElementById('popBtnQuiz');
-  if (popQuiz) {
-    popQuiz.addEventListener('click', () => {
-      SFX.click();
-      closeProfilePopover();
-      switchView('quiz');
-    });
-  }
-  const popTour = document.getElementById('popBtnTour');
-  if (popTour) {
-    popTour.addEventListener('click', () => {
-      SFX.click();
-      closeProfilePopover();
-      switchView('tour');
-    });
-  }
-  document.getElementById('popBtnReferral').addEventListener('click', () => { closeProfilePopover(); openRefModal(); });
-  document.getElementById('popBtnGuide').addEventListener('click', () => { closeProfilePopover(); openGuideModal(0); });
-  document.getElementById('popBtnInstallPwa')?.addEventListener('click', () => { closeProfilePopover(); triggerPwaInstall(); });
   document.getElementById('popBtnLogout').addEventListener('click', () => { closeProfilePopover(); logoutDiscord(); });
 }
 
@@ -4153,16 +4079,16 @@ function updateLbTabLabels() {
   const isWk = activeLbScope === 'weekly' || activeLbScope === 'prev';
   const labels = isWk
     ? {
-        money: '💰 Cày điểm tuần',
+        money: '💰 Cày điểm',
         gacha: '🃏 Quay tuần',
-        power: '⚡ Tăng lực chiến',
-        vip:   '✨ Nhân phẩm tuần',
+        power: '⚡ Lực chiến',
+        vip:   '✨ Nhân phẩm',
       }
     : {
-        money: '💰 Top Tài chính',
-        gacha: '🃏 Top Gacha',
-        power: '⚡ Top Lực chiến',
-        vip:   '✨ Top Nhân phẩm',
+        money: '💰 Tài chính',
+        gacha: '🃏 Gacha',
+        power: '⚡ Lực chiến',
+        vip:   '✨ Nhân phẩm',
       };
   document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
     const k = btn.dataset.board;
@@ -4424,29 +4350,46 @@ function renderLeaderboard() {
       : `${fmtNum(data.totalMembers || 0)} thành viên`;
   }
 
+  const subEl = document.getElementById('lbSubtitle');
+  if (subEl) {
+    const wkNum = data.week?.weekNumber;
+    if (activeLbScope === 'weekly' && wkNum) {
+      subEl.textContent = `Tuần ${wkNum} · Bấm từng thành viên để xem Hồ sơ công khai`;
+    } else if (activeLbScope === 'prev' && wkNum) {
+      subEl.textContent = `Chốt sổ Tuần ${wkNum} · Bấm từng thành viên để xem Hồ sơ công khai`;
+    } else {
+      subEl.textContent = 'Toàn thời gian · Bấm từng thành viên để xem Hồ sơ công khai';
+    }
+  }
+
   renderWeekBanner(data);
 
   const board = activeLbBoard;
   const rows = (data.boards && data.boards[board]) || [];
   const myUid = discordAuth.user?.id || '';
+  const meAlreadyNearTop = Boolean(myUid && rows.slice(0, 6).some(r => r.uid === myUid));
 
-  // Render sticky "My Rank" summary if logged in
+  // Render sticky "My Rank" card only when user is outside top 6 (avoids visual duplicate!)
   if (meSlot) {
     const me = data.me;
-    if (me) {
+    if (me && !meAlreadyNearTop) {
       const myRank = me.ranks?.[board] || 0;
       const m = formatLbMetrics(me, board, isWk);
+      const oshiHtml = me.bias ? `<span class="lb-oshi-chip">★ ${esc(me.bias)}</span>` : '';
       meSlot.innerHTML = `
         <div class="lb-me-card">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            <span class="lb-rank" style="min-width:36px;color:var(--r-ssr);">${myRank ? `#${myRank}` : '—'}</span>
+          <div class="lb-me-left">
+            <span class="lb-rank">${myRank ? `#${myRank}` : '—'}</span>
             <img class="lb-avatar" src="${esc(me.avatarUrl)}" alt="" referrerpolicy="no-referrer">
             <div class="lb-user">
               <div class="lb-name-line">
                 <span class="lb-name">${esc(me.displayName)}</span>
-                <span class="lb-me-badge">BẠN</span>
+                <span class="lb-me-tag mono">(BẠN)</span>
               </div>
-              <div class="lb-sub mono">${esc(m.desc)}</div>
+              <div class="lb-meta-row">
+                ${oshiHtml}
+                <span class="lb-sub mono">${esc(m.desc)}</span>
+              </div>
             </div>
           </div>
           <div class="lb-val-col">
@@ -4480,6 +4423,7 @@ function renderLeaderboard() {
     const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
     const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
     const oshiHtml = item.bias ? `<span class="lb-oshi-chip" title="Oshi: ${esc(item.bias)}">★ ${esc(item.bias)}</span>` : '';
+    const meTag = isMe ? '<span class="lb-me-tag mono">(BẠN)</span>' : '';
 
     return `
       <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-uid="${esc(item.uid)}" role="button" tabindex="0" title="Bấm để xem Hồ sơ của ${esc(item.displayName)}">
@@ -4488,14 +4432,16 @@ function renderLeaderboard() {
         <div class="lb-user">
           <div class="lb-name-line">
             <span class="lb-name">${esc(item.displayName)}</span>
-            ${oshiHtml}
-            <span class="lb-inspect-hint">Xem hồ sơ →</span>
+            ${meTag}
           </div>
-          <div class="lb-sub mono">${esc(m.desc)}</div>
+          <div class="lb-meta-row">
+            ${oshiHtml}
+            <span class="lb-sub mono">${esc(m.desc)}</span>
+          </div>
         </div>
         <div class="lb-val-col">
           <div class="lb-val-main ${m.mainCls}">${esc(m.main)}</div>
-          <div class="lb-val-sub">${esc(m.sub)}</div>
+          <div class="lb-val-sub lb-val-inspect mono">Xem hồ sơ →</div>
         </div>
       </div>
     `;

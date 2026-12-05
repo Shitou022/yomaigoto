@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=50">
+<link rel="stylesheet" href="./style.css?v=51">
 </head>
 <body class="ui2">
 
@@ -35,7 +35,6 @@
     <button type="button" class="brand" id="btnBrandHome" title="Về trang khởi đầu" aria-label="Về trang khởi đầu">
       <img class="brand-logo" src="./logo.png?v=3" alt="Logo CLB" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
       <span class="brand-disc" style="display:none;" aria-hidden="true"></span>
-      <span class="ui2-hanko-brand" aria-hidden="true">世</span>
       <span class="brand-wordmark">
         <span class="brand-title">Yomaigoto</span>
         <span class="brand-sub">世迷言</span>
@@ -172,7 +171,6 @@
         <div class="ui2-hero-grid">
           <div class="ui2-hero-left">
             <div class="ui2-title-row">
-              <span class="ui2-hanko-seal" aria-hidden="true">世<br>迷</span>
               <div class="ui2-title-copy">
                 <h1 class="ui2-hero-title">Yomaigoto VocaloidP Gacha</h1>
                 <p class="ui2-hero-sub" id="emptyMsg">Đang tải danh sách Producer và thẻ UR...</p>
@@ -316,32 +314,35 @@
 
   <!-- VIEW: LEADERBOARD (TOP MONEY / TOP GACHA / TOP LỰC CHIẾN / NHÂN PHẨM) -->
   <section id="view-leaderboard" class="view-panel">
-    <div class="subview-head">
-      <div>
-        <div class="stage-eyebrow">Yomaigoto Server Ranking</div>
-        <h1 class="subview-title">Bảng xếp hạng CLB</h1>
+    <div class="lb-head-card">
+      <div class="lb-head-top">
+        <div class="lb-head-title-col">
+          <div class="lb-head-kicker mono">YOMAIGOTO SERVER RANKING</div>
+          <h1 class="lb-head-title">Bảng Xếp Hạng CLB</h1>
+          <p class="lb-head-sub" id="lbSubtitle">Bấm từng thành viên để xem Hồ sơ công khai</p>
+        </div>
+        <div class="lb-head-actions">
+          <span class="lb-meta-pill mono" id="lbTotalMembers">— thành viên</span>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnRefreshLb">↻ Làm mới</button>
+        </div>
       </div>
-      <div class="subview-head-right">
-        <span class="lb-meta-pill mono" id="lbTotalMembers">— thành viên</span>
-        <button type="button" class="btn btn-sm btn-subtle" id="btnRefreshLb">↻ Làm mới</button>
-      </div>
-    </div>
 
-    <div class="lb-scope-bar">
-      <div class="lb-scope-seg" id="lbScopeSeg" role="tablist" aria-label="Phạm vi xếp hạng">
-        <button type="button" class="lb-scope-btn active" data-scope="weekly">🔥 Tuần này</button>
-        <button type="button" class="lb-scope-btn" data-scope="prev">🏅 Tuần trước</button>
-        <button type="button" class="lb-scope-btn" data-scope="all">🏛️ Toàn thời gian</button>
+      <div class="lb-scope-bar">
+        <div class="lb-scope-seg" id="lbScopeSeg" role="tablist" aria-label="Phạm vi xếp hạng">
+          <button type="button" class="lb-scope-btn active" data-scope="weekly">Tuần này</button>
+          <button type="button" class="lb-scope-btn" data-scope="prev">Tuần trước</button>
+          <button type="button" class="lb-scope-btn" data-scope="all">Tất cả</button>
+        </div>
       </div>
-    </div>
 
-    <div id="lbWeekBanner" class="lb-week-banner" style="display:none;"></div>
+      <div id="lbWeekBanner" class="lb-week-banner" style="display:none;"></div>
+    </div>
 
     <div class="lb-tabs" id="lbTabs" role="tablist">
-      <button type="button" class="lb-tab active" data-board="money">💰 Cày điểm tuần</button>
+      <button type="button" class="lb-tab active" data-board="money">💰 Cày điểm</button>
       <button type="button" class="lb-tab" data-board="gacha">🃏 Quay tuần</button>
-      <button type="button" class="lb-tab" data-board="power">⚡ Tăng lực chiến</button>
-      <button type="button" class="lb-tab" data-board="vip">✨ Nhân phẩm tuần</button>
+      <button type="button" class="lb-tab" data-board="power">⚡ Lực chiến</button>
+      <button type="button" class="lb-tab" data-board="vip">✨ Nhân phẩm</button>
     </div>
 
     <div id="lbMeSlot"></div>
@@ -1708,6 +1709,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=50"></script>
+<script src="./app.js?v=51"></script>
 </body>
 </html>

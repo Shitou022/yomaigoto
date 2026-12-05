@@ -12692,3 +12692,857 @@ body.ui2 .fchip {
     gap: 12px;
   }
 }
+
+/* =====================================================================
+   YOMAIGOTO UI 2.1 — COHESIVE OVERHAUL FOR PROFILE POPOVER, LEADERBOARD
+   & ALL 3 MINIGAMES (LIVE TOUR · VOCALOID QUIZ · HOL CHUỖI)
+   ===================================================================== */
+
+/* ---------- 1. MINIMALIST ACCOUNT POPOVER & DROPDOWNS ---------- */
+body.ui2 .profile-popover,
+body.ui2 .util-popover,
+body.ui2 .nav-dropdown,
+body.ui2 .tour-help-popover {
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 12px;
+  box-shadow: var(--u2-shadow-lg);
+  background: var(--bg-elevated);
+}
+body.ui2 .profile-popover {
+  width: 282px;
+  padding: 9px;
+}
+body.ui2 .pop-header-card {
+  padding: 11px 12px 10px;
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-tile);
+  margin-bottom: 8px;
+}
+.pop-id-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+body.ui2 .pop-avatar {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+.pop-id-text {
+  min-width: 0;
+  flex: 1;
+}
+body.ui2 .pop-name {
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+body.ui2 .pop-handle {
+  font-size: 11px;
+  margin: 1px 0 0;
+}
+body.ui2 .pop-stats-row {
+  display: flex;
+  justify-content: flex-start;
+  gap: 6px;
+}
+body.ui2 .pop-stat-chip {
+  border-radius: 5px;
+  padding: 2.5px 8px;
+  font-size: 10.5px;
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+body.ui2 .pop-oshi-bar {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-tile);
+  margin-bottom: 7px;
+}
+body.ui2 .pop-oshi-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  border-color: var(--u2-card-border);
+}
+body.ui2 .pop-oshi-edit {
+  border: 1.2px solid var(--u2-card-border);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-weight: 700;
+}
+body.ui2 .pop-item {
+  padding: 8px 9px;
+  border-radius: 7px;
+  font-size: 12.8px;
+  font-weight: 600;
+  gap: 9px;
+}
+body.ui2 .pop-sep {
+  margin: 5px 4px;
+  border-top: 1px dashed var(--border-strong);
+  background: transparent;
+}
+
+/* ---------- 2. BOXED LEADERBOARD UI (MATCHING PREVIEW) ---------- */
+.lb-head-card {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 11px;
+  box-shadow: var(--u2-shadow-md);
+  padding: 15px 17px 14px;
+  margin-bottom: 14px;
+}
+.lb-head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.lb-head-title-col { min-width: 0; }
+.lb-head-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--u2-cobalt);
+  margin-bottom: 3px;
+}
+.lb-head-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.lb-head-sub {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.lb-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+body.ui2 .lb-meta-pill {
+  border-radius: 6px;
+  border: 1.2px solid var(--border-strong);
+  background: var(--bg-tile);
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+body.ui2 .lb-scope-bar {
+  margin-bottom: 0;
+}
+body.ui2 .lb-scope-seg {
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  border-radius: 8px;
+  padding: 3px;
+}
+body.ui2 .lb-scope-btn {
+  border-radius: 5px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+[data-theme="light"] body.ui2 .lb-scope-btn.active {
+  background: #1B1917;
+  color: #FCF9F2;
+  box-shadow: none;
+}
+[data-theme="dark"] body.ui2 .lb-scope-btn.active {
+  background: #F3EFE6;
+  color: #12151B;
+  box-shadow: none;
+}
+
+/* Integrated compact Week Banner inside .lb-head-card */
+body.ui2 .lb-head-card .lb-week-banner {
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-style: dashed;
+  border-width: 1.2px;
+  border-color: var(--border-strong);
+  background: var(--bg-tile);
+}
+
+/* 4 Equal Crisp Tabs — Cobalt Active State! */
+body.ui2 .lb-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+body.ui2 .lb-tab {
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 12.8px;
+  font-weight: 700;
+  padding: 9px 10px;
+  text-align: center;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .lb-tab:hover:not(.active) {
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+[data-theme="light"] body.ui2 .lb-tab.active {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1D4ED8;
+  box-shadow: 2.5px 2.5px 0 #1B1917;
+}
+[data-theme="dark"] body.ui2 .lb-tab.active {
+  background: #38BDF8;
+  color: #0B1220;
+  border-color: #38BDF8;
+  box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.78);
+}
+
+/* Crisp Print Leaderboard Rows (for Main BXH AND Minigame Hall of Fame!) */
+body.ui2 .lb-list {
+  gap: 9px;
+}
+body.ui2 .lb-row {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  box-shadow: var(--u2-shadow-sm);
+  padding: 11px 14px;
+}
+body.ui2 .lb-row:hover {
+  background: var(--bg-card-hover);
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .lb-row.top-1 {
+  border-color: var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .lb-row.is-me,
+body.ui2 .lb-me-card {
+  border: 1.5px solid var(--u2-cobalt) !important;
+  background: var(--u2-cobalt-soft) !important;
+  box-shadow: 2.5px 2.5px 0 var(--u2-cobalt) !important;
+}
+[data-theme="light"] body.ui2 .lb-row.is-me,
+[data-theme="light"] body.ui2 .lb-me-card {
+  background: #E8F0FE !important;
+}
+body.ui2 .lb-me-card {
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+}
+.lb-me-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+body.ui2 .lb-avatar {
+  border: 1.5px solid var(--u2-card-border);
+}
+.lb-me-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--u2-cobalt);
+}
+.lb-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+body.ui2 .lb-oshi-chip {
+  display: inline-flex !important;
+  align-items: center;
+  background: var(--u2-kraft);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+body.ui2 .lb-val-main {
+  color: var(--ink);
+  font-size: 15.5px;
+}
+body.ui2 .lb-val-main.gold { color: var(--ink); }
+[data-theme="dark"] body.ui2 .lb-val-main.gold { color: var(--r-ssr); }
+body.ui2 .lb-val-inspect {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+body.ui2 .lb-row.clickable:hover .lb-val-inspect {
+  color: var(--u2-cobalt);
+}
+body.ui2 .lb-empty {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+/* ---------- 3. FULL UI 2.0 EDITORIAL PRINT OVERHAUL FOR ALL 3 MINIGAMES ---------- */
+
+/* --- 3A. SHARED SUBVIEW HEADS & BUTTONS --- */
+body.ui2 .subview-head {
+  border-bottom: 1.5px dashed var(--border-strong);
+}
+body.ui2 .hol-access-badge {
+  border-radius: 4px;
+  border-width: 1.2px;
+}
+body.ui2 .hol-best-pill {
+  background: var(--u2-kraft);
+  border: 1.2px solid var(--u2-card-border);
+  color: var(--ink);
+}
+[data-theme="dark"] body.ui2 .hol-best-pill {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+
+/* --- 3B. LIVE TOUR (BALATRO EDITORIAL PRINT EDITION) --- */
+body.ui2 .tour-lobby,
+body.ui2 .tour-hud-bar,
+body.ui2 .tour-gear-section,
+body.ui2 .tour-scoreboard,
+body.ui2 .tour-shop-panel,
+body.ui2 .tour-end-panel {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 11px;
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .tour-boss-banner {
+  border: 1.5px solid var(--u2-vermilion);
+  border-radius: 9px;
+  background: var(--u2-vermilion-soft);
+  box-shadow: 2.5px 2.5px 0 var(--u2-vermilion);
+}
+body.ui2 .tour-stage-badge {
+  background: var(--u2-vermilion);
+  color: #FFFBF5;
+  border: 1px solid var(--u2-card-border);
+  border-radius: 4px;
+}
+body.ui2 .tour-prog-track {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-tile);
+}
+body.ui2 .tour-prog-fill {
+  background: linear-gradient(90deg, var(--u2-vermilion) 0%, var(--r-ssr) 55%, var(--r-uc) 100%);
+}
+body.ui2 .tour-cnt-box {
+  background: var(--bg-tile);
+  border: 1.2px solid var(--border-strong);
+  border-radius: 8px;
+}
+body.ui2 .tour-cnt-box.is-coin {
+  background: var(--u2-kraft);
+  border: 1.5px solid var(--r-ssr-border);
+}
+[data-theme="dark"] body.ui2 .tour-cnt-box.is-coin {
+  background: var(--r-ssr-soft);
+}
+body.ui2 .tour-lock-btn {
+  border: 1.2px solid var(--u2-card-border);
+  border-radius: 6px;
+  background: var(--bg-tile);
+  color: var(--ink);
+}
+body.ui2 .tour-playstyle-bar {
+  border: 1.2px dashed var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-tile);
+}
+
+/* Stage Gears (Jokers) — Crisp Printed Tiles */
+body.ui2 .tour-gear-slot {
+  background: var(--bg-card);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 8px;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .tour-gear-slot.is-empty {
+  background: var(--bg-tile);
+  border: 1.5px dashed var(--border-strong);
+  box-shadow: none;
+  opacity: 0.78;
+}
+body.ui2 .tour-gear-slot.type-mul_mult {
+  border-color: var(--u2-vermilion);
+  box-shadow: 2px 2px 0 var(--u2-vermilion);
+}
+body.ui2 .tour-gear-slot.type-add_mult {
+  border-color: var(--r-ssr);
+  box-shadow: 2px 2px 0 var(--r-ssr);
+}
+body.ui2 .tour-gear-slot.type-add_hype {
+  border-color: var(--u2-cobalt);
+  box-shadow: 2px 2px 0 var(--u2-cobalt);
+}
+body.ui2 .tg-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-tile);
+  color: var(--ink);
+  border-radius: 4px;
+}
+
+/* Central Hype x Mult Scoreboard */
+[data-theme="light"] body.ui2 .tour-scoreboard {
+  background: var(--bg-elevated);
+}
+[data-theme="dark"] body.ui2 .tour-scoreboard {
+  background: var(--bg-elevated);
+}
+body.ui2 .tour-math-box {
+  border-radius: 8px;
+  border-width: 1.5px;
+  box-shadow: 2px 2px 0 var(--u2-ink);
+}
+body.ui2 .tour-math-box.is-hype {
+  border-color: var(--u2-cobalt);
+  box-shadow: 2px 2px 0 var(--u2-cobalt);
+}
+body.ui2 .tour-math-box.is-mult {
+  border-color: var(--u2-vermilion);
+  box-shadow: 2px 2px 0 var(--u2-vermilion);
+}
+body.ui2 .tour-math-box.is-res {
+  border-color: var(--r-ssr);
+  box-shadow: 2px 2px 0 var(--r-ssr);
+}
+body.ui2 .tour-combo-guide-btn {
+  border: 1.2px solid var(--u2-card-border);
+  border-radius: 6px;
+  background: var(--bg-tile);
+  color: var(--ink);
+}
+
+/* 8-Card Hand: Paper-Jacket CD Style matching Gacha Cards! */
+body.ui2 .tour-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 5px;
+  box-shadow: 2.5px 2.5px 0 var(--u2-ink);
+}
+body.ui2 .tour-card.rank-SSR {
+  border-color: #B4760E;
+  box-shadow: 2.5px 2.5px 0 #B4760E;
+}
+body.ui2 .tour-card.rank-UR {
+  border-color: var(--u2-vermilion);
+  box-shadow: 2.5px 2.5px 0 var(--u2-vermilion);
+}
+body.ui2 .tour-card.is-selected {
+  border-color: var(--u2-cobalt);
+  box-shadow: 0 10px 20px rgba(29, 78, 216, 0.26), 0 0 0 2px var(--u2-cobalt);
+}
+body.ui2 .tc-strip { height: 4px; }
+body.ui2 .tc-art {
+  padding: 4px;
+  background: var(--bg-card);
+}
+body.ui2 .tc-art img {
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+}
+body.ui2 .tc-tags {
+  top: 7px;
+  left: 7px;
+  right: 7px;
+}
+body.ui2 .tc-body {
+  padding: 5px 6px 7px;
+}
+body.ui2 .tc-foot {
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-strong);
+}
+body.ui2 .tc-rank {
+  border-radius: 3px;
+  transform: rotate(-1.5deg);
+}
+body.ui2 .tc-hype {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border);
+  color: var(--u2-cobalt);
+}
+
+/* Live Tour Action Buttons & Shop Offers */
+[data-theme="light"] body.ui2 .tour-play-btn,
+[data-theme="light"] body.ui2 .tour-start-btn {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border: 1.5px solid #1B1917;
+  border-radius: 9px;
+  box-shadow: 2.5px 2.5px 0 #1B1917;
+}
+[data-theme="light"] body.ui2 .tour-play-btn:hover:not(:disabled),
+[data-theme="light"] body.ui2 .tour-start-btn:hover:not(:disabled) {
+  background: #1E40AF;
+  box-shadow: 3.5px 3.5px 0 #1B1917;
+}
+body.ui2 .tour-offer-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .tour-offer-card.is-recommended:not(.is-bought) {
+  border-color: var(--r-uc);
+  box-shadow: 2.5px 2.5px 0 var(--r-uc);
+}
+body.ui2 .tour-rule-pill {
+  border: 1.2px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-tile);
+}
+
+/* Keep Landscape Stage Locked mode razor-compact (zero shadow bloat!) */
+body.ui2.tour-stage-locked .tour-hud-bar,
+body.ui2.tour-stage-locked .tour-gear-section,
+body.ui2.tour-stage-locked .tour-scoreboard,
+body.ui2.tour-stage-locked .tour-shop-panel,
+body.ui2.tour-stage-locked .tour-gear-slot,
+body.ui2.tour-stage-locked .tour-card,
+body.ui2.tour-stage-locked .tour-math-box {
+  box-shadow: none !important;
+}
+body.ui2.tour-stage-locked .tc-art {
+  padding: 2px;
+}
+
+/* --- 3C. VOCALOID QUIZ (EDITORIAL PRINT EDITION) --- */
+body.ui2 .quiz-mode-bar {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .quiz-mode-seg {
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  border-radius: 8px;
+}
+[data-theme="light"] body.ui2 .quiz-mode-btn.active {
+  background: #1B1917;
+  color: #FCF9F2;
+  box-shadow: none;
+}
+[data-theme="dark"] body.ui2 .quiz-mode-btn.active {
+  background: #F3EFE6;
+  color: #12151B;
+  box-shadow: none;
+}
+
+body.ui2 .quiz-diff-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  box-shadow: var(--u2-shadow-md);
+  padding-top: 20px;
+}
+body.ui2 .quiz-diff-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+}
+body.ui2 .quiz-diff-card.diff-easy::before   { background: var(--r-uc); }
+body.ui2 .quiz-diff-card.diff-medium::before { background: var(--u2-cobalt); }
+body.ui2 .quiz-diff-card.diff-hard::before   { background: var(--u2-vermilion); }
+body.ui2 .quiz-diff-card.diff-custom::before { background: var(--r-sr); }
+body.ui2 .quiz-diff-card:hover {
+  box-shadow: var(--u2-shadow-lg);
+}
+body.ui2 .qdc-pts {
+  border-radius: 5px;
+  border-width: 1.2px;
+}
+
+body.ui2 .quiz-producer-box,
+body.ui2 .quiz-stage {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 11px;
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .quiz-stage-top {
+  border-bottom: 1.5px dashed var(--border-strong);
+}
+body.ui2 .quiz-timer-pill {
+  border: 1.5px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  border-radius: 6px;
+}
+body.ui2 .quiz-input-row input,
+body.ui2 .qpb-input-wrap input {
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+[data-theme="light"] body.ui2 #btnQuizSubmit,
+[data-theme="light"] body.ui2 #btnQuizNext,
+[data-theme="light"] body.ui2 #btnQuizStartCustom {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border: 1.5px solid #1B1917;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #1B1917;
+}
+body.ui2 .quiz-mcq-btn {
+  background: var(--bg-card);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .quiz-mcq-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .quiz-mcq-key {
+  border: 1.2px solid var(--u2-card-border);
+  background: var(--bg-tile);
+  border-radius: 5px;
+}
+body.ui2 .quiz-reveal-box {
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 10px;
+  background: var(--bg-tile);
+  box-shadow: var(--u2-shadow-sm);
+}
+
+/* --- 3D. HOL CHUỖI (EDITORIAL PRINT EDITION) --- */
+body.ui2 .hol-tier-step {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 9px;
+  opacity: 0.68;
+}
+body.ui2 .hol-tier-step.active {
+  opacity: 1;
+  border: 1.5px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+  background: var(--bg-elevated);
+}
+body.ui2 .hol-tier-step.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--u2-cobalt);
+}
+body.ui2 .hol-tier-step[data-tier="2"].active::before { background: var(--r-ssr); }
+body.ui2 .hol-tier-step[data-tier="3"].active::before { background: var(--r-sr); }
+body.ui2 .hol-tier-step.is-danger.active::before { background: var(--u2-vermilion); }
+
+body.ui2 .hol-hud-item {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .hol-arena {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 12px;
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .hol-arena.tier-4 {
+  border-color: var(--u2-vermilion);
+  box-shadow: 4px 4px 0 var(--u2-vermilion);
+}
+body.ui2 .hol-start-kicker {
+  border-radius: 4px;
+  background: var(--u2-kraft);
+  border: 1.2px solid var(--u2-card-border);
+  color: var(--ink);
+}
+[data-theme="dark"] body.ui2 .hol-start-kicker {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+}
+body.ui2 .hol-start-note {
+  background: var(--u2-kraft);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 8px;
+  color: var(--ink);
+}
+[data-theme="dark"] body.ui2 .hol-start-note {
+  background: var(--bg-tile);
+}
+[data-theme="light"] body.ui2 .hol-start-btn,
+[data-theme="light"] body.ui2 #btnHolPlayAgain {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border: 1.5px solid #1B1917;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #1B1917;
+}
+[data-theme="light"] body.ui2 .hol-start-btn:hover:not(:disabled) {
+  background: #1E40AF;
+  box-shadow: 4px 4px 0 #1B1917;
+}
+
+body.ui2 .hol-song-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--u2-card-border);
+  border-radius: 8px;
+  box-shadow: var(--u2-shadow-md);
+}
+body.ui2 .hol-song-art {
+  padding: 6px;
+  background: var(--bg-card);
+  border-bottom: none;
+}
+body.ui2 .hol-song-art img {
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}
+body.ui2 .hol-score-box {
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1.5px dashed var(--border-strong);
+}
+body.ui2 .hol-vs-badge {
+  background: var(--bg-elevated);
+  border: 2px solid var(--u2-card-border);
+  box-shadow: var(--u2-shadow-sm);
+}
+body.ui2 .hol-guess-btn {
+  border-radius: 8px;
+  border-width: 1.5px;
+  box-shadow: 2.5px 2.5px 0 var(--u2-ink);
+}
+[data-theme="light"] body.ui2 .hol-guess-btn.is-higher {
+  background: #15803D;
+  border-color: #1B1917;
+  color: #FFFFFF;
+}
+[data-theme="light"] body.ui2 .hol-guess-btn.is-higher:hover:not(:disabled) {
+  background: #166534;
+}
+[data-theme="light"] body.ui2 .hol-guess-btn.is-lower {
+  background: #C83E2B;
+  border-color: #1B1917;
+  color: #FFFFFF;
+}
+[data-theme="light"] body.ui2 .hol-guess-btn.is-lower:hover:not(:disabled) {
+  background: #A83222;
+}
+body.ui2 .hol-result-banner {
+  border-width: 1.5px;
+  border-radius: 9px;
+  box-shadow: var(--u2-shadow-sm);
+}
+
+/* --- 3E. ARCHIVE & DATA CONTROLS CONSISTENCY --- */
+body.ui2 .sort-select,
+body.ui2 .search-box input,
+body.ui2 .data-card {
+  border-width: 1.5px;
+  border-color: var(--u2-card-border);
+  background: var(--bg-elevated);
+}
+body.ui2 .data-card {
+  box-shadow: var(--u2-shadow-md);
+  border-radius: 11px;
+}
+
+/* ---------- 4. MOBILE ADJUSTMENTS FOR UI 2.1 ---------- */
+@media (max-width: 760px) {
+  .lb-head-card {
+    padding: 12px 12px 11px;
+    margin-bottom: 11px;
+  }
+  .lb-head-top {
+    margin-bottom: 9px;
+    gap: 8px;
+  }
+  .lb-head-title { font-size: 20px; }
+  .lb-head-sub { font-size: 11.5px; }
+  .lb-head-actions { width: 100%; justify-content: space-between; }
+
+  body.ui2 .lb-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 11px;
+  }
+  body.ui2 .lb-tab {
+    padding: 8px 3px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.ui2 .lb-row {
+    padding: 10px 10px;
+    gap: 9px;
+  }
+  body.ui2 .lb-meta-row {
+    gap: 5px;
+  }
+  body.ui2 .lb-meta-row .lb-sub {
+    display: none;
+  }
+  body.ui2 .lb-oshi-chip {
+    font-size: 10px;
+    padding: 1px 6px;
+    max-width: 128px;
+  }
+  body.ui2 .lb-val-main {
+    font-size: 14px;
+  }
+  body.ui2 .lb-val-inspect {
+    font-size: 9.8px;
+  }
+
+  /* Compact Hol Song Art padding on mobile */
+  body.ui2 #holLeftArt {
+    padding: 0;
+  }
+  body.ui2 #holLeftArt img {
+    border: none;
+  }
+  body.ui2 #holRightArt {
+    padding: 4px;
+  }
+  body.ui2 #holCardLeft .hol-score-box {
+    border-top: none;
+    padding-top: 0;
+  }
+}
