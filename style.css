@@ -9519,19 +9519,82 @@ body.tour-stage-locked .tour-shop-grid {
   }
 }
 
-/* Landscape Locked Mode: zero scroll, 3-row independent split (HUD/Scoreboard 49/51 | Gears/Play-Shop 36/64) */
+/* Global defaults for Balatro-style compact gear helpers (hidden outside landscape locked mode) */
+.tour-sec-mini,
+.tour-sec-ps,
+.tg-compact-stat,
+.tg-reorder-pip {
+  display: none;
+}
+.tour-gear-inspect-hint {
+  align-items: center;
+}
+.tgi-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tgi-title {
+  font-weight: 800;
+  color: var(--r-ssr);
+  font-size: 12px;
+}
+.tgi-note {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.tgi-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tgi-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tgi-btn:hover:not(:disabled) { background: var(--bg-control-hover); }
+.tgi-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.tgi-btn.is-sell {
+  border-color: var(--r-ssr-border);
+  background: var(--r-ssr-soft);
+  color: var(--r-ssr);
+}
+.tgi-btn.is-suggested {
+  background: var(--r-ssr);
+  color: var(--r-ssr-fg);
+  border-color: var(--r-ssr);
+}
+.tgi-btn.is-close {
+  padding: 5px 8px;
+  color: var(--ink-2);
+}
+
+/* Landscape Locked Mode (Hướng 1 — Balatro Minimal & Spacious):
+   Big readable icons/stats on 5 gears, tap to open floating inspector with big ◀ ▶ Bán controls */
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
   .tour-lock-btn {
-    padding: 1.5px 6px;
-    font-size: 8.5px;
+    padding: 2px 7px;
+    font-size: 9px;
   }
 
-  /* Slim 1-line Boss Banner so it never crushes cards */
+  /* Slim 1-line Boss Banner */
   body.tour-stage-locked .tour-boss-banner {
     flex-shrink: 0;
     margin-bottom: 4px;
-    padding: 3px 9px;
-    font-size: 10px;
+    padding: 3px 10px;
+    font-size: 10.5px;
     line-height: 1.25;
     gap: 5px;
     flex-wrap: nowrap;
@@ -9548,14 +9611,14 @@ body.tour-stage-locked .tour-shop-grid {
     text-overflow: ellipsis;
   }
 
-  /* 3-Row Decoupled Grid: Left gets 49%/51%, Right gets 36%/64% */
+  /* 3-Row Decoupled Grid: Left tighter (24vw) so Right (5 Gears + 8 Cards / Shop) gets maximum room! */
   body.tour-stage-locked .tour-arena-grid {
     overflow: hidden;
     height: 100%;
-    grid-template-columns: clamp(192px, 25.5vw, 236px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 36fr) minmax(0, 13fr) minmax(0, 51fr);
+    grid-template-columns: clamp(182px, 24vw, 224px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 34fr) minmax(0, 15fr) minmax(0, 51fr);
     align-items: stretch;
-    gap: 5px;
+    gap: 6px;
   }
 
   /* LEFT TOP: HUD (spans rows 1..2 -> 49% height) */
@@ -9565,22 +9628,22 @@ body.tour-stage-locked .tour-shop-grid {
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    padding: 6px 8px;
-    gap: 4px;
+    padding: 7px 8px;
+    gap: 5px;
     justify-content: space-between;
   }
   body.tour-stage-locked .tour-stage-info {
     gap: 3px;
   }
   body.tour-stage-locked .tour-stage-title-row {
-    gap: 2px 6px;
+    gap: 2px 5px;
     flex-wrap: wrap;
     align-items: center;
   }
   body.tour-stage-locked .tour-stage-badge {
     order: 1;
-    font-size: 8.5px;
-    padding: 1.5px 5px;
+    font-size: 9px;
+    padding: 1.5px 6px;
   }
   body.tour-stage-locked .tour-lock-btn {
     order: 2;
@@ -9589,8 +9652,8 @@ body.tour-stage-locked .tour-shop-grid {
   body.tour-stage-locked .tour-stage-name {
     order: 3;
     flex: 1 1 100%;
-    font-size: 11px;
-    line-height: 1.2;
+    font-size: 11.5px;
+    line-height: 1.22;
   }
   body.tour-stage-locked .tour-prog-row {
     gap: 5px;
@@ -9599,24 +9662,24 @@ body.tour-stage-locked .tour-shop-grid {
     height: 6px;
   }
   body.tour-stage-locked .tour-prog-num {
-    font-size: 10px;
+    font-size: 10.5px;
   }
   body.tour-stage-locked .tour-prog-num strong {
-    font-size: 11px;
+    font-size: 11.5px;
   }
   body.tour-stage-locked .tour-counters {
     gap: 4px;
   }
   body.tour-stage-locked .tour-cnt-box {
-    padding: 3px 4px;
-    gap: 0;
+    padding: 4px 4px;
+    gap: 1px;
   }
   body.tour-stage-locked .tour-cnt-lbl {
-    font-size: 7px;
+    font-size: 7.5px;
   }
   body.tour-stage-locked .tour-cnt-val {
-    font-size: clamp(10.5px, 1.5vw, 13px);
-    line-height: 1.2;
+    font-size: clamp(11.5px, 1.6vw, 14px);
+    line-height: 1.15;
   }
 
   /* LEFT BOTTOM: SCOREBOARD (row 3 -> 51% height) */
@@ -9626,8 +9689,8 @@ body.tour-stage-locked .tour-shop-grid {
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    padding: 6px 8px;
-    gap: 4px;
+    padding: 7px 8px;
+    gap: 5px;
     justify-content: space-between;
   }
   body.tour-stage-locked .tour-combo-header {
@@ -9637,7 +9700,7 @@ body.tour-stage-locked .tour-shop-grid {
     gap: 4px;
   }
   body.tour-stage-locked .tour-combo-name {
-    font-size: 11px;
+    font-size: 11.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -9645,146 +9708,218 @@ body.tour-stage-locked .tour-shop-grid {
   }
   body.tour-stage-locked .tour-combo-lv {
     flex-shrink: 0;
-    font-size: 8.5px;
+    font-size: 9px;
     padding: 1px 5px;
   }
   body.tour-stage-locked .tour-combo-guide-btn {
     flex-shrink: 0;
-    padding: 1.5px 6px;
-    font-size: 9px;
+    padding: 2px 7px;
+    font-size: 9.5px;
   }
   body.tour-stage-locked .tour-math-row {
     gap: 4px;
   }
   body.tour-stage-locked .tour-math-box {
-    padding: 3px 4px;
+    padding: 4px 4px;
   }
   body.tour-stage-locked .tour-math-box.is-res {
-    padding: 3px 6px;
+    padding: 4px 7px;
+  }
+  body.tour-stage-locked .tour-math-k {
+    font-size: 8.2px;
   }
   body.tour-stage-locked .tour-math-v {
-    font-size: clamp(11.5px, 1.8vw, 14.5px);
+    font-size: clamp(13px, 2vw, 16px);
   }
   body.tour-stage-locked .tour-domino-log {
-    font-size: 8.6px;
-    line-height: 1.22;
+    font-size: 9.2px;
+    line-height: 1.24;
     -webkit-line-clamp: 2;
   }
 
-  /* RIGHT TOP: 5 GEARS (row 1 -> 36% height) */
+  /* RIGHT TOP: 5 BALATRO-STYLE MINIMAL GEARS (row 1 -> 34% height, 1 single header line!) */
   body.tour-stage-locked .tour-gear-section {
     grid-column: 2;
     grid-row: 1 / 2;
     position: relative;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     min-height: 0;
     height: 100%;
-    overflow: hidden;
-    padding: 5px 7px;
+    overflow: visible;
+    padding: 5px 8px 6px;
   }
   body.tour-stage-locked .tour-section-bar {
     flex-shrink: 0;
-    margin-bottom: 3px;
-  }
-  .tour-playstyle-bar {
-    flex-shrink: 0;
-    flex-wrap: nowrap;
-    padding: 2px 6px;
     margin-bottom: 4px;
-    font-size: 9px;
-    line-height: 1.2;
+    flex-wrap: nowrap;
     gap: 6px;
   }
-  .tps-badge {
-    font-size: 9px;
+  body.tour-stage-locked .tour-section-lbl {
+    font-size: 9.5px;
+    white-space: nowrap;
     flex-shrink: 0;
   }
-  .tps-tip {
-    font-size: 9px;
-    line-height: 1.2;
-    flex: 1 1 auto;
-    min-width: 0;
+  body.tour-stage-locked .tour-sec-full,
+  body.tour-stage-locked .tour-playstyle-bar,
+  body.tour-stage-locked .tour-gear-order-hint {
+    display: none !important;
+  }
+  body.tour-stage-locked .tour-sec-mini {
+    display: inline;
+    opacity: 0.78;
+    font-weight: 600;
+  }
+  body.tour-stage-locked .tour-sec-ps {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--bg-tile);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 1.5px 8px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 56%;
   }
+
   body.tour-stage-locked .tour-gear-tray {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    gap: 6px;
     overflow: hidden;
   }
-  body.tour-stage-locked .tour-gear-slot,
+  body.tour-stage-locked .tour-gear-slot {
+    position: relative;
+    min-height: 0;
+    height: 100%;
+    padding: 5px 6px;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 9px;
+    overflow: hidden;
+  }
   body.tour-stage-locked .tour-gear-slot.is-empty {
     min-height: 0;
     height: 100%;
-    padding: 4px 5px;
-    gap: 2px;
-    overflow: hidden;
+    font-size: 10.5px;
+    padding: 4px;
   }
+  body.tour-stage-locked .tour-gear-slot.needs-reorder {
+    border-color: var(--r-ssr);
+    box-shadow: inset 0 0 0 1px rgba(245, 184, 65, 0.35);
+  }
+  body.tour-stage-locked .tg-reorder-pip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--r-ssr);
+    color: var(--r-ssr-fg);
+    font-size: 8.5px;
+    font-weight: 800;
+    animation: tourSuggestPulse 1.4s ease-in-out infinite;
+  }
+  /* Hide dense desktop elements on the gear card face */
+  body.tour-stage-locked .tg-meta-row,
+  body.tour-stage-locked .tg-desc,
+  body.tour-stage-locked .tg-live-stat,
+  body.tour-stage-locked .tg-ctrl {
+    display: none !important;
+  }
+  /* Big centered Icon + Crisp Name + Punchy Stat Badge */
   body.tour-stage-locked .tg-top {
-    gap: 3px;
-    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
   }
   body.tour-stage-locked .tg-ico {
-    font-size: 11px;
+    font-size: clamp(18px, 5.2dvh, 23px);
+    line-height: 1;
   }
   body.tour-stage-locked .tg-name {
-    font-size: 9.2px;
-  }
-  body.tour-stage-locked .tg-desc {
-    font-size: 7.8px;
-    line-height: 1.14;
-    -webkit-line-clamp: 2;
-    flex: 0 1 auto;
-    overflow: hidden;
-  }
-  body.tour-stage-locked .tour-gear-slot:has(.tg-live-stat) .tg-desc {
-    -webkit-line-clamp: 1;
-  }
-  body.tour-stage-locked .tg-live-stat {
-    font-size: 7.8px;
-    line-height: 1.15;
-    padding: 1px 4px;
-    margin-top: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.18;
+    width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  body.tour-stage-locked .tg-compact-stat {
+    display: inline-block;
     max-width: 100%;
-    flex-shrink: 0;
-  }
-  body.tour-stage-locked .tg-ctrl {
-    margin-top: auto;
-    gap: 2px;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-  }
-  body.tour-stage-locked .tg-btn {
-    padding: 1px 3px;
-    font-size: 8.2px;
-    line-height: 1.15;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--r-ssr-soft);
+    border: 1px solid var(--r-ssr-border);
+    color: var(--r-ssr);
   }
-  /* Float order/inspect hints at top of gear box so they never crush gear slots or cover controls */
-  body.tour-stage-locked .tour-gear-order-hint,
-  body.tour-stage-locked .tour-gear-inspect-hint {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    right: 6px;
-    z-index: 6;
-    margin: 0;
-    padding: 3px 7px;
-    font-size: 9px;
-    line-height: 1.2;
-    background: var(--bg-elevated);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  body.tour-stage-locked .tour-gear-slot.type-mul_mult .tg-compact-stat {
+    background: var(--r-ur-soft);
+    border-color: var(--r-ur-border);
+    color: var(--r-ur);
+  }
+  body.tour-stage-locked .tour-gear-slot.type-add_hype .tg-compact-stat {
+    background: var(--r-r-soft);
+    border-color: var(--r-r-border);
+    color: var(--r-r);
   }
 
-  /* RIGHT BOTTOM: PLAY / SHOP / END (spans rows 2..3 -> 64% height!) */
+  /* FLOATING INSPECTOR BAR (opens right below the 5 gears on tap — big easy-to-tap ◀ ▶ Bán buttons!) */
+  body.tour-stage-locked .tour-gear-inspect-hint {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    margin: 0;
+    padding: 8px 10px;
+    gap: 10px;
+    flex-wrap: nowrap;
+    border-style: solid;
+    border-width: 1.5px;
+    border-color: var(--r-ssr-border);
+    border-radius: 11px;
+    background: var(--bg-elevated);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+  }
+  body.tour-stage-locked .tgi-title {
+    font-size: 11.5px;
+  }
+  body.tour-stage-locked .tgi-note {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  body.tour-stage-locked .tgi-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  /* RIGHT BOTTOM: PLAY / SHOP / END (spans rows 2..3 -> 66% height!) */
   body.tour-stage-locked #tourPlayPanel,
   body.tour-stage-locked #tourShopPanel,
   body.tour-stage-locked #tourEndPanel {
@@ -9819,33 +9954,37 @@ body.tour-stage-locked .tour-shop-grid {
     display: none !important;
   }
 
-  /* PLAY HAND: flex-shrinking card art guarantees DIEN COMBO action bar is ALWAYS 100% visible */
+  /* PLAY HAND: roomier 8 cards + bigger action buttons */
   body.tour-stage-locked .tour-hand-bar {
     flex-shrink: 0;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
+  }
+  body.tour-stage-locked .tour-hand-bar .tour-section-lbl {
+    font-size: 9.5px;
   }
   body.tour-stage-locked .tour-hand-bar .btn-sm {
-    padding: 2px 7px;
-    font-size: 9.5px;
+    padding: 3px 9px;
+    font-size: 10.5px;
   }
   body.tour-stage-locked .tour-hand-grid {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 4px;
-    padding-top: 8px;
-    margin-bottom: 5px;
+    gap: 5px;
+    padding-top: 9px;
+    margin-bottom: 6px;
     align-items: stretch;
   }
   body.tour-stage-locked .tour-card {
     min-height: 0;
     height: 100%;
+    border-radius: 8px;
     display: flex;
     flex-direction: column;
   }
   body.tour-stage-locked .tour-card.is-selected {
-    transform: translateY(-7px);
+    transform: translateY(-8px);
   }
   body.tour-stage-locked .tc-art {
     flex: 1 1 auto;
@@ -9855,56 +9994,56 @@ body.tour-stage-locked .tour-shop-grid {
   }
   body.tour-stage-locked .tc-body {
     flex-shrink: 0;
-    padding: 3px 4px;
-    gap: 1px;
+    padding: 4px 5px;
+    gap: 2px;
   }
   body.tour-stage-locked .tc-name {
-    font-size: 8.8px;
-    line-height: 1.15;
+    font-size: 10px;
+    line-height: 1.18;
   }
   body.tour-stage-locked .tc-rank {
-    font-size: 7.2px;
-    padding: 1px 3px;
+    font-size: 8.2px;
+    padding: 1.5px 4px;
   }
   body.tour-stage-locked .tc-hype {
-    font-size: 8.2px;
+    font-size: 9.2px;
   }
   body.tour-stage-locked .tour-action-bar {
     flex-shrink: 0;
     display: flex;
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 7px;
     padding-bottom: 0;
   }
   body.tour-stage-locked .tour-play-btn {
-    padding: 6px 10px;
-    font-size: 11.5px;
+    padding: 8px 14px;
+    font-size: 12.5px;
   }
   body.tour-stage-locked .tour-action-bar .btn:not(.tour-play-btn) {
-    padding: 6px 7px;
-    font-size: 10.5px;
+    padding: 8px 10px;
+    font-size: 11.5px;
   }
 
-  /* BACKSTAGE SHOP: all 5 cards fit 100% horizontally AND vertically with full Mua buttons */
+  /* BACKSTAGE SHOP: roomier 5 cards + bigger Mua buttons */
   body.tour-stage-locked .tour-shop-panel {
-    padding: 7px 8px;
+    padding: 8px 9px;
   }
   body.tour-stage-locked .tour-shop-head {
     flex-shrink: 0;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     gap: 6px;
     flex-wrap: nowrap;
   }
   body.tour-stage-locked .tour-shop-kicker {
-    font-size: 8.2px;
+    font-size: 8.8px;
   }
   body.tour-stage-locked .tour-shop-title {
-    font-size: 12.5px;
-    line-height: 1.15;
+    font-size: 13.5px;
+    line-height: 1.18;
   }
   body.tour-stage-locked .tour-shop-head-actions .btn {
-    padding: 4px 8px;
-    font-size: 10px;
+    padding: 5px 10px;
+    font-size: 11px;
   }
   body.tour-stage-locked #tourShopPlaystyle {
     display: none !important;
@@ -9914,14 +10053,14 @@ body.tour-stage-locked .tour-shop-grid {
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    gap: 6px;
     overflow: hidden;
     align-items: stretch;
   }
   body.tour-stage-locked .tour-offer-card {
     min-height: 0;
     height: 100%;
-    padding: 5px;
+    padding: 6px;
     gap: 3px;
     overflow: hidden;
     display: flex;
@@ -9934,23 +10073,23 @@ body.tour-stage-locked .tour-shop-grid {
     flex-shrink: 0;
   }
   body.tour-stage-locked .to-kind {
-    font-size: 7px;
+    font-size: 7.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
   }
   body.tour-stage-locked .to-rec-pill {
-    font-size: 7px;
-    padding: 1px 4px;
+    font-size: 7.5px;
+    padding: 1.5px 5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
   }
   body.tour-stage-locked .to-name {
-    font-size: 9.8px;
-    line-height: 1.18;
+    font-size: 10.5px;
+    line-height: 1.2;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -9958,8 +10097,8 @@ body.tour-stage-locked .tour-shop-grid {
     flex-shrink: 0;
   }
   body.tour-stage-locked .to-desc {
-    font-size: 8.2px;
-    line-height: 1.18;
+    font-size: 9px;
+    line-height: 1.22;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -9974,8 +10113,8 @@ body.tour-stage-locked .tour-shop-grid {
     flex-shrink: 0;
     margin-top: auto;
     width: 100%;
-    padding: 4px 3px;
-    font-size: 9.2px;
+    padding: 5px 4px;
+    font-size: 10.5px;
     white-space: nowrap;
   }
 }

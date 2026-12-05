@@ -8437,6 +8437,7 @@ function renderTourRun() {
     }
   }
 
+  tourState.badMulIdx = badMulIdx;
   const ps = run.playstyle || null;
   const psBar = document.getElementById('tourPlaystyleBar');
   if (psBar) {
@@ -8447,7 +8448,21 @@ function renderTourRun() {
       psBar.style.display = 'none';
     }
   }
+  const secPs = document.getElementById('tourSecPsBadge');
+  if (secPs) {
+    if (ps && ps.label) {
+      secPs.textContent = `🎯 ${ps.label}`;
+      secPs.style.display = '';
+    } else {
+      secPs.textContent = '';
+      secPs.style.display = 'none';
+    }
+  }
 
+  const restorePin = (typeof tourState.pendingPinIdx === 'number' && tourState.pendingPinIdx >= 0 && tourState.pendingPinIdx < gears.length)
+    ? tourState.pendingPinIdx
+    : -1;
+  tourState.pendingPinIdx = -1;
   tourState.pinnedGearIdx = -1;
   clearTourGearSpotlight();
 
@@ -8463,10 +8478,11 @@ function renderTourRun() {
         tray.appendChild(slot);
         continue;
       }
-      slot.className = `tour-gear-slot type-${g.type}`;
+      const suggestRight = (i === badMulIdx);
+      slot.className = `tour-gear-slot type-${g.type}${suggestRight ? ' needs-reorder' : ''}`;
       slot.dataset.gearIdx = String(i);
       const sellVal = Math.max(1, Math.floor((g.cost || 4) / 2));
-      const suggestRight = (i === badMulIdx);
+      const shortStat = getTourGearShortStat(g, run);
       const archHtml = g.archLabel ? `<div class="tg-meta-row"><span class="tg-arch">${esc(g.archLabel)}</span></div>` : '';
       const liveHtml = g.liveStat ? `<div class="tg-live-stat">${esc(g.liveStat)}</div>` : '';
       slot.innerHTML = `
@@ -8477,6 +8493,8 @@ function renderTourRun() {
         ${archHtml}
         <div class="tg-desc">${esc(g.desc)}</div>
         ${liveHtml}
+        <div class="tg-compact-stat mono">${esc(shortStat)}</div>
+        ${suggestRight ? '<span class="tg-reorder-pip mono" title="Đẩy sang phải +Mult để nhân to hơn">▶</span>' : ''}
         <div class="tg-ctrl">
           <button type="button" class="tg-btn" data-gmove="-1" ${i === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀</button>
           <button type="button" class="tg-btn${suggestRight ? ' is-suggested' : ''}" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
@@ -8484,13 +8502,15 @@ function renderTourRun() {
         </div>
       `;
       slot.addEventListener('mouseenter', () => {
-        if (tourState.pinnedGearIdx === -1) applyTourGearSpotlight(i);
+        if (!isMobileLandscapeViewport() && tourState.pinnedGearIdx === -1) applyTourGearSpotlight(i);
       });
       slot.addEventListener('mouseleave', () => {
-        if (tourState.pinnedGearIdx === -1) clearTourGearSpotlight();
+        if (!isMobileLandscapeViewport() && tourState.pinnedGearIdx === -1) clearTourGearSpotlight();
       });
       slot.addEventListener('click', e => {
         if (e.target.closest('button')) return;
+        e.stopPropagation();
+        SFX.click();
         if (tourState.pinnedGearIdx === i) {
           tourState.pinnedGearIdx = -1;
           clearTourGearSpotlight();
@@ -8505,6 +8525,12 @@ function renderTourRun() {
       slot.querySelector('button[data-gsell]')?.addEventListener('click', e => { e.stopPropagation(); sellTourGear(i); });
       tray.appendChild(slot);
     }
+  }
+  if (restorePin >= 0) {
+    tourState.pinnedGearIdx = restorePin;
+    setTimeout(() => {
+      if (tourState.pinnedGearIdx === restorePin) applyTourGearSpotlight(restorePin);
+    }, 0);
   }
 
   const playPanel = document.getElementById('tourPlayPanel');
@@ -8946,8 +8972,9 @@ async function rerollTourShop() {
   SFX.click();
   await _tourPost('/api/tour/shop/reroll');
 }
-async function reorderTourGear(index, delta) {
+async function reorderTourGear(index, delta, keepInspect = false) {
   SFX.click();
+  if (keepInspect) tourState.pendingPinIdx = index + delta;
   await _tourPost('/api/tour/gear/reorder', { index, delta });
 }
 async function goNextTourStage() {
@@ -9161,6 +9188,41 @@ function clearTourGearSpotlight() {
   if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
 }
 
+function getTourGearShortStat(gear, run) {
+  if (gear && gear.liveStat) {
+    return String(gear.liveStat).replace(/^Hiện tại:\s*/i, '').trim();
+  }
+  const gid = gear?.id || '';
+  const map = {
+    underground_amp: '+4 Mult/lá',
+    kanji_lamp: '+65 Hype/日',
+    midtier_synth: '+6 Mult/lá',
+    crowdsurf_mic: '+120 Hype',
+    duet_harmony: '+10 Mult',
+    rainbow_strobe: '×2.0 Mult',
+    legend_vinyl: '×2.2 Mult',
+    crimson_vip: '×1.8/UR',
+    oshi_glowstick: '×2.0 / +8M',
+    minimal_solo: '×1.75 Mult',
+    encore_pedal: '×2.5 Cuối',
+    soundcheck_coin: `+${fmtNum(Number(run?.coins || 0) * 25)} Hype`,
+    tour_bus: '×1.25+ Mult',
+    practice_disc: '×1.2+ Mult',
+    discard_burner: '+4+ Mult',
+    fan_chant: '+50+ Hype',
+    vip_interest: '×1.0+ Mult',
+    indie_rebellion: '×2.4+ Mult',
+    sakura_stage: '×1.45/日',
+    quad_crown: '×3.0 Mult',
+    rainbow_ladder: '×1.5+ Mult',
+    extra_encore: '+12M · +1L',
+  };
+  if (map[gid]) return map[gid];
+  if (gear?.type === 'mul_mult') return '×Mult';
+  if (gear?.type === 'add_mult') return '+Mult';
+  return '+Hype';
+}
+
 function applyTourGearSpotlight(gearIdx) {
   const run = tourState.run;
   if (!run || !run.gears || !run.gears[gearIdx]) return;
@@ -9181,11 +9243,58 @@ function applyTourGearSpotlight(gearIdx) {
 
   const hint = document.getElementById('tourGearInspectHint');
   if (hint) {
-    hint.innerHTML = `<span>🔍 <strong>${esc(gear.icon)} ${esc(gear.name)}:</strong> ${esc(info.note)}</span>` +
-      (tourState.pinnedGearIdx === gearIdx ? '<span style="opacity:0.75;">(Chạm lại để tắt soi)</span>' : '');
+    const isPinned = tourState.pinnedGearIdx === gearIdx;
+    const totalGears = (run.gears || []).length;
+    const sellVal = Math.max(1, Math.floor((gear.cost || 4) / 2));
+    const suggestRight = gearIdx === tourState.badMulIdx;
+    const orderTip = suggestRight ? ' · 💡 Đẩy sang phải +Mult để nhân to hơn!' : '';
+    const controlsHtml = isPinned ? `
+      <div class="tgi-actions">
+        <button type="button" class="tgi-btn" data-igmove="-1" ${gearIdx === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀ Trái</button>
+        <button type="button" class="tgi-btn${suggestRight ? ' is-suggested' : ''}" data-igmove="1" ${gearIdx >= totalGears - 1 ? 'disabled' : ''} title="Đẩy sang phải">Phải ▶</button>
+        <button type="button" class="tgi-btn is-sell" data-igsell="1" title="Bán Phụ kiện lấy Xu Tour">Bán +${sellVal}🪙</button>
+        <button type="button" class="tgi-btn is-close" data-igclose="1" aria-label="Đóng">✕</button>
+      </div>
+    ` : '';
+    hint.innerHTML = `
+      <div class="tgi-body">
+        <span class="tgi-title">${esc(gear.icon)} ${esc(gear.name)}</span>
+        <span class="tgi-note">${esc(info.note)}${esc(orderTip)}</span>
+      </div>
+      ${controlsHtml}
+    `;
+    hint.classList.toggle('is-pinned', isPinned);
     hint.style.display = 'flex';
+
+    if (isPinned) {
+      hint.querySelectorAll('button[data-igmove]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          reorderTourGear(gearIdx, Number(btn.dataset.igmove), true);
+        });
+      });
+      hint.querySelector('button[data-igsell]')?.addEventListener('click', e => {
+        e.stopPropagation();
+        tourState.pinnedGearIdx = -1;
+        clearTourGearSpotlight();
+        sellTourGear(gearIdx);
+      });
+      hint.querySelector('button[data-igclose]')?.addEventListener('click', e => {
+        e.stopPropagation();
+        SFX.click();
+        tourState.pinnedGearIdx = -1;
+        clearTourGearSpotlight();
+      });
+    }
   }
 }
+
+document.addEventListener('click', e => {
+  if (tourState.pinnedGearIdx === -1) return;
+  if (e.target && e.target.closest && e.target.closest('.tour-gear-section')) return;
+  tourState.pinnedGearIdx = -1;
+  clearTourGearSpotlight();
+});
 
 document.getElementById('btnTourComboGuide')?.addEventListener('click', openTourComboModal);
 document.getElementById('btnTourComboGuideTop')?.addEventListener('click', openTourComboModal);
