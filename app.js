@@ -1911,6 +1911,7 @@ function updateStageHeaderForResults(results, { fromZero = false, bump = false }
     document.getElementById('stageMeta').innerHTML = 'Chạm vào vỏ đĩa đang phát sáng để xé seal, hoặc bấm <strong>Lật tất cả</strong>.';
     btnReveal.textContent = `Lật tất cả (${remaining})`;
     btnReveal.style.display = 'inline-flex';
+    document.getElementById('resultDock')?.classList.add('has-sealed');
     if (dockReveal) {
       dockReveal.textContent = `Lật tất cả (${remaining})`;
       dockReveal.style.display = 'inline-flex';
@@ -1924,6 +1925,7 @@ function updateStageHeaderForResults(results, { fromZero = false, bump = false }
 
   btnReveal.style.display = 'none';
   if (dockReveal) dockReveal.style.display = 'none';
+  document.getElementById('resultDock')?.classList.remove('has-sealed');
   if (sealPill) sealPill.className = 'stage-seal-pill';
   btnCopy.style.display = 'inline-flex';
   const sr2 = document.getElementById('btnShareRoll'); if (sr2) sr2.style.display = 'inline-flex';
@@ -2185,6 +2187,14 @@ function renderRollResults(results, { interactiveSeal = false } = {}) {
   });
 
   updateStageHeaderForResults(results, { fromZero: true, bump: false });
+
+  if (window.innerWidth <= 760) {
+    const sb = document.querySelector('#view-gacha .stage-bar');
+    if (sb) {
+      const y = sb.getBoundingClientRect().top + window.scrollY - 8;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  }
 
   // Nếu mở nhanh (không úp seal) mà nổ UR / SSR thì bắn pháo giấy nhẹ chúc mừng
   if (!interactiveSeal) {
