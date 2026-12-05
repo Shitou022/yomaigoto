@@ -8380,3 +8380,405 @@ button:focus-visible,
     grid-column: 1 / -1;
   }
 }
+
+
+/* =========================================================
+   MOBILE POLISH (TOPBAR SCROLL NAV + COMPACT LIVE TOUR STAGE)
+   ========================================================= */
+@media (max-width: 760px) {
+  /* 1. Unstick tall mobile header so full viewport is dedicated to gameplay */
+  .topbar {
+    position: relative;
+  }
+  .topbar-inner {
+    padding: 8px 12px;
+    gap: 7px;
+  }
+
+  /* 2. Horizontal scrollable nav strip — prevents 5 tabs from colliding/clipping */
+  .nav-seg {
+    order: 3;
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    padding: 3px;
+  }
+  .nav-seg::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-btn {
+    flex: 0 0 auto;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .nav-beta-pill {
+    display: none;
+  }
+
+  /* Extra bottom clearance for iOS Safari floating address bar */
+  .wrap {
+    padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 3. Live Tour Compact Header & HUD */
+  #view-tour .subview-head {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  #view-tour .subview-head-right {
+    width: 100%;
+    gap: 6px;
+  }
+  #view-tour .lb-meta-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .tour-arena {
+    gap: 10px;
+  }
+  .tour-hud-bar {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .tour-stage-info {
+    min-width: 0;
+    width: 100%;
+    gap: 6px;
+  }
+  .tour-stage-name {
+    font-size: 14.5px;
+  }
+  .tour-counters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .tour-cnt-box {
+    min-width: 0;
+    padding: 6px 4px;
+    border-radius: 8px;
+  }
+  .tour-cnt-lbl {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .tour-cnt-val {
+    font-size: 13.5px;
+  }
+
+  /* 4. Gear Tray: Single compact horizontal swipeable row instead of 3 tall stacked rows */
+  .tour-gear-section {
+    padding: 10px 11px;
+  }
+  .tour-section-bar {
+    margin-bottom: 8px;
+    gap: 4px;
+  }
+  .tour-section-tip {
+    font-size: 11px;
+  }
+  .tour-gear-tray {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .tour-gear-tray::-webkit-scrollbar {
+    display: none;
+  }
+  .tour-gear-slot {
+    flex: 0 0 164px;
+    min-height: 96px;
+    padding: 8px 9px 7px;
+    scroll-snap-align: start;
+  }
+  .tour-gear-slot.is-empty {
+    flex: 0 0 72px;
+    min-height: 96px;
+    padding: 6px;
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .tg-desc {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .tour-gear-order-hint {
+    margin-top: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+  .tour-gear-inspect-hint {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  /* 5. Scoreboard: Force HYPE × MULT = ĐIỂM LƯỢT on ONE crisp horizontal line */
+  .tour-scoreboard {
+    padding: 11px 11px 10px;
+    gap: 8px;
+  }
+  .tour-combo-header {
+    gap: 6px;
+  }
+  .tour-combo-name {
+    font-size: 14px;
+  }
+  .tour-math-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.28fr);
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .tour-math-box,
+  .tour-math-box.is-res {
+    min-width: 0;
+    width: 100%;
+    padding: 6px 4px;
+    border-radius: 9px;
+  }
+  .tour-math-k {
+    font-size: 8.5px;
+    letter-spacing: 0.05em;
+  }
+  .tour-math-v {
+    font-size: 17px;
+  }
+  .tour-math-x,
+  .tour-math-eq {
+    font-size: 14px;
+  }
+  .tour-domino-log {
+    font-size: 11px;
+    line-height: 1.38;
+  }
+
+  /* 6. Hand 4x2 Grid & Compact Action Row */
+  .tour-hand-bar {
+    margin-bottom: 8px;
+  }
+  .tour-hand-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tour-card {
+    border-radius: 8px;
+  }
+  .tour-card:hover {
+    transform: none;
+  }
+  .tour-card.is-selected {
+    transform: translateY(-7px);
+    box-shadow: 0 8px 18px rgba(245, 184, 65, 0.30), 0 0 0 2px var(--r-ssr);
+  }
+  .tour-card.is-gear-match {
+    transform: translateY(-5px);
+  }
+  .tour-card.is-selected.is-gear-match {
+    transform: translateY(-9px);
+  }
+  .tour-card.is-gear-match::after {
+    bottom: 42px;
+    right: 3px;
+    font-size: 7.5px;
+    padding: 1px 4px;
+  }
+  .tc-tags {
+    top: 3px;
+    left: 3px;
+    right: 3px;
+  }
+  .tc-tag {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .tc-body {
+    padding: 5px 5px 6px;
+    gap: 3px;
+  }
+  .tc-name {
+    font-size: 10.5px;
+  }
+  .tc-rank {
+    font-size: 8.5px;
+    padding: 1.5px 4px;
+  }
+  .tc-hype {
+    font-size: 9.5px;
+  }
+
+  .tour-action-bar {
+    gap: 7px;
+  }
+  .tour-play-btn {
+    min-width: 0;
+    flex: 1 1 100%;
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+  .tour-action-bar .btn:not(.tour-play-btn) {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+
+  /* 7. Shop Cards 2-col on mobile */
+  .tour-shop-panel {
+    padding: 14px 12px;
+  }
+  .tour-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tour-offer-card {
+    padding: 10px;
+  }
+  .to-name { font-size: 12px; }
+  .to-desc { font-size: 11px; }
+}
+
+
+/* =========================================================
+   LIVE TOUR BETA 2: PLAYSTYLE SYNERGY, LIVE SCALING BADGES & SHOP RECS
+   ========================================================= */
+.tour-playstyle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 7px 11px;
+  margin-bottom: 9px;
+  border-radius: 9px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  font-size: 11.8px;
+  color: var(--ink-2);
+}
+.tour-playstyle-bar.is-shop {
+  margin-bottom: 12px;
+  border-color: var(--r-uc-border);
+  background: linear-gradient(100deg, var(--r-uc-soft) 0%, var(--bg-tile) 65%);
+}
+.tps-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tps-tip {
+  flex: 1;
+  min-width: 190px;
+  line-height: 1.38;
+}
+
+.tg-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tg-arch {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.8px;
+  font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  background: var(--bg-control);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  line-height: 1.2;
+}
+.tg-live-stat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--r-ssr-soft);
+  border: 1px solid var(--r-ssr-border);
+  color: var(--r-ssr);
+  align-self: flex-start;
+  margin-top: 1px;
+}
+.tour-gear-slot.type-mul_mult .tg-live-stat {
+  background: var(--r-ur-soft);
+  border-color: var(--r-ur-border);
+  color: var(--r-ur);
+}
+.tour-gear-slot.type-add_hype .tg-live-stat {
+  background: var(--r-r-soft);
+  border-color: var(--r-r-border);
+  color: var(--r-r);
+}
+
+/* Recommended Shop Offer Cards */
+.tour-offer-card.is-recommended:not(.is-bought) {
+  border-color: var(--r-uc-border);
+  background: linear-gradient(160deg, var(--r-uc-soft) 0%, var(--bg-tile) 58%);
+  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.14);
+}
+.to-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.to-rec-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--r-uc);
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+.to-reason {
+  font-size: 10.8px;
+  font-weight: 600;
+  color: var(--r-uc);
+  line-height: 1.35;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px dashed var(--r-uc-border);
+}
+
+@media (max-width: 760px) {
+  .tour-playstyle-bar {
+    padding: 6px 9px;
+    font-size: 11px;
+    gap: 4px 8px;
+  }
+  .tps-tip {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .tg-live-stat {
+    font-size: 9.5px;
+    padding: 1.5px 5px;
+  }
+  .to-reason {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+}

@@ -8418,6 +8418,17 @@ function renderTourRun() {
     }
   }
 
+  const ps = run.playstyle || null;
+  const psBar = document.getElementById('tourPlaystyleBar');
+  if (psBar) {
+    if (ps && ps.label) {
+      psBar.style.display = 'flex';
+      psBar.innerHTML = `<span class="tps-badge">🎯 Lối chơi: ${esc(ps.label)}</span><span class="tps-tip">${esc(ps.tip || '')}</span>`;
+    } else {
+      psBar.style.display = 'none';
+    }
+  }
+
   tourState.pinnedGearIdx = -1;
   clearTourGearSpotlight();
 
@@ -8437,12 +8448,16 @@ function renderTourRun() {
       slot.dataset.gearIdx = String(i);
       const sellVal = Math.max(1, Math.floor((g.cost || 4) / 2));
       const suggestRight = (i === badMulIdx);
+      const archHtml = g.archLabel ? `<div class="tg-meta-row"><span class="tg-arch">${esc(g.archLabel)}</span></div>` : '';
+      const liveHtml = g.liveStat ? `<div class="tg-live-stat">${esc(g.liveStat)}</div>` : '';
       slot.innerHTML = `
         <div class="tg-top">
           <span class="tg-ico">${esc(g.icon)}</span>
           <span class="tg-name" title="${esc(g.name)}">${esc(g.name)}</span>
         </div>
+        ${archHtml}
         <div class="tg-desc">${esc(g.desc)}</div>
+        ${liveHtml}
         <div class="tg-ctrl">
           <button type="button" class="tg-btn" data-gmove="-1" ${i === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀</button>
           <button type="button" class="tg-btn${suggestRight ? ' is-suggested' : ''}" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
@@ -8540,14 +8555,15 @@ function renderTourRun() {
     endPanel.style.display = 'none';
 
     const isVic = run.phase === 'victory_choice';
+    const vicStage = Number(run.victoryStage || 6);
     document.getElementById('tourShopKicker').textContent = isVic
-      ? '🏆 CHINH PHỤC BOSS CHẶNG 3 THÀNH CÔNG! MỞ KHÓA ENDLESS!'
-      : `✓ QUA CHẶNG ${run.stage} THÀNH CÔNG!`;
+      ? `🏆 CHIẾN THẮNG! PHÁ ĐẢO BOSS CHẶNG ${vicStage} · MỞ KHÓA ENDLESS!`
+      : (run.stage === 3 ? '⚡ VƯỢT QUA MINI-BOSS CHẶNG 3 THÀNH CÔNG!' : `✓ QUA CHẶNG ${run.stage} THÀNH CÔNG!`);
     document.getElementById('tourShopTitle').textContent = isVic
-      ? '🏪 Hậu Trường Endless · Nâng cấp trước khi vào Chặng 4'
+      ? `🏪 Hậu Trường Endless · Nâng cấp trước khi vào Chặng ${vicStage + 1}`
       : '🏪 Cửa Hàng Hậu Trường';
     document.getElementById('btnTourNextStage').textContent = isVic
-      ? '🔥 Tiếp tục Endless (Chặng 4) →'
+      ? `🔥 Tiếp tục Endless (Chặng ${vicStage + 1}) →`
       : `Vào Chặng ${run.stage + 1} →`;
     const rCost = Number(run.shop?.rerollCost || 2);
     const rrBtn = document.getElementById('btnTourReroll');
@@ -8556,20 +8572,36 @@ function renderTourRun() {
       rrBtn.disabled = run.coins < rCost || tourState.busy;
     }
 
+    const shopPs = document.getElementById('tourShopPlaystyle');
+    if (shopPs) {
+      if (ps && ps.label) {
+        shopPs.style.display = 'flex';
+        shopPs.innerHTML = `<span class="tps-badge">✨ Gợi ý theo lối chơi: ${esc(ps.label)}</span><span class="tps-tip">Các món viền xanh bên dưới ăn khớp trực tiếp với bộ đồ bạn đang cầm.</span>`;
+      } else {
+        shopPs.style.display = 'none';
+      }
+    }
+
     const sGrid = document.getElementById('tourShopGrid');
     sGrid.innerHTML = '';
     ((run.shop && run.shop.offers) || []).forEach(off => {
+      const isRec = Boolean(off.recommended && !off.bought);
       const card = document.createElement('div');
-      card.className = `tour-offer-card${off.bought ? ' is-bought' : ''}`;
+      card.className = `tour-offer-card${off.bought ? ' is-bought' : ''}${isRec ? ' is-recommended' : ''}`;
       const isGear = off.kind === 'gear';
       const title = isGear ? `${off.gear.icon} ${off.gear.name}` : `📀 ${off.name}`;
       const desc = isGear ? off.gear.desc : off.desc;
       const kLbl = isGear ? (off.gear.type === 'mul_mult' ? 'PHỤ KIỆN · ×MULT' : (off.gear.type === 'add_mult' ? 'PHỤ KIỆN · +MULT' : 'PHỤ KIỆN · +HYPE')) : 'ĐĨA NÂNG CẤP';
       const canBuy = !off.bought && run.coins >= off.cost && !tourState.busy && (!isGear || (run.gears || []).length < (run.maxGears || 5));
+      const recPillHtml = isRec && off.recTag ? `<span class="to-rec-pill">${esc(off.recTag)}</span>` : '';
+      const archHtml = isGear && off.archLabel ? `<span class="tg-arch">${esc(off.archLabel)}</span>` : '';
+      const reasonHtml = isRec && off.recReason ? `<div class="to-reason">${esc(off.recReason)}</div>` : '';
       card.innerHTML = `
-        <span class="to-kind">${esc(kLbl)}</span>
+        <div class="to-head-row"><span class="to-kind">${esc(kLbl)}</span>${recPillHtml}</div>
         <div class="to-name">${esc(title)}</div>
+        ${archHtml ? `<div class="tg-meta-row">${archHtml}</div>` : ''}
         <div class="to-desc">${esc(desc)}</div>
+        ${reasonHtml}
         <button type="button" class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-subtle'}" ${canBuy ? '' : 'disabled'}>
           ${off.bought ? '✓ Đã mua' : `Mua · ${off.cost} 🪙`}
         </button>
@@ -8753,6 +8785,7 @@ async function startTourRun() {
     tourState.run = data.run;
     tourState.selectedIds = new Set();
     renderTourRun();
+    if (data.scaledMsg) showToast(data.scaledMsg);
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -8791,10 +8824,19 @@ async function playSelectedTourHand() {
     renderTourRun();
 
     if (data.stageCleared) {
-      if (data.run?.phase === 'victory_choice') {
+      const rewPart = data.rewardDelta > 0 ? ` · +${fmtHolPts(data.rewardDelta)}đ` : '';
+      if (data.milestoneKind === 'victory' || data.run?.phase === 'victory_choice') {
         SFX.fanfare('UR', 0.05);
-        Confetti.burst({ rank: 'UR', count: 60 });
-        showToast(`🏆 Chinh phục Boss Chặng 3! +${data.coinsEarned} Xu Tour` + (data.rewardDelta > 0 ? ` · +${fmtHolPts(data.rewardDelta)}đ` : ''));
+        Confetti.burst({ rank: 'UR', count: 72 });
+        showToast(`🏆 CHIẾN THẮNG! Phá đảo Boss Chặng ${data.run?.victoryStage || 6}! +${data.coinsEarned} Xu Tour${rewPart}`);
+      } else if (data.milestoneKind === 'mini_boss') {
+        SFX.fanfare('SSR', 0.04);
+        Confetti.burst({ rank: 'SSR', count: 36 });
+        showToast(`⚡ Vượt Mini-Boss Chặng 3! +${data.coinsEarned} Xu Tour${rewPart}`);
+      } else if (data.milestoneKind === 'endless_boss') {
+        SFX.fanfare('UR', 0.04);
+        Confetti.burst({ rank: 'UR', count: 48 });
+        showToast(`🔥 Phá Boss Endless Chặng ${data.run?.stage}! +${data.coinsEarned} Xu Tour${rewPart}`);
       } else {
         SFX.fanfare('SSR', 0.04);
         showToast(`✓ Qua chặng! Nhận +${data.coinsEarned} Xu Tour vào Cửa hàng Hậu trường.`);
@@ -8872,7 +8914,7 @@ async function _tourPost(path, payload = {}) {
 async function buyTourOffer(offerId) {
   SFX.copy();
   const data = await _tourPost('/api/tour/shop/buy', { offerId });
-  if (data) showToast('Đã trang bị vật phẩm Hậu trường!');
+  if (data) showToast(data.scaledMsg || 'Đã trang bị vật phẩm Hậu trường!');
 }
 async function sellTourGear(index) {
   SFX.click();
@@ -9071,6 +9113,20 @@ function getTourGearMatchInfo(gear, run) {
   if (gid === 'encore_pedal') {
     const hl = Number(run?.handsLeft || 0);
     return { cardSpecific: false, ids: [], note: hl === 1 ? `ĐANG KÍCH HOẠT ×2.5 Mult ở lượt diễn cuối này!` : `sẽ nổ ×2.5 Mult ở lượt cuối (hiện còn ${hl} lượt diễn)` };
+  }
+  if (gid === 'indie_rebellion') {
+    const ids = hand.filter(c => c.rank !== 'SSR' && c.rank !== 'UR').map(c => c.cid);
+    return { cardSpecific: true, ids, note: `${gear.liveStat || '×2.4 Mult'} · khớp ${ids.length}/${hand.length} đĩa thường (C/UC/R/SR), không chọn SSR/UR để kích hoạt & tích lũy!` };
+  }
+  if (gid === 'sakura_stage') {
+    const ids = hand.filter(c => c.isJp).map(c => c.cid);
+    return { cardSpecific: true, ids, note: `khớp ${ids.length}/${hand.length} đĩa tên tiếng Nhật (日) — ×1.45 Mult cho MỖI lá chọn ra!` };
+  }
+  if (gid === 'tour_bus' || gid === 'practice_disc' || gid === 'discard_burner' || gid === 'fan_chant' || gid === 'vip_interest' || gid === 'rainbow_ladder') {
+    return { cardSpecific: false, ids: [], note: `${gear.liveStat ? gear.liveStat + ' · ' : ''}${gear.desc}` };
+  }
+  if (gid === 'quad_crown' || gid === 'extra_encore') {
+    return { cardSpecific: false, ids: [], note: gear.desc };
   }
   return { cardSpecific: false, ids: [], note: gear.desc };
 }

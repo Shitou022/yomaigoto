@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=29">
+<link rel="stylesheet" href="./style.css?v=31">
 </head>
 <body>
 
@@ -611,14 +611,13 @@
       <div class="tour-lobby-kicker mono">ROGUELIKE COMBO BUILDER · KHÔNG BUFF THẺ TRÙNG · KHÔNG CÀY CẤP</div>
       <h2 class="tour-lobby-title">Lắp bộ combo nổ điểm dây chuyền từ chính tủ đĩa của bạn</h2>
       <p class="tour-lobby-desc">
-        Mỗi ván hệ thống rút một bộ đĩa phẳng từ tủ đồ thật của bạn (nếu tủ ít thẻ sẽ tự mượn thêm đĩa CLB).
-        Chọn tối đa <strong>5 đĩa</strong> để ghép thành <strong>Song Ca, Tam Ca, Sảnh 5 Bậc, Full House hoặc Bộ Mùa UR</strong>,
-        kết hợp với <strong>Phụ Kiện Sân Khấu</strong> mua bằng Xu Tour trong ván để nhân <strong>Hype × Mult</strong> phá mốc 3 Chặng + chế độ <strong>Endless</strong>!
+        Mỗi ván hệ thống rút một bộ đĩa phẳng từ tủ đồ thật của bạn (tủ ít thẻ sẽ tự mượn đĩa CLB).
+        Ghép <strong>1–5 đĩa</strong> cùng <strong>22 Phụ Kiện Sân Khấu</strong> (có dòng <strong>Tích Lũy</strong> lớn dần theo ván) để chinh phục <strong>6 Chặng chính</strong> (Mini-Boss Chặng 3 · Boss Chung Kết Chặng 6 Thắng Tour) rồi bung hết cỡ ở <strong>Endless Chặng 7+</strong>!
       </p>
       <div class="tour-rules-strip">
-        <div class="tour-rule-pill"><strong>1. Xếp Combo</strong><span>Chọn 1–5 đĩa tạo bộ Hype × Mult</span></div>
-        <div class="tour-rule-pill"><strong>2. Sắp Phụ Kiện</strong><span>Đẩy <code>+Mult</code> sang trái, <code>×Mult</code> sang phải</span></div>
-        <div class="tour-rule-pill"><strong>3. Phá 3 Chặng + Endless</strong><span>Ghi danh BXH Kỷ Lục &amp; Kỷ Lục 1 Tay</span></div>
+        <div class="tour-rule-pill"><strong>1. Xếp Combo &amp; Lối Chơi</strong><span>Shop tự gợi ý đồ hợp hệ bài bạn đang build</span></div>
+        <div class="tour-rule-pill"><strong>2. Nuôi Đồ Tích Lũy</strong><span>Đẩy <code>+Mult</code> trái, <code>×Mult</code> phải để nổ triệu điểm</span></div>
+        <div class="tour-rule-pill"><strong>3. Thắng Chặng 6 + Endless</strong><span>Phá Boss Chặng 6 thắng Tour · Leo vô tận Chặng 7+</span></div>
       </div>
       <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
     </div>
@@ -655,6 +654,7 @@
           <span class="tour-section-lbl mono">PHỤ KIỆN SÂN KHẤU (<span id="tourGearCount">0</span>/5) · KÍCH HOẠT TỪ TRÁI → PHẢI</span>
           <span class="tour-section-tip">Mẹo: Bấm ◀ ▶ để xếp <strong>+Mult</strong> bên trái và <strong>×Mult</strong> bên phải!</span>
         </div>
+        <div class="tour-playstyle-bar" id="tourPlaystyleBar" style="display:none;"></div>
         <div class="tour-gear-tray" id="tourGearTray"></div>
         <div class="tour-gear-order-hint" id="tourGearOrderHint" style="display:none;"></div>
         <div class="tour-gear-inspect-hint mono" id="tourGearInspectHint" style="display:none;"></div>
@@ -713,6 +713,7 @@
             <button type="button" class="btn btn-primary" id="btnTourNextStage">Tiếp tục Chặng kế →</button>
           </div>
         </div>
+        <div class="tour-playstyle-bar is-shop" id="tourShopPlaystyle" style="display:none;"></div>
         <div class="tour-shop-grid" id="tourShopGrid"></div>
       </div>
 
@@ -1344,6 +1345,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=32"></script>
+<script src="./app.js?v=33"></script>
 </body>
 </html>
