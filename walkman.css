@@ -1,0 +1,978 @@
+/* =====================================================================
+   YOMAIGOTO WALKMAN UI 2.0 — STANDALONE DEMO SKIN (walkman.css)
+   Zero impact on index.html / style.css / app.js
+   Supports Obsidian (dark) & Silver Walkman (light) hardware themes
+   ===================================================================== */
+
+/* ---------- 1. HARDWARE THEME TOKENS ---------- */
+[data-theme="dark"] body.wm-ui {
+  --bg: #0A0D13;
+  --bg-elevated: #121722;
+  --bg-card: #151B28;
+  --bg-card-hover: #1B2233;
+  --wm-chassis-bg:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px),
+    linear-gradient(155deg, #1A2130 0%, #111622 52%, #0C1019 100%);
+  --wm-chassis-border: rgba(148, 163, 184, 0.24);
+  --wm-chassis-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --wm-screw: radial-gradient(circle at 35% 35%, #475569, #1E293B 65%, #0F172A);
+  --wm-bezel: linear-gradient(145deg, #334155 0%, #0F172A 55%, #1E293B 100%);
+  --wm-lcd-bg:
+    radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(165deg, #070B12 0%, #0C131F 100%);
+  --wm-lcd-border: rgba(56, 189, 248, 0.22);
+  --wm-lcd-ink: #E2E8F0;
+  --wm-lcd-cyan: #38BDF8;
+  --wm-lcd-amber: #F5B841;
+  --wm-lcd-green: #4ADE80;
+  --wm-lcd-muted: #7C8EA6;
+  --wm-btn-bg: linear-gradient(180deg, #1E2738 0%, #131926 100%);
+  --wm-btn-border: rgba(148, 163, 184, 0.28);
+  --wm-btn-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --wm-bnav-bg: rgba(12, 16, 24, 0.92);
+}
+
+[data-theme="light"] body.wm-ui {
+  --bg: #E5E9F0;
+  --bg-elevated: #F4F6FA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --wm-chassis-bg:
+    repeating-linear-gradient(90deg, rgba(15,23,42,0.018) 0px, rgba(15,23,42,0.018) 1px, rgba(255,255,255,0.22) 1px, rgba(255,255,255,0.22) 3px),
+    linear-gradient(155deg, #F6F8FC 0%, #E3E8F0 52%, #D4DCE8 100%);
+  --wm-chassis-border: rgba(15, 23, 42, 0.16);
+  --wm-chassis-shadow: 0 14px 34px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --wm-screw: radial-gradient(circle at 35% 35%, #FFFFFF, #CBD5E1 60%, #94A3B8);
+  --wm-bezel: linear-gradient(145deg, #CBD5E1 0%, #94A3B8 52%, #E2E8F0 100%);
+  --wm-lcd-bg:
+    radial-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+    linear-gradient(165deg, #0D131D 0%, #151E2C 100%);
+  --wm-lcd-border: rgba(15, 23, 42, 0.34);
+  --wm-lcd-ink: #F1F5F9;
+  --wm-lcd-cyan: #38BDF8;
+  --wm-lcd-amber: #F5B841;
+  --wm-lcd-green: #4ADE80;
+  --wm-lcd-muted: #94A3B8;
+  --wm-btn-bg: linear-gradient(180deg, #FFFFFF 0%, #EDF1F7 100%);
+  --wm-btn-border: rgba(15, 23, 42, 0.16);
+  --wm-btn-shadow: 0 3px 0 rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --wm-bnav-bg: rgba(244, 246, 250, 0.94);
+}
+
+/* ---------- 2. ULTRA-SLIM 1-ROW TOPBAR (FIXES "CHUBBY" 3-ROW MOBILE HEADER) ---------- */
+body.wm-ui .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+}
+body.wm-ui .topbar-inner {
+  height: 54px;
+}
+
+/* Live Discord sync green dot directly on Avatar pill (replaces verbose status bar!) */
+body.wm-ui .user-pill-btn {
+  position: relative;
+}
+body.wm-ui.wm-is-live .user-pill-btn::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--online);
+  border: 1.5px solid var(--bg-elevated);
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.75);
+  pointer-events: none;
+}
+
+/* Hide redundant old .sub-strip on Home (all stats live inside the Discman LCD now!) */
+body.wm-ui #view-gacha.is-home .sub-strip {
+  display: none !important;
+}
+
+/* On Results view, keep sub-strip super slim 1-line */
+body.wm-ui #view-gacha:not(.is-home) .sub-strip {
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+}
+
+/* ---------- 3. SONY DISCMAN / WALKMAN HARDWARE DECK ---------- */
+.wm-home {
+  padding-top: 2px;
+}
+
+.wm-deck {
+  position: relative;
+  border-radius: 18px;
+  padding: 15px 18px 14px;
+  margin-bottom: 20px;
+  background: var(--wm-chassis-bg);
+  border: 1px solid var(--wm-chassis-border);
+  box-shadow: var(--wm-chassis-shadow);
+  overflow: hidden;
+}
+
+.wm-screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wm-screw);
+  opacity: 0.72;
+  pointer-events: none;
+}
+.wm-screw.tl { top: 8px; left: 8px; }
+.wm-screw.tr { top: 8px; right: 8px; }
+.wm-screw.bl { bottom: 8px; left: 8px; }
+.wm-screw.br { bottom: 8px; right: 8px; }
+
+.wm-deck-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+.wm-model-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wm-model-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  flex-shrink: 0;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+body.wm-ui.wm-is-live .wm-model-dot {
+  background: var(--online);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}
+
+.wm-deck-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wm-power-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.wm-power-pill strong {
+  color: var(--r-ssr);
+  font-weight: 800;
+}
+[data-theme="light"] .wm-power-pill strong {
+  color: #B47812;
+}
+.wm-shell-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.12s;
+}
+.wm-shell-btn:hover { background: var(--bg-control-hover); color: var(--ink); }
+.wm-shell-btn:active { transform: scale(0.92); }
+
+/* Main 2-column hardware face: Disc Window (left) + Recessed LCD Screen (right) */
+.wm-deck-main {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+/* Circular Glass Disc Window */
+.wm-disc-bay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.wm-disc-ring {
+  position: relative;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  padding: 7px;
+  background: var(--wm-bezel);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34), inset 0 2px 6px rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wm-disc-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center,
+      transparent 0 22px,
+      rgba(255,255,255,0.22) 23px,
+      #141A27 24px,
+      #243046 37px,
+      #101520 39px,
+      #27344C 52px,
+      #0E131D 64px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: discSpin 11s linear infinite;
+}
+.wm-deck.is-spinning .wm-disc-rotor {
+  animation-duration: 0.42s;
+}
+.wm-disc-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    rgba(56, 189, 248, 0.34) 0deg 42deg,
+    transparent 70deg 160deg,
+    rgba(244, 63, 94, 0.30) 195deg 235deg,
+    rgba(245, 184, 65, 0.28) 250deg 280deg,
+    transparent 310deg 360deg
+  );
+  mix-blend-mode: screen;
+}
+.wm-disc-core {
+  position: relative;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F5B841 0%, #D97706 100%);
+  color: #14120B;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wm-disc-kanji {
+  position: absolute;
+  top: 5px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.wm-disc-spindle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0D111A;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+.wm-laser-led {
+  position: absolute;
+  right: 13px;
+  bottom: 13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38BDF8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  z-index: 4;
+}
+.wm-deck.is-spinning .wm-laser-led {
+  background: #F43F5E;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 1);
+}
+
+/* Recessed Dot-Matrix LCD Screen */
+.wm-lcd {
+  background: var(--wm-lcd-bg);
+  background-size: 6px 6px, 100% 100%;
+  border: 1.5px solid var(--wm-lcd-border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--wm-lcd-ink);
+}
+
+.wm-lcd-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wm-lcd-pool {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--wm-lcd-cyan);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wm-lcd-status {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--wm-lcd-green);
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  background: rgba(74, 222, 128, 0.12);
+}
+.wm-deck.is-spinning .wm-lcd-status {
+  color: #F43F5E;
+  border-color: rgba(244, 63, 94, 0.55);
+  background: rgba(244, 63, 94, 0.16);
+}
+
+.wm-lcd-pity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.wm-lcd-pity-val {
+  color: var(--wm-lcd-amber);
+  font-weight: 700;
+}
+.wm-lcd-pity-val strong {
+  color: #FDE68A;
+  font-weight: 800;
+}
+.wm-lcd-pity-rem {
+  color: var(--wm-lcd-muted);
+  font-size: 10.5px;
+}
+
+/* 10-Segment Glowing Pity LED Meter */
+.wm-pity-leds {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  height: 7px;
+}
+.wm-pity-leds span {
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.wm-pity-leds span.lit {
+  background: #F5B841;
+  border-color: #FDE68A;
+  box-shadow: 0 0 7px rgba(245, 184, 65, 0.72);
+}
+.wm-pity-leds span.lit.hot {
+  background: #F43F5E;
+  border-color: #FDA4AF;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
+}
+
+/* Rates inside LCD (always high-contrast on dark LCD even in Silver Light theme!) */
+.wm-lcd-rates {
+  gap: 6px;
+}
+.wm-lcd .rate-pill {
+  color: #CBD5E1;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+.wm-lcd .rate-pill.r-ur  b { color: #FB7185; }
+.wm-lcd .rate-pill.r-ssr b { color: #F5B841; }
+.wm-lcd .rate-pill.r-sr  b { color: #C4B5FD; }
+.wm-lcd .rate-pill.r-r   b { color: #38BDF8; }
+.wm-lcd .rate-pill.r-uc  b { color: #34D399; }
+.wm-lcd .rate-pill.r-c   b { color: #94A3B8; }
+
+.wm-lcd-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.wm-lcd-prog:hover {
+  background: rgba(56, 189, 248, 0.10) !important;
+  border-color: rgba(56, 189, 248, 0.34);
+}
+.wm-lcd-prog .ed-prog-label {
+  color: #CBD5E1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wm-lcd-prog .ed-prog-label strong {
+  color: #FFFFFF;
+}
+.wm-lcd-prog .ed-prog-track {
+  flex: 1;
+  width: auto;
+  min-width: 48px;
+  height: 5px;
+  background: rgba(148, 163, 184, 0.20);
+}
+.wm-lcd-prog .ed-prog-cta {
+  color: var(--wm-lcd-cyan);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+/* Tactile Hardware Controls Row */
+.wm-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 74px;
+  gap: 9px;
+  align-items: stretch;
+}
+.wm-btn-roll10,
+.wm-btn-roll1 {
+  min-height: 46px;
+  border-radius: 12px !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.wm-btn-roll10 {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
+}
+.wm-btn-roll1 {
+  background: var(--wm-btn-bg);
+  border-color: var(--wm-btn-border);
+  box-shadow: var(--wm-btn-shadow);
+}
+.wm-quick-btn {
+  appearance: none;
+  border-radius: 12px;
+  border: 1px solid var(--wm-btn-border);
+  background: var(--wm-btn-bg);
+  box-shadow: var(--wm-btn-shadow);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.wm-quick-btn:active { transform: scale(0.95); }
+.wm-qb-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1;
+}
+.wm-qb-ico { font-size: 13px; }
+.wm-qb-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.55;
+  transition: background-color 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+.wm-qb-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.wm-quick-btn.is-on {
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+  background: linear-gradient(180deg, rgba(245, 184, 65, 0.18) 0%, rgba(245, 184, 65, 0.08) 100%);
+}
+.wm-quick-btn.is-on .wm-qb-led {
+  background: var(--r-ssr);
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(245, 184, 65, 0.9);
+}
+
+.wm-deck-foot {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wm-deck-msg {
+  font-size: 11.8px;
+  color: var(--ink-2);
+  flex: 1;
+  min-width: 180px;
+}
+.wm-deck-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wm-foot-chip {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wm-foot-chip:hover { color: var(--ink); background: var(--bg-control-hover); }
+.wm-foot-chip.is-on {
+  border-color: var(--r-ssr-border);
+  background: var(--r-ssr-soft);
+  color: var(--r-ssr);
+}
+
+/* ---------- 4. MOBILE BOTTOM TAB BAR & MINIDISC SHEET ---------- */
+.wm-bottom-nav {
+  display: none;
+}
+
+.wm-mini-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 148;
+  background: rgba(5, 8, 15, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.wm-mini-backdrop.open { display: flex; }
+
+.wm-mini-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-modal);
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wm-mini-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 10px;
+}
+.wm-mini-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-right: 34px;
+}
+.wm-mini-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--r-r);
+  margin-bottom: 2px;
+}
+.wm-mini-head h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.wm-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.wm-md-cart {
+  width: 100%;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px 10px 8px;
+  border-radius: 12px;
+  background: var(--bg-tile);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.wm-md-cart[hidden] { display: none !important; }
+.wm-md-cart:active { transform: scale(0.98); }
+.wm-md-cart.active {
+  border-color: var(--r-r-border);
+  background: var(--r-r-soft);
+}
+.wm-md-spine {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 9px 7px;
+  border-radius: 7px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  min-width: 50px;
+  text-align: center;
+}
+.wm-md-spine.is-hol  { background: linear-gradient(135deg, #E11D48, #D97706); }
+.wm-md-spine.is-quiz { background: linear-gradient(135deg, #0284C7, #6366F1); }
+.wm-md-spine.is-tour { background: linear-gradient(135deg, #7C3AED, #EC4899); }
+.wm-md-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.wm-md-body strong {
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wm-md-body span {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+.wm-md-arrow {
+  font-size: 12px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+.wm-mini-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--bg-tile);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+}
+
+/* ---------- 5. MOBILE PORTRAIT (<= 760px): ZERO CHUBBY · 1-ROW 48px TOPBAR + BOTTOM BAR ---------- */
+@media (max-width: 760px) {
+  /* Force Topbar to stay ONE single slim row (48px), NEVER wrap! */
+  body.wm-ui .topbar {
+    position: sticky;
+    top: 0;
+  }
+  body.wm-ui .topbar-inner {
+    height: 48px !important;
+    padding: 0 10px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  body.wm-ui .brand {
+    padding: 2px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  body.wm-ui .brand-logo { height: 26px !important; }
+  body.wm-ui .brand-title { font-size: 14px !important; }
+  body.wm-ui .brand-sub { display: none !important; }
+
+  /* Hide desktop nav bar on mobile — replaced by Bottom Tab Bar */
+  body.wm-ui .nav-seg {
+    display: none !important;
+  }
+
+  body.wm-ui .top-right {
+    width: auto !important;
+    margin-left: auto;
+    gap: 6px !important;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  body.wm-ui .auth-anchor {
+    margin-right: 0 !important;
+    min-width: 0;
+  }
+  body.wm-ui .user-pill-btn {
+    padding: 2px 8px 2px 3px;
+    gap: 6px;
+    font-size: 12px;
+    max-width: 196px;
+  }
+  body.wm-ui .user-pill-btn img {
+    width: 24px;
+    height: 24px;
+  }
+  body.wm-ui .user-pill-name {
+    max-width: 68px;
+  }
+  body.wm-ui .user-pill-bal {
+    font-size: 11px;
+    padding-left: 5px;
+  }
+  body.wm-ui .btn-discord {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  body.wm-ui .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Main content breathing room above Bottom Tab Bar */
+  body.wm-ui .wrap {
+    padding: 10px 11px calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Discman Hardware Card compact for 360px-430px phones (ZERO truncation!) */
+  .wm-deck {
+    padding: 11px 11px 10px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .wm-deck-top {
+    margin-bottom: 9px;
+    padding: 0 2px;
+  }
+  .wm-model-tag {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .wm-power-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .wm-shell-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .wm-deck-main {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .wm-disc-ring {
+    width: 96px;
+    height: 96px;
+    padding: 5px;
+  }
+  .wm-disc-rotor {
+    background:
+      radial-gradient(circle at center,
+        transparent 0 15px,
+        rgba(255,255,255,0.22) 16px,
+        #141A27 17px,
+        #243046 26px,
+        #101520 28px,
+        #27344C 37px,
+        #0E131D 45px);
+  }
+  .wm-disc-core {
+    width: 32px;
+    height: 32px;
+  }
+  .wm-disc-kanji {
+    top: 3px;
+    font-size: 5.5px;
+  }
+  .wm-disc-spindle {
+    width: 8px;
+    height: 8px;
+  }
+  .wm-laser-led {
+    right: 8px;
+    bottom: 8px;
+    width: 6px;
+    height: 6px;
+  }
+
+  .wm-lcd {
+    padding: 8px 9px;
+    gap: 5.5px;
+    border-radius: 10px;
+  }
+  .wm-lcd-pool { font-size: 10px; }
+  .wm-lcd-status { font-size: 8.5px; padding: 1.5px 5px; }
+  .wm-lcd-pity-head { font-size: 10px; }
+  .wm-lcd-pity-rem { font-size: 9.5px; }
+  .wm-pity-leds { gap: 3px; height: 6px; }
+  .wm-lcd-rates {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px !important;
+  }
+  .wm-lcd-rates::-webkit-scrollbar { display: none; }
+  .wm-lcd .rate-pill {
+    font-size: 9.2px;
+    padding: 1.5px 4.5px;
+    flex: 0 0 auto;
+  }
+  .wm-lcd-prog {
+    padding: 4px 6px !important;
+    gap: 6px;
+  }
+  .wm-lcd-prog .ed-prog-label { font-size: 9.5px; }
+  .wm-lcd-prog .ed-prog-cta { font-size: 9.5px; }
+
+  .wm-controls {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) 62px;
+    gap: 7px;
+  }
+  .wm-btn-roll10,
+  .wm-btn-roll1 {
+    min-height: 44px;
+    padding: 9px 8px !important;
+    font-size: 12.8px;
+    border-radius: 11px !important;
+  }
+  .wm-btn-roll10 .cost-tag,
+  .wm-btn-roll1 .cost-tag {
+    font-size: 10.5px;
+  }
+  .wm-quick-btn {
+    border-radius: 11px;
+    padding: 4px 2px;
+  }
+  .wm-qb-ico { font-size: 12px; }
+  .wm-qb-lbl { font-size: 8.2px; }
+
+  .wm-deck-foot {
+    margin-top: 8px;
+    padding-top: 7px;
+    gap: 6px;
+  }
+  .wm-deck-msg {
+    font-size: 10.8px;
+    line-height: 1.35;
+    min-width: 0;
+  }
+
+  /* Bottom Tab Bar */
+  .wm-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 65;
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--wm-bnav-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.24);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .wm-bnav-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  }
+  .wm-bnav-btn:active { transform: scale(0.94); }
+  .wm-bnav-ico { font-size: 17px; line-height: 1.1; }
+  .wm-bnav-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.01em; }
+  .wm-bnav-btn.active {
+    color: var(--ink);
+    background: var(--bg-control);
+  }
+  .wm-bnav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 28%;
+    right: 28%;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--r-r);
+  }
+
+  /* Tuck Bottom Bar cleanly away when Floating Result Dock is open OR Live Tour is Stage Locked */
+  body.wm-ui.dock-visible .wm-bottom-nav,
+  body.wm-ui.tour-stage-locked .wm-bottom-nav {
+    transform: translateY(110%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.wm-ui:not(.dock-visible) .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Landscape mobile: hide bottom tab bar and use slim desktop-like topbar */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1040px) {
+  body.wm-ui .wm-bottom-nav {
+    display: none !important;
+  }
+  body.wm-ui .nav-seg {
+    display: flex !important;
+  }
+  .wm-deck {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .wm-deck-main {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .wm-disc-ring { width: 104px; height: 104px; }
+}
