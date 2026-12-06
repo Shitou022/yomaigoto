@@ -14578,3 +14578,545 @@ body.ui2 .modal-spin-core {
     gap: 8px;
   }
 }
+
+/* =====================================================================
+   YOMAIGOTO UI 2.3 — EDITORIAL JAPANESE CD BOOKLET MODAL (DE-AI PASS)
+   Strips Neobrutalist box-in-box, hard shadows, rainbow bars & emojis.
+   Replaces with matte paper grain, Shippori Mincho, hairline rules & SVGs.
+   ===================================================================== */
+
+body.ui2 #modalBackdrop {
+  background: rgba(16, 15, 13, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+[data-theme="dark"] body.ui2 #modalBackdrop {
+  background: rgba(5, 7, 11, 0.78);
+}
+
+/* Remove rainbow top bar completely */
+body.ui2 #modalSheet .modal-top-accent {
+  display: none !important;
+}
+
+/* Uncoated Japanese matte paper sheet — refined 1px hairline + realistic soft shadow */
+body.ui2 #modalSheet {
+  max-width: 828px;
+  border-radius: 6px;
+  border: 1px solid rgba(27, 25, 23, 0.16) !important;
+  background: #FAF8F3;
+  box-shadow: 0 28px 70px rgba(18, 16, 13, 0.28), 0 4px 16px rgba(18, 16, 13, 0.08) !important;
+}
+[data-theme="dark"] body.ui2 #modalSheet {
+  background: #14171E;
+  border-color: rgba(243, 239, 230, 0.14) !important;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Subtle uncoated paper grain overlay across modal surface */
+body.ui2 #modalSheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] body.ui2 #modalSheet::after {
+  opacity: 0.04;
+}
+
+/* Very gentle artwork ambient tint, never loud */
+body.ui2 #modalSheet .modal-ambient {
+  opacity: 0.06;
+  filter: blur(72px) saturate(1.1);
+}
+[data-theme="dark"] body.ui2 #modalSheet .modal-ambient {
+  opacity: 0.12;
+}
+
+/* Quiet borderless close button */
+body.ui2 #modalSheet .modal-close {
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: none;
+}
+body.ui2 #modalSheet .modal-close:hover {
+  background: var(--bg-control);
+  color: var(--ink);
+  transform: none;
+}
+
+/* Open 2-Page CD Booklet Layout (Left gallery page | Right liner page) */
+body.ui2 #modalSheet .modal-content {
+  padding: 0;
+}
+body.ui2 #modalSheet .modal-grid {
+  grid-template-columns: 312px minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+/* Left Page: Quiet Gallery Sleeve Stage — NO dashed box! */
+body.ui2 #modalSheet .modal-card-col {
+  background: #F1EDE4;
+  border: none;
+  border-right: 1px solid rgba(27, 25, 23, 0.10);
+  border-radius: 0;
+  padding: 34px 26px;
+  align-self: stretch;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+}
+[data-theme="dark"] body.ui2 #modalSheet .modal-card-col {
+  background: #0F1218;
+  border-right-color: rgba(243, 239, 230, 0.09);
+}
+
+/* Give the 3D card itself realistic physical print elevation (drop the cartoon offset shadow inside modal) */
+body.ui2 #modalSheet .modal-card-slot {
+  max-width: 236px;
+}
+body.ui2 #modalSheet .modal-card-slot .card-shell {
+  border-width: 1px !important;
+  border-color: rgba(27, 25, 23, 0.18) !important;
+  box-shadow: 0 14px 34px rgba(20, 18, 14, 0.16), 0 2px 6px rgba(20, 18, 14, 0.08) !important;
+}
+[data-theme="dark"] body.ui2 #modalSheet .modal-card-slot .card-shell {
+  border-color: rgba(243, 239, 230, 0.16) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+body.ui2 #modalSheet.is-music-playing .modal-card-slot {
+  transform: translateX(-18px);
+}
+body.ui2 #modalSheet .modal-spin-disc {
+  width: 174px;
+  height: 174px;
+  top: 24px;
+  right: 16px;
+}
+body.ui2 #modalSheet .modal-spin-disc.playing {
+  transform: translateX(18px) scale(1);
+}
+
+/* Eliminate AI tutorial clutter under card */
+body.ui2 #modalSheet .modal-card-hint {
+  display: none;
+}
+
+/* Right Page: Editorial Liner Notes Sheet */
+body.ui2 #modalSheet .modal-info-col {
+  padding: 28px 30px 26px;
+  gap: 18px;
+  min-height: 100%;
+  background: transparent;
+}
+
+/* Editorial Header */
+body.ui2 #modalSheet .ln-head {
+  padding-right: 34px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 7px;
+}
+body.ui2 #modalSheet .ln-meta-row {
+  gap: 8px;
+}
+body.ui2 #modalSheet .ln-kicker {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.ln-meta-sep {
+  color: var(--ink-3);
+  opacity: 0.45;
+  font-size: 11px;
+}
+body.ui2 #modalSheet #mTierChip {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+body.ui2 #modalSheet #mOwnedPill {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+}
+body.ui2 #modalSheet #mOwnedPill.cert-gold,
+body.ui2 #modalSheet #mOwnedPill.cert-silver,
+body.ui2 #modalSheet #mOwnedPill.cert-plat {
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Artist Title in Shippori Mincho (authentic Japanese music editorial presence) */
+body.ui2 #modalSheet .ln-head .hero-title {
+  font-family: 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+body.ui2 #modalSheet .ln-sub-name {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-top: -2px;
+}
+
+/* Open Typographic Stats — ZERO Box, ZERO Shadow, Natural Mixed-Case Labels */
+body.ui2 #modalSheet .ln-stat-strip {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 2px 0;
+  gap: 24px;
+}
+body.ui2 #modalSheet .ln-stat-cell {
+  gap: 3px;
+}
+body.ui2 #modalSheet .ln-stat-lbl {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+body.ui2 #modalSheet .ln-stat-val {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+body.ui2 #modalSheet .ln-stat-val.accent {
+  color: var(--ink);
+}
+body.ui2 #modalSheet .ln-stat-div {
+  height: 32px;
+  background: var(--border);
+}
+
+/* UR Liner Note — Flat Editorial Hairline Margin Quote (Zero Box/Shadow) */
+body.ui2 #modalSheet .ln-note-box {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--tier-c, var(--u2-vermilion));
+  border-radius: 0;
+  box-shadow: none;
+  padding: 2px 0 2px 14px;
+}
+[data-theme="dark"] body.ui2 #modalSheet .ln-note-box {
+  background: transparent;
+}
+body.ui2 #modalSheet .ln-note-kicker {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+body.ui2 #modalSheet .ln-note-text {
+  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Integrated Open Listening Row — Separated only by 1px Hairlines */
+body.ui2 #modalSheet .music-deck {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 15px 0;
+  gap: 12px;
+}
+body.ui2 #modalSheet .deck-play-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  box-shadow: none;
+  background: #1B1917;
+  color: #FAF8F3;
+}
+body.ui2 #modalSheet .deck-play-btn:hover:not(:disabled) {
+  background: #33302C;
+  transform: scale(1.04);
+}
+body.ui2 #modalSheet .deck-play-btn.playing {
+  background: var(--u2-vermilion);
+  color: #FFFBF5;
+}
+[data-theme="dark"] body.ui2 #modalSheet .deck-play-btn {
+  background: #F3EFE6;
+  color: #14171E;
+}
+[data-theme="dark"] body.ui2 #modalSheet .deck-play-btn:hover:not(:disabled) {
+  background: #FFFFFF;
+}
+[data-theme="dark"] body.ui2 #modalSheet .deck-play-btn.playing {
+  background: var(--u2-vermilion);
+  color: #FFFBF5;
+}
+
+body.ui2 #modalSheet .deck-track-kicker {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+  margin-bottom: 1px;
+}
+body.ui2 #modalSheet .deck-track-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+body.ui2 #modalSheet .eq-pill {
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+}
+body.ui2 #modalSheet .eq-bar {
+  background: var(--ink-2);
+}
+
+/* Subtle Inline Segmented Toggles (NO thick boxes!) */
+body.ui2 #modalSheet .deck-ctrl-row {
+  border-top: none;
+  padding-top: 0;
+  padding-left: 50px;
+}
+body.ui2 #modalSheet .deck-ctrl-left {
+  gap: 8px;
+}
+.deck-ctrl-dot {
+  color: var(--ink-3);
+  opacity: 0.45;
+  font-size: 12px;
+  user-select: none;
+}
+body.ui2 #modalSheet .seg-mini {
+  border: none;
+  background: transparent;
+  padding: 0;
+  gap: 2px;
+}
+body.ui2 #modalSheet .seg-mini button {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: var(--ink-3);
+}
+body.ui2 #modalSheet .seg-mini button:hover:not(.active) {
+  color: var(--ink);
+}
+[data-theme="light"] body.ui2 #modalSheet .seg-mini button.active {
+  background: rgba(27, 25, 23, 0.08);
+  color: #1B1917;
+  font-weight: 600;
+}
+[data-theme="dark"] body.ui2 #modalSheet .seg-mini button.active {
+  background: rgba(243, 239, 230, 0.12);
+  color: #F3EFE6;
+  font-weight: 600;
+}
+body.ui2 #modalSheet .deck-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  border-radius: 5px;
+  width: 28px;
+  height: 28px;
+}
+body.ui2 #modalSheet .deck-link-btn:hover {
+  background: var(--bg-control);
+  color: var(--ink);
+}
+
+body.ui2 #modalSheet .custom-pv-row {
+  padding-left: 50px;
+}
+body.ui2 #modalSheet .custom-pv-row input {
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12px;
+}
+body.ui2 #modalSheet .custom-pv-row .btn-sm {
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  box-shadow: none;
+}
+body.ui2 #modalSheet .player-status {
+  padding-left: 50px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+body.ui2 #modalSheet .embed-box {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+/* Flat Hairline Action Row — Clean 1.6px SVG Icons, Zero Hard Shadows */
+body.ui2 #modalSheet .modal-action-row {
+  margin-top: auto !important;
+  padding-top: 2px;
+  gap: 8px;
+}
+body.ui2 #modalSheet .m-act-btn {
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: none;
+  font-size: 12.2px;
+  font-weight: 500;
+  gap: 6px;
+  padding: 0 10px;
+}
+body.ui2 #modalSheet .m-act-btn svg {
+  flex-shrink: 0;
+}
+body.ui2 #modalSheet .m-act-btn:hover:not(:disabled) {
+  background: var(--bg-control);
+  border-color: var(--ink-3);
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+body.ui2 #modalSheet .btn-oshi-pin.active {
+  background: var(--u2-vermilion-soft);
+  border-color: rgba(200, 62, 43, 0.36);
+  color: var(--u2-vermilion);
+  font-weight: 600;
+}
+body.ui2 #modalSheet .btn-lock-pin.locked {
+  background: var(--r-ssr-soft);
+  border-color: var(--r-ssr-border);
+  color: var(--r-ssr);
+  font-weight: 600;
+}
+body.ui2 #modalSheet .btn-share-pin:hover:not(:disabled) {
+  background: var(--bg-control);
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+/* Mobile Compact Header & Sheet (<= 760px) */
+body.ui2 #modalSheet .mob-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  min-width: auto;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
+  background: var(--bg-control-hover);
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  body.ui2 #modalSheet {
+    border-radius: 14px 14px 0 0;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+  }
+  body.ui2 #modalSheet .modal-content {
+    padding: 4px 18px 0 !important;
+  }
+  body.ui2 #modalSheet .modal-close {
+    top: 12px;
+    right: 12px;
+  }
+  body.ui2 #modalSheet .modal-mob-head {
+    padding-right: 36px;
+    padding-bottom: 13px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  body.ui2 #modalSheet .mob-head-title {
+    font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  body.ui2 #modalSheet .modal-card-col {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 14px;
+    margin-bottom: 4px;
+  }
+  body.ui2 #modalSheet .modal-info-col {
+    padding: 0;
+    gap: 14px;
+  }
+  body.ui2 #modalSheet .deck-ctrl-row,
+  body.ui2 #modalSheet .custom-pv-row,
+  body.ui2 #modalSheet .player-status {
+    padding-left: 0;
+  }
+  body.ui2 #modalSheet .modal-action-row {
+    margin: 6px -18px 0;
+    padding: 10px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: #FAF8F3;
+    border-top: 1px solid var(--border);
+    box-shadow: none;
+  }
+  [data-theme="dark"] body.ui2 #modalSheet .modal-action-row {
+    background: #14171E;
+  }
+  body.ui2 #modalSheet .m-act-btn {
+    height: 38px;
+    font-size: 11.8px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+}

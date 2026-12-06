@@ -2636,6 +2636,16 @@ function syncModalActionGridCols() {
   else row.classList.add('cols-2');
 }
 
+const MODAL_SVG = {
+  star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  starFill: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  unlock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+  ext: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>',
+  card3d: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="3" x2="8" y2="21"/></svg>',
+  chevUp: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>',
+};
+
 function openModal(card, sourceEl = null) {
   SFX.caseOpen();
   activeCard = card;
@@ -2649,7 +2659,7 @@ function openModal(card, sourceEl = null) {
   const mobToggleBtn = document.getElementById('btnMobToggleCard');
   if (mobToggleBtn) {
     mobToggleBtn.setAttribute('aria-pressed', 'false');
-    mobToggleBtn.textContent = '🪪 3D';
+    mobToggleBtn.innerHTML = `${MODAL_SVG.card3d}<span>Thẻ 3D</span>`;
   }
 
   const ambient = document.getElementById('modalAmbient');
@@ -2697,9 +2707,9 @@ function openModal(card, sourceEl = null) {
   // Right Column: Compact Liner Notes Header
   const kickerEl = document.getElementById('mKicker');
   if (kickerEl) {
-    kickerEl.textContent = card.isUr
-      ? `${catText} · ${(card.seasonLabel || card.urTag || 'LIMITED').toUpperCase()}`
-      : `${catText} · VOCALOID PRODUCER`;
+    kickerEl.textContent = card.isUr && card.seasonLabel
+      ? `${catText} · ${card.seasonLabel}`
+      : catText;
   }
   const chip = document.getElementById('mTierChip');
   chip.className = `tier-chip tier-${card.rank}`;
@@ -2730,11 +2740,11 @@ function openModal(card, sourceEl = null) {
     if (statStrip) statStrip.style.display = 'none';
     if (linerBox && linerVal) {
       if (linerLbl) {
-        if (card.urTag === '2026') linerLbl.textContent = '🏆 LINER NOTES · YEAR-END 2026';
-        else if (card.urTag === 'VCU') linerLbl.textContent = '🏆 LINER NOTES · VOCACOLLE CHAMPION';
-        else if (card.urTag === '10M') linerLbl.textContent = '✦ LINER NOTES · SHINWA-IRI (10M+)';
-        else if (card.urTag === 'NNL') linerLbl.textContent = '💿 LINER NOTES · ARCHIVE PRE-2015';
-        else linerLbl.textContent = '✦ LINER NOTES · LIMITED EDITION';
+        if (card.urTag === '2026') linerLbl.textContent = 'Liner Notes — Year-End 2026';
+        else if (card.urTag === 'VCU') linerLbl.textContent = 'Liner Notes — VocaColle Champion';
+        else if (card.urTag === '10M') linerLbl.textContent = 'Liner Notes — Shinwa-iri 10M+';
+        else if (card.urTag === 'NNL') linerLbl.textContent = 'Liner Notes — Archive Pre-2015';
+        else linerLbl.textContent = 'Liner Notes — Limited Edition';
       }
       linerVal.textContent = card.achievement || `Phiên bản giới hạn thuộc bộ sưu tập ${card.seasonLabel || card.urTag}.`;
       linerBox.style.display = '';
@@ -2742,30 +2752,29 @@ function openModal(card, sourceEl = null) {
   } else {
     if (linerBox) linerBox.style.display = 'none';
     if (statStrip) statStrip.style.display = 'flex';
-    document.getElementById('mStat1Label').textContent = 'TOP 5 VOCADB';
+    document.getElementById('mStat1Label').textContent = 'Top 5 VocaDB';
     document.getElementById('mStat1Val').textContent = `${fmtNum(card.score)} P`;
-    document.getElementById('mStat2Label').textContent = 'YOUTUBE SUBS';
-    document.getElementById('mStat2Val').textContent = card.sub ? `${fmtSub(card.sub)} Subs` : '—';
+    document.getElementById('mStat2Label').textContent = 'YouTube';
+    document.getElementById('mStat2Val').textContent = card.sub ? `${fmtSub(card.sub)} đăng ký` : '—';
   }
 
   // Mini Music Deck Track Info
   const hitLabelEl = document.getElementById('mHitLabel');
   if (hitLabelEl) {
-    if (card.isUr && card.urTag === '2026') hitLabelEl.textContent = 'TRACK TIÊU BIỂU 2026';
-    else if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'TRACK VÔ ĐỊCH VOCACOLLE';
-    else if (card.isUr && card.urTag === 'NNL') hitLabelEl.textContent = 'TRACK TIÊU BIỂU (PRE-2015)';
-    else if (card.isUr && card.urTag === '10M') hitLabelEl.textContent = 'TRACK ĐẠT 10M (SHINWA-IRI)';
-    else hitLabelEl.textContent = 'TRACK TIÊU BIỂU';
+    if (card.isUr && card.urTag === '2026') hitLabelEl.textContent = 'Track tiêu biểu · 2026';
+    else if (card.isUr && card.urTag === 'VCU') hitLabelEl.textContent = 'Track vô địch VocaColle';
+    else if (card.isUr && card.urTag === 'NNL') hitLabelEl.textContent = 'Track tiêu biểu · Pre-2015';
+    else if (card.isUr && card.urTag === '10M') hitLabelEl.textContent = 'Track đạt 10M · Shinwa-iri';
+    else hitLabelEl.textContent = 'Track tiêu biểu';
   }
   document.getElementById('mHit').textContent = card.hit || (card.isUr ? 'Chưa cập nhật track riêng' : 'Chưa cập nhật track');
 
-  // External link (compact uniform label)
+  // External link (crisp SVG + clean label)
   const extBtn = document.getElementById('mExtLink');
   if (card.link && card.link.startsWith('http')) {
     extBtn.href = card.link;
-    if (card.link.includes('vocadb.net')) extBtn.textContent = '↗ VocaDB';
-    else if (card.link.includes('nicovideo.jp')) extBtn.textContent = '↗ NicoNico';
-    else extBtn.textContent = '↗ YouTube';
+    const extLbl = card.link.includes('vocadb.net') ? 'VocaDB' : (card.link.includes('nicovideo.jp') ? 'NicoNico' : 'YouTube');
+    extBtn.innerHTML = `${MODAL_SVG.ext}<span>${extLbl}</span>`;
     extBtn.style.display = 'inline-flex';
   } else {
     extBtn.style.display = 'none';
@@ -2982,7 +2991,7 @@ document.getElementById('btnMobToggleCard').addEventListener('click', () => {
   const btn = document.getElementById('btnMobToggleCard');
   const open = sheet.classList.toggle('mob-card-open');
   btn.setAttribute('aria-pressed', open ? 'true' : 'false');
-  btn.textContent = open ? '▲ Ẩn 3D' : '🪪 3D';
+  btn.innerHTML = open ? `${MODAL_SVG.chevUp}<span>Ẩn thẻ</span>` : `${MODAL_SVG.card3d}<span>Thẻ 3D</span>`;
 });
 
 document.getElementById('btnCopy').addEventListener('click', () => {
@@ -3683,7 +3692,7 @@ function syncModalOshiButton(card, ownedCnt) {
   btn.style.display = 'inline-flex';
   btn.disabled = false;
   btn.classList.toggle('active', isCurrent);
-  btn.textContent = isCurrent ? '★ Oshi ✓' : '★ Oshi';
+  btn.innerHTML = isCurrent ? `${MODAL_SVG.starFill}<span>Oshi</span>` : `${MODAL_SVG.star}<span>Oshi</span>`;
 }
 
 async function setUserBias(cardOrNull) {
@@ -4740,7 +4749,7 @@ function syncModalLockButton(card, ownedCnt) {
   btn.style.display = 'inline-flex';
   btn.disabled = false;
   btn.classList.toggle('locked', locked);
-  btn.textContent = locked ? '🔒 Đã khóa' : '🔓 Khóa';
+  btn.innerHTML = locked ? `${MODAL_SVG.lock}<span>Đã khóa</span>` : `${MODAL_SVG.unlock}<span>Khóa</span>`;
 }
 
 async function toggleCardLock(card) {

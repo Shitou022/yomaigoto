@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="./logo.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=53">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=54">
 </head>
 <body class="ui2">
 
@@ -946,13 +946,15 @@
   </section>
 </main>
 
-<!-- ALBUM DETAIL MODAL (LINER NOTES + MINI MUSIC DECK + FLIP BOOKLET) -->
+<!-- ALBUM DETAIL MODAL (EDITORIAL JAPANESE CD BOOKLET) -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true">
     <div class="modal-top-accent" aria-hidden="true"></div>
     <div class="modal-ambient" id="modalAmbient"></div>
     <div class="modal-grab-bar" aria-hidden="true"></div>
-    <button class="modal-close" id="mClose" aria-label="Đóng">&times;</button>
+    <button class="modal-close" id="mClose" aria-label="Đóng">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
 
     <div class="modal-content">
       <!-- Mobile Compact Header (only shown <= 760px) -->
@@ -969,11 +971,14 @@
             <span class="mob-head-owned mono" id="mMobOwned">×0</span>
           </div>
         </div>
-        <button type="button" class="mob-3d-btn mono" id="btnMobToggleCard" aria-pressed="false" title="Xem &amp; nghiêng thẻ 3D">🪪 3D</button>
+        <button type="button" class="mob-3d-btn" id="btnMobToggleCard" aria-pressed="false" title="Xem và nghiêng thẻ 3D">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
+          <span>Thẻ 3D</span>
+        </button>
       </div>
 
       <div class="modal-grid">
-        <!-- Left Column: Interactive 3D Card + Spinning Disc Peek on Play -->
+        <!-- Left Page: Quiet Gallery Sleeve Stage + Spinning Disc on Play -->
         <div class="modal-card-col" id="mCardCol">
           <div class="modal-card-stage">
             <div class="modal-spin-disc" id="mSpinDisc" aria-hidden="true">
@@ -981,14 +986,15 @@
             </div>
             <div class="modal-card-slot" id="mCardSlot"></div>
           </div>
-          <div class="modal-card-hint">Rê chuột hoặc vuốt nhẹ để nghiêng thẻ 3D</div>
+          <div class="modal-card-hint">Nghiêng thẻ 3D</div>
         </div>
 
-        <!-- Right Column: Liner Notes Booklet + Mini Music Deck + Uniform Action Bar -->
+        <!-- Right Page: Japanese CD Liner Sheet + Integrated Listening Row + Hairline Actions -->
         <div class="modal-info-col" id="mInfoCol">
           <div class="ln-head ln-stagger" style="--st:0">
             <div class="ln-meta-row">
-              <span class="ln-kicker mono" id="mKicker">YMG-0001 · VOCALOID PRODUCER</span>
+              <span class="ln-kicker mono" id="mKicker">YMG-0001</span>
+              <span class="ln-meta-sep" aria-hidden="true">/</span>
               <span class="tier-chip" id="mTierChip">SSR</span>
               <span class="meta-pill" id="mOwnedPill">×0</span>
             </div>
@@ -998,32 +1004,32 @@
 
           <!-- UR Liner Note (Editorial CD Booklet Note) -->
           <div class="ln-note-box ln-stagger" id="mLinerNote" style="display:none;--st:1">
-            <div class="ln-note-kicker mono" id="mLinerLabel">🏆 LINER NOTES · THÀNH TÍCH</div>
+            <div class="ln-note-kicker" id="mLinerLabel">Liner Notes</div>
             <p class="ln-note-text" id="mLinerVal">—</p>
           </div>
 
-          <!-- Regular Producer Slim Horizontal Stat Strip -->
+          <!-- Regular Producer Open Typographic Stats (Zero Box Clutter) -->
           <div class="ln-stat-strip ln-stagger" id="mStatStrip" style="--st:1">
             <div class="ln-stat-cell">
-              <span class="ln-stat-lbl mono" id="mStat1Label">TOP 5 VOCADB</span>
+              <span class="ln-stat-lbl" id="mStat1Label">Top 5 VocaDB</span>
               <strong class="ln-stat-val accent mono" id="mStat1Val">—</strong>
             </div>
             <span class="ln-stat-div" aria-hidden="true"></span>
             <div class="ln-stat-cell">
-              <span class="ln-stat-lbl mono" id="mStat2Label">YOUTUBE SUBS</span>
+              <span class="ln-stat-lbl" id="mStat2Label">YouTube</span>
               <strong class="ln-stat-val mono" id="mStat2Val">—</strong>
             </div>
           </div>
 
-          <!-- Unified Mini Music Deck (Track + Play + Controls) -->
+          <!-- Open Integrated Listening Row -->
           <div class="music-deck ln-stagger" id="mMusicDeck" style="--st:2">
             <div class="deck-main-row">
               <button type="button" class="deck-play-btn" id="btnPlay" aria-label="Nghe tác phẩm">
-                <svg class="ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 21 12 7 20 7 4"/></svg>
-                <svg class="ico-stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <svg class="ico-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 21 12 7 20 7 4"/></svg>
+                <svg class="ico-stop" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
               </button>
               <div class="deck-track-info">
-                <div class="deck-track-kicker mono" id="mHitLabel">TRACK TIÊU BIỂU</div>
+                <div class="deck-track-kicker" id="mHitLabel">Track tiêu biểu</div>
                 <div class="deck-track-name" id="mHit">—</div>
               </div>
               <div class="eq-pill" id="mEqPill" aria-hidden="true">
@@ -1041,18 +1047,19 @@
                   <button type="button" class="active" data-start="45">0:45</button>
                   <button type="button" data-start="0">0:00</button>
                 </div>
+                <span class="deck-ctrl-dot" aria-hidden="true">·</span>
                 <div class="seg-mini" id="segSource">
-                  <button type="button" class="active" data-src="yt">YT</button>
-                  <button type="button" data-src="nico">Nico</button>
+                  <button type="button" class="active" data-src="yt">YouTube</button>
+                  <button type="button" data-src="nico">NicoNico</button>
                 </div>
               </div>
-              <button type="button" class="deck-link-btn" id="btnToggleCustom" title="Gắn link nhạc YouTube / NicoNico tùy chỉnh" aria-label="Gắn link nhạc">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <button type="button" class="deck-link-btn" id="btnToggleCustom" title="Gắn link YouTube hoặc NicoNico tùy chỉnh" aria-label="Gắn link nhạc">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               </button>
             </div>
 
             <div class="custom-pv-row" id="customPvRow">
-              <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc mã NicoNico (sm...) cho đĩa này">
+              <input type="text" id="customPvInput" placeholder="Dán link YouTube hoặc mã NicoNico (sm...)...">
               <button type="button" class="btn btn-sm" id="btnSaveCustomPv">Lưu</button>
             </div>
 
@@ -1060,12 +1067,24 @@
             <div class="embed-box" id="embedWrap"></div>
           </div>
 
-          <!-- Uniform Action Row (2 equal cols when unowned, 4 equal cols when owned; sticky footer on mobile) -->
+          <!-- Hairline Utility Action Row (Crisp 1.6px SVG Icons, Zero Emojis) -->
           <div class="modal-action-row ln-stagger" id="mActionRow" style="--st:3">
-            <button type="button" class="m-act-btn btn-oshi-pin" id="btnModalOshi" style="display:none;">★ Oshi</button>
-            <button type="button" class="m-act-btn btn-lock-pin" id="btnModalLock" style="display:none;" title="Khóa bảo vệ thẻ khỏi bị bán hoặc đúc nhầm">🔓 Khóa</button>
-            <button type="button" class="m-act-btn btn-share-pin" id="btnModalShare" title="Tạo ảnh khoe lên Facebook / Messenger / Discord">📸 Khoe</button>
-            <a class="m-act-btn modal-ext-btn" id="mExtLink" href="#" target="_blank" rel="noopener" style="display:none;">↗ VocaDB</a>
+            <button type="button" class="m-act-btn btn-oshi-pin" id="btnModalOshi" style="display:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Oshi</span>
+            </button>
+            <button type="button" class="m-act-btn btn-lock-pin" id="btnModalLock" style="display:none;" title="Khóa bảo vệ thẻ khỏi bị bán hoặc đúc nhầm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+              <span>Khóa</span>
+            </button>
+            <button type="button" class="m-act-btn btn-share-pin" id="btnModalShare" title="Xuất ảnh thẻ PNG để chia sẻ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              <span>Khoe ảnh</span>
+            </button>
+            <a class="m-act-btn modal-ext-btn" id="mExtLink" href="#" target="_blank" rel="noopener" style="display:none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              <span>VocaDB</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1725,6 +1744,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=53"></script>
+<script src="./app.js?v=54"></script>
 </body>
 </html>
