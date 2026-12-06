@@ -417,6 +417,24 @@ function canAccessTour() {
   return Boolean(isLoggedIn() && discordAuth.features && discordAuth.features.tour === true);
 }
 
+const YMG_MINI_STAGE_META = {
+  hol:  { color: '#059BA7', jp: '高低勝負' },
+  quiz: { color: '#C53A4C', jp: '五秒聴音' },
+  tour: { color: '#6D28D9', jp: '巡回公演' },
+};
+
+function triggerYmgStageWipe(viewName) {
+  const meta = YMG_MINI_STAGE_META[viewName];
+  const wipe = document.getElementById('ymgStageWipe');
+  const wipeJp = document.getElementById('ymgStageWipeJp');
+  if (!meta || !wipe) return;
+  wipe.style.setProperty('--wipe-color', meta.color);
+  if (wipeJp) wipeJp.textContent = meta.jp;
+  wipe.classList.remove('run');
+  void wipe.offsetWidth;
+  wipe.classList.add('run');
+}
+
 function switchView(viewName) {
   if (viewName === 'hol' && !canAccessHol()) {
     showToast('HOL Chuỗi hiện chỉ mở thử nghiệm cho đội ngũ Mod & Tester.');
@@ -434,6 +452,10 @@ function switchView(viewName) {
     stopQuizPlayback();
   }
   if (typeof closeNavDropdowns === 'function') closeNavDropdowns();
+
+  const prevPanel = document.querySelector('.view-panel.active');
+  const isChanging = !prevPanel || prevPanel.id !== 'view-' + viewName;
+
   document.querySelectorAll('.nav-btn[data-view], .nav-dd-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   const miniBtn = document.getElementById('btnNavMinigames');
   const miniLbl = document.getElementById('navMiniLabel');
@@ -441,13 +463,31 @@ function switchView(viewName) {
   const isMiniView = Boolean(miniLabels[viewName]);
   if (miniBtn) miniBtn.classList.toggle('active', isMiniView);
   if (miniLbl) miniLbl.textContent = isMiniView ? miniLabels[viewName] : '🎮 Minigame';
-  document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewName));
+
+  if (isChanging && isMiniView) {
+    triggerYmgStageWipe(viewName);
+  }
+
+  document.querySelectorAll('.view-panel').forEach(p => {
+    const isTarget = p.id === 'view-' + viewName;
+    p.classList.remove('active', 'is-mini-enter');
+    if (isTarget) {
+      void p.offsetWidth;
+      p.classList.add('active');
+      if (isMiniView) p.classList.add('is-mini-enter');
+    }
+  });
+
+  if (isChanging) {
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); }
+  }
+
   if (viewName === 'archive') { archiveLimit = 60; renderArchive(); }
   if (viewName === 'leaderboard') { loadLeaderboard(); }
-  if (viewName === 'hol') { onEnterHolView(); }
-  if (viewName === 'quiz') { onEnterQuizView(); }
+  if (viewName === 'hol') { onEnterHolView(); if (typeof refreshYmgMiniBanner === 'function') refreshYmgMiniBanner('hol'); }
+  if (viewName === 'quiz') { onEnterQuizView(); if (typeof refreshYmgMiniBanner === 'function') refreshYmgMiniBanner('quiz'); }
   if (viewName !== 'tour' && typeof setTourStageLock === 'function') { setTourStageLock(false, { silent: true }); }
-  if (viewName === 'tour') { onEnterTourView(); }
+  if (viewName === 'tour') { onEnterTourView(); if (typeof refreshYmgMiniBanner === 'function') refreshYmgMiniBanner('tour'); }
   syncResultDockVisibility();
   if (typeof syncUi2BottomNav === 'function') syncUi2BottomNav();
 }
@@ -10419,3 +10459,211 @@ document.addEventListener('keydown', e => {
 
 window.addEventListener('hashchange', handleOAuthHash);
 bootstrap();
+
+
+/* =========================================================================
+   YOMAIGOTO V2 PIXIV ENGINE & ARCADE HUB WIRING (83 Full-Res 1920px .webp)
+   ========================================================================= */
+(function initYmgV2PixivEngine() {
+  let pool = [];
+  let currentIdx = 0;
+  const LAST_KEY = 'ymg_last_pixiv_kv_id';
+
+  const MINI_PREFERRED_IDS = {
+    hol:  ['110590121', '121764304', '145508830', '132952842', '144326783'],
+    quiz: ['149088812', '122763115', '145177348', '141311340', '149091529'],
+    tour: ['132974340', '132044380', '114179851', '115011479', '127268731'],
+  };
+
+  function getFileName(item) {
+    const raw = String(item?.src || '');
+    const parts = raw.split('/');
+    return parts[parts.length - 1] || `${item.id}_p0.webp`;
+  }
+
+  function buildImageCandidates(item) {
+    const fname = getFileName(item);
+    return [
+      `./dist_gallery/images/${fname}`,
+      `./gallery/images/${fname}`,
+      `./images/gallery/${fname}`,
+      `./assets/gallery/${fname}`,
+    ];
+  }
+
+  function loadWithFallback(imgEl, candidates, onOk, onAllFail) {
+    if (!imgEl || !candidates.length) return;
+    let i = 0;
+    imgEl.classList.remove('is-ready');
+    imgEl.onload = () => { imgEl.classList.add('is-ready'); if (onOk) onOk(imgEl.src); };
+    imgEl.onerror = () => {
+      i++;
+      if (i < candidates.length) imgEl.src = candidates[i];
+      else if (onAllFail) onAllFail();
+    };
+    imgEl.src = candidates[0];
+  }
+
+  function applyHeroArtwork(idx) {
+    if (!pool.length) return;
+    currentIdx = ((idx % pool.length) + pool.length) % pool.length;
+    const art = pool[currentIdx];
+
+    try { sessionStorage.setItem(LAST_KEY, String(art.id)); } catch {}
+    if (art.accent) document.documentElement.style.setProperty('--ymg-art-accent', art.accent);
+
+    const img = document.getElementById('ymgKvImg');
+    const missing = document.getElementById('ymgKvMissing');
+    const credit = document.getElementById('ymgKvCredit');
+    const creditTxt = document.getElementById('ymgKvCreditText');
+    const counter = document.getElementById('ymgKvCounter');
+    const poolTag = document.getElementById('ymgKvPoolTag');
+
+    if (poolTag) poolTag.textContent = `${pool.length} PIXIV WORKS`;
+    if (counter) counter.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${String(pool.length).padStart(2, '0')}`;
+
+    const label = `Illust: ${art.artist || 'Pixiv'}${art.title ? ' · ' + art.title : ''}`;
+    if (credit) credit.href = art.sourceUrl || 'https://www.pixiv.net/';
+    if (creditTxt) creditTxt.textContent = label;
+
+    if (img) {
+      img.style.objectPosition = art.focus || '50% 30%';
+      loadWithFallback(
+        img,
+        buildImageCandidates(art),
+        () => {
+          if (missing) missing.hidden = true;
+          const lb = document.getElementById('ymgKvLightbox');
+          if (lb && lb.classList.contains('open')) syncLightbox(art, img.src);
+        },
+        () => { if (missing) missing.hidden = false; }
+      );
+    }
+  }
+
+  function syncLightbox(art, resolvedSrc) {
+    const lbImg = document.getElementById('ymgLbImg');
+    const lbCred = document.getElementById('ymgLbCredit');
+    const lbTxt = document.getElementById('ymgLbCreditText');
+    if (lbImg && resolvedSrc) lbImg.src = resolvedSrc;
+    if (lbCred) lbCred.href = art.sourceUrl || 'https://www.pixiv.net/';
+    if (lbTxt) lbTxt.textContent = `Illust: ${art.artist || 'Pixiv'}${art.title ? ' · ' + art.title : ''}`;
+  }
+
+  function openLightbox() {
+    const lb = document.getElementById('ymgKvLightbox');
+    const kvImg = document.getElementById('ymgKvImg');
+    const art = pool[currentIdx];
+    if (!lb || !art || !kvImg?.src) return;
+    syncLightbox(art, kvImg.src);
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    const lb = document.getElementById('ymgKvLightbox');
+    if (!lb) return;
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+  }
+
+  window.refreshYmgMiniBanner = function refreshYmgMiniBanner(gameKey) {
+    if (!pool.length) return;
+    const cap = gameKey.charAt(0).toUpperCase() + gameKey.slice(1);
+    const pref = MINI_PREFERRED_IDS[gameKey] || [];
+    const matched = pool.filter(x => pref.includes(String(x.id)));
+    const sourcePool = matched.length ? matched : pool;
+    const art = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+    const cands = buildImageCandidates(art);
+
+    // 1) Update inner minigame banner
+    const img = document.getElementById('ymgMiniImg' + cap);
+    const cred = document.getElementById('ymgMiniCred' + cap);
+    const wrap = document.querySelector(`.ymg-mini-banner[data-mini-banner="${gameKey}"]`);
+    if (cred) {
+      cred.href = art.sourceUrl || 'https://www.pixiv.net/';
+      cred.textContent = `Illust: ${art.artist || 'Pixiv'} · pixiv ↗`;
+    }
+    if (img && wrap) {
+      loadWithFallback(img, cands, () => wrap.classList.remove('is-empty'), () => wrap.classList.add('is-empty'));
+    }
+
+    // 2) Update home Arcade Hub card banner
+    const hubImg = document.getElementById('ymgHubImg' + cap);
+    const hubCred = document.getElementById('ymgHubCred' + cap);
+    if (hubCred) hubCred.textContent = `Illust: ${art.artist || 'Pixiv'}`;
+    if (hubImg) loadWithFallback(hubImg, cands);
+  };
+
+  async function boot() {
+    try {
+      const res = await fetch('./dist_gallery/gallery.json', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) pool = data;
+      }
+    } catch {}
+
+    if (!pool.length && Array.isArray(window.YMG_GALLERY_DATA) && window.YMG_GALLERY_DATA.length) {
+      pool = window.YMG_GALLERY_DATA;
+    }
+
+    if (pool.length) {
+      let lastId = '';
+      try { lastId = sessionStorage.getItem(LAST_KEY) || ''; } catch {}
+      let candidates = pool.map((_, i) => i).filter(i => String(pool[i].id) !== lastId);
+      if (!candidates.length) candidates = [0];
+      applyHeroArtwork(candidates[Math.floor(Math.random() * candidates.length)]);
+      ['hol', 'quiz', 'tour'].forEach(k => window.refreshYmgMiniBanner(k));
+    }
+
+    // Hero CTA smooth scroll buttons
+    document.getElementById('btnYmgJumpGacha')?.addEventListener('click', () => {
+      document.getElementById('ui2HeroCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('btnYmgJumpMini')?.addEventListener('click', () => {
+      document.getElementById('ymgArcadeHub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Arcade Hub 3 cards -> launch real switchView with stage wipe
+    document.querySelectorAll('.ymg-arcade-card[data-arcade-view]').forEach(card => {
+      const go = () => {
+        const v = card.getAttribute('data-arcade-view');
+        if (!v) return;
+        if (typeof SFX !== 'undefined' && SFX.click) SFX.click();
+        switchView(v);
+      };
+      card.addEventListener('click', go);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+
+    // Swap & Lightbox controls
+    document.getElementById('btnYmgKvSwap')?.addEventListener('click', () => {
+      if (typeof SFX !== 'undefined' && SFX.click) SFX.click();
+      let next = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && next === currentIdx) next = (currentIdx + 1) % pool.length;
+      applyHeroArtwork(next);
+    });
+    document.getElementById('btnYmgKvExpand')?.addEventListener('click', () => {
+      if (typeof SFX !== 'undefined' && SFX.click) SFX.click();
+      openLightbox();
+    });
+    document.getElementById('btnYmgLbNext')?.addEventListener('click', () => {
+      if (typeof SFX !== 'undefined' && SFX.click) SFX.click();
+      let next = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && next === currentIdx) next = (currentIdx + 1) % pool.length;
+      applyHeroArtwork(next);
+    });
+    document.getElementById('btnYmgLbClose')?.addEventListener('click', closeLightbox);
+    document.getElementById('ymgKvLightbox')?.addEventListener('click', e => {
+      if (e.target.id === 'ymgKvLightbox' || e.target.classList.contains('ymg-lb-frame')) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('ymgKvLightbox');
+      if (e.key === 'Escape' && lb?.classList.contains('open')) closeLightbox();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=54">
+<link rel="stylesheet" href="./style.css?v=55">
 </head>
 <body class="ui2">
 
@@ -156,6 +156,62 @@
 
     <!-- SẢNH QUAY THẺ YOMAIGOTO UI 2.0 -->
     <div id="homeHeroStage" class="ed-home ui2-home">
+
+      <!-- V2 FULL-BLEED TOKUSETSU PIXIV HERO (1920px Sharp, F5 rotates 83 artworks) -->
+      <section class="ymg-v2-hero" id="ymgKvStage" aria-label="Tranh trưng bày Vocaloid">
+        <div class="ymg-v2-hero-ribbon" aria-hidden="true"></div>
+        <div class="ymg-v2-hero-img-wrap">
+          <img class="ymg-v2-hero-img" id="ymgKvImg" alt="Vocaloid Key Visual" decoding="async" />
+        </div>
+        <div class="ymg-v2-hero-scrim" aria-hidden="true"></div>
+
+        <div class="ymg-kv-missing" id="ymgKvMissing" hidden>
+          <div class="ymg-kv-missing-inner">
+            <strong>Chưa thấy thư mục <code>dist_gallery/images/</code></strong>
+            <span>Hãy đặt thư mục <code>dist_gallery/</code> nằm ngay cạnh <code>index.html</code> trong repo để hiển thị đủ 83 tranh Pixiv 1920px sắc nét nhé.</span>
+          </div>
+        </div>
+
+        <div class="ymg-v2-hero-inner">
+          <div class="ymg-v2-hero-top">
+            <div class="ymg-v2-hero-badge mono">
+              <span class="ymg-kv-dot" aria-hidden="true"></span>
+              <span>INTERNATIONAL NONSENSE CLUB</span>
+              <span>·</span>
+              <span id="ymgKvPoolTag">83 PIXIV WORKS</span>
+            </div>
+            <div class="ymg-v2-hero-jp" aria-hidden="true">世迷言・音盤収集</div>
+          </div>
+
+          <div class="ymg-v2-hero-bottom">
+            <div class="ymg-v2-hero-copy">
+              <div class="ymg-v2-hero-kicker mono">VOCALOIDP DISCOGRAPHY &amp; GACHA ARCHIVE</div>
+              <h2 class="ymg-v2-hero-title">Kho lưu trữ đĩa nhạc<br/>của những người tạo thanh âm.</h2>
+              <div class="ymg-v2-hero-cta">
+                <button type="button" class="ymg-v2-btn-primary" id="btnYmgJumpGacha">Mở đĩa Gacha ↓</button>
+                <button type="button" class="ymg-v2-btn-ghost" id="btnYmgJumpMini">Kho 3 Minigame ↓</button>
+              </div>
+            </div>
+
+            <div class="ymg-v2-credit-bar">
+              <a class="ymg-kv-credit" id="ymgKvCredit" href="https://www.pixiv.net/" target="_blank" rel="noopener noreferrer">
+                <span class="ymg-kv-swatch" aria-hidden="true"></span>
+                <span class="ymg-kv-credit-title" id="ymgKvCreditText">Illust: Đang nạp kho tranh…</span>
+                <span class="ymg-kv-credit-ext mono">pixiv ↗</span>
+              </a>
+              <button type="button" class="ymg-kv-btn mono" id="btnYmgKvSwap" title="Đổi sang bức tranh khác">
+                <span aria-hidden="true">↻</span>
+                <span id="ymgKvCounter">01 / 83</span>
+              </button>
+              <button type="button" class="ymg-kv-btn mono" id="btnYmgKvExpand" title="Xem trọn bức tranh 1920px">
+                <span aria-hidden="true">⤢</span>
+                <span class="ymg-kv-btn-lbl">Xem trọn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="ui2-hero-card" id="ui2HeroCard" aria-label="Bảng quay thẻ Yomaigoto">
         <div class="ui2-hero-top">
           <div class="ui2-hero-kicker mono">
@@ -241,6 +297,79 @@
         </div>
       </div>
       <div id="featuredGrid" class="album-grid"></div>
+
+      <!-- V2 ARCADE HUB: KHO 3 MINIGAME TRỰC DIỆN TRÊN TRANG CHỦ -->
+      <section class="ymg-v2-arcade" id="ymgArcadeHub" aria-label="Kho 3 Minigame Yomaigoto">
+        <div class="ed-featured-head ui2-feat-head" style="margin-top: 28px;">
+          <span class="ed-featured-label ui2-feat-label">
+            <span class="ui2-pick-pill mono" style="background:#059BA7;">ARCADE HUB</span>
+            <span>Kho 3 Minigame · Vào thẳng sân khấu</span>
+          </span>
+        </div>
+
+        <div class="ymg-arcade-grid">
+          <article class="ymg-arcade-card" style="--g-accent:#059BA7;" data-arcade-view="hol" tabindex="0" role="button">
+            <div class="ymg-arcade-banner">
+              <img id="ymgHubImgHol" alt="HOL Chuỗi" loading="lazy" decoding="async" />
+              <div class="ymg-arcade-scrim" aria-hidden="true"></div>
+              <span class="ymg-arcade-tag mono">01 · ARCHIVE DUEL</span>
+              <span class="ymg-arcade-beta mono">BETA</span>
+              <div class="ymg-arcade-bfoot">
+                <h3>HOL Chuỗi</h3>
+                <span class="mono" id="ymgHubCredHol">pixiv</span>
+              </div>
+            </div>
+            <div class="ymg-arcade-body">
+              <p>So điểm VocaDB giữa hai thẻ VocaloidP nối tiếp nhau. Đoán Cao hơn hay Thấp hơn để giữ chuỗi leo tầng.</p>
+              <div class="ymg-arcade-foot">
+                <span class="mono">Higher or Lower</span>
+                <span class="ymg-arcade-go">Vào chơi ▸</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="ymg-arcade-card" style="--g-accent:#C53A4C;" data-arcade-view="quiz" tabindex="0" role="button">
+            <div class="ymg-arcade-banner">
+              <img id="ymgHubImgQuiz" alt="Vocaloid Quiz" loading="lazy" decoding="async" />
+              <div class="ymg-arcade-scrim" aria-hidden="true"></div>
+              <span class="ymg-arcade-tag mono">02 · AUDIO QUIZ</span>
+              <span class="ymg-arcade-beta mono">BETA</span>
+              <div class="ymg-arcade-bfoot">
+                <h3>Vocaloid Quiz</h3>
+                <span class="mono" id="ymgHubCredQuiz">pixiv</span>
+              </div>
+            </div>
+            <div class="ymg-arcade-body">
+              <p>Nghe 5 giây giai điệu tiêu biểu rồi chọn nhanh 4 đáp án hoặc tự gõ tên bài hát của các Producer.</p>
+              <div class="ymg-arcade-foot">
+                <span class="mono">Nghe 5 giây</span>
+                <span class="ymg-arcade-go">Vào chơi ▸</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="ymg-arcade-card" style="--g-accent:#6D28D9;" data-arcade-view="tour" tabindex="0" role="button">
+            <div class="ymg-arcade-banner">
+              <img id="ymgHubImgTour" alt="Live Tour" loading="lazy" decoding="async" />
+              <div class="ymg-arcade-scrim" aria-hidden="true"></div>
+              <span class="ymg-arcade-tag mono">03 · DECKBUILDER</span>
+              <span class="ymg-arcade-beta mono">BETA</span>
+              <div class="ymg-arcade-bfoot">
+                <h3>Live Tour</h3>
+                <span class="mono" id="ymgHubCredTour">pixiv</span>
+              </div>
+            </div>
+            <div class="ymg-arcade-body">
+              <p>Xếp Combo Hype × Mult kiểu Balatro với 22 phụ kiện sân khấu để đẩy nhiệt vượt mốc khán đài.</p>
+              <div class="ymg-arcade-foot">
+                <span class="mono">Hype × Mult</span>
+                <span class="ymg-arcade-go">Vào chơi ▸</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
     </div>
 
     <div class="stage-bar">
@@ -365,6 +494,14 @@
 
   <!-- VIEW: HOL CHUỖI (HIGHER OR LOWER STREAK — PRIVATE BETA) -->
   <section id="view-hol" class="view-panel">
+    <div class="ymg-mini-banner" data-mini-banner="hol">
+      <img class="ymg-mini-banner-img" id="ymgMiniImgHol" alt="" loading="lazy" decoding="async" />
+      <div class="ymg-mini-banner-scrim" aria-hidden="true"></div>
+      <div class="ymg-mini-banner-meta">
+        <span class="ymg-mini-banner-jp">高低勝負 · ARCHIVE DUEL</span>
+        <a class="ymg-mini-banner-cred mono" id="ymgMiniCredHol" target="_blank" rel="noopener noreferrer">pixiv ↗</a>
+      </div>
+    </div>
     <div class="subview-head">
       <div>
         <div class="stage-eyebrow">Higher or Lower · Streak Edition</div>
@@ -517,6 +654,14 @@
 
   <!-- VIEW: YOMAIGOTO VOCALOID QUIZ (WEB BETA) -->
   <section id="view-quiz" class="view-panel">
+    <div class="ymg-mini-banner" data-mini-banner="quiz">
+      <img class="ymg-mini-banner-img" id="ymgMiniImgQuiz" alt="" loading="lazy" decoding="async" />
+      <div class="ymg-mini-banner-scrim" aria-hidden="true"></div>
+      <div class="ymg-mini-banner-meta">
+        <span class="ymg-mini-banner-jp">五秒聴音 · AUDIO QUIZ</span>
+        <a class="ymg-mini-banner-cred mono" id="ymgMiniCredQuiz" target="_blank" rel="noopener noreferrer">pixiv ↗</a>
+      </div>
+    </div>
     <div class="subview-head">
       <div>
         <div class="stage-eyebrow quiz-eyebrow">YOMAIGOTO VOCALOID QUIZ</div>
@@ -713,6 +858,14 @@
 
   <!-- VIEW: YOMAIGOTO LIVE TOUR (BALATRO COMBO ENGINE — PRIVATE BETA MOD/TESTER) -->
   <section id="view-tour" class="view-panel">
+    <div class="ymg-mini-banner" data-mini-banner="tour">
+      <img class="ymg-mini-banner-img" id="ymgMiniImgTour" alt="" loading="lazy" decoding="async" />
+      <div class="ymg-mini-banner-scrim" aria-hidden="true"></div>
+      <div class="ymg-mini-banner-meta">
+        <span class="ymg-mini-banner-jp">巡回公演 · LIVE STAGE</span>
+        <a class="ymg-mini-banner-cred mono" id="ymgMiniCredTour" target="_blank" rel="noopener noreferrer">pixiv ↗</a>
+      </div>
+    </div>
     <div class="subview-head">
       <div>
         <div class="stage-eyebrow tour-eyebrow">YOMAIGOTO LIVE TOUR · COMBO ENGINE</div>
@@ -1744,6 +1897,30 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=54"></script>
+<!-- FULL-RES 1920PX PIXIV ARTWORK LIGHTBOX -->
+<div class="ymg-kv-lightbox" id="ymgKvLightbox" aria-hidden="true" role="dialog" aria-label="Xem trọn tranh Vocaloid">
+  <div class="ymg-lb-bar">
+    <a class="ymg-kv-credit" id="ymgLbCredit" href="https://www.pixiv.net/" target="_blank" rel="noopener noreferrer">
+      <span class="ymg-kv-swatch" aria-hidden="true"></span>
+      <span id="ymgLbCreditText">Illust</span>
+      <span class="ymg-kv-credit-ext mono">pixiv ↗</span>
+    </a>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="ymg-kv-btn mono" id="btnYmgLbNext">↻ Bức khác</button>
+      <button type="button" class="ymg-kv-btn mono" id="btnYmgLbClose">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="ymg-lb-frame">
+    <img id="ymgLbImg" alt="Full Vocaloid Illustration" />
+  </div>
+</div>
+
+<!-- TOKUSETSU STAGE WIPE OVERLAY FOR MINIGAME TRANSITIONS -->
+<div class="ymg-stage-wipe" id="ymgStageWipe" aria-hidden="true">
+  <span class="ymg-stage-wipe-jp" id="ymgStageWipeJp">世迷言</span>
+</div>
+
+<script src="./gallery-data.js?v=55"></script>
+<script src="./app.js?v=55"></script>
 </body>
 </html>
