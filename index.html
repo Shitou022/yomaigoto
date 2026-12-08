@@ -26,18 +26,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=57">
+<link rel="stylesheet" href="./style.css?v=58">
 </head>
 <body class="ui2">
 
-<!-- TSUKUYOMI-INSPIRED VERTICAL OPENING CURTAIN (世迷言 + Moon Phase Disc) -->
+<!-- YOMAIGOTO SIGNATURE OPENING SHUTTER (Vertical 世迷言 + CD Disc & Audio Waveform) -->
 <div class="ymg-open-curtain" id="ymgOpenCurtain" aria-hidden="true">
-  <div class="ymg-open-stack">
+  <div class="ymg-shutter-half is-top"></div>
+  <div class="ymg-shutter-half is-bot"></div>
+  <div class="ymg-open-center">
+    <div class="ymg-open-code mono">INC · YMG-2026</div>
     <div class="ymg-open-kanji">世迷言</div>
-    <svg class="ymg-open-moon" viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true">
-      <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-      <path d="M18 4 A14 14 0 0 0 18 32 C22.5 28.5 24.5 23.5 24.5 18 C24.5 12.5 22.5 7.5 18 4 Z" fill="#F8FAFC"/>
-    </svg>
+    <div class="ymg-open-disc-row" aria-hidden="true">
+      <span class="ymg-open-disc"></span>
+      <span class="ymg-open-wave"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="ymg-open-sub mono">VOCALOIDP DISCOGRAPHY</div>
   </div>
 </div>
 
@@ -1926,18 +1930,20 @@
   </div>
 </div>
 
-<!-- TOKUSETSU STAGE WIPE OVERLAY FOR MINIGAME TRANSITIONS (Vertical Kanji + Moon Disc) -->
-<div class="ymg-stage-wipe" id="ymgStageWipe" aria-hidden="true">
-  <div class="ymg-wipe-stack">
-    <span class="ymg-stage-wipe-jp" id="ymgStageWipeJp">世迷言</span>
-    <svg class="ymg-wipe-moon" viewBox="0 0 36 36" width="22" height="22" fill="none" aria-hidden="true">
-      <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
-      <path d="M18 4 A14 14 0 0 0 18 32 C22.5 28.5 24.5 23.5 24.5 18 C24.5 12.5 22.5 7.5 18 4 Z" fill="#FFFFFF"/>
-    </svg>
+<!-- MULTI-LAYERED TOKUSETSU STAGE CUT-IN FOR MINIGAMES -->
+<div class="ymg-stage-cutin" id="ymgStageCutin" aria-hidden="true">
+  <div class="ymg-cut-layer is-back"></div>
+  <div class="ymg-cut-layer is-accent"></div>
+  <div class="ymg-cut-layer is-trim"></div>
+  <div class="ymg-cut-core">
+    <div class="ymg-cut-track mono" id="ymgCutTrack">STAGE 01 // ARCHIVE DUEL</div>
+    <div class="ymg-cut-kanji" id="ymgCutKanji">高低勝負</div>
+    <div class="ymg-cut-title" id="ymgCutTitle">HOL Chuỗi</div>
+    <div class="ymg-cut-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div>
 
-<script src="./gallery-data.js?v=57"></script>
-<script src="./app.js?v=57"></script>
+<script src="./gallery-data.js?v=58"></script>
+<script src="./app.js?v=58"></script>
 </body>
 </html>

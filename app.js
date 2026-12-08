@@ -418,21 +418,26 @@ function canAccessTour() {
 }
 
 const YMG_MINI_STAGE_META = {
-  hol:  { color: '#090A0D', jp: '高低勝負' },
-  quiz: { color: '#090A0D', jp: '五秒聴音' },
-  tour: { color: '#090A0D', jp: '巡回公演' },
+  hol:  { accent: '#059BA7', track: 'STAGE 01 // ARCHIVE DUEL',   jp: '高低勝負', title: 'HOL Chuỗi' },
+  quiz: { accent: '#C53A4C', track: 'STAGE 02 // 5S AUDIO QUIZ',  jp: '五秒聴音', title: 'Vocaloid Quiz' },
+  tour: { accent: '#6D28D9', track: 'STAGE 03 // LIVE DECKBUILDER', jp: '巡回公演', title: 'Live Tour' },
 };
 
-function triggerYmgStageWipe(viewName) {
+function triggerYmgStageCutin(viewName) {
   const meta = YMG_MINI_STAGE_META[viewName];
-  const wipe = document.getElementById('ymgStageWipe');
-  const wipeJp = document.getElementById('ymgStageWipeJp');
-  if (!meta || !wipe) return;
-  wipe.style.setProperty('--wipe-color', meta.color);
-  if (wipeJp) wipeJp.textContent = meta.jp;
-  wipe.classList.remove('run');
-  void wipe.offsetWidth;
-  wipe.classList.add('run');
+  const cut = document.getElementById('ymgStageCutin');
+  if (!meta || !cut) return;
+  cut.style.setProperty('--cut-accent', meta.accent);
+  const tr = document.getElementById('ymgCutTrack');
+  const kj = document.getElementById('ymgCutKanji');
+  const tt = document.getElementById('ymgCutTitle');
+  if (tr) tr.textContent = meta.track;
+  if (kj) kj.textContent = meta.jp;
+  if (tt) tt.textContent = meta.title;
+
+  cut.classList.remove('run');
+  void cut.offsetWidth;
+  cut.classList.add('run');
 }
 
 function switchView(viewName) {
@@ -465,7 +470,7 @@ function switchView(viewName) {
   if (miniLbl) miniLbl.textContent = isMiniView ? miniLabels[viewName] : '🎮 Minigame';
 
   if (isChanging && isMiniView) {
-    triggerYmgStageWipe(viewName);
+    triggerYmgStageCutin(viewName);
   }
 
   document.querySelectorAll('.view-panel').forEach(p => {
@@ -10462,7 +10467,7 @@ bootstrap();
 
 
 /* =========================================================================
-   YOMAIGOTO V2.7 PIXIV ENGINE + TSUKUYOMI OPENING CURTAIN
+   YOMAIGOTO V2.8 PIXIV ENGINE + SPLIT-SHUTTER CURTAIN + ARCADE WIRING
    ========================================================================= */
 (function initYmgV2PixivEngine() {
   let pool = [];
@@ -10476,11 +10481,11 @@ bootstrap();
     const curtain = document.getElementById('ymgOpenCurtain');
     if (!curtain) return;
     curtain.classList.add('is-done');
-    setTimeout(() => { curtain.remove(); }, 750);
+    setTimeout(() => { curtain.remove(); }, 720);
   }
 
-  // Guarantee opening curtain lifts within 850ms even on slow connections
-  setTimeout(dismissOpeningCurtain, 850);
+  // Lift split shutters smoothly within 900ms max
+  setTimeout(dismissOpeningCurtain, 900);
 
   const MINI_PREFERRED_IDS = {
     hol:  ['110590121', '121764304', '145508830', '132952842', '144326783'],
@@ -10549,7 +10554,7 @@ bootstrap();
         buildImageCandidates(art),
         () => {
           if (missing) missing.hidden = true;
-          setTimeout(dismissOpeningCurtain, 280);
+          setTimeout(dismissOpeningCurtain, 320);
           const lb = document.getElementById('ymgKvLightbox');
           if (lb && lb.classList.contains('open')) syncLightbox(art, img.src);
         },
