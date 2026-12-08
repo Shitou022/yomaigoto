@@ -26,9 +26,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=56">
+<link rel="stylesheet" href="./style.css?v=57">
 </head>
 <body class="ui2">
+
+<!-- TSUKUYOMI-INSPIRED VERTICAL OPENING CURTAIN (世迷言 + Moon Phase Disc) -->
+<div class="ymg-open-curtain" id="ymgOpenCurtain" aria-hidden="true">
+  <div class="ymg-open-stack">
+    <div class="ymg-open-kanji">世迷言</div>
+    <svg class="ymg-open-moon" viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+      <path d="M18 4 A14 14 0 0 0 18 32 C22.5 28.5 24.5 23.5 24.5 18 C24.5 12.5 22.5 7.5 18 4 Z" fill="#F8FAFC"/>
+    </svg>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -157,7 +168,7 @@
     <!-- SẢNH QUAY THẺ YOMAIGOTO UI 2.0 -->
     <div id="homeHeroStage" class="ed-home ui2-home">
 
-      <!-- V2 FULL-BLEED TOKUSETSU PIXIV HERO (1920px Sharp, F5 rotates 83 artworks) -->
+      <!-- FULL-BLEED EDGE-TO-EDGE TOKUSETSU PIXIV HERO (100vw, Zero Boxed Frame) -->
       <section class="ymg-v2-hero" id="ymgKvStage" aria-label="Tranh trưng bày Vocaloid">
         <div class="ymg-v2-hero-ribbon" aria-hidden="true"></div>
         <div class="ymg-v2-hero-img-wrap">
@@ -298,9 +309,9 @@
       </div>
       <div id="featuredGrid" class="album-grid"></div>
 
-      <!-- V2 ARCADE HUB: KHO 3 MINIGAME TRỰC DIỆN TRÊN TRANG CHỦ -->
+      <!-- UNBOXED EDITORIAL ARCADE HUB: KHO 3 MINIGAME -->
       <section class="ymg-v2-arcade" id="ymgArcadeHub" aria-label="Kho 3 Minigame Yomaigoto">
-        <div class="ed-featured-head ui2-feat-head" style="margin-top: 28px;">
+        <div class="ed-featured-head ui2-feat-head" style="margin-top: 34px;">
           <span class="ed-featured-label ui2-feat-label">
             <span class="ui2-pick-pill mono" style="background:#059BA7;">ARCADE HUB</span>
             <span>Kho 3 Minigame · Vào thẳng sân khấu</span>
@@ -1915,12 +1926,18 @@
   </div>
 </div>
 
-<!-- TOKUSETSU STAGE WIPE OVERLAY FOR MINIGAME TRANSITIONS -->
+<!-- TOKUSETSU STAGE WIPE OVERLAY FOR MINIGAME TRANSITIONS (Vertical Kanji + Moon Disc) -->
 <div class="ymg-stage-wipe" id="ymgStageWipe" aria-hidden="true">
-  <span class="ymg-stage-wipe-jp" id="ymgStageWipeJp">世迷言</span>
+  <div class="ymg-wipe-stack">
+    <span class="ymg-stage-wipe-jp" id="ymgStageWipeJp">世迷言</span>
+    <svg class="ymg-wipe-moon" viewBox="0 0 36 36" width="22" height="22" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <path d="M18 4 A14 14 0 0 0 18 32 C22.5 28.5 24.5 23.5 24.5 18 C24.5 12.5 22.5 7.5 18 4 Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
 </div>
 
-<script src="./gallery-data.js?v=56"></script>
-<script src="./app.js?v=56"></script>
+<script src="./gallery-data.js?v=57"></script>
+<script src="./app.js?v=57"></script>
 </body>
 </html>

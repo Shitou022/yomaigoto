@@ -15123,10 +15123,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
 
 
 /* =========================================================================
-   YOMAIGOTO V2 SKIN × REAL APP ENGINE
-   - Pure Crisp White & Cool Slate Surface (Zero Cream Paper Tint)
-   - Full Vietnamese Typography (Be Vietnam Pro + Inter; Shippori Mincho for JP only)
-   - 1920px Sharp Pixiv Stage + 60fps GPU Transitions + Mobile Scroll-Snap
+   YOMAIGOTO V2.7 — UNBOXED EDGE-TO-EDGE TOKUSETSU & TSUKUYOMI LOADER
    ========================================================================= */
 :root {
   --ymg-art-accent: #059BA7;
@@ -15134,7 +15131,53 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   --ymg-font-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
 }
 
-/* Force clean cool white/slate light theme & remove neobrutalist hard block shadows */
+/* --- 0. TSUKUYOMI-INSPIRED VERTICAL OPENING CURTAIN (世迷言 + Moon Disc) --- */
+.ymg-open-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #090A0D;
+  background-image: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.035) 0%, transparent 62%);
+  display: grid;
+  place-items: center;
+  transition: transform 0.68s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
+  will-change: transform, opacity;
+}
+.ymg-open-curtain.is-done {
+  transform: translate3d(0, -102%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.ymg-open-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.ymg-open-kanji {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--ymg-font-jp);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  padding-top: 0.42em;
+  color: rgba(248, 250, 252, 0.92);
+  animation: ymgKanjiFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ymg-open-moon {
+  animation: ymgMoonPulse 1.35s ease-in-out infinite alternate;
+}
+@keyframes ymgKanjiFade {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ymgMoonPulse {
+  from { opacity: 0.55; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1.06); }
+}
+
+/* --- 1. CLEAN PALETTE & UNBOXED WIDE CANVAS (1440px, Zero Cramped 1160px Box) --- */
 [data-theme="light"] {
   --bg: #F6F8FC !important;
   --bg-elevated: #FFFFFF !important;
@@ -15144,47 +15187,41 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   --bg-glass: rgba(255, 255, 255, 0.94) !important;
   --bg-control: rgba(15, 23, 42, 0.05) !important;
   --bg-control-hover: rgba(15, 23, 42, 0.09) !important;
-
   --ink: #0F172A !important;
   --ink-2: #475569 !important;
   --ink-3: #64748B !important;
-
-  --border: rgba(15, 23, 42, 0.10) !important;
-  --border-strong: rgba(15, 23, 42, 0.18) !important;
-
+  --border: rgba(15, 23, 42, 0.09) !important;
+  --border-strong: rgba(15, 23, 42, 0.16) !important;
   --btn-primary-bg: #063AC4 !important;
   --btn-primary-fg: #FFFFFF !important;
   --btn-primary-hover: #052FA3 !important;
-
   --u2-ink: #0F172A !important;
   --u2-cobalt: #063AC4 !important;
   --u2-cobalt-soft: rgba(6, 58, 196, 0.09) !important;
-  --u2-kraft: #E2E8F0 !important;
-  --u2-kraft-deep: #CBD5E1 !important;
   --u2-shadow-sm: none !important;
   --u2-shadow-md: none !important;
   --u2-shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
-  --u2-card-border: rgba(15, 23, 42, 0.14) !important;
+  --u2-card-border: rgba(15, 23, 42, 0.12) !important;
   --shadow-card: none !important;
   --shadow-card-hover: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
 }
 
 [data-theme="dark"] {
-  --bg: #0B101B !important;
-  --bg-elevated: #121826 !important;
-  --bg-card: #151C2C !important;
-  --bg-card-hover: #1B2438 !important;
-  --bg-tile: #0E1422 !important;
-  --bg-glass: rgba(11, 16, 27, 0.92) !important;
+  --bg: #0A0E17 !important;
+  --bg-elevated: #111726 !important;
+  --bg-card: #141B2D !important;
+  --bg-card-hover: #1A233A !important;
+  --bg-tile: #0D1220 !important;
+  --bg-glass: rgba(10, 14, 23, 0.92) !important;
   --ink: #F1F5F9 !important;
   --ink-2: #94A3B8 !important;
   --ink-3: #64748B !important;
-  --border: rgba(148, 163, 184, 0.14) !important;
-  --border-strong: rgba(148, 163, 184, 0.24) !important;
+  --border: rgba(148, 163, 184, 0.13) !important;
+  --border-strong: rgba(148, 163, 184, 0.22) !important;
   --u2-shadow-sm: none !important;
   --u2-shadow-md: none !important;
   --u2-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
-  --u2-card-border: rgba(148, 163, 184, 0.22) !important;
+  --u2-card-border: rgba(148, 163, 184, 0.20) !important;
   --shadow-card: none !important;
   --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.42) !important;
 }
@@ -15193,17 +15230,31 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   background-color: #F6F8FC !important;
   background-image: none !important;
   font-family: var(--ymg-font-vi);
+  overflow-x: hidden;
 }
 [data-theme="dark"] body.ui2 {
-  background-color: #0B101B !important;
+  background-color: #0A0E17 !important;
   background-image: none !important;
   font-family: var(--ymg-font-vi);
+  overflow-x: hidden;
 }
 [data-theme="light"] body.ui2 .topbar {
-  border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Fix Vietnamese Diacritics Typography (Never apply JP-only Mincho to Vietnamese titles!) */
+/* Open up Topbar and Main Container from cramped 1160px to airy 1440px */
+@media (min-width: 769px) {
+  body.ui2 .topbar-inner {
+    max-width: 1460px !important;
+    padding: 0 clamp(20px, 3vw, 48px) !important;
+  }
+  body.ui2 .wrap {
+    max-width: 1460px !important;
+    padding: 24px clamp(20px, 3vw, 48px) 88px !important;
+  }
+}
+
+/* Fix Vietnamese Diacritics Typography */
 body.ui2 h1,
 body.ui2 h2,
 body.ui2 h3,
@@ -15216,7 +15267,7 @@ body.ui2 .mob-head-title {
   letter-spacing: -0.025em;
 }
 
-/* --- A. 60FPS GPU VIEW & MINIGAME TRANSITIONS --- */
+/* --- 2. 60FPS GPU VIEW & MINIGAME TRANSITIONS --- */
 .view-panel { display: none; }
 .view-panel.active {
   display: block;
@@ -15259,7 +15310,7 @@ body.ui2 .mob-head-title {
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* Fast Tokusetsu Curtain Wipe on Minigame Entry */
+/* Tokusetsu Stage Wipe with Vertical Kanji + Moon Disc */
 .ymg-stage-wipe {
   position: fixed;
   inset: 0;
@@ -15268,7 +15319,7 @@ body.ui2 .mob-head-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--wipe-color, #063AC4);
+  background: var(--wipe-color, #090A0D);
   transform: translate3d(-104%, 0, 0);
   will-change: transform;
 }
@@ -15276,24 +15327,32 @@ body.ui2 .mob-head-title {
   content: "";
   position: absolute;
   top: 0; bottom: 0; right: 0;
-  width: 6px;
+  width: 5px;
   background: #FCD56B;
 }
-.ymg-stage-wipe-jp {
-  font-family: var(--ymg-font-jp);
-  font-size: clamp(28px, 5vw, 52px);
-  font-weight: 800;
-  letter-spacing: 0.32em;
-  padding-left: 0.32em;
-  color: #FFFFFF;
+.ymg-wipe-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
   opacity: 0;
   transform: translate3d(-16px, 0, 0);
 }
-.ymg-stage-wipe.run {
-  animation: ymgWipeSweep 0.50s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+.ymg-stage-wipe-jp {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--ymg-font-jp);
+  font-size: clamp(24px, 3.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.38em;
+  padding-top: 0.38em;
+  color: #FFFFFF;
 }
-.ymg-stage-wipe.run .ymg-stage-wipe-jp {
-  animation: ymgWipeText 0.50s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.ymg-stage-wipe.run {
+  animation: ymgWipeSweep 0.52s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.ymg-stage-wipe.run .ymg-wipe-stack {
+  animation: ymgWipeText 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes ymgWipeSweep {
   0%   { transform: translate3d(-104%, 0, 0); }
@@ -15302,23 +15361,25 @@ body.ui2 .mob-head-title {
   100% { transform: translate3d(104%, 0, 0); }
 }
 @keyframes ymgWipeText {
-  0%   { opacity: 0; transform: translate3d(-18px, 0, 0); }
+  0%   { opacity: 0; transform: translate3d(-16px, 0, 0); }
   36%  { opacity: 1; transform: translate3d(0, 0, 0); }
   64%  { opacity: 1; transform: translate3d(0, 0, 0); }
-  100% { opacity: 0; transform: translate3d(18px, 0, 0); }
+  100% { opacity: 0; transform: translate3d(16px, 0, 0); }
 }
 
-/* --- B. V2 FULL-BLEED TOKUSETSU PIXIV HERO (Sharp 1920px, Zero Muddy Overlay) --- */
+/* --- 3. TRUE FULL-BLEED EDGE-TO-EDGE TOKUSETSU PIXIV HERO (100vw, Zero Box Frame!) --- */
 .ymg-v2-hero {
   position: relative;
-  width: 100%;
-  height: clamp(360px, 56vh, 560px);
-  border-radius: 14px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -26px;
+  height: clamp(440px, 76svh, 820px);
+  border-radius: 0 !important;
+  border: none !important;
   overflow: hidden;
-  margin-bottom: 20px;
-  background: #0B1020;
+  margin-bottom: 0;
+  background: #090B12;
   color: #FFFFFF;
-  border: 1px solid var(--border-strong);
   isolation: isolate;
 }
 .ymg-v2-hero-ribbon {
@@ -15337,10 +15398,10 @@ body.ui2 .mob-head-title {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 28%;
   opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.015);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 .ymg-v2-hero-img.is-ready {
@@ -15353,14 +15414,17 @@ body.ui2 .mob-head-title {
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(98deg, rgba(9, 13, 24, 0.72) 0%, rgba(9, 13, 24, 0.28) 38%, rgba(9, 13, 24, 0) 68%),
-    linear-gradient(0deg, rgba(9, 13, 24, 0.78) 0%, rgba(9, 13, 24, 0.08) 36%, rgba(9, 13, 24, 0.22) 100%);
+    linear-gradient(98deg, rgba(9, 13, 24, 0.70) 0%, rgba(9, 13, 24, 0.24) 36%, rgba(9, 13, 24, 0) 66%),
+    linear-gradient(0deg, rgba(9, 13, 24, 0.80) 0%, rgba(9, 13, 24, 0.06) 34%, rgba(9, 13, 24, 0.18) 100%);
 }
 .ymg-v2-hero-inner {
   position: relative;
   z-index: 4;
+  width: 100%;
+  max-width: 1460px;
   height: 100%;
-  padding: clamp(16px, 2.4vw, 26px);
+  margin: 0 auto;
+  padding: clamp(18px, 2.8vw, 32px) clamp(20px, 3vw, 48px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -15376,8 +15440,8 @@ body.ui2 .mob-head-title {
   align-items: center;
   gap: 7px;
   padding: 5px 11px;
-  border-radius: 5px;
-  background: rgba(11, 16, 32, 0.72);
+  border-radius: 4px;
+  background: rgba(11, 16, 32, 0.70);
   border-left: 3px solid var(--ymg-art-accent);
   font-size: 10.5px;
   font-weight: 700;
@@ -15391,14 +15455,15 @@ body.ui2 .mob-head-title {
 }
 .ymg-v2-hero-jp {
   writing-mode: vertical-rl;
+  text-orientation: upright;
   font-family: var(--ymg-font-jp);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.30em;
   color: rgba(255, 255, 255, 0.94);
-  padding: 10px 7px;
-  border-radius: 4px;
-  background: rgba(11, 16, 32, 0.58);
+  padding: 12px 8px;
+  border-radius: 3px;
+  background: rgba(11, 16, 32, 0.56);
   border-right: 2px solid #FCD56B;
   user-select: none;
 }
@@ -15409,24 +15474,22 @@ body.ui2 .mob-head-title {
   gap: 18px;
   flex-wrap: wrap;
 }
-.ymg-v2-hero-copy {
-  max-width: 540px;
-}
+.ymg-v2-hero-copy { max-width: 580px; }
 .ymg-v2-hero-kicker {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #FCD56B;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .ymg-v2-hero-title {
   font-family: var(--ymg-font-vi) !important;
-  font-size: clamp(23px, 3vw, 36px);
+  font-size: clamp(26px, 3.6vw, 44px);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.16;
   letter-spacing: -0.025em;
   color: #FFFFFF;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .ymg-v2-hero-cta {
   display: flex;
@@ -15435,12 +15498,12 @@ body.ui2 .mob-head-title {
   flex-wrap: wrap;
 }
 .ymg-v2-btn-primary {
-  padding: 9px 16px;
-  border-radius: 6px;
+  padding: 10px 18px;
+  border-radius: 5px;
   background: var(--ymg-art-accent);
   color: #FFFFFF;
   font-family: var(--ymg-font-vi);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   border: none;
   cursor: pointer;
@@ -15448,13 +15511,13 @@ body.ui2 .mob-head-title {
 }
 .ymg-v2-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
 .ymg-v2-btn-ghost {
-  padding: 9px 15px;
-  border-radius: 6px;
+  padding: 10px 16px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   font-family: var(--ymg-font-vi);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.18s ease, transform 0.18s ease;
@@ -15473,7 +15536,7 @@ body.ui2 .mob-head-title {
   gap: 8px;
   max-width: min(100%, 420px);
   padding: 6px 11px;
-  border-radius: 6px;
+  border-radius: 5px;
   background: rgba(11, 16, 32, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #FFFFFF;
@@ -15491,7 +15554,7 @@ body.ui2 .mob-head-title {
   align-items: center;
   gap: 5px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 5px;
   background: rgba(11, 16, 32, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
@@ -15517,15 +15580,27 @@ body.ui2 .mob-head-title {
 .ymg-kv-missing-inner { max-width: 460px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; }
 .ymg-kv-missing-inner code { padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.12); color: #FCD56B; }
 
-/* --- C. V2 DARK COBALT GACHA STUDIO SKIN FOR #ui2HeroCard --- */
+/* --- 4. UNBOXED FULL-BLEED GACHA STUDIO BAND (#ui2HeroCard) --- */
 body.ui2 .ui2-hero-card {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(125deg, #0B1226 0%, #111C38 58%, #0E233A 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.26) !important;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
   border-top: 3px solid var(--ymg-art-accent) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22) !important;
+  padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 48px) !important;
+  margin-bottom: 30px !important;
+  background: linear-gradient(125deg, #0B1226 0%, #111C38 58%, #0E233A 100%) !important;
   color: #F8FAFC !important;
   box-shadow: none !important;
+}
+body.ui2 .ui2-hero-card > .ui2-hero-top,
+body.ui2 .ui2-hero-card > .ui2-hero-grid {
+  max-width: 1364px;
+  margin-left: auto;
+  margin-right: auto;
 }
 body.ui2 .ui2-hero-top {
   border-bottom-color: rgba(255, 255, 255, 0.14) !important;
@@ -15609,30 +15684,33 @@ body.ui2 .ui2-mini-chip:hover {
   color: #FFFFFF !important;
 }
 
-/* --- D. V2 ARCADE HUB (3 MINIGAME CARDS ON HOME) --- */
+/* --- 5. UNBOXED EDITORIAL ARCADE HUB (Frameless Imagery + Clean Hairline Rule) --- */
 .ymg-arcade-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 22px;
 }
 
 .ymg-arcade-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  padding-bottom: 14px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
 .ymg-arcade-card:hover {
   transform: translateY(-4px);
-  border-color: var(--g-accent);
+  border-bottom-color: var(--g-accent);
 }
 .ymg-arcade-banner {
   position: relative;
-  height: 168px;
+  height: 196px;
+  border-radius: 8px;
   background: #101522;
   overflow: hidden;
 }
@@ -15641,7 +15719,7 @@ body.ui2 .ui2-mini-chip:hover {
   object-fit: cover;
   object-position: 50% 28%;
   opacity: 0;
-  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.4s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ymg-arcade-banner img.is-ready { opacity: 1; }
 .ymg-arcade-card:hover .ymg-arcade-banner img { transform: scale(1.04); }
@@ -15649,7 +15727,7 @@ body.ui2 .ui2-mini-chip:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(0deg, rgba(10, 14, 24, 0.84) 0%, rgba(10, 14, 24, 0.08) 58%);
+  background: linear-gradient(0deg, rgba(10, 14, 24, 0.84) 0%, rgba(10, 14, 24, 0.06) 58%);
 }
 .ymg-arcade-tag {
   position: absolute;
@@ -15674,7 +15752,7 @@ body.ui2 .ui2-mini-chip:hover {
 }
 .ymg-arcade-bfoot {
   position: absolute;
-  left: 12px; right: 12px; bottom: 10px;
+  left: 14px; right: 14px; bottom: 12px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -15682,27 +15760,25 @@ body.ui2 .ui2-mini-chip:hover {
 }
 .ymg-arcade-bfoot h3 {
   font-family: var(--ymg-font-vi) !important;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1.2;
 }
 .ymg-arcade-bfoot span { font-size: 10px; opacity: 0.72; }
 .ymg-arcade-body {
-  padding: 14px 16px 15px;
+  padding: 13px 2px 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   flex: 1;
 }
 .ymg-arcade-body p {
-  font-size: 12.8px;
+  font-size: 13px;
   color: var(--ink-2);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 .ymg-arcade-foot {
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15710,7 +15786,7 @@ body.ui2 .ui2-mini-chip:hover {
   color: var(--ink-3);
 }
 .ymg-arcade-go {
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 5px;
   background: var(--ink);
   color: var(--bg-elevated);
@@ -15723,16 +15799,15 @@ body.ui2 .ui2-mini-chip:hover {
   color: #FFFFFF;
 }
 
-/* --- E. SLIM MINIGAME VIEW BANNERS & LIGHTBOX --- */
+/* --- 6. SLIM MINIGAME VIEW BANNERS & LIGHTBOX --- */
 .ymg-mini-banner {
   position: relative;
   width: 100%;
-  height: clamp(112px, 14vw, 158px);
-  border-radius: 11px;
+  height: clamp(118px, 15vw, 172px);
+  border-radius: 8px;
   overflow: hidden;
   margin-bottom: 14px;
   background: #101522;
-  border: 1px solid var(--border-strong);
 }
 .ymg-mini-banner.is-empty { display: none; }
 .ymg-mini-banner-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; opacity: 0; transition: opacity 0.4s ease; }
@@ -15740,7 +15815,7 @@ body.ui2 .ui2-mini-chip:hover {
 .ymg-mini-banner-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,14,24,0.06) 0%, rgba(10,14,24,0.68) 100%); }
 .ymg-mini-banner-meta { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ymg-mini-banner-jp { font-family: var(--ymg-font-jp); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #FFFFFF; }
-.ymg-mini-banner-cred { padding: 3px 8px; border-radius: 5px; background: rgba(12,16,28,0.72); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.9); font-size: 10.5px; text-decoration: none; }
+.ymg-mini-banner-cred { padding: 3px 8px; border-radius: 4px; background: rgba(12,16,28,0.72); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.9); font-size: 10.5px; text-decoration: none; }
 
 .ymg-kv-lightbox {
   position: fixed;
@@ -15755,29 +15830,33 @@ body.ui2 .ui2-mini-chip:hover {
 .ymg-kv-lightbox.open { display: flex; animation: ymgFadeIn 0.22s ease both; }
 .ymg-lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ymg-lb-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.ymg-lb-frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+.ymg-lb-frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
 
-/* --- F. MOBILE POLISH (<= 680px: Scroll-snap Arcade Hub + Safe-area + Tap feedback) --- */
+/* --- 7. MOBILE EDGE-TO-EDGE & HORIZONTAL SNAP (<= 680px) --- */
 @media (max-width: 680px) {
   .ymg-v2-hero {
-    height: 320px;
-    border-radius: 12px;
-    margin-bottom: 14px;
+    margin-top: -12px;
+    height: 360px;
   }
-  .ymg-v2-hero-inner { padding: 12px 14px; }
+  .ymg-v2-hero-inner { padding: 14px 14px; }
   .ymg-v2-hero-badge { font-size: 9.5px; padding: 4px 8px; }
   .ymg-v2-hero-jp, .ymg-kv-btn-lbl { display: none; }
   .ymg-v2-hero-kicker { font-size: 9.5px; margin-bottom: 4px; }
-  .ymg-v2-hero-title { font-size: 21px; margin-bottom: 10px; }
+  .ymg-v2-hero-title { font-size: 22px; margin-bottom: 10px; }
   .ymg-v2-hero-cta { gap: 6px; }
   .ymg-v2-btn-primary, .ymg-v2-btn-ghost { padding: 8px 12px; font-size: 12px; }
   .ymg-v2-credit-bar { width: 100%; justify-content: space-between; }
   .ymg-kv-credit { max-width: calc(100% - 118px); padding: 5px 9px; font-size: 10.5px; }
 
+  body.ui2 .ui2-hero-card {
+    padding: 16px 14px !important;
+    margin-bottom: 20px !important;
+  }
+
   .ymg-arcade-grid {
     display: flex;
     overflow-x: auto;
-    gap: 12px;
+    gap: 14px;
     padding-bottom: 6px;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
@@ -15785,9 +15864,9 @@ body.ui2 .ui2-mini-chip:hover {
   }
   .ymg-arcade-grid::-webkit-scrollbar { display: none; }
   .ymg-arcade-card { flex: 0 0 82%; scroll-snap-align: start; }
-  .ymg-arcade-banner { height: 142px; }
+  .ymg-arcade-banner { height: 150px; }
 
-  .ymg-mini-banner { height: 104px; margin-bottom: 10px; }
+  .ymg-mini-banner { height: 108px; margin-bottom: 10px; }
   .ymg-kv-lightbox {
     padding:
       calc(14px + env(safe-area-inset-top, 0px))
@@ -15803,6 +15882,7 @@ body.ui2 .ui2-mini-chip:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ymg-open-curtain, .ymg-open-kanji, .ymg-open-moon,
   .view-panel.active, .view-panel.active.is-mini-enter,
-  .ymg-stage-wipe.run, .ymg-stage-wipe.run .ymg-stage-wipe-jp { animation: none !important; }
+  .ymg-stage-wipe.run, .ymg-stage-wipe.run .ymg-wipe-stack { animation: none !important; transition: none !important; }
 }

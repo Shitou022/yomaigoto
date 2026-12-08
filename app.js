@@ -418,9 +418,9 @@ function canAccessTour() {
 }
 
 const YMG_MINI_STAGE_META = {
-  hol:  { color: '#059BA7', jp: '高低勝負' },
-  quiz: { color: '#C53A4C', jp: '五秒聴音' },
-  tour: { color: '#6D28D9', jp: '巡回公演' },
+  hol:  { color: '#090A0D', jp: '高低勝負' },
+  quiz: { color: '#090A0D', jp: '五秒聴音' },
+  tour: { color: '#090A0D', jp: '巡回公演' },
 };
 
 function triggerYmgStageWipe(viewName) {
@@ -10462,12 +10462,25 @@ bootstrap();
 
 
 /* =========================================================================
-   YOMAIGOTO V2 PIXIV ENGINE & ARCADE HUB WIRING (83 Full-Res 1920px .webp)
+   YOMAIGOTO V2.7 PIXIV ENGINE + TSUKUYOMI OPENING CURTAIN
    ========================================================================= */
 (function initYmgV2PixivEngine() {
   let pool = [];
   let currentIdx = 0;
+  let curtainDismissed = false;
   const LAST_KEY = 'ymg_last_pixiv_kv_id';
+
+  function dismissOpeningCurtain() {
+    if (curtainDismissed) return;
+    curtainDismissed = true;
+    const curtain = document.getElementById('ymgOpenCurtain');
+    if (!curtain) return;
+    curtain.classList.add('is-done');
+    setTimeout(() => { curtain.remove(); }, 750);
+  }
+
+  // Guarantee opening curtain lifts within 850ms even on slow connections
+  setTimeout(dismissOpeningCurtain, 850);
 
   const MINI_PREFERRED_IDS = {
     hol:  ['110590121', '121764304', '145508830', '132952842', '144326783'],
@@ -10505,7 +10518,10 @@ bootstrap();
   }
 
   function applyHeroArtwork(idx) {
-    if (!pool.length) return;
+    if (!pool.length) {
+      dismissOpeningCurtain();
+      return;
+    }
     currentIdx = ((idx % pool.length) + pool.length) % pool.length;
     const art = pool[currentIdx];
 
@@ -10527,16 +10543,20 @@ bootstrap();
     if (creditTxt) creditTxt.textContent = label;
 
     if (img) {
-      img.style.objectPosition = art.focus || '50% 30%';
+      img.style.objectPosition = art.focus || '50% 28%';
       loadWithFallback(
         img,
         buildImageCandidates(art),
         () => {
           if (missing) missing.hidden = true;
+          setTimeout(dismissOpeningCurtain, 280);
           const lb = document.getElementById('ymgKvLightbox');
           if (lb && lb.classList.contains('open')) syncLightbox(art, img.src);
         },
-        () => { if (missing) missing.hidden = false; }
+        () => {
+          if (missing) missing.hidden = false;
+          dismissOpeningCurtain();
+        }
       );
     }
   }
@@ -10613,6 +10633,8 @@ bootstrap();
       if (!candidates.length) candidates = [0];
       applyHeroArtwork(candidates[Math.floor(Math.random() * candidates.length)]);
       ['hol', 'quiz', 'tour'].forEach(k => window.refreshYmgMiniBanner(k));
+    } else {
+      dismissOpeningCurtain();
     }
 
     document.getElementById('btnYmgJumpGacha')?.addEventListener('click', () => {
