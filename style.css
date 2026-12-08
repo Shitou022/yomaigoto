@@ -15123,7 +15123,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
 
 
 /* =========================================================================
-   YOMAIGOTO V2.8 — AUTHENTIC YMG IDENTITY, SPLIT LOADER & STAGE CUT-IN
+   YOMAIGOTO V2.9 — RESTRAINED EDITORIAL OPENING & UNBOXED TOKUSETSU
    ========================================================================= */
 :root {
   --ymg-art-accent: #059BA7;
@@ -15131,124 +15131,63 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   --ymg-font-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
 }
 
-/* --- 0. YOMAIGOTO SIGNATURE SPLIT-SHUTTER LOADER (Disc + Soundwave, Zero Moon!) --- */
+/* --- 0. RESTRAINED OPENING CURTAIN (Matte #0B0C0F + Staggered 世 → 迷 → 言 + real logo.png) --- */
 .ymg-open-curtain {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  background: #0B0C0F;
   display: grid;
   place-items: center;
-  pointer-events: auto;
-}
-.ymg-shutter-half {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background: #090B10;
-  transition: transform 0.64s cubic-bezier(0.76, 0, 0.24, 1);
-  will-change: transform;
-}
-.ymg-shutter-half.is-top {
-  top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.ymg-shutter-half.is-bot {
-  bottom: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 1;
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 .ymg-open-curtain.is-done {
+  opacity: 0;
   pointer-events: none;
 }
-.ymg-open-curtain.is-done .ymg-shutter-half.is-top {
-  transform: translate3d(0, -102%, 0);
-}
-.ymg-open-curtain.is-done .ymg-shutter-half.is-bot {
-  transform: translate3d(0, 102%, 0);
-}
-.ymg-open-curtain.is-done .ymg-open-center {
-  opacity: 0;
-  transform: scale(0.95);
-}
-
 .ymg-open-center {
-  position: relative;
-  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.ymg-open-kanji-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  transition: opacity 0.28s ease, transform 0.35s ease;
-}
-.ymg-open-code {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: rgba(148, 163, 184, 0.72);
-}
-.ymg-open-kanji {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
   font-family: var(--ymg-font-jp);
-  font-size: clamp(24px, 2.8vw, 30px);
-  font-weight: 700;
-  letter-spacing: 0.42em;
-  padding-top: 0.42em;
-  color: #F8FAFC;
-  animation: ymgKanjiFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(244, 246, 248, 0.92);
+  user-select: none;
 }
-.ymg-open-disc-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 2px;
+.ymg-open-kanji-col span {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  animation: ymgCharIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-/* Spinning CD/Vinyl Disc emblem matching Yomaigoto's .brand-disc */
-.ymg-open-disc {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
-  background:
-    radial-gradient(circle, #090B10 22%, #F8FAFC 26%, #F8FAFC 36%, transparent 40%),
-    conic-gradient(from 0deg, rgba(255,255,255,0.65), rgba(56,189,248,0.45), rgba(255,255,255,0.12), rgba(255,255,255,0.65));
-  animation: ymgDiscSpin 1.35s linear infinite;
+.ymg-open-kanji-col span:nth-child(1) { animation-delay: 0.06s; }
+.ymg-open-kanji-col span:nth-child(2) { animation-delay: 0.18s; }
+.ymg-open-kanji-col span:nth-child(3) { animation-delay: 0.30s; }
+
+.ymg-open-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+  animation: ymgLogoIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+  user-select: none;
 }
-@keyframes ymgDiscSpin {
-  to { transform: rotate(360deg); }
+@keyframes ymgCharIn {
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-/* Live 5-bar Soundwave Equalizer */
-.ymg-open-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 18px;
-}
-.ymg-open-wave i {
-  display: block;
-  width: 2.5px;
-  height: 16px;
-  border-radius: 2px;
-  background: #F8FAFC;
-  animation: ymgWaveBar 0.72s ease-in-out infinite alternate;
-}
-.ymg-open-wave i:nth-child(1) { animation-delay: 0.00s; }
-.ymg-open-wave i:nth-child(2) { animation-delay: 0.14s; background: #38BDF8; }
-.ymg-open-wave i:nth-child(3) { animation-delay: 0.28s; }
-.ymg-open-wave i:nth-child(4) { animation-delay: 0.10s; background: #FCD56B; }
-.ymg-open-wave i:nth-child(5) { animation-delay: 0.22s; }
-@keyframes ymgWaveBar {
-  0%   { transform: scaleY(0.28); opacity: 0.45; }
-  100% { transform: scaleY(1.00); opacity: 1.00; }
-}
-.ymg-open-sub {
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  color: rgba(148, 163, 184, 0.55);
-}
-@keyframes ymgKanjiFade {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+@keyframes ymgLogoIn {
+  to { opacity: 0.88; transform: translate3d(0, 0, 0); }
 }
 
 /* --- 1. CLEAN PALETTE & UNBOXED WIDE CANVAS (1460px) --- */
@@ -15339,186 +15278,86 @@ body.ui2 .mob-head-title {
   letter-spacing: -0.025em;
 }
 
-/* --- 2. 60FPS GPU VIEW & CHOREOGRAPHED MINIGAME ENTRANCE --- */
+/* --- 2. 60FPS GPU VIEW TRANSITIONS --- */
 .view-panel { display: none; }
 .view-panel.active {
   display: block;
-  animation: ymgViewEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ymgViewEnter 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: opacity, transform;
 }
 .view-panel.active.is-mini-enter {
-  animation: ymgMiniStageEnter 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  animation: ymgViewEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
 }
 @keyframes ymgViewEnter {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes ymgMiniStageEnter {
-  0%   { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.98); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-/* Staggered cascade inside Minigame views after cut-in */
-.view-panel.active.is-mini-enter .ymg-mini-banner {
-  animation: ymgBannerSlide 0.54s cubic-bezier(0.16, 1, 0.3, 1) 0.20s both;
-}
-.view-panel.active.is-mini-enter .subview-head {
-  animation: ymgSubRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
-}
-.view-panel.active.is-mini-enter .hol-stage,
-.view-panel.active.is-mini-enter .quiz-lobby,
-.view-panel.active.is-mini-enter .tour-lobby,
-.view-panel.active.is-mini-enter .tour-stage {
-  animation: ymgSubRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
-}
-
-.view-panel.active .arch-head-card,
-.view-panel.active .lb-head-card,
-.view-panel.active .data-card {
-  animation: ymgSubRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
-}
-@keyframes ymgBannerSlide {
-  from { opacity: 0; transform: translate3d(-18px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes ymgSubRise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 #view-gacha.is-home #homeHeroStage {
-  animation: ymgViewEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ymgViewEnter 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 #view-gacha:not(.is-home) #gridStage,
 #view-gacha:not(.is-home) .stage-bar {
-  animation: ymgSubRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ymgViewEnter 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .ui2-mini-backdrop.open { animation: ymgFadeIn 0.2s ease both; }
-.ui2-mini-backdrop.open .ui2-mini-sheet { animation: ymgSheetRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ui2-mini-backdrop.open .ui2-mini-sheet { animation: ymgSheetRise 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes ymgFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ymgSheetRise {
-  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* --- 3. MULTI-LAYERED TOKUSETSU STAGE CUT-IN (3 Staggered Shutters + Track Plate) --- */
-.ymg-stage-cutin {
+/* --- 3. SINGLE-LAYER FLAT MINIGAME CURTAIN WIPE (No Skew, No Sci-Fi Clutter) --- */
+.ymg-mini-wipe {
   position: fixed;
   inset: 0;
   z-index: 280;
   pointer-events: none;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  --cut-accent: #059BA7;
-}
-.ymg-cut-layer {
-  position: absolute;
-  top: -10%;
-  bottom: -10%;
-  left: -18%;
-  right: -18%;
-  transform: translate3d(-115%, 0, 0) skewX(-14deg);
+  background: #0B0C0F;
+  transform: translate3d(-102%, 0, 0);
   will-change: transform;
-}
-.ymg-cut-layer.is-back {
-  background: #090C15;
-  z-index: 1;
-}
-.ymg-cut-layer.is-accent {
-  background: var(--cut-accent);
-  z-index: 2;
-}
-.ymg-cut-layer.is-trim {
-  background: #0B1020;
-  border-left: 4px solid #FCD56B;
-  border-right: 4px solid var(--cut-accent);
-  z-index: 3;
-}
-
-.ymg-stage-cutin.run .ymg-cut-layer.is-back {
-  animation: ymgCutSweep 0.68s cubic-bezier(0.76, 0, 0.24, 1) 0.00s forwards;
-}
-.ymg-stage-cutin.run .ymg-cut-layer.is-accent {
-  animation: ymgCutSweep 0.64s cubic-bezier(0.76, 0, 0.24, 1) 0.04s forwards;
-}
-.ymg-stage-cutin.run .ymg-cut-layer.is-trim {
-  animation: ymgCutSweep 0.60s cubic-bezier(0.76, 0, 0.24, 1) 0.08s forwards;
-}
-
-@keyframes ymgCutSweep {
-  0%   { transform: translate3d(-115%, 0, 0) skewX(-14deg); }
-  42%  { transform: translate3d(0%, 0, 0) skewX(-14deg); }
-  58%  { transform: translate3d(0%, 0, 0) skewX(-14deg); }
-  100% { transform: translate3d(115%, 0, 0) skewX(-14deg); }
-}
-
-.ymg-cut-core {
-  position: relative;
-  z-index: 4;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  text-align: center;
-  color: #FFFFFF;
-  opacity: 0;
-  transform: translate3d(-24px, 0, 0) scale(0.96);
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: clamp(22px, 3.5vw, 44px);
 }
-.ymg-stage-cutin.run .ymg-cut-core {
-  animation: ymgCutCoreAnim 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+.ymg-mini-wipe.run {
+  animation: ymgCleanWipe 0.54s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
-@keyframes ymgCutCoreAnim {
-  0%   { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.95); }
-  34%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  66%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(28px, 0, 0) scale(1.03); }
+@keyframes ymgCleanWipe {
+  0%   { transform: translate3d(-102%, 0, 0); }
+  44%  { transform: translate3d(0%, 0, 0); }
+  56%  { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(102%, 0, 0); }
 }
-.ymg-cut-track {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  padding: 4px 12px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  border-left: 3px solid var(--cut-accent);
-  color: #FCD56B;
-}
-.ymg-cut-kanji {
-  font-family: var(--ymg-font-jp);
-  font-size: clamp(34px, 5.4vw, 56px);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  padding-left: 0.24em;
-  line-height: 1.15;
-}
-.ymg-cut-title {
-  font-family: var(--ymg-font-vi);
-  font-size: clamp(15px, 2vw, 20px);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.84);
-}
-.ymg-cut-eq {
+.ymg-mini-wipe-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 18px;
-  margin-top: 4px;
+  gap: 10px;
+  color: rgba(248, 250, 252, 0.92);
+  font-family: var(--ymg-font-vi);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
 }
-.ymg-cut-eq i {
-  display: block;
-  width: 3px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--cut-accent);
-  animation: ymgWaveBar 0.28s ease-in-out infinite alternate;
+.ymg-mini-wipe.run .ymg-mini-wipe-label {
+  animation: ymgWipeLabelFade 0.54s ease forwards;
 }
-.ymg-cut-eq i:nth-child(2) { animation-delay: 0.08s; background: #FFFFFF; }
-.ymg-cut-eq i:nth-child(3) { animation-delay: 0.16s; background: #FCD56B; }
-.ymg-cut-eq i:nth-child(4) { animation-delay: 0.05s; background: #FFFFFF; }
-.ymg-cut-eq i:nth-child(5) { animation-delay: 0.14s; }
+@keyframes ymgWipeLabelFade {
+  0%   { opacity: 0; transform: translate3d(-8px, 0, 0); }
+  36%  { opacity: 1; transform: translate3d(0, 0, 0); }
+  68%  { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(8px, 0, 0); }
+}
+.ymg-mini-wipe-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #059BA7;
+  flex-shrink: 0;
+}
 
 /* --- 4. TRUE FULL-BLEED EDGE-TO-EDGE TOKUSETSU PIXIV HERO (100vw) --- */
 .ymg-v2-hero {
@@ -16028,7 +15867,7 @@ body.ui2 .ui2-mini-chip:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ymg-shutter-half, .ymg-open-center, .ymg-open-kanji, .ymg-open-disc, .ymg-open-wave i,
+  .ymg-open-curtain, .ymg-open-kanji-col span, .ymg-open-logo,
   .view-panel.active, .view-panel.active.is-mini-enter,
-  .ymg-cut-layer, .ymg-cut-core, .ymg-cut-eq i { animation: none !important; transition: none !important; }
+  .ymg-mini-wipe.run, .ymg-mini-wipe.run .ymg-mini-wipe-label { animation: none !important; transition: none !important; }
 }

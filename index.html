@@ -26,22 +26,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=58">
+<link rel="stylesheet" href="./style.css?v=59">
 </head>
 <body class="ui2">
 
-<!-- YOMAIGOTO SIGNATURE OPENING SHUTTER (Vertical 世迷言 + CD Disc & Audio Waveform) -->
+<!-- MINIMAL EDITORIAL OPENING CURTAIN (世 → 迷 → 言 + real logo.png) -->
 <div class="ymg-open-curtain" id="ymgOpenCurtain" aria-hidden="true">
-  <div class="ymg-shutter-half is-top"></div>
-  <div class="ymg-shutter-half is-bot"></div>
   <div class="ymg-open-center">
-    <div class="ymg-open-code mono">INC · YMG-2026</div>
-    <div class="ymg-open-kanji">世迷言</div>
-    <div class="ymg-open-disc-row" aria-hidden="true">
-      <span class="ymg-open-disc"></span>
-      <span class="ymg-open-wave"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="ymg-open-kanji-col">
+      <span>世</span>
+      <span>迷</span>
+      <span>言</span>
     </div>
-    <div class="ymg-open-sub mono">VOCALOIDP DISCOGRAPHY</div>
+    <img class="ymg-open-logo" src="./logo.png?v=3" alt="" decoding="async" onerror="this.style.display='none'" />
   </div>
 </div>
 
@@ -1930,20 +1927,15 @@
   </div>
 </div>
 
-<!-- MULTI-LAYERED TOKUSETSU STAGE CUT-IN FOR MINIGAMES -->
-<div class="ymg-stage-cutin" id="ymgStageCutin" aria-hidden="true">
-  <div class="ymg-cut-layer is-back"></div>
-  <div class="ymg-cut-layer is-accent"></div>
-  <div class="ymg-cut-layer is-trim"></div>
-  <div class="ymg-cut-core">
-    <div class="ymg-cut-track mono" id="ymgCutTrack">STAGE 01 // ARCHIVE DUEL</div>
-    <div class="ymg-cut-kanji" id="ymgCutKanji">高低勝負</div>
-    <div class="ymg-cut-title" id="ymgCutTitle">HOL Chuỗi</div>
-    <div class="ymg-cut-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<!-- CLEAN SINGLE-LAYER EDITORIAL CURTAIN FOR MINIGAME TRANSITIONS -->
+<div class="ymg-mini-wipe" id="ymgMiniWipe" aria-hidden="true">
+  <div class="ymg-mini-wipe-label">
+    <span class="ymg-mini-wipe-dot" id="ymgMiniWipeDot"></span>
+    <span class="ymg-mini-wipe-name" id="ymgMiniWipeName">HOL Chuỗi</span>
   </div>
 </div>
 
-<script src="./gallery-data.js?v=58"></script>
-<script src="./app.js?v=58"></script>
+<script src="./gallery-data.js?v=59"></script>
+<script src="./app.js?v=59"></script>
 </body>
 </html>

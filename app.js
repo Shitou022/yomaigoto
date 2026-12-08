@@ -417,27 +417,23 @@ function canAccessTour() {
   return Boolean(isLoggedIn() && discordAuth.features && discordAuth.features.tour === true);
 }
 
-const YMG_MINI_STAGE_META = {
-  hol:  { accent: '#059BA7', track: 'STAGE 01 // ARCHIVE DUEL',   jp: '高低勝負', title: 'HOL Chuỗi' },
-  quiz: { accent: '#C53A4C', track: 'STAGE 02 // 5S AUDIO QUIZ',  jp: '五秒聴音', title: 'Vocaloid Quiz' },
-  tour: { accent: '#6D28D9', track: 'STAGE 03 // LIVE DECKBUILDER', jp: '巡回公演', title: 'Live Tour' },
+const YMG_MINI_WIPE_META = {
+  hol:  { dot: '#059BA7', name: 'HOL Chuỗi' },
+  quiz: { dot: '#C53A4C', name: 'Vocaloid Quiz' },
+  tour: { dot: '#6D28D9', name: 'Live Tour' },
 };
 
-function triggerYmgStageCutin(viewName) {
-  const meta = YMG_MINI_STAGE_META[viewName];
-  const cut = document.getElementById('ymgStageCutin');
-  if (!meta || !cut) return;
-  cut.style.setProperty('--cut-accent', meta.accent);
-  const tr = document.getElementById('ymgCutTrack');
-  const kj = document.getElementById('ymgCutKanji');
-  const tt = document.getElementById('ymgCutTitle');
-  if (tr) tr.textContent = meta.track;
-  if (kj) kj.textContent = meta.jp;
-  if (tt) tt.textContent = meta.title;
-
-  cut.classList.remove('run');
-  void cut.offsetWidth;
-  cut.classList.add('run');
+function triggerYmgMiniWipe(viewName) {
+  const meta = YMG_MINI_WIPE_META[viewName];
+  const wipe = document.getElementById('ymgMiniWipe');
+  const dot = document.getElementById('ymgMiniWipeDot');
+  const name = document.getElementById('ymgMiniWipeName');
+  if (!meta || !wipe) return;
+  if (dot) dot.style.background = meta.dot;
+  if (name) name.textContent = meta.name;
+  wipe.classList.remove('run');
+  void wipe.offsetWidth;
+  wipe.classList.add('run');
 }
 
 function switchView(viewName) {
@@ -470,7 +466,7 @@ function switchView(viewName) {
   if (miniLbl) miniLbl.textContent = isMiniView ? miniLabels[viewName] : '🎮 Minigame';
 
   if (isChanging && isMiniView) {
-    triggerYmgStageCutin(viewName);
+    triggerYmgMiniWipe(viewName);
   }
 
   document.querySelectorAll('.view-panel').forEach(p => {
@@ -10467,25 +10463,31 @@ bootstrap();
 
 
 /* =========================================================================
-   YOMAIGOTO V2.8 PIXIV ENGINE + SPLIT-SHUTTER CURTAIN + ARCADE WIRING
+   YOMAIGOTO V2.9 PIXIV ENGINE + RESTRAINED OPENING CURTAIN
    ========================================================================= */
 (function initYmgV2PixivEngine() {
   let pool = [];
   let currentIdx = 0;
   let curtainDismissed = false;
+  const bootTime = performance.now();
+  const MIN_CURTAIN_MS = 680;
+  const MAX_CURTAIN_MS = 1150;
   const LAST_KEY = 'ymg_last_pixiv_kv_id';
 
   function dismissOpeningCurtain() {
     if (curtainDismissed) return;
     curtainDismissed = true;
-    const curtain = document.getElementById('ymgOpenCurtain');
-    if (!curtain) return;
-    curtain.classList.add('is-done');
-    setTimeout(() => { curtain.remove(); }, 720);
+    const elapsed = performance.now() - bootTime;
+    const wait = Math.max(0, MIN_CURTAIN_MS - elapsed);
+    setTimeout(() => {
+      const curtain = document.getElementById('ymgOpenCurtain');
+      if (!curtain) return;
+      curtain.classList.add('is-done');
+      setTimeout(() => { curtain.remove(); }, 600);
+    }, wait);
   }
 
-  // Lift split shutters smoothly within 900ms max
-  setTimeout(dismissOpeningCurtain, 900);
+  setTimeout(dismissOpeningCurtain, MAX_CURTAIN_MS);
 
   const MINI_PREFERRED_IDS = {
     hol:  ['110590121', '121764304', '145508830', '132952842', '144326783'],
@@ -10554,7 +10556,7 @@ bootstrap();
         buildImageCandidates(art),
         () => {
           if (missing) missing.hidden = true;
-          setTimeout(dismissOpeningCurtain, 320);
+          dismissOpeningCurtain();
           const lb = document.getElementById('ymgKvLightbox');
           if (lb && lb.classList.contains('open')) syncLightbox(art, img.src);
         },
