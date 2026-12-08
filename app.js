@@ -2981,7 +2981,7 @@ function applyTheme(t) {
   const tLbl = document.getElementById('themeBtnText');
   if (tLbl) tLbl.textContent = t === 'dark' ? 'Nền: Tối' : 'Nền: Sáng';
   const metaTc = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
-  if (metaTc) metaTc.setAttribute('content', t === 'dark' ? '#0D1014' : '#F4EFE6');
+  if (metaTc) metaTc.setAttribute('content', t === 'dark' ? '#0D1014' : '#F6F8FC');
   saveGuestState();
 }
 
@@ -5605,7 +5605,7 @@ function drawEllipsisText(ctx, text, x, y, maxW, align = 'left') {
 function getSharePalette(theme) {
   if (theme === 'light') {
     return {
-      bg: '#F4EFE6',
+      bg: '#F6F8FC',
       card: '#FCF9F2',
       tile: '#EFE9DD',
       ink: '#1B1917',
@@ -10576,7 +10576,6 @@ bootstrap();
     const art = sourcePool[Math.floor(Math.random() * sourcePool.length)];
     const cands = buildImageCandidates(art);
 
-    // 1) Update inner minigame banner
     const img = document.getElementById('ymgMiniImg' + cap);
     const cred = document.getElementById('ymgMiniCred' + cap);
     const wrap = document.querySelector(`.ymg-mini-banner[data-mini-banner="${gameKey}"]`);
@@ -10588,7 +10587,6 @@ bootstrap();
       loadWithFallback(img, cands, () => wrap.classList.remove('is-empty'), () => wrap.classList.add('is-empty'));
     }
 
-    // 2) Update home Arcade Hub card banner
     const hubImg = document.getElementById('ymgHubImg' + cap);
     const hubCred = document.getElementById('ymgHubCred' + cap);
     if (hubCred) hubCred.textContent = `Illust: ${art.artist || 'Pixiv'}`;
@@ -10617,7 +10615,6 @@ bootstrap();
       ['hol', 'quiz', 'tour'].forEach(k => window.refreshYmgMiniBanner(k));
     }
 
-    // Hero CTA smooth scroll buttons
     document.getElementById('btnYmgJumpGacha')?.addEventListener('click', () => {
       document.getElementById('ui2HeroCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -10625,7 +10622,6 @@ bootstrap();
       document.getElementById('ymgArcadeHub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // Arcade Hub 3 cards -> launch real switchView with stage wipe
     document.querySelectorAll('.ymg-arcade-card[data-arcade-view]').forEach(card => {
       const go = () => {
         const v = card.getAttribute('data-arcade-view');
@@ -10637,7 +10633,6 @@ bootstrap();
       card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
 
-    // Swap & Lightbox controls
     document.getElementById('btnYmgKvSwap')?.addEventListener('click', () => {
       if (typeof SFX !== 'undefined' && SFX.click) SFX.click();
       let next = Math.floor(Math.random() * pool.length);

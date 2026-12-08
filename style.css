@@ -11585,12 +11585,12 @@ html, body {
 
 /* ---------- 1. CORE PALETTE & SURFACE TOKENS ---------- */
 [data-theme="light"] {
-  --bg: #F4EFE6;
-  --bg-elevated: #FCF9F2;
-  --bg-card: #FCF9F2;
+  --bg: #F6F8FC;
+  --bg-elevated: #FFFFFF;
+  --bg-card: #FFFFFF;
   --bg-card-hover: #FFFDF8;
-  --bg-tile: #EFE9DD;
-  --bg-glass: rgba(244, 239, 230, 0.92);
+  --bg-tile: #EEF2F8;
+  --bg-glass: rgba(255, 255, 255, 0.94);
   --bg-control: rgba(27, 25, 23, 0.055);
   --bg-control-hover: rgba(27, 25, 23, 0.10);
 
@@ -11603,7 +11603,7 @@ html, body {
   --art-ring: inset 0 0 0 1px rgba(27, 25, 23, 0.16);
 
   --btn-primary-bg: #1B1917;
-  --btn-primary-fg: #FCF9F2;
+  --btn-primary-fg: #FFFFFF;
   --btn-primary-hover: #2E2A26;
 
   --u2-ink: #1B1917;
@@ -11611,8 +11611,8 @@ html, body {
   --u2-vermilion-soft: rgba(200, 62, 43, 0.11);
   --u2-cobalt: #1D4ED8;
   --u2-cobalt-soft: rgba(29, 78, 216, 0.10);
-  --u2-kraft: #E8DEC8;
-  --u2-kraft-deep: #D8C9AA;
+  --u2-kraft: #E2E8F0;
+  --u2-kraft-deep: #CBD5E1;
   --u2-shadow-sm: 2px 2px 0 #1B1917;
   --u2-shadow-md: 3px 3px 0 #1B1917;
   --u2-shadow-lg: 5px 5px 0 #1B1917;
@@ -11689,7 +11689,7 @@ html, body {
 
 /* Warm subtle paper grain dot grid on Light; warm night lamp glow on Dark */
 [data-theme="light"] body.ui2 {
-  background-color: #F4EFE6;
+  background-color: #F6F8FC;
   background-image: radial-gradient(rgba(27, 25, 23, 0.055) 1px, transparent 1px);
   background-size: 20px 20px;
 }
@@ -11744,7 +11744,7 @@ body.ui2 .nav-seg {
 }
 [data-theme="light"] body.ui2 .nav-btn.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   box-shadow: none;
 }
 [data-theme="light"] body.ui2 .nav-btn.active .nav-count {
@@ -12304,7 +12304,7 @@ body.ui2 .album-card.rank-UR .seal-rank-pill {
 }
 body.ui2 .seal-cta {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   border: none;
   font-size: 9.5px;
   padding: 5px 12px;
@@ -12329,7 +12329,7 @@ body.ui2 .fchip {
 [data-theme="light"] body.ui2 .fchip.active,
 [data-theme="light"] body.ui2 .lb-tab.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   border-color: #1B1917;
   box-shadow: 2px 2px 0 rgba(27, 25, 23, 0.25);
 }
@@ -12860,7 +12860,7 @@ body.ui2 .lb-scope-btn {
 }
 [data-theme="light"] body.ui2 .lb-scope-btn.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   box-shadow: none;
 }
 [data-theme="dark"] body.ui2 .lb-scope-btn.active {
@@ -13251,7 +13251,7 @@ body.ui2 .quiz-mode-seg {
 }
 [data-theme="light"] body.ui2 .quiz-mode-btn.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   box-shadow: none;
 }
 [data-theme="dark"] body.ui2 .quiz-mode-btn.active {
@@ -13666,7 +13666,7 @@ body.ui2 .subview-power-pill {
 .arch-view-btn:hover { color: var(--ink); }
 [data-theme="light"] .arch-view-btn.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
 }
 [data-theme="dark"] .arch-view-btn.active {
   background: #F3EFE6;
@@ -14087,7 +14087,7 @@ body.ui2 .prof-tier-bar {
 .prof-sc-tab:hover { color: var(--ink); }
 [data-theme="light"] .prof-sc-tab.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
 }
 [data-theme="dark"] .prof-sc-tab.active {
   background: #F3EFE6;
@@ -14295,7 +14295,7 @@ body.ui2 .deck-play-btn {
 }
 [data-theme="light"] body.ui2 .deck-play-btn {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
 }
 [data-theme="light"] body.ui2 .deck-play-btn.playing {
   background: #1D4ED8;
@@ -14312,7 +14312,7 @@ body.ui2 .seg-mini {
 }
 [data-theme="light"] body.ui2 .seg-mini button.active {
   background: #1B1917;
-  color: #FCF9F2;
+  color: #FFFFFF;
   box-shadow: none;
 }
 [data-theme="dark"] body.ui2 .seg-mini button.active {
@@ -15123,10 +15123,97 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
 
 
 /* =========================================================================
-   YOMAIGOTO V2 SKIN × REAL APP ENGINE (1920px Sharp + 60fps GPU Transitions)
+   YOMAIGOTO V2 SKIN × REAL APP ENGINE
+   - Pure Crisp White & Cool Slate Surface (Zero Cream Paper Tint)
+   - Full Vietnamese Typography (Be Vietnam Pro + Inter; Shippori Mincho for JP only)
+   - 1920px Sharp Pixiv Stage + 60fps GPU Transitions + Mobile Scroll-Snap
    ========================================================================= */
 :root {
   --ymg-art-accent: #059BA7;
+  --ymg-font-vi: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ymg-font-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
+}
+
+/* Force clean cool white/slate light theme & remove neobrutalist hard block shadows */
+[data-theme="light"] {
+  --bg: #F6F8FC !important;
+  --bg-elevated: #FFFFFF !important;
+  --bg-card: #FFFFFF !important;
+  --bg-card-hover: #F8FAFC !important;
+  --bg-tile: #EEF2F8 !important;
+  --bg-glass: rgba(255, 255, 255, 0.94) !important;
+  --bg-control: rgba(15, 23, 42, 0.05) !important;
+  --bg-control-hover: rgba(15, 23, 42, 0.09) !important;
+
+  --ink: #0F172A !important;
+  --ink-2: #475569 !important;
+  --ink-3: #64748B !important;
+
+  --border: rgba(15, 23, 42, 0.10) !important;
+  --border-strong: rgba(15, 23, 42, 0.18) !important;
+
+  --btn-primary-bg: #063AC4 !important;
+  --btn-primary-fg: #FFFFFF !important;
+  --btn-primary-hover: #052FA3 !important;
+
+  --u2-ink: #0F172A !important;
+  --u2-cobalt: #063AC4 !important;
+  --u2-cobalt-soft: rgba(6, 58, 196, 0.09) !important;
+  --u2-kraft: #E2E8F0 !important;
+  --u2-kraft-deep: #CBD5E1 !important;
+  --u2-shadow-sm: none !important;
+  --u2-shadow-md: none !important;
+  --u2-shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+  --u2-card-border: rgba(15, 23, 42, 0.14) !important;
+  --shadow-card: none !important;
+  --shadow-card-hover: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="dark"] {
+  --bg: #0B101B !important;
+  --bg-elevated: #121826 !important;
+  --bg-card: #151C2C !important;
+  --bg-card-hover: #1B2438 !important;
+  --bg-tile: #0E1422 !important;
+  --bg-glass: rgba(11, 16, 27, 0.92) !important;
+  --ink: #F1F5F9 !important;
+  --ink-2: #94A3B8 !important;
+  --ink-3: #64748B !important;
+  --border: rgba(148, 163, 184, 0.14) !important;
+  --border-strong: rgba(148, 163, 184, 0.24) !important;
+  --u2-shadow-sm: none !important;
+  --u2-shadow-md: none !important;
+  --u2-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+  --u2-card-border: rgba(148, 163, 184, 0.22) !important;
+  --shadow-card: none !important;
+  --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.42) !important;
+}
+
+[data-theme="light"] body.ui2 {
+  background-color: #F6F8FC !important;
+  background-image: none !important;
+  font-family: var(--ymg-font-vi);
+}
+[data-theme="dark"] body.ui2 {
+  background-color: #0B101B !important;
+  background-image: none !important;
+  font-family: var(--ymg-font-vi);
+}
+[data-theme="light"] body.ui2 .topbar {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important;
+}
+
+/* Fix Vietnamese Diacritics Typography (Never apply JP-only Mincho to Vietnamese titles!) */
+body.ui2 h1,
+body.ui2 h2,
+body.ui2 h3,
+body.ui2 .ui2-hero-title,
+body.ui2 .arch-head-title,
+body.ui2 .lb-head-title,
+body.ui2 .subview-title,
+body.ui2 .mob-head-title {
+  font-family: var(--ymg-font-vi) !important;
+  letter-spacing: -0.025em;
 }
 
 /* --- A. 60FPS GPU VIEW & MINIGAME TRANSITIONS --- */
@@ -15193,7 +15280,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   background: #FCD56B;
 }
 .ymg-stage-wipe-jp {
-  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+  font-family: var(--ymg-font-jp);
   font-size: clamp(28px, 5vw, 52px);
   font-weight: 800;
   letter-spacing: 0.32em;
@@ -15231,7 +15318,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   margin-bottom: 20px;
   background: #0B1020;
   color: #FFFFFF;
-  border: 1.5px solid var(--u2-card-border, var(--border-strong));
+  border: 1px solid var(--border-strong);
   isolation: isolate;
 }
 .ymg-v2-hero-ribbon {
@@ -15260,7 +15347,6 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   opacity: 1;
   transform: scale(1);
 }
-/* Localized corner scrim ONLY — keeps center & right artwork crystal clear */
 .ymg-v2-hero-scrim {
   position: absolute;
   inset: 0;
@@ -15305,7 +15391,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
 }
 .ymg-v2-hero-jp {
   writing-mode: vertical-rl;
-  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+  font-family: var(--ymg-font-jp);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.26em;
@@ -15334,10 +15420,11 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   margin-bottom: 6px;
 }
 .ymg-v2-hero-title {
-  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
-  font-size: clamp(24px, 3.2vw, 38px);
+  font-family: var(--ymg-font-vi) !important;
+  font-size: clamp(23px, 3vw, 36px);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: #FFFFFF;
   margin-bottom: 14px;
 }
@@ -15352,6 +15439,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   border-radius: 6px;
   background: var(--ymg-art-accent);
   color: #FFFFFF;
+  font-family: var(--ymg-font-vi);
   font-size: 13px;
   font-weight: 700;
   border: none;
@@ -15365,6 +15453,7 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
+  font-family: var(--ymg-font-vi);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -15428,12 +15517,12 @@ body.ui2 #modalSheet .mob-3d-btn[aria-pressed="true"] {
 .ymg-kv-missing-inner { max-width: 460px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; }
 .ymg-kv-missing-inner code { padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.12); color: #FCD56B; }
 
-/* --- C. V2 DARK COBALT GACHA STUDIO SKIN FOR #ui2HeroCard (Preserves 100% IDs & logic) --- */
+/* --- C. V2 DARK COBALT GACHA STUDIO SKIN FOR #ui2HeroCard --- */
 body.ui2 .ui2-hero-card {
   position: relative;
   overflow: hidden;
   background: linear-gradient(125deg, #0B1226 0%, #111C38 58%, #0E233A 100%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.25) !important;
+  border: 1px solid rgba(56, 189, 248, 0.26) !important;
   border-top: 3px solid var(--ymg-art-accent) !important;
   color: #F8FAFC !important;
   box-shadow: none !important;
@@ -15452,11 +15541,12 @@ body.ui2 .ui2-power-tag {
 }
 body.ui2 .ui2-power-tag strong { color: #FCD56B !important; }
 body.ui2 .ui2-hero-title {
-  font-family: 'Shippori Mincho', 'Noto Serif JP', serif !important;
+  font-family: var(--ymg-font-vi) !important;
+  font-weight: 800 !important;
   color: #FFFFFF !important;
 }
 body.ui2 .ui2-hero-sub {
-  color: rgba(226, 232, 240, 0.80) !important;
+  color: rgba(226, 232, 240, 0.82) !important;
 }
 body.ui2 .ui2-stamp-card {
   background: rgba(255, 255, 255, 0.06) !important;
@@ -15525,11 +15615,10 @@ body.ui2 .ui2-mini-chip:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-@media (max-width: 860px) { .ymg-arcade-grid { grid-template-columns: 1fr; } }
 
 .ymg-arcade-card {
   background: var(--bg-elevated);
-  border: 1.5px solid var(--u2-card-border, var(--border-strong));
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
   overflow: hidden;
   display: flex;
@@ -15592,8 +15681,8 @@ body.ui2 .ui2-mini-chip:hover {
   color: #FFFFFF;
 }
 .ymg-arcade-bfoot h3 {
-  font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
-  font-size: 19px;
+  font-family: var(--ymg-font-vi) !important;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -15643,14 +15732,14 @@ body.ui2 .ui2-mini-chip:hover {
   overflow: hidden;
   margin-bottom: 14px;
   background: #101522;
-  border: 1.5px solid var(--u2-card-border, var(--border-strong));
+  border: 1px solid var(--border-strong);
 }
 .ymg-mini-banner.is-empty { display: none; }
 .ymg-mini-banner-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; opacity: 0; transition: opacity 0.4s ease; }
 .ymg-mini-banner-img.is-ready { opacity: 1; }
 .ymg-mini-banner-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,14,24,0.06) 0%, rgba(10,14,24,0.68) 100%); }
 .ymg-mini-banner-meta { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.ymg-mini-banner-jp { font-family: 'Shippori Mincho', 'Noto Serif JP', serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #FFFFFF; }
+.ymg-mini-banner-jp { font-family: var(--ymg-font-jp); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #FFFFFF; }
 .ymg-mini-banner-cred { padding: 3px 8px; border-radius: 5px; background: rgba(12,16,28,0.72); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.9); font-size: 10.5px; text-decoration: none; }
 
 .ymg-kv-lightbox {
@@ -15668,57 +15757,23 @@ body.ui2 .ui2-mini-chip:hover {
 .ymg-lb-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .ymg-lb-frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 
+/* --- F. MOBILE POLISH (<= 680px: Scroll-snap Arcade Hub + Safe-area + Tap feedback) --- */
 @media (max-width: 680px) {
-  .ymg-v2-hero { height: 340px; }
-  .ymg-v2-hero-jp, .ymg-kv-btn-lbl { display: none; }
-  .ymg-kv-credit { max-width: calc(100% - 120px); font-size: 11px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .view-panel.active, .view-panel.active.is-mini-enter,
-  .ymg-stage-wipe.run, .ymg-stage-wipe.run .ymg-stage-wipe-jp { animation: none !important; }
-}
-/* === MOBILE POLISH (<= 680px) === */
-@media (max-width: 680px) {
-  /* 1. Hero gọn thoáng, ưu tiên diện tích cho tranh Pixiv */
   .ymg-v2-hero {
     height: 320px;
     border-radius: 12px;
     margin-bottom: 14px;
   }
-  .ymg-v2-hero-inner {
-    padding: 12px 14px;
-  }
-  .ymg-v2-hero-badge {
-    font-size: 9.5px;
-    padding: 4px 8px;
-  }
-  .ymg-v2-hero-kicker {
-    font-size: 9.5px;
-    margin-bottom: 4px;
-  }
-  .ymg-v2-hero-title {
-    font-size: 21px;
-    margin-bottom: 10px;
-  }
-  .ymg-v2-hero-cta {
-    gap: 6px;
-  }
-  .ymg-v2-btn-primary,
-  .ymg-v2-btn-ghost {
-    padding: 8px 12px;
-    font-size: 12px;
-  }
-  .ymg-v2-credit-bar {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .ymg-kv-credit {
-    max-width: calc(100% - 118px);
-    padding: 5px 9px;
-    font-size: 10.5px;
-  }
+  .ymg-v2-hero-inner { padding: 12px 14px; }
+  .ymg-v2-hero-badge { font-size: 9.5px; padding: 4px 8px; }
+  .ymg-v2-hero-jp, .ymg-kv-btn-lbl { display: none; }
+  .ymg-v2-hero-kicker { font-size: 9.5px; margin-bottom: 4px; }
+  .ymg-v2-hero-title { font-size: 21px; margin-bottom: 10px; }
+  .ymg-v2-hero-cta { gap: 6px; }
+  .ymg-v2-btn-primary, .ymg-v2-btn-ghost { padding: 8px 12px; font-size: 12px; }
+  .ymg-v2-credit-bar { width: 100%; justify-content: space-between; }
+  .ymg-kv-credit { max-width: calc(100% - 118px); padding: 5px 9px; font-size: 10.5px; }
 
-  /* 2. Arcade Hub chuyển thành băng chuyền vuốt ngang mượt */
   .ymg-arcade-grid {
     display: flex;
     overflow-x: auto;
@@ -15728,34 +15783,26 @@ body.ui2 .ui2-mini-chip:hover {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .ymg-arcade-grid::-webkit-scrollbar {
-    display: none;
-  }
-  .ymg-arcade-card {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
-  }
-  .ymg-arcade-banner {
-    height: 142px;
-  }
+  .ymg-arcade-grid::-webkit-scrollbar { display: none; }
+  .ymg-arcade-card { flex: 0 0 82%; scroll-snap-align: start; }
+  .ymg-arcade-banner { height: 142px; }
 
-  /* 3. Banner trong 3 Minigame & Lightbox chuẩn tai thỏ / Home bar */
-  .ymg-mini-banner {
-    height: 104px;
-    margin-bottom: 10px;
-  }
+  .ymg-mini-banner { height: 104px; margin-bottom: 10px; }
   .ymg-kv-lightbox {
     padding:
       calc(14px + env(safe-area-inset-top, 0px))
       14px
       calc(14px + env(safe-area-inset-bottom, 0px));
   }
-
-  /* 4. Phản hồi chạm tay thay cho hover */
   .ymg-arcade-card:active,
   .ymg-v2-btn-primary:active,
   .ymg-v2-btn-ghost:active,
   .ymg-kv-btn:active {
     transform: scale(0.97);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-panel.active, .view-panel.active.is-mini-enter,
+  .ymg-stage-wipe.run, .ymg-stage-wipe.run .ymg-stage-wipe-jp { animation: none !important; }
 }
