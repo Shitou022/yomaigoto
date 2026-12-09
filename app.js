@@ -1,3 +1,5 @@
+const YMG_IC = {"disc": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/></svg>", "gamepad": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"4\"/><path d=\"M6 12h4M8 10v4M15 11h.01M18 13h.01\"/></svg>", "archive": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>", "trophy": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg>", "flame": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/></svg>", "music": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>", "stage": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 20h20\"/><path d=\"M4 20V8l8-5 8 5v12\"/><path d=\"M9 20v-6h6v6\"/></svg>", "zap": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>", "camera": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></svg>", "recycle": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\"/><path d=\"M16 16h5v5\"/></svg>", "coins": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"12\" r=\"6\"/><path d=\"M15 6.8a6 6 0 1 1 0 10.4\"/></svg>", "cards": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"13\" height=\"16\" rx=\"2\"/><path d=\"M8 3h11a2 2 0 0 1 2 2v13\"/></svg>", "sparkle": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z\"/></svg>", "headphones": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 18v-6a9 9 0 0 1 18 0v6\"/><path d=\"M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z\"/></svg>", "volume": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M15.54 8.46a5 5 0 0 1 0 7.07\"/><path d=\"M19.07 4.93a10 10 0 0 1 0 14.14\"/></svg>", "info": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>", "skip": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"5 4 15 12 5 20 5 4\"/><line x1=\"19\" y1=\"5\" x2=\"19\" y2=\"19\"/></svg>", "keyboard": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8\"/></svg>", "list": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "arrowUp": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m18 15-6-6-6 6\"/></svg>", "arrowDown": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>", "book": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>", "help": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></svg>", "lock": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>", "unlock": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/></svg>", "shop": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/></svg>", "copy": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>", "phone": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><line x1=\"12\" y1=\"18\" x2=\"12.01\" y2=\"18\"/></svg>", "link": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></svg>", "shield": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/></svg>", "gift": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 12 20 22 4 22 4 12\"/><rect x=\"2\" y=\"7\" width=\"20\" height=\"5\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"7\"/><path d=\"M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z\"/><path d=\"M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z\"/></svg>", "chat": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>", "target": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "warn": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg>", "search": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg>", "trend": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/></svg>", "sliders": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/><line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/><line x1=\"1\" y1=\"14\" x2=\"7\" y2=\"14\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"17\" y1=\"16\" x2=\"23\" y2=\"16\"/></svg>", "check": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg>", "x": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/></svg>", "ticket": "<svg class=\"ymg-ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/></svg>"};
+
 // =====================================================================
 // CẤU HÌNH: Đã điền sẵn Cloudflare Worker che IP cho Yomaigoto
 // =====================================================================
@@ -460,10 +462,10 @@ function switchView(viewName) {
   document.querySelectorAll('.nav-btn[data-view], .nav-dd-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
   const miniBtn = document.getElementById('btnNavMinigames');
   const miniLbl = document.getElementById('navMiniLabel');
-  const miniLabels = { hol: '🔥 HOL Chuỗi', quiz: '🎵 Quiz Nhạc', tour: '🎪 Live Tour' };
+  const miniLabels = { hol: `${YMG_IC.flame} HOL Chuỗi`, quiz: `${YMG_IC.music} Quiz Nhạc`, tour: `${YMG_IC.stage} Live Tour` };
   const isMiniView = Boolean(miniLabels[viewName]);
   if (miniBtn) miniBtn.classList.toggle('active', isMiniView);
-  if (miniLbl) miniLbl.textContent = isMiniView ? miniLabels[viewName] : '🎮 Minigame';
+  if (miniLbl) miniLbl.innerHTML = isMiniView ? miniLabels[viewName] : `${YMG_IC.gamepad} Minigame`;
 
   if (isChanging && isMiniView) {
     triggerYmgMiniWipe(viewName);
@@ -1911,7 +1913,7 @@ function renderSinglePullBar(results, remaining) {
   const btnShare = document.createElement('button');
   btnShare.type = 'button';
   btnShare.className = 'btn btn-sm btn-share';
-  btnShare.textContent = '📸 Khoe ảnh';
+  btnShare.innerHTML = `${YMG_IC.camera} Khoe ảnh`;
   btnShare.addEventListener('click', () => openShareModal('card', { card }));
 
   bar.appendChild(btnListen);
@@ -2136,7 +2138,7 @@ function buildAlbumCardEl(card, opts = {}) {
 
   const metaBadges = [];
   if (opts.isLocked) {
-    metaBadges.push('<span class="ed-lock-tag" title="Đang khóa bảo vệ">🔒</span>');
+    metaBadges.push(`<span class="ed-lock-tag" title="Đang khóa bảo vệ">${YMG_IC.lock}</span>`);
   }
   if (opts.isOshi) {
     metaBadges.push('<span class="ed-oshi-tag">★ OSHI</span>');
@@ -2343,7 +2345,7 @@ function buildArchiveListRow(card, { count = 0, isMissing = false, isLocked = fa
   const scoreTxt = card.isUr ? 'LIMITED' : `${fmtNum(card.score)} P`;
   const cert = count > 0 ? getDupCertification(count) : null;
   const badges = [];
-  if (isLocked) badges.push('<span class="ed-lock-tag" title="Đang khóa">🔒</span>');
+  if (isLocked) badges.push(`<span class="ed-lock-tag" title="Đang khóa">${YMG_IC.lock}</span>`);
   if (isOshi) badges.push('<span class="ed-oshi-tag">★ OSHI</span>');
   if (cert) badges.push(`<span class="ed-qty-tag${cert.cls ? ' ' + cert.cls : ''}">${esc(cert.label)}</span>`);
   else if (isMissing) badges.push('<span class="ed-miss-tag">CHƯA CÓ</span>');
@@ -3526,14 +3528,14 @@ function renderRefModalBody(statusMsg = '', statusKind = '') {
   slot.innerHTML = `
     <div class="ref-box">
       <div class="ref-box-head">
-        <span class="ref-box-title">🎟️ Nhập mã giới thiệu</span>
+        <span class="ref-box-title">${YMG_IC.ticket} Nhập mã giới thiệu</span>
       </div>
       ${claimSectionHtml}
     </div>
 
     <div class="ref-box">
       <div class="ref-box-head">
-        <span class="ref-box-title">🔗 Link &amp; Mã mời của bạn</span>
+        <span class="ref-box-title">${YMG_IC.link} Link &amp; Mã mời của bạn</span>
         <span class="ref-count-pill">Đã mời: <strong>${fmtNum(refInfo.invitedCount)}</strong></span>
       </div>
       <div class="ref-field-group">
@@ -4097,7 +4099,7 @@ function renderProfileModal() {
           <span class="pps-k">LỰC CHIẾN${stats?.rankPower && stats.rankPower !== '—' ? ` · ${esc(stats.rankPower)}` : ''}</span>
           <strong class="pps-v">${fmtNum(totalPower)} P</strong>
         </div>
-        <button type="button" class="btn btn-sm btn-share" id="profShareBtn">📸 Khoe</button>
+        <button type="button" class="btn btn-sm btn-share" id="profShareBtn">${YMG_IC.camera} Khoe</button>
       </div>
     </div>
 
@@ -4367,20 +4369,20 @@ function updateLbTabLabels() {
   const isWk = activeLbScope === 'weekly' || activeLbScope === 'prev';
   const labels = isWk
     ? {
-        money: '💰 Cày điểm',
-        gacha: '🃏 Quay tuần',
-        power: '⚡ Lực chiến',
-        vip:   '✨ Nhân phẩm',
+        money: `${YMG_IC.coins} Cày điểm`,
+        gacha: `${YMG_IC.cards} Quay tuần`,
+        power: `${YMG_IC.zap} Lực chiến`,
+        vip:   `${YMG_IC.sparkle} Nhân phẩm`,
       }
     : {
-        money: '💰 Tài chính',
-        gacha: '🃏 Gacha',
-        power: '⚡ Lực chiến',
-        vip:   '✨ Nhân phẩm',
+        money: `${YMG_IC.coins} Tài chính`,
+        gacha: `${YMG_IC.cards} Gacha`,
+        power: `${YMG_IC.zap} Lực chiến`,
+        vip:   `${YMG_IC.sparkle} Nhân phẩm`,
       };
   document.querySelectorAll('#lbTabs .lb-tab').forEach(btn => {
     const k = btn.dataset.board;
-    if (labels[k]) btn.textContent = labels[k];
+    if (labels[k]) btn.innerHTML = labels[k];
   });
 }
 
@@ -4560,7 +4562,7 @@ function renderWeekBanner(data) {
     banner.innerHTML = `
       <div class="lb-week-left">
         <div class="lb-week-top-line">
-          <span class="lb-week-pill frozen">🏅 CHƯA CÓ KỲ TRƯỚC</span>
+          <span class="lb-week-pill frozen">CHƯA CÓ KỲ TRƯỚC</span>
           <span class="lb-week-range">Đang ở kỳ đua đầu tiên</span>
         </div>
         <div class="lb-week-meta">
@@ -4585,7 +4587,7 @@ function renderWeekBanner(data) {
   banner.innerHTML = `
     <div class="lb-week-left">
       <div class="lb-week-top-line">
-        <span class="lb-week-pill${isPrev ? ' frozen' : ''}">${isPrev ? '🏅 ĐÃ CHỐT SỔ' : '<span class="lb-week-dot"></span>ĐANG ĐUA'} · TUẦN ${esc(wk.weekNumber || '')}</span>
+        <span class="lb-week-pill${isPrev ? ' frozen' : ''}">${isPrev ? 'ĐÃ CHỐT SỔ' : '<span class="lb-week-dot"></span>ĐANG ĐUA'} · TUẦN ${esc(wk.weekNumber || '')}</span>
         <span class="lb-week-range mono">${esc(wk.dateRange || '—')}</span>
       </div>
       <div class="lb-week-meta">
@@ -4594,8 +4596,8 @@ function renderWeekBanner(data) {
       </div>
     </div>
     <div class="lb-week-actions">
-      <button type="button" class="btn btn-sm btn-subtle" id="btnCopyAwardBoard" ${curBoardHasRows ? '' : 'disabled'}>📋 Chép Top 3</button>
-      <button type="button" class="btn btn-sm" id="btnCopyAwardAll" ${anyWinner ? '' : 'disabled'}>🏆 Chép đủ 4 bảng</button>
+      <button type="button" class="btn btn-sm btn-subtle" id="btnCopyAwardBoard" ${curBoardHasRows ? '' : 'disabled'}>${YMG_IC.copy} Chép Top 3</button>
+      <button type="button" class="btn btn-sm" id="btnCopyAwardAll" ${anyWinner ? '' : 'disabled'}>${YMG_IC.trophy} Chép đủ 4 bảng</button>
     </div>
   `;
 
@@ -4709,7 +4711,7 @@ function renderLeaderboard() {
     const m = formatLbMetrics(item, board, isWk);
     const isMe = Boolean(myUid && item.uid === myUid);
     const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
-    const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+    const rankIcon = `#${item.rank}`;
     const oshiHtml = item.bias ? `<span class="lb-oshi-chip" title="Oshi: ${esc(item.bias)}">★ ${esc(item.bias)}</span>` : '';
     const meTag = isMe ? '<span class="lb-me-tag mono">(BẠN)</span>' : '';
 
@@ -4806,7 +4808,7 @@ async function toggleCardLock(card) {
     guestState.locked = filtered;
     saveGuestState();
     SFX.click();
-    showToast(nextLocked ? `🔒 Đã khóa bảo vệ thẻ ${card.name}!` : `🔓 Đã mở khóa thẻ ${card.name}.`);
+    showToast(nextLocked ? `Đã khóa bảo vệ thẻ ${card.name}.` : `Đã mở khóa thẻ ${card.name}.`);
     refreshAfterLockChange(card);
     return true;
   }
@@ -4835,7 +4837,7 @@ async function toggleCardLock(card) {
     }
     discordAuth.lockedCards = Array.isArray(data.lockedCards) ? data.lockedCards : discordAuth.lockedCards;
     SFX.click();
-    showToast(data.locked ? `🔒 Đã khóa bảo vệ thẻ ${card.name} · Đồng bộ Discord!` : `🔓 Đã mở khóa thẻ ${card.name}.`);
+    showToast(data.locked ? `Đã khóa bảo vệ thẻ ${card.name} · Đồng bộ Discord.` : `Đã mở khóa thẻ ${card.name}.`);
     refreshAfterLockChange(card);
     return true;
   } catch (e) {
@@ -4994,14 +4996,14 @@ function renderWorkshopBody() {
     slot.innerHTML = `
       <div class="ws-bulk-grid">
         <div class="ws-bulk-box">
-          <div class="ws-bulk-title">♻️ Phân giải rác (C &amp; UC)</div>
+          <div class="ws-bulk-title">${YMG_IC.recycle} Phân giải rác (C &amp; UC)</div>
           <div class="ws-bulk-desc">C: 0,05đ · UC: 0,10đ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
           <div class="ws-bulk-earn">+${fmtNum(trash.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(trash.count)} thẻ)</span></div>
           <button type="button" class="btn btn-primary btn-sm" id="btnSellTrash" ${trash.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(trash.count)} thẻ C &amp; UC</button>
         </div>
 
         <div class="ws-bulk-box">
-          <div class="ws-bulk-title">📘 Phân giải thẻ R (Rare)</div>
+          <div class="ws-bulk-title">${YMG_IC.cards} Phân giải thẻ R (Rare)</div>
           <div class="ws-bulk-desc">R: 0,20đ/thẻ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
           <div class="ws-bulk-earn">+${fmtNum(rareR.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(rareR.count)} thẻ)</span></div>
           <button type="button" class="btn btn-sm" id="btnSellR" ${rareR.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(rareR.count)} thẻ R</button>
@@ -5050,7 +5052,7 @@ function renderWorkshopBody() {
         <div class="ws-craft-result-info">
           <div class="ws-craft-result-art">${thumb ? `<img src="${esc(thumb)}" alt="" referrerpolicy="no-referrer">` : ''}</div>
           <div style="min-width:0;">
-            <div style="font-size:11px;font-weight:700;color:var(--r-ssr);text-transform:uppercase;letter-spacing:0.06em;">🔥 Đúc thành công${wsLastCrafted.isNew ? ' · NEW!' : ''}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--r-ssr);text-transform:uppercase;letter-spacing:0.06em;">${YMG_IC.flame} Đúc thành công${wsLastCrafted.isNew ? ' · NEW!' : ''}</div>
             <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
             <div class="mono" style="font-size:11.5px;color:var(--ink-2);">${esc(c.rank)} · ${fmtNum(c.score)} P</div>
           </div>
@@ -5074,7 +5076,7 @@ function renderWorkshopBody() {
         <div class="ws-craft-bar"><div class="ws-craft-fill" style="width:${pct.toFixed(1)}%"></div></div>
         <div class="ws-craft-foot">
           <span class="ws-craft-avail">Nguyên liệu: <strong>${fmtNum(avail)}</strong> / ${rec.qty} ${rec.mat}</span>
-          <button type="button" class="btn btn-sm ${canCraft ? 'btn-primary' : 'btn-subtle'}" data-craft-target="${rec.target}" ${canCraft ? '' : 'disabled'}>🔥 Đúc ${rec.target}</button>
+          <button type="button" class="btn btn-sm ${canCraft ? 'btn-primary' : 'btn-subtle'}" data-craft-target="${rec.target}" ${canCraft ? '' : 'disabled'}>${YMG_IC.flame} Đúc ${rec.target}</button>
         </div>
       </div>
     `;
@@ -5209,7 +5211,7 @@ async function executeCraft(targetRank, keepOne) {
       if (targetRank === 'SSR') Confetti.burst({ rank: 'SSR', count: 44 });
       updateUIState();
       if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
-      showToast(`🔥 Đúc thành công [${targetRank}] ${card.name}!`);
+      showToast(`Đúc thành công [${targetRank}] ${card.name}!`);
       return;
     }
 
@@ -5240,7 +5242,7 @@ async function executeCraft(targetRank, keepOne) {
     if (targetRank === 'SSR') Confetti.burst({ rank: 'SSR', count: 44 });
     updateUIState();
     if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
-    showToast(`🔥 Đúc thành công [${targetRank}] ${card.name}!`);
+    showToast(`Đúc thành công [${targetRank}] ${card.name}!`);
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -5368,7 +5370,7 @@ function renderPublicProfileModal(data) {
           <span class="pps-k">LỰC CHIẾN${stats.rankPower && stats.rankPower !== '—' ? ` · ${esc(stats.rankPower)}` : ''}</span>
           <strong class="pps-v">${fmtNum(power)} P</strong>
         </div>
-        <button type="button" class="btn btn-sm btn-share" id="pubProfShareBtn">📸 Khoe</button>
+        <button type="button" class="btn btn-sm btn-share" id="pubProfShareBtn">${YMG_IC.camera} Khoe</button>
       </div>
     </div>
 
@@ -6528,9 +6530,9 @@ async function openShareModal(mode, payload) {
 
   const titleEl = document.getElementById('shareTitle');
   if (titleEl) {
-    titleEl.textContent = mode === 'roll10'
-      ? '📸 Khoe kết quả vừa khui'
-      : (mode === 'profile' ? '📸 Khoe Hồ sơ sưu tập' : `📸 Khoe thẻ ${payload.card?.name || ''}`);
+    titleEl.innerHTML = mode === 'roll10'
+      ? `${YMG_IC.camera} Khoe kết quả vừa khui`
+      : (mode === 'profile' ? `${YMG_IC.camera} Khoe Hồ sơ sưu tập` : `${YMG_IC.camera} Khoe thẻ ${esc(payload.card?.name || '')}`);
   }
   document.getElementById('shareModalBackdrop').classList.add('open');
   await rebuildShareImage();
@@ -6679,7 +6681,7 @@ function setGuideStep(step) {
   const prevBtn = document.getElementById('btnGuidePrev');
   const nextBtn = document.getElementById('btnGuideNext');
   if (prevBtn) prevBtn.style.display = guideStep > 0 ? 'inline-flex' : 'none';
-  if (nextBtn) nextBtn.textContent = guideStep === GUIDE_TOTAL_STEPS - 1 ? 'Bắt đầu quay ngay! 💿' : 'Tiếp theo →';
+  if (nextBtn) nextBtn.textContent = guideStep === GUIDE_TOTAL_STEPS - 1 ? 'Bắt đầu quay ngay' : 'Tiếp theo →';
 
   const bodyEl = document.getElementById('guideBody');
   if (bodyEl) bodyEl.scrollTop = 0;
@@ -6817,7 +6819,7 @@ function syncHolHeaderBadges() {
   }
 
   const bestEl = document.getElementById('holBestPill');
-  if (bestEl) bestEl.textContent = `🏆 Kỷ lục: ${fmtNum(hs.bestStreak || 0)}`;
+  if (bestEl) bestEl.innerHTML = `${YMG_IC.trophy} Kỷ lục: ${fmtNum(hs.bestStreak || 0)}`;
 }
 
 function updateHolHudAndTiers() {
@@ -6846,7 +6848,7 @@ function updateHolHudAndTiers() {
   const mobStrip = document.getElementById('holMobStrip');
   if (mobStrip) {
     mobStrip.innerHTML = `
-      <span class="hms-pill is-streak">🔥 ${fmtNum(holState.streak)}</span>
+      <span class="hms-pill is-streak">${YMG_IC.flame} ${fmtNum(holState.streak)}</span>
       <span class="hms-pill">Câu ${fmtNum(holState.questionNum)}</span>
       <span class="hms-pill is-gold">+${fmtHolPts(tier.reward)}đ</span>
       <span class="hms-pill is-range">${esc(tier.rangeText || '—')}</span>
@@ -7073,7 +7075,7 @@ async function submitHolGuess(guess) {
       cardR.classList.add('is-win-flash');
       rScoreBox.className = 'hol-score-box is-revealed-win';
       vsBadge.className = `hol-vs-badge mono ${data.jackpot ? 'state-jackpot' : 'state-win'}`;
-      vsBadge.textContent = data.jackpot ? '🎰' : '✓';
+      vsBadge.textContent = data.jackpot ? '★' : '✓';
 
       const rewardTxt = data.delta > 0
         ? `+${fmtHolPts(data.delta)}đ`
@@ -7084,8 +7086,8 @@ async function submitHolGuess(guess) {
         banner.style.display = 'flex';
         banner.innerHTML = `
           <div class="hol-res-main">
-            <div class="hol-res-title">${data.jackpot ? '🎰 JACKPOT BẰNG ĐIỂM NHAU!' : '🎉 ĐOÁN CHUẨN RỒI!'} (${esc(rewardTxt)})</div>
-            <div class="hol-res-sub">Chuỗi hiện tại: <strong>${fmtNum(holState.streak)}</strong>${data.isNewBest ? ' · 🏆 Phá kỷ lục cá nhân!' : ''} · Chuẩn bị trượt sang câu ${fmtNum(holState.streak + 1)}...</div>
+            <div class="hol-res-title">${data.jackpot ? 'JACKPOT BẰNG ĐIỂM NHAU!' : 'ĐOÁN CHUẨN RỒI!'} (${esc(rewardTxt)})</div>
+            <div class="hol-res-sub">Chuỗi hiện tại: <strong>${fmtNum(holState.streak)}</strong>${data.isNewBest ? ' · Phá kỷ lục cá nhân!' : ''} · Chuẩn bị trượt sang câu ${fmtNum(holState.streak + 1)}...</div>
           </div>
         `;
       }
@@ -7130,13 +7132,13 @@ async function submitHolGuess(guess) {
         banner.style.display = 'flex';
         banner.innerHTML = `
           <div class="hol-res-main">
-            <div class="hol-res-title">❌ LỆCH SÓNG! (-1đ) · Dừng bước ở chuỗi ${fmtNum(finalStreak)}</div>
+            <div class="hol-res-title">LỆCH SÓNG! (-1đ) · Dừng bước ở chuỗi ${fmtNum(finalStreak)}</div>
             <div class="hol-res-sub">
               <strong>${esc(revealed.name)}</strong> có <strong>${fmtNum(revealed.ratingScore || 0)}</strong> điểm (lệch ${fmtNum(scoreDiff)}đ).
               Tổng lãi chuỗi vừa rồi: <strong>+${fmtHolPts(finalEarned)}đ</strong> · Kỷ lục của bạn: <strong>${fmtNum(data.bestStreak || 0)}</strong>.
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnHolPlayAgain">🔥 Phục thù ngay (Enter)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnHolPlayAgain">${YMG_IC.flame} Phục thù ngay (Enter)</button>
         `;
         const againBtn = document.getElementById('btnHolPlayAgain');
         if (againBtn) againBtn.addEventListener('click', startHolRun);
@@ -7185,7 +7187,7 @@ async function loadHolLeaderboard(force = false) {
     listEl.innerHTML = rows.map(item => {
       const isMe = Boolean(myUid && item.uid === myUid);
       const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
-      const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+      const rankIcon = `#${item.rank}`;
       return `
         <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-hol-uid="${esc(item.uid)}" role="button" tabindex="0">
           <div class="lb-rank">${rankIcon}</div>
@@ -7199,7 +7201,7 @@ async function loadHolLeaderboard(force = false) {
           </div>
           <div class="lb-val-col">
             <div class="lb-val-main gold">${fmtNum(item.bestStreak)} chuỗi</div>
-            <div class="lb-val-sub">${item.bestStreak >= 10 ? '🔥 Vào vòng 1 chữ số' : 'Kỷ lục cao nhất'}</div>
+            <div class="lb-val-sub">${item.bestStreak >= 10 ? 'Vào vòng 1 chữ số' : 'Kỷ lục cao nhất'}</div>
           </div>
         </div>
       `;
@@ -7485,7 +7487,7 @@ function syncQuizHeaderBadges() {
 
   const winsEl = document.getElementById('quizWinsPill');
   if (winsEl) {
-    winsEl.textContent = `🎧 Đúng: ${fmtNum(qs.wins || 0)} · Chuỗi: ${fmtNum(quizState.streak || qs.bestStreak || 0)}`;
+    winsEl.innerHTML = `${YMG_IC.headphones} Đúng: ${fmtNum(qs.wins || 0)} · Chuỗi: ${fmtNum(quizState.streak || qs.bestStreak || 0)}`;
   }
 }
 
@@ -7761,7 +7763,7 @@ function syncReplayBtnLabel(autoplayBlocked = false) {
     repBtn.classList.toggle('btn-primary', Boolean(autoplayBlocked));
     repBtn.classList.toggle('needs-play', Boolean(autoplayBlocked));
   } else {
-    repBtn.textContent = `🔊 Nghe lại (${quizState.replaysLeft})`;
+    repBtn.innerHTML = `${YMG_IC.volume} Nghe lại (${quizState.replaysLeft})`;
     repBtn.disabled = quizState.replaysLeft <= 0;
     repBtn.classList.remove('btn-primary', 'needs-play');
   }
@@ -8022,16 +8024,16 @@ async function startQuizRound(difficulty, producer = '') {
     if (hintBtn) {
       hintBtn.disabled = false;
       if (roundMode === 'mcq') {
-        hintBtn.textContent = '💡 Gợi ý (Năm phát hành)';
+        hintBtn.innerHTML = `${YMG_IC.info} Gợi ý (Năm phát hành)`;
       } else if (difficulty === 'custom') {
-        hintBtn.textContent = '💡 Gợi ý (Chữ cái đầu & Năm)';
+        hintBtn.innerHTML = `${YMG_IC.info} Gợi ý (Chữ cái đầu & Năm)`;
       } else {
-        hintBtn.textContent = '💡 Gợi ý (Producer & Năm)';
+        hintBtn.innerHTML = `${YMG_IC.info} Gợi ý (Producer & Năm)`;
       }
     }
 
     const repBtn = document.getElementById('btnQuizReplay');
-    if (repBtn) { repBtn.disabled = false; repBtn.textContent = '🔊 Nghe lại (2)'; }
+    if (repBtn) { repBtn.disabled = false; repBtn.innerHTML = `${YMG_IC.volume} Nghe lại (2)`; }
 
     const rewTxt = data.reward > 0 ? ` · +${Number(data.reward).toFixed(2)}đ` : ' · 0đ';
     document.getElementById('quizRoundDiffBadge').textContent = `${diffNames[difficulty] || difficulty.toUpperCase()}${rewTxt}`;
@@ -8094,7 +8096,7 @@ async function requestQuizHint() {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.hint) {
       const box = document.getElementById('quizHintBox');
-      if (box) { box.textContent = `💡 Gợi ý: ${data.hint}`; box.style.display = 'block'; }
+      if (box) { box.textContent = `Gợi ý: ${data.hint}`; box.style.display = 'block'; }
     }
   } catch {}
 }
@@ -8182,7 +8184,7 @@ async function submitQuizAnswer({ songId = null, answer = '', skip = false, time
         ? `+${fmtHolPts(data.earned)} đ`
         : (data.capReached ? '+0đ (đã đạt trần ngày)' : '0đ · Giải trí');
       revBanner.className = 'qrev-banner is-win';
-      revBanner.textContent = `🎉 CHÍNH XÁC! (${ptsStr}) · Chuỗi ${fmtNum(quizState.streak)}`;
+      revBanner.textContent = `CHÍNH XÁC! (${ptsStr}) · Chuỗi ${fmtNum(quizState.streak)}`;
       if (quizState.difficulty === 'hard' || quizState.streak >= 5) {
         SFX.fanfare('SSR', 0.03);
         Confetti.burst({ rank: 'SSR', count: 38 });
@@ -8193,8 +8195,8 @@ async function submitQuizAnswer({ songId = null, answer = '', skip = false, time
     } else {
       revBanner.className = 'qrev-banner is-lose';
       revBanner.textContent = data.skipped
-        ? '🏳️ Đã bỏ qua câu này!'
-        : (data.timeout ? '⏰ Hết giờ rồi!' : '❌ Chưa chính xác — chuỗi reset về 0');
+        ? 'Đã bỏ qua câu này'
+        : (data.timeout ? 'Hết giờ rồi' : 'Chưa chính xác — chuỗi reset về 0');
       SFX.error();
     }
 
@@ -8256,7 +8258,7 @@ async function loadQuizLeaderboard(force = false) {
     listEl.innerHTML = rows.map(item => {
       const isMe = Boolean(myUid && item.uid === myUid);
       const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
-      const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+      const rankIcon = `#${item.rank}`;
       return `
         <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-quiz-uid="${esc(item.uid)}" role="button" tabindex="0">
           <div class="lb-rank">${rankIcon}</div>
@@ -8585,7 +8587,7 @@ function syncTourHeaderBadges() {
   }
   const bestEl = document.getElementById('tourBestPill');
   if (bestEl) {
-    bestEl.innerHTML = `🏆 <span class="tb-lbl">Kỷ lục: </span>${fmtNum(ts.bestScore || 0)}<span class="tb-sub"> · 1 tay: ${fmtNum(ts.bestHand || 0)}</span>`;
+    bestEl.innerHTML = `${YMG_IC.trophy} <span class="tb-lbl">Kỷ lục: </span>${fmtNum(ts.bestScore || 0)}<span class="tb-sub"> · 1 tay: ${fmtNum(ts.bestHand || 0)}</span>`;
     bestEl.title = `Kỷ lục Tour: ${fmtNum(ts.bestScore || 0)} · 1 tay cao nhất: ${fmtNum(ts.bestHand || 0)}`;
   }
 }
@@ -8664,7 +8666,7 @@ function updateTourSelectionPreview() {
     if (hVal) hVal.textContent = '0';
     if (mVal) mVal.textContent = '0';
     if (rVal) rVal.textContent = '0';
-    if (logEl) logEl.textContent = 'Bấm chọn đĩa hoặc dùng "✨ Gợi ý tay mạnh" để chọn nhanh combo lớn nhất.';
+    if (logEl) logEl.textContent = 'Bấm chọn đĩa hoặc dùng "Gợi ý tay mạnh" để chọn nhanh combo lớn nhất.';
     return;
   }
 
@@ -8712,7 +8714,7 @@ function renderTourRun() {
 
   document.getElementById('tourHandsLeft').textContent = fmtNum(run.handsLeft);
   document.getElementById('tourDiscardsLeft').textContent = fmtNum(run.discardsLeft);
-  document.getElementById('tourCoinsVal').textContent = `${fmtNum(run.coins)} 🪙`;
+  document.getElementById('tourCoinsVal').textContent = `${fmtNum(run.coins)} Xu`;
   document.getElementById('tourTotalScoreVal').textContent = fmtNum(run.totalScore);
   document.getElementById('tourDeckLeft').textContent = fmtNum(run.deckCount);
   document.getElementById('tourGearCount').textContent = String((run.gears || []).length);
@@ -8722,7 +8724,7 @@ function renderTourRun() {
   if (bossEl) {
     if (meta.isBoss && meta.bossMod) {
       bossEl.style.display = 'flex';
-      bossEl.innerHTML = `<strong>⚠ LUẬT BOSS — ${esc(meta.bossMod.name)}:</strong> <span>${esc(meta.bossMod.desc)}</span>`;
+      bossEl.innerHTML = `<strong>LUẬT BOSS — ${esc(meta.bossMod.name)}:</strong> <span>${esc(meta.bossMod.desc)}</span>`;
     } else {
       bossEl.style.display = 'none';
     }
@@ -8750,7 +8752,7 @@ function renderTourRun() {
     if (badMulIdx !== -1 && badAddIdx !== -1) {
       const mulG = gears[badMulIdx];
       const addG = gears[badAddIdx];
-      orderHintEl.innerHTML = `<span>💡 <strong>Mẹo tối ưu thứ tự:</strong> Bấm nút <code>▶</code> đẩy <strong>${esc(mulG.icon)} ${esc(mulG.name)}</strong> (<code>×Mult</code>) sang bên phải <strong>${esc(addG.icon)} ${esc(addG.name)}</strong> (<code>+Mult</code>) để phép nhân ăn luôn phần cộng thêm!</span>`;
+      orderHintEl.innerHTML = `<span>${YMG_IC.info} <strong>Mẹo tối ưu thứ tự:</strong> Bấm nút <code>▶</code> đẩy <strong>${esc(mulG.icon)} ${esc(mulG.name)}</strong> (<code>×Mult</code>) sang bên phải <strong>${esc(addG.icon)} ${esc(addG.name)}</strong> (<code>+Mult</code>) để phép nhân ăn luôn phần cộng thêm!</span>`;
       orderHintEl.style.display = 'flex';
     } else {
       orderHintEl.style.display = 'none';
@@ -8764,7 +8766,7 @@ function renderTourRun() {
   if (psBar) {
     if (ps && ps.label) {
       psBar.style.display = 'flex';
-      psBar.innerHTML = `<span class="tps-badge">🎯 Lối chơi: ${esc(ps.label)}</span><span class="tps-tip">${esc(ps.tip || '')}</span>`;
+      psBar.innerHTML = `<span class="tps-badge">${YMG_IC.target} Lối chơi: ${esc(ps.label)}</span><span class="tps-tip">${esc(ps.tip || '')}</span>`;
     } else {
       psBar.style.display = 'none';
     }
@@ -8772,7 +8774,7 @@ function renderTourRun() {
   const secPs = document.getElementById('tourSecPsBadge');
   if (secPs) {
     if (ps && ps.label) {
-      secPs.textContent = `🎯 ${ps.label}`;
+      secPs.innerHTML = `${YMG_IC.target} ${esc(ps.label)}`;
       secPs.style.display = '';
     } else {
       secPs.textContent = '';
@@ -8819,7 +8821,7 @@ function renderTourRun() {
         <div class="tg-ctrl">
           <button type="button" class="tg-btn" data-gmove="-1" ${i === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀</button>
           <button type="button" class="tg-btn${suggestRight ? ' is-suggested' : ''}" data-gmove="1" ${i === gears.length - 1 ? 'disabled' : ''} title="Đẩy sang phải">▶</button>
-          <button type="button" class="tg-btn is-sell" data-gsell="1" title="Bán lấy Xu Tour">Bán +${sellVal}🪙</button>
+          <button type="button" class="tg-btn is-sell" data-gsell="1" title="Bán lấy Xu Tour">Bán +${sellVal} Xu</button>
         </div>
       `;
       slot.addEventListener('mouseenter', () => {
@@ -8929,18 +8931,18 @@ function renderTourRun() {
     const isVic = run.phase === 'victory_choice';
     const vicStage = Number(run.victoryStage || 6);
     document.getElementById('tourShopKicker').textContent = isVic
-      ? `🏆 CHIẾN THẮNG! PHÁ ĐẢO BOSS CHẶNG ${vicStage} · MỞ KHÓA ENDLESS!`
-      : (run.stage === 3 ? '⚡ VƯỢT QUA MINI-BOSS CHẶNG 3 THÀNH CÔNG!' : `✓ QUA CHẶNG ${run.stage} THÀNH CÔNG!`);
+      ? `CHIẾN THẮNG! PHÁ ĐẢO BOSS CHẶNG ${vicStage} · MỞ KHÓA ENDLESS`
+      : (run.stage === 3 ? 'VƯỢT QUA MINI-BOSS CHẶNG 3 THÀNH CÔNG' : `QUA CHẶNG ${run.stage} THÀNH CÔNG`);
     document.getElementById('tourShopTitle').textContent = isVic
-      ? `🏪 Hậu Trường Endless · Nâng cấp trước khi vào Chặng ${vicStage + 1}`
-      : '🏪 Cửa Hàng Hậu Trường';
+      ? `Hậu Trường Endless · Nâng cấp trước khi vào Chặng ${vicStage + 1}`
+      : 'Cửa Hàng Hậu Trường';
     document.getElementById('btnTourNextStage').textContent = isVic
-      ? `🔥 Tiếp tục Endless (Chặng ${vicStage + 1}) →`
+      ? `Tiếp tục Endless (Chặng ${vicStage + 1}) →`
       : `Vào Chặng ${run.stage + 1} →`;
     const rCost = Number(run.shop?.rerollCost || 2);
     const rrBtn = document.getElementById('btnTourReroll');
     if (rrBtn) {
-      rrBtn.textContent = `↻ Đổi hàng (${rCost} 🪙)`;
+      rrBtn.textContent = `↻ Đổi hàng (${rCost} Xu)`;
       rrBtn.disabled = run.coins < rCost || tourState.busy;
     }
 
@@ -8948,7 +8950,7 @@ function renderTourRun() {
     if (shopPs) {
       if (ps && ps.label) {
         shopPs.style.display = 'flex';
-        shopPs.innerHTML = `<span class="tps-badge">✨ Gợi ý theo lối chơi: ${esc(ps.label)}</span><span class="tps-tip">Các món viền xanh bên dưới ăn khớp trực tiếp với bộ đồ bạn đang cầm.</span>`;
+        shopPs.innerHTML = `<span class="tps-badge">${YMG_IC.sparkle} Gợi ý theo lối chơi: ${esc(ps.label)}</span><span class="tps-tip">Các món viền xanh bên dưới ăn khớp trực tiếp với bộ đồ bạn đang cầm.</span>`;
       } else {
         shopPs.style.display = 'none';
       }
@@ -8961,7 +8963,7 @@ function renderTourRun() {
       const card = document.createElement('div');
       card.className = `tour-offer-card${off.bought ? ' is-bought' : ''}${isRec ? ' is-recommended' : ''}`;
       const isGear = off.kind === 'gear';
-      const title = isGear ? `${off.gear.icon} ${off.gear.name}` : `📀 ${off.name}`;
+      const title = isGear ? `${off.gear.name}` : `${off.name}`;
       const desc = isGear ? off.gear.desc : off.desc;
       const kLbl = isGear ? (off.gear.type === 'mul_mult' ? 'PHỤ KIỆN · ×MULT' : (off.gear.type === 'add_mult' ? 'PHỤ KIỆN · +MULT' : 'PHỤ KIỆN · +HYPE')) : 'ĐĨA NÂNG CẤP';
       const canBuy = !off.bought && run.coins >= off.cost && !tourState.busy && (!isGear || (run.gears || []).length < (run.maxGears || 5));
@@ -8975,7 +8977,7 @@ function renderTourRun() {
         <div class="to-desc">${esc(desc)}</div>
         ${reasonHtml}
         <button type="button" class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-subtle'}" ${canBuy ? '' : 'disabled'}>
-          ${off.bought ? '✓ Đã mua' : `Mua · ${off.cost} 🪙`}
+          ${off.bought ? '✓ Đã mua' : `Mua · ${off.cost} Xu`}
         </button>
       `;
       card.querySelector('button')?.addEventListener('click', () => buyTourOffer(off.offerId));
@@ -8985,7 +8987,7 @@ function renderTourRun() {
     playPanel.style.display = 'none';
     shopPanel.style.display = 'none';
     endPanel.style.display = 'block';
-    document.getElementById('tourEndKicker').textContent = run.clearedBossOnce ? '🏆 HOÀN THÀNH CHUYẾN LƯU DIỄN ENDLESS' : 'KẾT THÚC CHUYẾN LƯU DIỄN';
+    document.getElementById('tourEndKicker').textContent = run.clearedBossOnce ? 'HOÀN THÀNH CHUYẾN LƯU DIỄN ENDLESS' : 'KẾT THÚC CHUYẾN LƯU DIỄN';
     document.getElementById('tourEndTitle').textContent = `Dừng chân tại Chặng ${run.stage} (${fmtNum(run.stageScore)} / ${fmtNum(meta.target)})`;
     document.getElementById('tourEndStats').innerHTML = `
       <span>Tổng điểm Tour: <strong class="mono">${fmtNum(run.totalScore)}</strong></span>
@@ -9043,7 +9045,7 @@ async function runTourDominoAnimation(timeline) {
       hVal.textContent = fmtNum(step.hype);
       mVal.textContent = fmtNum(step.mult);
       popEl(hBox);
-      logEl.textContent = `💿 ${step.name} [${step.rank}] → ${step.deltaText}`;
+      logEl.textContent = `${step.name} [${step.rank}] → ${step.deltaText}`;
       SFX.dealTick(step.rank === 'UR' ? 'UR' : (step.rank === 'SSR' ? 'SSR' : 'SR'), 0);
       stepIdx++;
       await sleep(230);
@@ -9070,7 +9072,7 @@ async function runTourDominoAnimation(timeline) {
       mVal.textContent = fmtNum(step.mult);
       rVal.textContent = fmtNum(step.handScore);
       popEl(rBox);
-      logEl.textContent = `💥 NỔ COMBO: ${fmtNum(step.hype)} × ${step.mult} = ${fmtNum(step.handScore)} HYPE!`;
+      logEl.textContent = `NỔ COMBO: ${fmtNum(step.hype)} × ${step.mult} = ${fmtNum(step.handScore)} HYPE`;
       if (step.handScore >= 10000) {
         SFX.fanfare('UR', 0);
         Confetti.burst({ rank: 'UR', count: 46 });
@@ -9203,15 +9205,15 @@ async function playSelectedTourHand() {
       if (data.milestoneKind === 'victory' || data.run?.phase === 'victory_choice') {
         SFX.fanfare('UR', 0.05);
         Confetti.burst({ rank: 'UR', count: 72 });
-        showToast(`🏆 CHIẾN THẮNG! Phá đảo Boss Chặng ${data.run?.victoryStage || 6}! +${data.coinsEarned} Xu Tour${rewPart}`);
+        showToast(`CHIẾN THẮNG! Phá đảo Boss Chặng ${data.run?.victoryStage || 6}! +${data.coinsEarned} Xu Tour${rewPart}`);
       } else if (data.milestoneKind === 'mini_boss') {
         SFX.fanfare('SSR', 0.04);
         Confetti.burst({ rank: 'SSR', count: 36 });
-        showToast(`⚡ Vượt Mini-Boss Chặng 3! +${data.coinsEarned} Xu Tour${rewPart}`);
+        showToast(`Vượt Mini-Boss Chặng 3! +${data.coinsEarned} Xu Tour${rewPart}`);
       } else if (data.milestoneKind === 'endless_boss') {
         SFX.fanfare('UR', 0.04);
         Confetti.burst({ rank: 'UR', count: 48 });
-        showToast(`🔥 Phá Boss Endless Chặng ${data.run?.stage}! +${data.coinsEarned} Xu Tour${rewPart}`);
+        showToast(`Phá Boss Endless Chặng ${data.run?.stage}! +${data.coinsEarned} Xu Tour${rewPart}`);
       } else {
         SFX.fanfare('SSR', 0.04);
         showToast(`✓ Qua chặng! Nhận +${data.coinsEarned} Xu Tour vào Cửa hàng Hậu trường.`);
@@ -9297,7 +9299,7 @@ async function buyTourOffer(offerId) {
 async function sellTourGear(index) {
   SFX.click();
   const data = await _tourPost('/api/tour/shop/sell', { index });
-  if (data) showToast(`Đã bán Phụ kiện (+${data.refund} 🪙)`);
+  if (data) showToast(`Đã bán Phụ kiện (+${data.refund} Xu)`);
 }
 async function rerollTourShop() {
   SFX.click();
@@ -9549,7 +9551,7 @@ async function loadTourLeaderboard(force = false) {
     listEl.innerHTML = rows.map(item => {
       const isMe = Boolean(myUid && item.uid === myUid);
       const topCls = item.rank <= 3 ? ` top-${item.rank}` : '';
-      const rankIcon = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+      const rankIcon = `#${item.rank}`;
       return `
         <div class="lb-row clickable${topCls}${isMe ? ' is-me' : ''}" data-tour-uid="${esc(item.uid)}" role="button" tabindex="0">
           <div class="lb-rank">${rankIcon}</div>
@@ -9791,12 +9793,12 @@ function applyTourGearSpotlight(gearIdx) {
     const totalGears = (run.gears || []).length;
     const sellVal = Math.max(1, Math.floor((gear.cost || 4) / 2));
     const suggestRight = gearIdx === tourState.badMulIdx;
-    const orderTip = suggestRight ? ' · 💡 Đẩy sang phải +Mult để nhân to hơn!' : '';
+    const orderTip = suggestRight ? ' · Đẩy sang phải +Mult để nhân to hơn!' : '';
     const controlsHtml = isPinned ? `
       <div class="tgi-actions">
         <button type="button" class="tgi-btn" data-igmove="-1" ${gearIdx === 0 ? 'disabled' : ''} title="Đẩy sang trái">◀ Trái</button>
         <button type="button" class="tgi-btn${suggestRight ? ' is-suggested' : ''}" data-igmove="1" ${gearIdx >= totalGears - 1 ? 'disabled' : ''} title="Đẩy sang phải">Phải ▶</button>
-        <button type="button" class="tgi-btn is-sell" data-igsell="1" title="Bán Phụ kiện lấy Xu Tour">Bán +${sellVal}🪙</button>
+        <button type="button" class="tgi-btn is-sell" data-igsell="1" title="Bán Phụ kiện lấy Xu Tour">Bán +${sellVal} Xu</button>
         <button type="button" class="tgi-btn is-close" data-igclose="1" aria-label="Đóng">✕</button>
       </div>
     ` : '';
@@ -9871,7 +9873,7 @@ function setTourGuideStep(step) {
   if (prevBtn) prevBtn.style.display = tourGuideStep > 0 ? 'inline-flex' : 'none';
   if (nextBtn) {
     nextBtn.textContent = tourGuideStep === TOUR_GUIDE_TOTAL_STEPS - 1
-      ? 'Bắt đầu diễn thôi! 🎪'
+      ? 'Bắt đầu diễn thôi'
       : 'Tiếp theo →';
   }
   const bodyEl = document.getElementById('tourGuideBody');
@@ -10003,7 +10005,7 @@ function openPwaGuideModal() {
   let html = '';
   if (ios) {
     if (inApp) {
-      html += `<div class="pwa-inapp-warn">⚠️ <strong>Lưu ý:</strong> Trên iPhone/iPad, chỉ trình duyệt <strong>Safari</strong> mới có nút Thêm vào Màn hình chính. Hãy mở link <code>yomaigoto.app</code> bằng Safari trước nhé!</div>`;
+      html += `<div class="pwa-inapp-warn">${YMG_IC.warn} <strong>Lưu ý:</strong> Trên iPhone/iPad, chỉ trình duyệt <strong>Safari</strong> mới có nút Thêm vào Màn hình chính. Hãy mở link <code>yomaigoto.app</code> bằng Safari trước nhé!</div>`;
     }
     html += `
       <div class="pwa-step-list">
@@ -10107,7 +10109,7 @@ function updateTourLockButtonUI(locked) {
   if (!btn) return;
   btn.classList.toggle('is-locked', locked);
   btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
-  btn.textContent = locked ? '🔓 Thoát khóa' : '🔒 Khóa màn';
+  btn.innerHTML = locked ? `${YMG_IC.unlock} Thoát khóa` : `${YMG_IC.lock} Khóa màn`;
   btn.title = locked ? 'Nhả khóa để cuộn xem BXH hoặc chuyển tab' : 'Khóa cứng màn hình vào bàn chơi để tránh vuốt nhầm';
 }
 
@@ -10134,7 +10136,7 @@ function setTourStageLock(locked, { silent = false, manual = false } = {}) {
     bodyEl.style.top = `-${tourLockedScrollY}px`;
     if (!silent) {
       SFX.click();
-      showToast('🔒 Đã khóa cứng bàn chơi — bấm "🔓 Thoát khóa" khi muốn thoát.');
+      showToast('Đã khóa cứng bàn chơi — bấm "Thoát khóa" khi muốn thoát.');
     }
   } else {
     htmlEl.classList.remove('tour-stage-locked');

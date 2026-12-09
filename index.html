@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=59">
+<link rel="stylesheet" href="./style.css?v=60">
 </head>
 <body class="ui2">
 
@@ -58,26 +58,26 @@
 
       <div class="nav-dd-anchor" id="navMiniAnchor" hidden>
         <button type="button" class="nav-btn nav-dd-trigger" id="btnNavMinigames" aria-haspopup="menu" aria-expanded="false">
-          <span id="navMiniLabel">🎮 Minigame</span>
+          <span id="navMiniLabel"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Minigame</span>
           <span class="nav-dd-caret" aria-hidden="true">▾</span>
         </button>
         <div class="nav-dropdown" id="navMiniMenu" role="menu" aria-label="Danh sách Minigame">
           <button type="button" class="nav-dd-item" data-view="hol" id="navHolBtn" hidden role="menuitem">
-            <span class="ndd-ico">🔥</span>
+            <span class="ndd-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
             <span class="ndd-text">
               <strong>HOL Chuỗi <span class="nav-beta-pill" id="navHolBetaTag">BETA</span></strong>
               <span>Đoán điểm VocaDB · Giữ chuỗi leo tầng</span>
             </span>
           </button>
           <button type="button" class="nav-dd-item" data-view="quiz" id="navQuizBtn" hidden role="menuitem">
-            <span class="ndd-ico">🎵</span>
+            <span class="ndd-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
             <span class="ndd-text">
               <strong>Quiz Nhạc <span class="nav-beta-pill" id="navQuizBetaTag">BETA</span></strong>
               <span>Nghe 5 giây đoán tên bài Vocaloid</span>
             </span>
           </button>
           <button type="button" class="nav-dd-item" data-view="tour" id="navTourBtn" hidden role="menuitem">
-            <span class="ndd-ico">🎪</span>
+            <span class="ndd-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></span>
             <span class="ndd-text">
               <strong>Live Tour <span class="nav-beta-pill" id="navTourBetaTag">BETA</span></strong>
               <span>Xếp Combo Hype × Mult kiểu Balatro</span>
@@ -264,7 +264,7 @@
               <button class="btn btn-primary ui2-btn-roll10" id="heroRoll10">Rút 10 đĩa</button>
               <button class="btn btn-pill ui2-btn-roll1" id="heroRoll1">Rút 1 đĩa</button>
               <button type="button" class="ui2-quick-btn" id="ui2QuickBtn" aria-pressed="false" title="Bật/tắt Mở nhanh (bỏ qua hiệu ứng khui đĩa)">
-                <span class="ui2-qb-ico">⚡</span>
+                <span class="ui2-qb-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
                 <span class="ui2-qb-lbl mono">NHANH</span>
               </button>
             </div>
@@ -398,7 +398,7 @@
         <button class="btn btn-primary" id="btnRoll10">Rút 10 đĩa</button>
         <button class="btn btn-pill" id="btnRoll1">Rút 1 đĩa</button>
         <button class="btn btn-sm btn-reveal-all" id="btnRevealAll" style="display:none;">Lật tất cả</button>
-        <button class="btn btn-sm btn-share" id="btnShareRoll" style="display:none;">📸 Khoe ảnh</button>
+        <button class="btn btn-sm btn-share" id="btnShareRoll" style="display:none;"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Khoe ảnh</button>
         <button class="btn btn-sm btn-subtle" id="btnCopy" style="display:none;">Chép kết quả</button>
       </div>
     </div>
@@ -421,7 +421,7 @@
         </div>
         <div class="arch-head-actions">
           <span class="subview-power-pill mono" id="archivePowerPill">Lực chiến: 0 P</span>
-          <button type="button" class="btn btn-sm" id="btnOpenWorkshop">♻️ Bán &amp; Đúc thẻ</button>
+          <button type="button" class="btn btn-sm" id="btnOpenWorkshop"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Bán &amp; Đúc thẻ</button>
           <button type="button" class="btn btn-sm btn-subtle" id="btnBackFromArchive">← Quay thẻ</button>
         </div>
       </div>
@@ -448,7 +448,7 @@
             <option value="default">Xếp theo kệ</option>
             <option value="score_desc">Điểm P cao nhất</option>
             <option value="qty_desc">Số lượng trùng (×N)</option>
-            <option value="locked_first">Đang khóa (🔒)</option>
+            <option value="locked_first">Đang khóa</option>
           </select>
           <div class="search-box">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -494,10 +494,10 @@
     </div>
 
     <div class="lb-tabs" id="lbTabs" role="tablist">
-      <button type="button" class="lb-tab active" data-board="money">💰 Cày điểm</button>
-      <button type="button" class="lb-tab" data-board="gacha">🃏 Quay tuần</button>
-      <button type="button" class="lb-tab" data-board="power">⚡ Lực chiến</button>
-      <button type="button" class="lb-tab" data-board="vip">✨ Nhân phẩm</button>
+      <button type="button" class="lb-tab active" data-board="money"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><path d="M15 6.8a6 6 0 1 1 0 10.4"/></svg> Cày điểm</button>
+      <button type="button" class="lb-tab" data-board="gacha"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg> Quay tuần</button>
+      <button type="button" class="lb-tab" data-board="power"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Lực chiến</button>
+      <button type="button" class="lb-tab" data-board="vip"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg> Nhân phẩm</button>
     </div>
 
     <div id="lbMeSlot"></div>
@@ -521,7 +521,7 @@
       </div>
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="holCapPill">Hôm nay: 0/30đ</span>
-        <span class="lb-meta-pill mono hol-best-pill" id="holBestPill">🏆 Kỷ lục: 0</span>
+        <span class="lb-meta-pill mono hol-best-pill" id="holBestPill"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Kỷ lục: 0</span>
         <button type="button" class="btn btn-sm btn-subtle" id="btnHolRestart">↻ Ván mới</button>
       </div>
     </div>
@@ -581,9 +581,9 @@
           Từ câu 5 biên độ lệch thu hẹp dần — tới <strong>Câu 10+</strong> hai bài chỉ còn lệch nhau <strong>1 chữ số (1–9 điểm)</strong> nhưng ăn ngay <strong>+2đ/câu</strong>. Đoán sai trừ <strong>1đ</strong> và reset chuỗi.
         </p>
         <div class="hol-start-note">
-          ℹ️ Điểm VocaDB là tổng <strong>Like (+2đ) &amp; Favorite (+3đ)</strong> của fan Vocaloid toàn cầu, <strong>không phải lượt view YouTube</strong>.
+          <svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> Điểm VocaDB là tổng <strong>Like (+2đ) &amp; Favorite (+3đ)</strong> của fan Vocaloid toàn cầu, <strong>không phải lượt view YouTube</strong>.
         </div>
-        <button type="button" class="btn btn-primary hol-start-btn" id="btnHolStart">🔥 Bắt đầu chuỗi ngay</button>
+        <button type="button" class="btn btn-primary hol-start-btn" id="btnHolStart"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Bắt đầu chuỗi ngay</button>
       </div>
 
       <div class="hol-mob-strip mono" id="holMobStrip" style="display:none;"></div>
@@ -633,11 +633,11 @@
             </div>
             <div class="hol-guess-btns" id="holGuessBtns">
               <button type="button" class="hol-guess-btn is-higher" id="btnHolHigher">
-                <span>🔼 Cao hơn</span>
+                <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg> Cao hơn</span>
                 <kbd class="mono">↑ / W</kbd>
               </button>
               <button type="button" class="hol-guess-btn is-lower" id="btnHolLower">
-                <span>🔽 Thấp hơn</span>
+                <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg> Thấp hơn</span>
                 <kbd class="mono">↓ / S</kbd>
               </button>
             </div>
@@ -646,7 +646,7 @@
       </div>
 
       <div class="hol-arena-foot" id="holArenaFoot" style="display:none;">
-        <span>💡 Điểm VocaDB = <strong>Like (+2đ) &amp; Favorite (+3đ)</strong> (không phải view YouTube) · Bằng điểm nổ hũ <strong>+10đ</strong> · Sai <strong>-1đ</strong></span>
+        <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> Điểm VocaDB = <strong>Like (+2đ) &amp; Favorite (+3đ)</strong> (không phải view YouTube) · Bằng điểm nổ hũ <strong>+10đ</strong> · Sai <strong>-1đ</strong></span>
       </div>
     </div>
 
@@ -654,7 +654,7 @@
       <div class="hol-lb-head">
         <div>
           <span class="stage-eyebrow">Streak Hall of Fame</span>
-          <h2 class="hol-lb-title">🏆 BXH Kỷ lục Chuỗi HOL</h2>
+          <h2 class="hol-lb-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> BXH Kỷ lục Chuỗi HOL</h2>
         </div>
         <button type="button" class="btn btn-sm btn-subtle" id="btnHolLbRefresh">↻ Làm mới</button>
       </div>
@@ -681,7 +681,7 @@
       </div>
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="quizCapPill">Trần ngày: Không giới hạn</span>
-        <span class="lb-meta-pill mono hol-best-pill" id="quizWinsPill">🎧 Đúng: 0 · Chuỗi: 0</span>
+        <span class="lb-meta-pill mono hol-best-pill" id="quizWinsPill"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> Đúng: 0 · Chuỗi: 0</span>
       </div>
     </div>
 
@@ -689,8 +689,8 @@
     <div class="quiz-lobby" id="quizLobby">
       <div class="quiz-mode-bar">
         <div class="quiz-mode-seg" id="quizModeSeg" role="tablist" aria-label="Kiểu trả lời">
-          <button type="button" class="quiz-mode-btn active" data-qmode="type">⌨️ Tự gõ (Autocomplete)</button>
-          <button type="button" class="quiz-mode-btn" data-qmode="mcq">🔘 4 Đáp án (½ điểm)</button>
+          <button type="button" class="quiz-mode-btn active" data-qmode="type"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/></svg> Tự gõ (Autocomplete)</button>
+          <button type="button" class="quiz-mode-btn" data-qmode="mcq"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> 4 Đáp án (½ điểm)</button>
         </div>
         <div class="quiz-mode-note" id="quizModeNote">
           Gõ tên bài kèm gợi ý nhanh · Nhận <strong>+0,50 / +1,50 / +5,00đ</strong>.
@@ -742,7 +742,7 @@
       <!-- Khung chọn Producer cho chế độ Custom -->
       <div class="quiz-producer-box" id="quizProducerBox" style="display:none;">
         <div class="qpb-head">
-          <strong>🎧 Chọn Producer cho ván Custom</strong>
+          <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> Chọn Producer cho ván Custom</strong>
           <button type="button" class="btn btn-sm btn-subtle" id="btnQuizCloseProducer">Đóng</button>
         </div>
         <div class="qpb-input-wrap">
@@ -800,7 +800,7 @@
             <div class="quiz-audio-meta">
               <span class="mono" id="quizWaveTime">0.0s / 5.0s</span>
               <div class="quiz-audio-btns">
-                <button type="button" class="btn btn-sm" id="btnQuizReplay">🔊 Nghe lại (2)</button>
+                <button type="button" class="btn btn-sm" id="btnQuizReplay"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Nghe lại (2)</button>
                 <button type="button" class="btn btn-sm btn-subtle" id="btnQuizSwap" style="display:none;">↻ Đổi bài khác</button>
               </div>
             </div>
@@ -842,8 +842,8 @@
 
           <!-- Gợi ý & Bỏ qua -->
           <div class="quiz-sub-actions" id="quizSubActions">
-            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizHint">💡 Gợi ý (Producer &amp; Năm)</button>
-            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizSkip">🏳️ Bỏ qua</button>
+            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizHint"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> Gợi ý (Producer &amp; Năm)</button>
+            <button type="button" class="btn btn-sm btn-subtle" id="btnQuizSkip"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg> Bỏ qua</button>
           </div>
         </div>
       </div>
@@ -858,7 +858,7 @@
       <div class="hol-lb-head">
         <div>
           <span class="stage-eyebrow">Quiz Hall of Fame</span>
-          <h2 class="hol-lb-title">🏆 BXH Đoán Nhạc Vocaloid</h2>
+          <h2 class="hol-lb-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> BXH Đoán Nhạc Vocaloid</h2>
         </div>
         <button type="button" class="btn btn-sm btn-subtle" id="btnQuizLbRefresh">↻ Làm mới</button>
       </div>
@@ -885,18 +885,18 @@
       </div>
       <div class="subview-head-right">
         <span class="lb-meta-pill mono" id="tourRewardPill">Thử nghiệm Mod · 0đ</span>
-        <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill">🏆 <span class="tb-lbl">Kỷ lục: </span>0</span>
+        <span class="lb-meta-pill mono hol-best-pill" id="tourBestPill"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> <span class="tb-lbl">Kỷ lục: </span>0</span>
         <div class="tour-help-anchor" id="tourHelpAnchor">
-          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHelpMenu" aria-haspopup="menu" aria-expanded="false">📖 Sổ tay ▾</button>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHelpMenu" aria-haspopup="menu" aria-expanded="false"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Sổ tay ▾</button>
           <div class="tour-help-popover" id="tourHelpPopover" role="menu" aria-label="Sổ tay Live Tour">
             <button type="button" class="pop-item" id="btnTourHowToPlayTop" role="menuitem">
-              <span>❓</span><span>Cách chơi (1 phút)</span>
+              <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span><span>Cách chơi (1 phút)</span>
             </button>
             <button type="button" class="pop-item" id="btnTourComboGuideTop" role="menuitem">
-              <span>📖</span><span>Bảng 8 Bộ Combo</span>
+              <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Bảng 8 Bộ Combo</span>
             </button>
             <a class="pop-item" href="./wiki.html#gears" role="menuitem" style="text-decoration:none;">
-              <span>📚</span><span>Từ điển 22 Phụ Kiện</span>
+              <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Từ điển 22 Phụ Kiện</span>
               <span class="pop-item-sub">Wiki ↗</span>
             </a>
           </div>
@@ -919,9 +919,9 @@
         <div class="tour-rule-pill"><strong>3. Thắng Chặng 6 + Endless</strong><span>Phá Boss Chặng 6 thắng Tour · Leo vô tận Chặng 7+</span></div>
       </div>
       <div class="tour-lobby-actions">
-        <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart">🎪 Bắt đầu Live Tour ngay</button>
-        <button type="button" class="btn btn-subtle tour-guide-btn" id="btnTourHowToPlayLobby">❓ Hướng dẫn (1 phút)</button>
-        <a class="btn btn-subtle tour-guide-btn" href="./wiki.html#gears" style="text-decoration:none;">📚 Từ điển 22 Phụ Kiện ↗</a>
+        <button type="button" class="btn btn-primary tour-start-btn" id="btnTourStart"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg> Bắt đầu Live Tour ngay</button>
+        <button type="button" class="btn btn-subtle tour-guide-btn" id="btnTourHowToPlayLobby"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Hướng dẫn (1 phút)</button>
+        <a class="btn btn-subtle tour-guide-btn" href="./wiki.html#gears" style="text-decoration:none;"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Từ điển 22 Phụ Kiện ↗</a>
       </div>
     </div>
 
@@ -929,7 +929,7 @@
     <div class="tour-arena" id="tourArena" style="display:none;">
       <!-- Gợi ý xoay ngang (chỉ hiện trên điện thoại cầm dọc) -->
       <div class="tour-rotate-tip" id="tourRotateTip">
-        <span>📱 <strong>Mẹo:</strong> Xoay ngang máy để chơi toàn màn hình chuẩn Balatro (5 Phụ Kiện + 8 lá không cần cuộn)!</span>
+        <span><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> <strong>Mẹo:</strong> Xoay ngang máy để chơi toàn màn hình chuẩn Balatro (5 Phụ Kiện + 8 lá không cần cuộn)!</span>
         <button type="button" class="tour-rotate-close" id="btnDismissRotateTip" aria-label="Ẩn gợi ý">&times;</button>
       </div>
 
@@ -943,7 +943,7 @@
           <div class="tour-stage-title-row">
             <span class="tour-stage-badge mono" id="tourStageBadge">CHẶNG 1</span>
             <strong class="tour-stage-name" id="tourStageName">Sân Khấu Khởi Động</strong>
-            <button type="button" class="tour-lock-btn mono" id="btnTourLockStage" aria-pressed="false" title="Khóa cứng màn hình vào bàn chơi để tránh vuốt nhầm">🔒 Khóa màn</button>
+            <button type="button" class="tour-lock-btn mono" id="btnTourLockStage" aria-pressed="false" title="Khóa cứng màn hình vào bàn chơi để tránh vuốt nhầm"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Khóa màn</button>
           </div>
           <div class="tour-prog-row">
             <div class="tour-prog-track"><div class="tour-prog-fill" id="tourProgFill"></div></div>
@@ -978,7 +978,7 @@
           <span class="tour-combo-name" id="tourComboName">Chọn 1–5 thẻ bên dưới để tạo Combo</span>
           <span class="tour-combo-lv mono" id="tourComboLv"></span>
           <div class="tour-combo-btns">
-            <button type="button" class="tour-combo-guide-btn" id="btnTourComboGuide" title="Tra nhanh 8 bộ Combo &amp; điểm từng hạng đĩa">📖 Bảng Combo</button>
+            <button type="button" class="tour-combo-guide-btn" id="btnTourComboGuide" title="Tra nhanh 8 bộ Combo &amp; điểm từng hạng đĩa"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Bảng Combo</button>
             <button type="button" class="tour-combo-guide-btn is-help" id="btnTourHowToPlayArena" title="Hướng dẫn chơi Live Tour (4 bước)" aria-label="Hướng dẫn chơi Live Tour">?</button>
           </div>
         </div>
@@ -998,20 +998,20 @@
             <strong class="tour-math-v mono" id="tourResVal">0</strong>
           </div>
         </div>
-        <div class="tour-domino-log mono" id="tourDominoLog">Chọn đĩa hoặc bấm "✨ Gợi ý tay mạnh" để xem trước Hype × Mult.</div>
+        <div class="tour-domino-log mono" id="tourDominoLog">Chọn đĩa hoặc bấm "Gợi ý tay mạnh" để xem trước Hype × Mult.</div>
       </div>
 
       <!-- Khu vực Chơi chính: Tay bài 8 lá & Nút thao tác -->
       <div id="tourPlayPanel">
         <div class="tour-hand-bar">
           <span class="tour-section-lbl mono">TRÊN TAY (<span id="tourSelCount">0</span>/5 ĐÃ CHỌN) · BỘ ĐĨA CÒN <span id="tourDeckLeft">0</span> LÁ</span>
-          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHint">✨ Gợi ý tay mạnh</button>
+          <button type="button" class="btn btn-sm btn-subtle" id="btnTourHint"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg> Gợi ý tay mạnh</button>
         </div>
         <div class="tour-hand-grid" id="tourHandGrid"></div>
 
         <div class="tour-action-bar">
           <button type="button" class="btn btn-primary tour-play-btn" id="btnTourPlay" disabled>▶ DIỄN COMBO</button>
-          <button type="button" class="btn" id="btnTourDiscard" disabled>♻️ Đổi bài đã chọn</button>
+          <button type="button" class="btn" id="btnTourDiscard" disabled><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Đổi bài đã chọn</button>
           <button type="button" class="btn btn-subtle" id="btnTourClearSel" disabled>Bỏ chọn</button>
         </div>
       </div>
@@ -1021,7 +1021,7 @@
         <div class="tour-shop-head">
           <div>
             <div class="tour-shop-kicker mono" id="tourShopKicker">QUA CHẶNG THÀNH CÔNG!</div>
-            <h3 class="tour-shop-title" id="tourShopTitle">🏪 Cửa Hàng Hậu Trường</h3>
+            <h3 class="tour-shop-title" id="tourShopTitle"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Cửa Hàng Hậu Trường</h3>
           </div>
           <div class="tour-shop-head-actions">
             <button type="button" class="btn btn-sm" id="btnTourReroll">↻ Đổi hàng (2 Xu)</button>
@@ -1037,7 +1037,7 @@
         <div class="tour-end-kicker mono" id="tourEndKicker">KẾT THÚC CHUYẾN LƯU DIỄN</div>
         <h3 class="tour-end-title" id="tourEndTitle">Dừng chân ở Chặng —</h3>
         <div class="tour-end-stats" id="tourEndStats"></div>
-        <button type="button" class="btn btn-primary" id="btnTourRetry">🎪 Chạy lại Live Tour</button>
+        <button type="button" class="btn btn-primary" id="btnTourRetry"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg> Chạy lại Live Tour</button>
       </div>
       </div>
     </div>
@@ -1047,7 +1047,7 @@
       <div class="hol-lb-head">
         <div>
           <span class="stage-eyebrow">Live Tour Hall of Fame</span>
-          <h2 class="hol-lb-title">🏆 BXH Kỷ lục Live Tour</h2>
+          <h2 class="hol-lb-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> BXH Kỷ lục Live Tour</h2>
         </div>
         <button type="button" class="btn btn-sm btn-subtle" id="btnTourLbRefresh">↻ Làm mới</button>
       </div>
@@ -1302,13 +1302,13 @@
         <h2 id="wsTitle">Xưởng thẻ Yomaigoto</h2>
         <span class="ws-bal-pill mono" id="wsBalPill">0 đ</span>
       </div>
-      <p>Đồng bộ trực tiếp với lệnh <span class="mono">!banthe</span> &amp; <span class="mono">!luyenkim</span>. Thẻ UR và thẻ đang khóa 🔒 luôn được bảo vệ tuyệt đối.</p>
+      <p>Đồng bộ trực tiếp với lệnh <span class="mono">!banthe</span> &amp; <span class="mono">!luyenkim</span>. Thẻ UR và thẻ đang khóa luôn được bảo vệ tuyệt đối.</p>
     </div>
 
     <div class="ws-top-bar">
       <div class="ws-tabs" id="wsTabs">
-        <button type="button" class="ws-tab active" data-tab="sell">♻️ Bán thẻ</button>
-        <button type="button" class="ws-tab" data-tab="craft">🔥 Lò Luyện Kim</button>
+        <button type="button" class="ws-tab active" data-tab="sell"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Bán thẻ</button>
+        <button type="button" class="ws-tab" data-tab="craft"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Lò Luyện Kim</button>
       </div>
       <label class="switch-label" title="Bật để luôn giữ lại ít nhất 1 bản gốc cho Bộ sưu tập">
         <input type="checkbox" id="chkWsKeepOne" checked>
@@ -1326,7 +1326,7 @@
     <button class="modal-close" id="shareClose" aria-label="Đóng">&times;</button>
     <div class="share-head">
       <div>
-        <h2 id="shareTitle">📸 Khoe lên Mạng xã hội</h2>
+        <h2 id="shareTitle"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Khoe lên Mạng xã hội</h2>
         <p id="shareSub">Tải ảnh PNG sắc nét hoặc chép thẳng để dán lên Facebook, Messenger, Discord.</p>
       </div>
       <div class="seg-mini" id="shareThemeSeg">
@@ -1342,7 +1342,7 @@
 
     <div class="share-actions">
       <button type="button" class="btn btn-primary" id="btnShareDownload">⬇ Tải ảnh PNG</button>
-      <button type="button" class="btn" id="btnShareCopyImg">📋 Chép ảnh</button>
+      <button type="button" class="btn" id="btnShareCopyImg"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Chép ảnh</button>
       <button type="button" class="btn btn-subtle" id="btnShareNative">↗ Chia sẻ</button>
     </div>
   </div>
@@ -1371,25 +1371,25 @@
       <!-- STEP 1: START & POINTS -->
       <div class="guide-pane active" data-pane="0">
         <div class="guide-callout">
-          <div class="guide-callout-title">🔗 Chế độ Khách vs Đăng nhập Discord</div>
+          <div class="guide-callout-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Chế độ Khách vs Đăng nhập Discord</div>
           <p>Bạn có thể <strong>rút thử miễn phí</strong> ngay ở chế độ Khách (không lưu lên server). Khi bấm <strong>Đăng nhập Discord</strong> ở góc trên phải, toàn bộ điểm, Pity, tủ đĩa, thẻ khóa, Oshi và điểm minigame sẽ tự đồng bộ 2 chiều với Bot Discord.</p>
         </div>
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">💬</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
             <div>
               <strong>Cày điểm trên Discord &amp; Web:</strong> Nhắn tin sinh hoạt trong server CLB, điểm danh hàng ngày hoặc chơi ngay <strong>HOL Chuỗi</strong> và <strong>Quiz Nhạc</strong> ngay trên Web để kiếm điểm (<span class="mono">đ</span>).
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">🎁</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
             <div>
               <strong>Nhập mã giới thiệu (+10đ):</strong> Bấm biểu tượng <strong>Hộp quà</strong> trên thanh công cụ để nhập ID Discord người mời nhận ngay <strong>+10đ</strong> Tân thủ, hoặc chia sẻ link mời riêng để nhận <strong>+5đ</strong> mỗi bạn mới.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">♻️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
             <div>
               <strong>Bán đĩa trùng quay tiếp:</strong> Hết điểm thì mở <strong>Xưởng thẻ</strong> bán bớt bản trùng hạng <span class="mono">C / UC</span> để xoay vòng điểm ngay lập tức.
             </div>
@@ -1410,19 +1410,19 @@
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🛡️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
             <div>
               <strong>Bảo hiểm SSR (Pity 50/50) &amp; Rút 10 đĩa:</strong> Quay 49 lượt chưa ra hiếm thì lượt thứ 50 <strong>chắc chắn nổ SSR</strong> (tự reset khi nổ SSR/UR). Rút 10 đĩa luôn đảm bảo ít nhất 1 thẻ từ <span class="mono">SR</span> trở lên.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">💿</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
             <div>
               <strong>Bốn dòng UR giới hạn &amp; Chứng nhận đĩa:</strong> Mỗi thẻ mang dải <strong>Obi</strong> dọc kiểu CD Nhật cùng sóng âm độc bản. Bốn dòng cực phẩm gồm <strong>2026</strong> (Year-End 2026), <strong>VCU</strong> (Vô địch VocaColle), <strong>10M</strong> (Shinwa-iri 10 triệu view) và <strong>NNL</strong> (Huyền thoại tiền 2015). Sưu tầm nhiều bản trùng sẽ lên chứng nhận <strong>SILVER (×3+)</strong>, <strong>GOLD (×5+)</strong> và <strong>PLATINUM (×10+)</strong>.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">⚡</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
             <div>
               <strong>Rút đĩa &amp; Lật kèo:</strong> Vỏ đĩa xuất hiện màu xám ẩn hạng — chạm vào đĩa để khui lộ màu cùng cơ chế <em>lật kèo</em> đổi sắc bất ngờ; thẻ SSR/UR được niêm phong phát sáng để bạn tự chạm khui. Muốn quay tốc độ cao chỉ cần bật <strong>Mở nhanh</strong>.
             </div>
@@ -1433,30 +1433,30 @@
       <!-- STEP 3: MINIGAMES (HOL & QUIZ) -->
       <div class="guide-pane" data-pane="2">
         <div class="guide-callout">
-          <div class="guide-callout-title">🔥 HOL Chuỗi (Higher or Lower)</div>
+          <div class="guide-callout-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> HOL Chuỗi (Higher or Lower)</div>
           <p>So sánh xem bài hát bên phải có điểm VocaDB <strong>Cao hơn</strong> hay <strong>Thấp hơn</strong> bài mốc bên trái. Chuỗi càng sâu biên độ lệch càng hẹp — từ <strong>Câu 10+</strong> hai bài chỉ lệch <strong>1–9 điểm</strong> nhưng thưởng tới <strong>+2đ/câu</strong> (bằng điểm nổ hũ <strong>+10đ</strong>, đoán sai <strong>-1đ</strong>).</p>
         </div>
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">ℹ️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
             <div>
               <strong>Lưu ý điểm VocaDB:</strong> Điểm dùng trong HOL được tính từ <strong>Like (+2đ) &amp; Favorite (+3đ)</strong> của fan trên VocaDB, <strong>không phải lượt view YouTube</strong>.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">🎵</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
             <div>
               <strong>Vocaloid Quiz (Nghe 5 giây đoán bài):</strong> Chọn độ khó <strong>Dễ / Trung bình / Khó</strong> hoặc <strong>Custom Producer</strong> giải trí theo idol ruột. Có 2 chế độ:
-              <br>• <strong>⌨️ Tự gõ (Autocomplete):</strong> Nhận <strong>+0,50 / +1,50 / +5,00đ</strong> (hỗ trợ cả tiếng Nhật, Romaji và gõ gần đúng).
-              <br>• <strong>🔘 4 Đáp án:</strong> Chọn nhanh 1 trong 4 bài, nhận <strong>+0,25 / +0,75 / +2,50đ</strong> (gợi ý năm phát hành).
+              <br>• <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/></svg> Tự gõ (Autocomplete):</strong> Nhận <strong>+0,50 / +1,50 / +5,00đ</strong> (hỗ trợ cả tiếng Nhật, Romaji và gõ gần đúng).
+              <br>• <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> 4 Đáp án:</strong> Chọn nhanh 1 trong 4 bài, nhận <strong>+0,25 / +0,75 / +2,50đ</strong> (gợi ý năm phát hành).
             </div>
           </div>
           <div class="guide-item" id="guideLiveTourItem">
-            <span class="guide-ico">🎪</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></span>
             <div>
               <strong>Live Tour (Xếp Combo kiểu Balatro):</strong> Lắp bộ <strong>1–5 đĩa</strong> từ tủ của bạn cùng <strong>5 Phụ Kiện Sân Khấu</strong> để nổ điểm theo công thức <span class="mono">Hype × Mult</span>, vượt 6 Chặng chính và leo Endless Chặng 7+.
-              <div style="margin-top:7px;"><button type="button" class="btn btn-sm btn-subtle" id="btnOpenTourGuideFromGeneral">📖 Xem hướng dẫn Live Tour (4 bước) →</button></div>
+              <div style="margin-top:7px;"><button type="button" class="btn btn-sm btn-subtle" id="btnOpenTourGuideFromGeneral"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Xem hướng dẫn Live Tour (4 bước) →</button></div>
             </div>
           </div>
         </div>
@@ -1465,13 +1465,13 @@
       <!-- STEP 4: COLLECTION, MUSIC, OSHI & SHARE -->
       <div class="guide-pane" data-pane="3">
         <div class="guide-callout">
-          <div class="guide-callout-title">📂 Mở Bộ sưu tập ở đâu?</div>
+          <div class="guide-callout-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Mở Bộ sưu tập ở đâu?</div>
           <p>Bấm vào <strong>Avatar / tên Discord</strong> góc trên phải để mở menu Hồ sơ, Bộ sưu tập, Đổi Oshi và Xưởng thẻ (hoặc bấm trực tiếp dòng <strong>Tiến độ · Xem tủ →</strong> ngay ở trang chủ).</p>
         </div>
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🎵</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
             <div>
               <strong>Mở Booklet &amp; Nghe nhạc:</strong> Chạm bất kỳ đĩa nào để mở sổ tay <em>Liner Notes</em>, nghiêng thẻ 3D và bấm nút <strong>▶</strong> nghe ngay tác phẩm tiêu biểu (chuyển nhanh đoạn điệp khúc <span class="mono">0:45</span> hoặc nguồn <span class="mono">YT / Nico</span>).
             </div>
@@ -1479,13 +1479,13 @@
           <div class="guide-item">
             <span class="guide-ico">★</span>
             <div>
-              <strong>Ghim Oshi &amp; Khóa thẻ (🔒):</strong> Đặt Producer ruột làm <strong>Oshi</strong> để trưng bày lên Hồ sơ &amp; Bảng xếp hạng; bấm <strong>🔒 Khóa</strong> để bảo vệ đĩa quý khỏi bị bán hoặc đúc nhầm.
+              <strong>Ghim Oshi &amp; Khóa thẻ:</strong> Đặt Producer ruột làm <strong>Oshi</strong> để trưng bày lên Hồ sơ &amp; Bảng xếp hạng; bấm <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Khóa</strong> để bảo vệ đĩa quý khỏi bị bán hoặc đúc nhầm.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">📸</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
             <div>
-              <strong>Khoe ảnh lên MXH:</strong> Bấm <strong>📸 Khoe</strong> (trong từng thẻ, sau cú rút 10 hoặc trong Hồ sơ) để xuất ảnh PNG sắc nét nền sáng/tối rồi tải về hoặc <span class="mono">Ctrl+V</span> dán thẳng lên Discord, Facebook, Messenger.
+              <strong>Khoe ảnh lên MXH:</strong> Bấm <strong>Khoe</strong> (trong từng thẻ, sau cú rút 10 hoặc trong Hồ sơ) để xuất ảnh PNG sắc nét nền sáng/tối rồi tải về hoặc <span class="mono">Ctrl+V</span> dán thẳng lên Discord, Facebook, Messenger.
             </div>
           </div>
         </div>
@@ -1495,7 +1495,7 @@
       <div class="guide-pane" data-pane="4">
         <div class="guide-split">
           <div class="guide-mini-box">
-            <div class="guide-mini-head">♻️ Bảng giá Bán thẻ</div>
+            <div class="guide-mini-head"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Bảng giá Bán thẻ</div>
             <div class="guide-mini-rows mono">
               <span><b>C</b> → 0,05đ</span>
               <span><b>UC</b> → 0,10đ</span>
@@ -1506,7 +1506,7 @@
             </div>
           </div>
           <div class="guide-mini-box">
-            <div class="guide-mini-head">🔥 Lò Luyện Kim</div>
+            <div class="guide-mini-head"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Lò Luyện Kim</div>
             <div class="guide-mini-rows mono">
               <span><b>10 C</b> → 1 UC</span>
               <span><b>10 UC</b> → 1 R</span>
@@ -1518,13 +1518,13 @@
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">💡</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
             <div>
               <strong>Mẹo giữ Lực chiến:</strong> Trong <strong>Xưởng thẻ</strong> có sẵn công tắc <strong>"Chỉ dùng bản trùng (giữ 1)"</strong> — giữ bật để không lỡ bán mất bản gốc làm tụt điểm Lực chiến (P) nhé!
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">🏆</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
             <div>
               <strong>Đua Top Tuần &amp; Soi Hồ sơ:</strong> Bảng xếp hạng có chế độ <strong>Tuần này</strong> (tự chốt sổ 00:00 Thứ Hai hàng tuần) và <strong>Toàn thời gian</strong>. Bấm vào bất kỳ thành viên nào trên BXH để xem Hồ sơ, Oshi và dàn UR/SSR của họ.
             </div>
@@ -1535,7 +1535,7 @@
 
     <div class="guide-foot">
       <span class="guide-step-counter mono" id="guideStepCounter">Bước 1 / 5</span>
-      <a class="btn btn-sm btn-subtle" href="./wiki.html" style="text-decoration:none;margin-right:auto;">📚 Mở Wiki đầy đủ ↗</a>
+      <a class="btn btn-sm btn-subtle" href="./wiki.html" style="text-decoration:none;margin-right:auto;"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Mở Wiki đầy đủ ↗</a>
       <div class="guide-foot-btns">
         <button type="button" class="btn btn-sm btn-subtle" id="btnGuidePrev" style="display:none;">← Trước</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnGuideNext">Tiếp theo →</button>
@@ -1551,7 +1551,7 @@
 
     <div class="guide-head">
       <span class="guide-kicker mono">LIVE TOUR · SỔ TAY COMBO</span>
-      <h2 class="guide-title" id="tourComboModalTitle">📖 Bảng 8 Bộ Combo &amp; Luật Tính Điểm</h2>
+      <h2 class="guide-title" id="tourComboModalTitle"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Bảng 8 Bộ Combo &amp; Luật Tính Điểm</h2>
       <p class="guide-sub">Mỗi lượt tính theo công thức: <strong class="mono">(Hype Nền + Hype Đĩa + Phụ Kiện) × Mult</strong>. Rê chuột vào Phụ Kiện để soi lá khớp trên tay!</p>
     </div>
 
@@ -1568,7 +1568,7 @@
         <span class="tbh-pill r-ur"><b>UR</b> +260</span>
         <span class="tbh-pill is-oshi"><b>★ Oshi</b> +50</span>
       </div>
-      <div class="tbh-tip">💡 <strong>Mẹo xếp Phụ Kiện:</strong> Luôn đẩy các món <strong>+Mult</strong> sang bên <strong>TRÁI</strong> và các món <strong>×Mult</strong> sang bên <strong>PHẢI</strong> để nhân điểm to nhất!</div>
+      <div class="tbh-tip"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> <strong>Mẹo xếp Phụ Kiện:</strong> Luôn đẩy các món <strong>+Mult</strong> sang bên <strong>TRÁI</strong> và các món <strong>×Mult</strong> sang bên <strong>PHẢI</strong> để nhân điểm to nhất!</div>
     </div>
   </div>
 </div>
@@ -1595,25 +1595,25 @@
       <!-- BƯỚC 1: MỤC TIÊU & LUẬT CHẶNG -->
       <div class="guide-pane active" data-tgpane="0">
         <div class="guide-callout">
-          <div class="guide-callout-title">🎯 Vượt mốc điểm của từng Chặng trước khi hết Lượt Diễn</div>
+          <div class="guide-callout-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg> Vượt mốc điểm của từng Chặng trước khi hết Lượt Diễn</div>
           <p>Mỗi Chặng yêu cầu đạt đủ <strong>điểm mục tiêu</strong> (VD: Chặng 1 cần <strong class="mono">1.500</strong> điểm). Bạn có sẵn <strong>4 Lượt Diễn</strong> để đánh bài ghi điểm và <strong>3 Lượt Đổi bài</strong> để bỏ lá xấu rút lá mới.</p>
         </div>
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🏆</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
             <div>
               <strong>Lộ trình 6 Chặng + Endless:</strong> Vượt <strong>Mini-Boss Chặng 3</strong> và phá đảo <strong>Boss Chung Kết Chặng 6</strong> để <strong>Thắng Tour</strong>. Sau đó bạn có thể đi tiếp <strong>Endless (Chặng 7+)</strong> để cày điểm kỷ lục lên BXH!
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">⚠️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
             <div>
               <strong>Chặng Boss có Luật riêng:</strong> Ở các Chặng 3, 6, 9... sẽ có thanh <strong>LUẬT BOSS</strong> ở đầu bàn (VD: buff thẻ tên Nhật <span class="mono">日</span>, giảm thẻ Latin, thưởng thêm Mult ở 2 lượt cuối...) — nhớ đọc kỹ trước khi đánh!
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">⚖️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
             <div>
               <strong>Công bằng 100% cho mọi tủ đĩa:</strong> Không tính buff thẻ trùng. Nếu tủ của bạn còn ít đĩa, hệ thống tự cho mượn đĩa CLB (nhãn <span class="mono">CLB</span>) để luôn đủ bộ bài đẹp.
             </div>
@@ -1633,21 +1633,21 @@
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🃏</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></span>
             <div>
               <strong>Chọn 1 đến 5 đĩa cùng lúc:</strong> Ghép các đĩa trên tay thành 1 trong <strong>8 bộ Combo</strong> (giống bài Poker nhưng tính theo <strong>Hạng đĩa</strong>: <span class="mono">C · UC · R · SR · SSR · UR</span>). VD: 3 đĩa <span class="mono">SR</span> + 2 đĩa <span class="mono">R</span> = <strong>Full House</strong>; 5 đĩa 5 hạng liên tiếp = <strong>Sảnh 5 Bậc</strong>; 2 đĩa <span class="mono">UR</span> cùng mùa = <strong>Bộ Mùa UR</strong>.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">💿</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
             <div>
               <strong>Hạng đĩa càng cao càng nhiều Hype:</strong> Mỗi đĩa đánh ra cộng thêm Hype nền (<span class="mono">C +35</span> · <span class="mono">UC +60</span> · <span class="mono">R +95</span> · <span class="mono">SR +140</span> · <span class="mono">SSR +200</span> · <span class="mono">UR +260</span>), riêng thẻ <strong>★ Oshi</strong> được cộng thêm <strong>+50 Hype</strong>!
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">✨</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg></span>
             <div>
-              <strong>Chưa quen mặt bài?</strong> Bấm ngay <strong>✨ Gợi ý tay mạnh</strong> phía trên tay bài để máy chọn hộ combo to nhất, hoặc bấm <strong>📖 Bảng Combo</strong> để xem đủ 8 bộ bài &amp; cấp độ hiện tại.
+              <strong>Chưa quen mặt bài?</strong> Bấm ngay <strong>Gợi ý tay mạnh</strong> phía trên tay bài để máy chọn hộ combo to nhất, hoặc bấm <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Bảng Combo</strong> để xem đủ 8 bộ bài &amp; cấp độ hiện tại.
             </div>
           </div>
         </div>
@@ -1656,23 +1656,23 @@
       <!-- BƯỚC 3: PHỤ KIỆN SÂN KHẤU & THỨ TỰ TRÁI -> PHẢI -->
       <div class="guide-pane" data-tgpane="2">
         <div class="guide-callout" style="border-color:var(--r-ssr-border);">
-          <div class="guide-callout-title">⚡ Quy tắc vàng: Luôn xếp <span class="mono" style="color:var(--r-ssr);">+Mult</span> bên TRÁI · <span class="mono" style="color:var(--r-ur);">×Mult</span> bên PHẢI!</div>
+          <div class="guide-callout-title"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Quy tắc vàng: Luôn xếp <span class="mono" style="color:var(--r-ssr);">+Mult</span> bên TRÁI · <span class="mono" style="color:var(--r-ur);">×Mult</span> bên PHẢI!</div>
           <p>Tối đa <strong>5 Phụ Kiện Sân Khấu</strong> sẽ kích hoạt dây chuyền lần lượt từ <strong>TRÁI → PHẢI</strong>. Đổi đúng vị trí giúp phép nhân ăn trọn cả phần cộng thêm:</p>
           <div class="tg-order-demo mono">
-            <div class="tg-od-row is-bad">❌ Xếp sai: <span>×2</span> → <span>+10</span> = (5 × 2) + 10 = <b>20 Mult</b></div>
-            <div class="tg-od-row is-good">✅ Xếp đúng: <span>+10</span> → <span>×2</span> = (5 + 10) × 2 = <b>30 Mult</b></div>
+            <div class="tg-od-row is-bad"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Xếp sai: <span>×2</span> → <span>+10</span> = (5 × 2) + 10 = <b>20 Mult</b></div>
+            <div class="tg-od-row is-good"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Xếp đúng: <span>+10</span> → <span>×2</span> = (5 + 10) × 2 = <b>30 Mult</b></div>
           </div>
         </div>
 
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🖐️</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
             <div>
               <strong>Kéo–thả để đổi vị trí tức thì:</strong> Cầm giữ và <strong>kéo ngang</strong> thẻ Phụ Kiện để sắp xếp lại thứ tự trái–phải ngay trên bàn chơi (hoặc bấm <strong>◀ / ▶</strong> khi mở chi tiết).
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">🔍</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             <div>
               <strong>Chạm vào Phụ Kiện để soi bài khớp:</strong> Chạm vào bất kỳ Phụ Kiện nào để xem mô tả đầy đủ, bật nút <strong>Bán lấy Xu</strong> và tự động <strong>soi sáng (nhãn KHỚP)</strong> các đĩa trên tay ăn khớp với món đó!
             </div>
@@ -1684,21 +1684,21 @@
       <div class="guide-pane" data-tgpane="3">
         <div class="guide-list">
           <div class="guide-item">
-            <span class="guide-ico">🏪</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
             <div>
-              <strong>Cửa Hàng Hậu Trường (giữa các Chặng):</strong> Dùng <strong>Xu Tour (🪙)</strong> thưởng sau mỗi chặng để mua <strong>Phụ Kiện mới</strong> hoặc <strong>Đĩa Nâng Cấp</strong> tăng vĩnh viễn Hype &amp; Mult nền cho bộ Combo bạn hay đánh (<span class="mono">Lv.1 → Lv.2+</span>).
+              <strong>Cửa Hàng Hậu Trường (giữa các Chặng):</strong> Dùng <strong>Xu Tour</strong> thưởng sau mỗi chặng để mua <strong>Phụ Kiện mới</strong> hoặc <strong>Đĩa Nâng Cấp</strong> tăng vĩnh viễn Hype &amp; Mult nền cho bộ Combo bạn hay đánh (<span class="mono">Lv.1 → Lv.2+</span>).
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">📈</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
             <div>
-              <strong>Ưu tiên đồ Tích Lũy &amp; món viền xanh <span class="mono" style="color:var(--r-uc);">HỢP BUILD</span>:</strong> Các món <em>Tích Lũy</em> (như Dàn Đồng Ca Fan, Máy Đọc Đĩa Luyện, Xe Bus Lưu Diễn...) sẽ mạnh dần theo ván để gánh Boss Chặng 6 &amp; Endless. Shop sẽ tự tô xanh các món hợp với <strong>🎯 Lối chơi</strong> bạn đang xây.
+              <strong>Ưu tiên đồ Tích Lũy &amp; món viền xanh <span class="mono" style="color:var(--r-uc);">HỢP BUILD</span>:</strong> Các món <em>Tích Lũy</em> (như Dàn Đồng Ca Fan, Máy Đọc Đĩa Luyện, Xe Bus Lưu Diễn...) sẽ mạnh dần theo ván để gánh Boss Chặng 6 &amp; Endless. Shop sẽ tự tô xanh các món hợp với <strong><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg> Lối chơi</strong> bạn đang xây.
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">📱</span>
+            <span class="guide-ico"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
             <div>
-              <strong>Chơi cực mượt trên điện thoại:</strong> Xoay ngang máy để bàn chơi tự khóa toàn màn hình chuẩn Balatro (bấm <strong>🔓 Thoát khóa</strong> khi muốn xem BXH). Nên bấm <strong>📲 Thêm vào Màn hình chính</strong> để ẩn thanh địa chỉ trình duyệt và chơi rộng thoáng nhất!
+              <strong>Chơi cực mượt trên điện thoại:</strong> Xoay ngang máy để bàn chơi tự khóa toàn màn hình chuẩn Balatro (bấm <strong>Thoát khóa</strong> khi muốn xem BXH). Nên bấm <strong>Thêm vào Màn hình chính</strong> để ẩn thanh địa chỉ trình duyệt và chơi rộng thoáng nhất!
             </div>
           </div>
         </div>
@@ -1836,7 +1836,7 @@
     <button class="modal-close" id="pwaModalClose" aria-label="Đóng">&times;</button>
     <div class="guide-head">
       <span class="guide-kicker mono">YOMAIGOTO · CHẾ ĐỘ ỨNG DỤNG TOÀN MÀN HÌNH</span>
-      <h2 class="guide-title" id="pwaModalTitle">📲 Thêm vào Màn hình chính</h2>
+      <h2 class="guide-title" id="pwaModalTitle"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Thêm vào Màn hình chính</h2>
       <p class="guide-sub">Mở thẳng từ màn hình chính như app gốc — ẩn thanh địa chỉ trình duyệt và chơi Live Tour xoay ngang cực thoáng.</p>
     </div>
     <div id="pwaModalBody"></div>
@@ -1847,19 +1847,19 @@
 <!-- MOBILE BOTTOM TAB BAR (UI 2.0) -->
 <nav class="ui2-bottom-nav" id="ui2BottomNav" aria-label="Điều hướng điện thoại">
   <button type="button" class="ui2-bnav-btn active" data-u2-view="gacha">
-    <span class="ui2-bnav-ico" aria-hidden="true">💿</span>
+    <span class="ui2-bnav-ico" aria-hidden="true"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
     <span class="ui2-bnav-lbl">Quay thẻ</span>
   </button>
   <button type="button" class="ui2-bnav-btn" id="ui2BnavMiniBtn" data-u2-action="minigames">
-    <span class="ui2-bnav-ico" aria-hidden="true">🎮</span>
+    <span class="ui2-bnav-ico" aria-hidden="true"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></span>
     <span class="ui2-bnav-lbl">Minigame</span>
   </button>
   <button type="button" class="ui2-bnav-btn" data-u2-view="archive">
-    <span class="ui2-bnav-ico" aria-hidden="true">📚</span>
+    <span class="ui2-bnav-ico" aria-hidden="true"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
     <span class="ui2-bnav-lbl">Tủ đĩa</span>
   </button>
   <button type="button" class="ui2-bnav-btn" data-u2-view="leaderboard">
-    <span class="ui2-bnav-ico" aria-hidden="true">🏆</span>
+    <span class="ui2-bnav-ico" aria-hidden="true"><svg class="ymg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
     <span class="ui2-bnav-lbl">BXH</span>
   </button>
 </nav>
@@ -1879,7 +1879,7 @@
       <button type="button" class="ui2-mini-card" data-u2-mini="hol" id="ui2MiniHol">
         <span class="ui2-mini-num mono is-hol">01</span>
         <span class="ui2-mini-body">
-          <strong>🔥 HOL Chuỗi <span class="nav-beta-pill">BETA</span></strong>
+          <strong>HOL Chuỗi <span class="nav-beta-pill">BETA</span></strong>
           <span>Đoán điểm VocaDB · Giữ chuỗi leo tầng tử thần</span>
         </span>
         <span class="ui2-mini-go mono">VÀO →</span>
@@ -1887,7 +1887,7 @@
       <button type="button" class="ui2-mini-card" data-u2-mini="quiz" id="ui2MiniQuiz">
         <span class="ui2-mini-num mono is-quiz">02</span>
         <span class="ui2-mini-body">
-          <strong>🎵 Vocaloid Quiz <span class="nav-beta-pill">BETA</span></strong>
+          <strong>Vocaloid Quiz <span class="nav-beta-pill">BETA</span></strong>
           <span>Nghe 5 giây đoán tên bài · Tự gõ &amp; 4 đáp án</span>
         </span>
         <span class="ui2-mini-go mono">VÀO →</span>
@@ -1895,7 +1895,7 @@
       <button type="button" class="ui2-mini-card" data-u2-mini="tour" id="ui2MiniTour">
         <span class="ui2-mini-num mono is-tour">03</span>
         <span class="ui2-mini-body">
-          <strong>🎪 Live Tour <span class="nav-beta-pill">BETA</span></strong>
+          <strong>Live Tour <span class="nav-beta-pill">BETA</span></strong>
           <span>Xếp Combo Hype × Mult kiểu Balatro · 22 Phụ Kiện</span>
         </span>
         <span class="ui2-mini-go mono">VÀO →</span>
@@ -1935,7 +1935,7 @@
   </div>
 </div>
 
-<script src="./gallery-data.js?v=59"></script>
-<script src="./app.js?v=59"></script>
+<script src="./gallery-data.js?v=60"></script>
+<script src="./app.js?v=60"></script>
 </body>
 </html>

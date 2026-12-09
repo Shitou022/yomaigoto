@@ -15871,3 +15871,77 @@ body.ui2 .ui2-mini-chip:hover {
   .view-panel.active, .view-panel.active.is-mini-enter,
   .ymg-mini-wipe.run, .ymg-mini-wipe.run .ymg-mini-wipe-label { animation: none !important; transition: none !important; }
 }
+
+
+/* =========================================================================
+   YOMAIGOTO V2.10 (v60) — CLEAN SVG ICON KIT & CONTRAST POLISH
+   ========================================================================= */
+.ymg-ic {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+  margin-right: 0.25em;
+}
+.ymg-ic:only-child {
+  margin-right: 0;
+}
+
+.ui2-bnav-ico {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+}
+.ui2-bnav-ico .ymg-ic {
+  width: 19px;
+  height: 19px;
+  margin-right: 0;
+  vertical-align: middle;
+}
+.ui2-qb-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ui2-qb-ico .ymg-ic {
+  width: 14px;
+  height: 14px;
+  margin-right: 0;
+  vertical-align: middle;
+}
+.ndd-ico .ymg-ic {
+  width: 16px;
+  height: 16px;
+  margin-right: 0;
+  vertical-align: middle;
+}
+.guide-ico .ymg-ic {
+  width: 18px;
+  height: 18px;
+  margin-right: 0;
+  vertical-align: middle;
+}
+.ed-lock-tag .ymg-ic {
+  width: 12px;
+  height: 12px;
+  margin-right: 0;
+}
+
+/* Fix dark #heroOwnedNum inside dark cobalt #ui2HeroCard */
+body.ui2 .ui2-prog-box .ed-prog-label strong {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+body.ui2 .ui2-prog-box .ed-prog-label span {
+  color: rgba(226, 232, 240, 0.85) !important;
+}
+
+/* Gentle localized text-shadow on Hero title over bright Pixiv illustrations */
+.ymg-v2-hero-title {
+  text-shadow: 0 2px 16px rgba(9, 13, 24, 0.52);
+}
+.ymg-v2-hero-kicker {
+  text-shadow: 0 1px 10px rgba(9, 13, 24, 0.65);
+}
