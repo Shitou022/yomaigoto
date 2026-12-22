@@ -624,10 +624,23 @@ function createArtFallback(card) {
 
 function mountCardArtwork(container, card, { lazy = true, onResolvedUrl = null } = {}) {
   container.innerHTML = '';
+  const rawCandidates = [];
+  if (card.img && !isExpiredDiscordCdn(card.img)) rawCandidates.push(card.img);
+  if (card.fallbackImg && card.fallbackImg !== card.img) rawCandidates.push(card.fallbackImg);
+  if (card.img && isExpiredDiscordCdn(card.img)) rawCandidates.push(card.img);
+
+  // Tự động thêm fallback qua /api/img-proxy (được cache trên Cloudflare Edge) nếu ảnh nguồn bị chặn hotlink (vd: static.vocadb.net)
+  const api = typeof getApiBase === 'function' ? getApiBase() : '';
   const candidates = [];
-  if (card.img && !isExpiredDiscordCdn(card.img)) candidates.push(card.img);
-  if (card.fallbackImg && card.fallbackImg !== card.img) candidates.push(card.fallbackImg);
-  if (card.img && isExpiredDiscordCdn(card.img)) candidates.push(card.img);
+  const pushUnique = u => { if (u && !candidates.includes(u)) candidates.push(u); };
+  rawCandidates.forEach(pushUnique);
+  if (api) {
+    rawCandidates.forEach(u => {
+      if (/^https?:\/\//i.test(u) && !u.startsWith(api)) {
+        pushUnique(`${api}/api/img-proxy?v=5&url=${encodeURIComponent(u)}`);
+      }
+    });
+  }
 
   if (!candidates.length) {
     container.appendChild(createArtFallback(card));
@@ -1122,7 +1135,7 @@ function updateUIState() {
       <button type="button" class="user-pill-btn${popOpen ? ' open' : ''}" id="btnProfileMenu" aria-haspopup="menu" aria-expanded="${popOpen ? 'true' : 'false'}" title="Mở hồ sơ tài khoản">
         <img src="${esc(u.avatarUrl)}" alt="${esc(u.displayName)}" referrerpolicy="no-referrer">
         <span class="user-pill-name">${esc(u.displayName)}</span>
-        <span class="user-pill-bal mono">${fmtNum(discordAuth.balance)} đ</span>
+        <span class="user-pill-bal mono">${fmtNum(discordAuth.balance)} Pt</span>
         <span class="user-pill-caret" aria-hidden="true">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </span>
@@ -1138,14 +1151,14 @@ function updateUIState() {
     syncText.textContent = 'Đồng bộ Discord';
     document.getElementById('statPullsWrap').innerHTML = `Tổng thẻ: <strong class="mono">${fmtNum(discordAuth.totalCards)}</strong>`;
     boostWrap.style.display = 'none';
-    const html10 = `Rút 10 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
-    const html1 = `Rút 1 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+    const html10 = `Rút 10 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost10x)} Pt</span>`;
+    const html1 = `Rút 1 đĩa <span class="cost-tag">${fmtNum(discordAuth.cost1x)} Pt</span>`;
     btn10.innerHTML = html10;
     btn1.innerHTML = html1;
     if (hero10) hero10.innerHTML = html10;
     if (hero1) hero1.innerHTML = html1;
-    if (dock10) dock10.innerHTML = `Rút tiếp 10 <span class="cost-tag">${fmtNum(discordAuth.cost10x)}đ</span>`;
-    if (dock1) dock1.innerHTML = `Rút tiếp 1 <span class="cost-tag">${fmtNum(discordAuth.cost1x)}đ</span>`;
+    if (dock10) dock10.innerHTML = `Rút tiếp 10 <span class="cost-tag">${fmtNum(discordAuth.cost10x)} Pt</span>`;
+    if (dock1) dock1.innerHTML = `Rút tiếp 1 <span class="cost-tag">${fmtNum(discordAuth.cost1x)} Pt</span>`;
   } else {
     closeProfilePopover();
     slot.innerHTML = `<button class="btn-discord" id="btnDiscordLogin">${DISCORD_SVG}<span>Đăng nhập Discord</span></button>`;
@@ -3520,7 +3533,7 @@ function renderRefModalBody(statusMsg = '', statusKind = '') {
       <div class="ref-input-row">
         <input type="text" id="refCodeInput" class="mono" inputmode="numeric" autocomplete="off"
                placeholder="Dán ID Discord người mời (17–20 số)..." value="${esc(prefillCode)}">
-        <button type="button" class="btn btn-primary btn-sm" id="btnSubmitRef">Nhận ${fmtNum(refInfo.newbieReward)}đ</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSubmitRef">Nhận ${fmtNum(refInfo.newbieReward)} Pt</button>
       </div>
       <div class="ref-msg ${esc(statusKind)}" id="refSubmitMsg">${esc(statusMsg || (prefillCode ? 'Đã tự điền mã từ link mời của bạn bè — bấm nút để nhận ngay!' : ''))}</div>
     `;
@@ -3868,7 +3881,7 @@ function renderProfilePopover() {
         </div>
       </div>
       <div class="pop-stats-row">
-        <span class="pop-stat-chip bal">${fmtNum(discordAuth.balance)} đ</span>
+        <span class="pop-stat-chip bal">${fmtNum(discordAuth.balance)} Pt</span>
         <span class="pop-stat-chip">Pity ${discordAuth.pity}/50</span>
       </div>
     </div>
@@ -4055,7 +4068,7 @@ function renderProfileModal() {
     displayName: 'Khách (Chơi thử)',
     avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
   };
-  const balText = logged ? `${fmtNum(discordAuth.balance)} đ` : 'Miễn phí';
+  const balText = logged ? `${fmtNum(discordAuth.balance)} Pt` : 'Miễn phí';
   const stats = logged && discordAuth.profileStats ? discordAuth.profileStats : null;
   const cardsTotal = logged ? discordAuth.totalCards : totalCopies;
   const pctAll = allCards.length ? Math.min(100, (totalUniqueOwned / allCards.length) * 100) : 0;
@@ -4126,7 +4139,7 @@ function renderProfileModal() {
 
         <div class="prof-kpi-grid">
           <div class="prof-kpi">
-            <div class="prof-kpi-top"><span class="prof-kpi-k">TÀI CHÍNH</span><span class="prof-kpi-rank mono">${esc(stats?.rankMoney || '—')}</span></div>
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TÍCH ĐIỂM</span><span class="prof-kpi-rank mono">${esc(stats?.rankMoney || '—')}</span></div>
             <div class="prof-kpi-v mono is-gold">${esc(balText)}</div>
           </div>
           <div class="prof-kpi">
@@ -4375,7 +4388,7 @@ function updateLbTabLabels() {
         vip:   `${YMG_IC.sparkle} Nhân phẩm`,
       }
     : {
-        money: `${YMG_IC.coins} Tài chính`,
+        money: `${YMG_IC.coins} Tích điểm`,
         gacha: `${YMG_IC.cards} Gacha`,
         power: `${YMG_IC.zap} Lực chiến`,
         vip:   `${YMG_IC.sparkle} Nhân phẩm`,
@@ -4457,7 +4470,7 @@ function formatLbMetrics(item, board, isWeekly) {
   const pfx = isWeekly ? '+' : '';
   if (board === 'money') {
     return {
-      main: `${pfx}${fmtNum(item.balance)} đ`,
+      main: `${pfx}${fmtNum(item.balance)} Pt`,
       mainCls: 'gold',
       sub: isWeekly
         ? `${pfx}${fmtNum(item.totalCards)} thẻ · ${pfx}${fmtNum(item.power)} P`
@@ -4952,8 +4965,8 @@ function renderWorkshopBody() {
 
   if (balPill) {
     balPill.textContent = isLoggedIn()
-      ? `Số dư: ${fmtNum(discordAuth.balance)} đ`
-      : `Khách: ${fmtNum(guestState.balance || 0)} đ`;
+      ? `Số dư: ${fmtNum(discordAuth.balance)} Pt`
+      : `Khách: ${fmtNum(guestState.balance || 0)} Pt`;
   }
 
   const keepOne = getWsKeepOne();
@@ -4983,12 +4996,12 @@ function renderWorkshopBody() {
           <span class="tier-chip tier-${it.card.rank}">${it.card.rank}</span>
           <div style="min-width:0;">
             <div class="ws-item-name">${esc(it.card.name)}</div>
-            <div class="ws-item-meta">Có ×${fmtNum(it.qty)} · ${it.price}đ/thẻ</div>
+            <div class="ws-item-meta">Có ×${fmtNum(it.qty)} · ${it.price} Pt/thẻ</div>
           </div>
         </div>
         <div class="ws-item-btns">
-          <button type="button" class="btn btn-sm btn-subtle" data-sell-key="${esc(it.card.key)}" data-sell-qty="1">Bán 1 (+${fmtNum(it.price)}đ)</button>
-          ${it.usable > 1 ? `<button type="button" class="btn btn-sm" data-sell-key="${esc(it.card.key)}" data-sell-qty="${it.usable}">Bán ${it.usable} (+${fmtNum(Math.round(it.usable * it.price * 100) / 100)}đ)</button>` : ''}
+          <button type="button" class="btn btn-sm btn-subtle" data-sell-key="${esc(it.card.key)}" data-sell-qty="1">Bán 1 (+${fmtNum(it.price)} Pt)</button>
+          ${it.usable > 1 ? `<button type="button" class="btn btn-sm" data-sell-key="${esc(it.card.key)}" data-sell-qty="${it.usable}">Bán ${it.usable} (+${fmtNum(Math.round(it.usable * it.price * 100) / 100)} Pt)</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -4997,21 +5010,21 @@ function renderWorkshopBody() {
       <div class="ws-bulk-grid">
         <div class="ws-bulk-box">
           <div class="ws-bulk-title">${YMG_IC.recycle} Phân giải rác (C &amp; UC)</div>
-          <div class="ws-bulk-desc">C: 0,05đ · UC: 0,10đ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
-          <div class="ws-bulk-earn">+${fmtNum(trash.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(trash.count)} thẻ)</span></div>
+          <div class="ws-bulk-desc">C: 0,05 Pt · UC: 0,10 Pt (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
+          <div class="ws-bulk-earn">+${fmtNum(trash.earn)} Pt <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(trash.count)} thẻ)</span></div>
           <button type="button" class="btn btn-primary btn-sm" id="btnSellTrash" ${trash.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(trash.count)} thẻ C &amp; UC</button>
         </div>
 
         <div class="ws-bulk-box">
           <div class="ws-bulk-title">${YMG_IC.cards} Phân giải thẻ R (Rare)</div>
-          <div class="ws-bulk-desc">R: 0,20đ/thẻ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
-          <div class="ws-bulk-earn">+${fmtNum(rareR.earn)} đ <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(rareR.count)} thẻ)</span></div>
+          <div class="ws-bulk-desc">R: 0,20 Pt/thẻ (${keepOne ? 'chỉ bán bản trùng' : 'bán sạch chưa khóa'})</div>
+          <div class="ws-bulk-earn">+${fmtNum(rareR.earn)} Pt <span style="font-size:11.5px;font-weight:600;color:var(--ink-3);">(${fmtNum(rareR.count)} thẻ)</span></div>
           <button type="button" class="btn btn-sm" id="btnSellR" ${rareR.count <= 0 || wsBusy ? 'disabled' : ''}>Bán ${fmtNum(rareR.count)} thẻ R</button>
         </div>
       </div>
 
       <div class="ws-single-head">
-        <span class="ws-single-title">Bán lẻ từng thẻ (C: 0,05 · UC: 0,10 · R: 0,20 · SR: 1 · SSR: 3đ)</span>
+        <span class="ws-single-title">Bán lẻ từng thẻ (C: 0,05 · UC: 0,10 · R: 0,20 · SR: 1 · SSR: 3 Pt)</span>
         <input type="search" id="wsSingleSearch" class="oshi-search" style="max-width:220px;padding:6px 10px;font-size:12px;" placeholder="Tìm thẻ cần bán..." value="${esc(wsSearchQuery)}">
       </div>
       <div class="ws-single-list">
@@ -5135,7 +5148,7 @@ async function executeSell(opts) {
       SFX.copy();
       updateUIState();
       if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
-      showToast(`Đã bán ${fmtNum(sold)} thẻ, thu về +${fmtNum(earned)} đ!`);
+      showToast(`Đã bán ${fmtNum(sold)} thẻ, thu về +${fmtNum(earned)} Pt!`);
       return;
     }
 
@@ -5163,7 +5176,7 @@ async function executeSell(opts) {
     SFX.copy();
     updateUIState();
     if (document.getElementById('view-archive').classList.contains('active')) renderArchive();
-    showToast(`Đã bán ${fmtNum(data.soldCount)} thẻ · Thu về +${fmtNum(data.earned)} đ!`);
+    showToast(`Đã bán ${fmtNum(data.soldCount)} thẻ · Thu về +${fmtNum(data.earned)} Pt!`);
   } catch (e) {
     console.error(e);
     SFX.error();
@@ -5394,8 +5407,8 @@ function renderPublicProfileModal(data) {
 
         <div class="prof-kpi-grid">
           <div class="prof-kpi">
-            <div class="prof-kpi-top"><span class="prof-kpi-k">TÀI CHÍNH</span><span class="prof-kpi-rank mono">${esc(stats.rankMoney || '—')}</span></div>
-            <div class="prof-kpi-v mono is-gold">${fmtNum(data.balance || 0)} đ</div>
+            <div class="prof-kpi-top"><span class="prof-kpi-k">TÍCH ĐIỂM</span><span class="prof-kpi-rank mono">${esc(stats.rankMoney || '—')}</span></div>
+            <div class="prof-kpi-v mono is-gold">${fmtNum(data.balance || 0)} Pt</div>
           </div>
           <div class="prof-kpi">
             <div class="prof-kpi-top"><span class="prof-kpi-k">TỔNG ĐĨA</span><span class="prof-kpi-rank mono">${esc(stats.rankCards || '—')}</span></div>
@@ -5434,7 +5447,7 @@ function renderPublicProfileModal(data) {
     shareBtn.addEventListener('click', () => {
       openShareModal('profile', {
         user: u,
-        balanceText: `${fmtNum(data.balance || 0)} đ`,
+        balanceText: `${fmtNum(data.balance || 0)} Pt`,
         totalCards: Number(data.totalCards || 0),
         uniqueOwned: uniqueCards,
         totalPool: allCards.length,
@@ -6442,7 +6455,7 @@ async function renderShareProfileCanvas(p, theme) {
 
   // 2x2 KPI tiles
   const kpis = [
-    { k: 'TÀI CHÍNH', v: p.balanceText, r: p.stats?.rankMoney || '—', c: TIER_HEX.SSR.bg },
+    { k: 'TÍCH ĐIỂM', v: p.balanceText, r: p.stats?.rankMoney || '—', c: TIER_HEX.SSR.bg },
     { k: 'TỔNG SỐ ĐĨA', v: `${fmtNum(p.totalCards)} thẻ`, r: p.stats?.rankCards || '—', c: pal.ink },
     { k: 'NHÂN PHẨM', v: `${fmtNum(p.urCopies)} UR · ${fmtNum(p.ssrCopies)} SSR`, r: p.stats?.rankVip || '—', c: TIER_HEX.UR.bg },
     { k: 'TIẾN ĐỘ TỦ ĐĨA', v: `${fmtNum(p.uniqueOwned)} / ${fmtNum(p.totalPool)}`, r: p.totalPool ? `${((p.uniqueOwned / p.totalPool) * 100).toFixed(1)}%` : '0%', c: TIER_HEX.R.bg },
@@ -6752,7 +6765,7 @@ let holState = {
   streak: 0,
   questionNum: 1,
   runEarned: 0,
-  tier: { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150đ', reward: 0.5 },
+  tier: { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150 điểm', reward: 0.5 },
   left: null,
   right: null,
   nextTimer: 0,
@@ -6812,9 +6825,9 @@ function syncHolHeaderBadges() {
     if (f.holAdmin) {
       capEl.textContent = 'Trần ngày: Không giới hạn (Admin)';
     } else if (Number(hs.dailyCap || 0) <= 0) {
-      capEl.textContent = `Hôm nay: +${fmtHolPts(hs.dailyEarned)}đ (Không giới hạn)`;
+      capEl.textContent = `Hôm nay: +${fmtHolPts(hs.dailyEarned)} Pt (Không giới hạn)`;
     } else {
-      capEl.textContent = `Hôm nay: ${fmtHolPts(hs.dailyEarned)}/${fmtHolPts(hs.dailyCap)}đ`;
+      capEl.textContent = `Hôm nay: ${fmtHolPts(hs.dailyEarned)}/${fmtHolPts(hs.dailyCap)} Pt`;
     }
   }
 
@@ -6823,7 +6836,7 @@ function syncHolHeaderBadges() {
 }
 
 function updateHolHudAndTiers() {
-  const tier = holState.tier || { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150đ', reward: 0.5 };
+  const tier = holState.tier || { tier: 1, label: 'Khởi động', rangeText: 'Lệch ≥ 150 điểm', reward: 0.5 };
   const tNum = Number(tier.tier || 1);
 
   const arena = document.getElementById('holArena');
@@ -6842,15 +6855,15 @@ function updateHolHudAndTiers() {
   const rgEl = document.getElementById('holRangeVal');
   if (sEl) sEl.textContent = fmtNum(holState.streak);
   if (qEl) qEl.textContent = `Câu ${fmtNum(holState.questionNum)}`;
-  if (rEl) rEl.textContent = `+${fmtHolPts(tier.reward)}đ`;
-  if (eEl) eEl.textContent = `+${fmtHolPts(holState.runEarned)}đ`;
+  if (rEl) rEl.textContent = `+${fmtHolPts(tier.reward)} Pt`;
+  if (eEl) eEl.textContent = `+${fmtHolPts(holState.runEarned)} Pt`;
   if (rgEl) rgEl.textContent = tier.rangeText || '—';
   const mobStrip = document.getElementById('holMobStrip');
   if (mobStrip) {
     mobStrip.innerHTML = `
       <span class="hms-pill is-streak">${YMG_IC.flame} ${fmtNum(holState.streak)}</span>
       <span class="hms-pill">Câu ${fmtNum(holState.questionNum)}</span>
-      <span class="hms-pill is-gold">+${fmtHolPts(tier.reward)}đ</span>
+      <span class="hms-pill is-gold">+${fmtHolPts(tier.reward)} Pt</span>
       <span class="hms-pill is-range">${esc(tier.rangeText || '—')}</span>
     `;
   }
@@ -7056,7 +7069,7 @@ async function submitHolGuess(guess) {
     const banner = document.getElementById('holResultBanner');
 
     animateHolRevealedScore(revealed.ratingScore || 0);
-    if (vsDiff) vsDiff.textContent = scoreDiff === 0 ? 'BẰNG ĐIỂM!' : `Lệch ${fmtNum(scoreDiff)}đ`;
+    if (vsDiff) vsDiff.textContent = scoreDiff === 0 ? 'BẰNG ĐIỂM!' : `Lệch ${fmtNum(scoreDiff)} điểm`;
 
     discordAuth.balance = Number(data.balance ?? discordAuth.balance);
     discordAuth.holStats = {
@@ -7078,15 +7091,15 @@ async function submitHolGuess(guess) {
       vsBadge.textContent = data.jackpot ? '★' : '✓';
 
       const rewardTxt = data.delta > 0
-        ? `+${fmtHolPts(data.delta)}đ`
-        : (data.capReached ? '+0đ (đã đạt trần ngày)' : '+0đ');
+        ? `+${fmtHolPts(data.delta)} Pt`
+        : (data.capReached ? '+0 Pt (đã đạt trần ngày)' : '+0 Pt');
 
       if (banner) {
         banner.className = `hol-result-banner ${data.jackpot ? 'is-jackpot' : 'is-win'}`;
         banner.style.display = 'flex';
         banner.innerHTML = `
           <div class="hol-res-main">
-            <div class="hol-res-title">${data.jackpot ? 'JACKPOT BẰNG ĐIỂM NHAU!' : 'ĐOÁN CHUẨN RỒI!'} (${esc(rewardTxt)})</div>
+            <div class="hol-res-title">${data.jackpot ? 'BONUS BẰNG ĐIỂM NHAU!' : 'ĐOÁN CHUẨN RỒI!'} (${esc(rewardTxt)})</div>
             <div class="hol-res-sub">Chuỗi hiện tại: <strong>${fmtNum(holState.streak)}</strong>${data.isNewBest ? ' · Phá kỷ lục cá nhân!' : ''} · Chuẩn bị trượt sang câu ${fmtNum(holState.streak + 1)}...</div>
           </div>
         `;
@@ -7132,10 +7145,10 @@ async function submitHolGuess(guess) {
         banner.style.display = 'flex';
         banner.innerHTML = `
           <div class="hol-res-main">
-            <div class="hol-res-title">LỆCH SÓNG! (-1đ) · Dừng bước ở chuỗi ${fmtNum(finalStreak)}</div>
+            <div class="hol-res-title">LỆCH SÓNG! (-1 Pt) · Dừng bước ở chuỗi ${fmtNum(finalStreak)}</div>
             <div class="hol-res-sub">
-              <strong>${esc(revealed.name)}</strong> có <strong>${fmtNum(revealed.ratingScore || 0)}</strong> điểm (lệch ${fmtNum(scoreDiff)}đ).
-              Tổng lãi chuỗi vừa rồi: <strong>+${fmtHolPts(finalEarned)}đ</strong> · Kỷ lục của bạn: <strong>${fmtNum(data.bestStreak || 0)}</strong>.
+              <strong>${esc(revealed.name)}</strong> có <strong>${fmtNum(revealed.ratingScore || 0)}</strong> điểm (lệch ${fmtNum(scoreDiff)} điểm).
+              Tổng lãi chuỗi vừa rồi: <strong>+${fmtHolPts(finalEarned)} Pt</strong> · Kỷ lục của bạn: <strong>${fmtNum(data.bestStreak || 0)}</strong>.
             </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnHolPlayAgain">${YMG_IC.flame} Phục thù ngay (Enter)</button>
@@ -7479,9 +7492,9 @@ function syncQuizHeaderBadges() {
     if (f.quizAdmin) {
       capEl.textContent = 'Trần ngày: Không giới hạn (Admin)';
     } else if (Number(qs.dailyCap || 0) <= 0) {
-      capEl.textContent = `Hôm nay: +${fmtHolPts(qs.dailyEarned)}đ (Không giới hạn)`;
+      capEl.textContent = `Hôm nay: +${fmtHolPts(qs.dailyEarned)} Pt (Không giới hạn)`;
     } else {
-      capEl.textContent = `Hôm nay: ${fmtHolPts(qs.dailyEarned)}/${fmtHolPts(qs.dailyCap)}đ`;
+      capEl.textContent = `Hôm nay: ${fmtHolPts(qs.dailyEarned)}/${fmtHolPts(qs.dailyCap)} Pt`;
     }
   }
 
@@ -7507,7 +7520,7 @@ function updateQuizModeUI(animatePts = false) {
   for (const [id, val] of pairs) {
     const el = document.getElementById(id);
     if (!el) continue;
-    el.textContent = `+${val.toFixed(2)} đ`;
+    el.textContent = `+${val.toFixed(2)} Pt`;
     if (animatePts) {
       el.classList.remove('pts-pop');
       void el.offsetWidth;
@@ -7518,8 +7531,8 @@ function updateQuizModeUI(animatePts = false) {
   const note = document.getElementById('quizModeNote');
   if (note) {
     note.innerHTML = m === 'type'
-      ? 'Gõ tên bài kèm gợi ý nhanh · Nhận <strong>+0,50 / +1,50 / +5,00đ</strong>.'
-      : 'Chọn nhanh 1 trong 4 đáp án · Nhận <strong>+0,25 / +0,75 / +2,50đ</strong>.';
+      ? 'Gõ tên bài kèm gợi ý nhanh · Nhận <strong>+0,50 / +1,50 / +5,00 Pt</strong>.'
+      : 'Chọn nhanh 1 trong 4 đáp án · Nhận <strong>+0,25 / +0,75 / +2,50 Pt</strong>.';
   }
 }
 
@@ -7948,7 +7961,7 @@ async function startQuizRound(difficulty, producer = '') {
   const diffNames = { easy: 'DỄ', medium: 'TRUNG BÌNH', hard: 'KHÓ', custom: `CUSTOM · ${prodClean.toUpperCase()}` };
   const estRew = (QUIZ_REWARD_TABLE[reqMode] || QUIZ_REWARD_TABLE.type)[difficulty] || 0;
   document.getElementById('quizRoundDiffBadge').textContent =
-    `${diffNames[difficulty] || difficulty.toUpperCase()}${estRew > 0 ? ` · +${estRew.toFixed(2)}đ` : ' · 0đ'}`;
+    `${diffNames[difficulty] || difficulty.toUpperCase()}${estRew > 0 ? ` · +${estRew.toFixed(2)} Pt` : ' · 0 Pt'}`;
   setQuizTimerWaiting(reqMode === 'mcq' ? 18 : 25);
 
   const typeWrap = document.getElementById('quizTypeWrap');
@@ -8035,7 +8048,7 @@ async function startQuizRound(difficulty, producer = '') {
     const repBtn = document.getElementById('btnQuizReplay');
     if (repBtn) { repBtn.disabled = false; repBtn.innerHTML = `${YMG_IC.volume} Nghe lại (2)`; }
 
-    const rewTxt = data.reward > 0 ? ` · +${Number(data.reward).toFixed(2)}đ` : ' · 0đ';
+    const rewTxt = data.reward > 0 ? ` · +${Number(data.reward).toFixed(2)} Pt` : ' · 0 Pt';
     document.getElementById('quizRoundDiffBadge').textContent = `${diffNames[difficulty] || difficulty.toUpperCase()}${rewTxt}`;
 
     if (roundMode === 'mcq' && Array.isArray(data.options) && data.options.length) {
@@ -8181,8 +8194,8 @@ async function submitQuizAnswer({ songId = null, answer = '', skip = false, time
     const revBanner = document.getElementById('quizRevealBanner');
     if (data.correct) {
       const ptsStr = data.earned > 0
-        ? `+${fmtHolPts(data.earned)} đ`
-        : (data.capReached ? '+0đ (đã đạt trần ngày)' : '0đ · Giải trí');
+        ? `+${fmtHolPts(data.earned)} Pt`
+        : (data.capReached ? '+0 Pt (đã đạt trần ngày)' : '0 Pt · Giải trí');
       revBanner.className = 'qrev-banner is-win';
       revBanner.textContent = `CHÍNH XÁC! (${ptsStr}) · Chuỗi ${fmtNum(quizState.streak)}`;
       if (quizState.difficulty === 'hard' || quizState.streak >= 5) {
@@ -8580,9 +8593,9 @@ function syncTourHeaderBadges() {
   const rewEl = document.getElementById('tourRewardPill');
   if (rewEl) {
     if (Number(ts.dailyCap || 0) <= 0) {
-      rewEl.textContent = 'Thử nghiệm Mod · 0đ (không lạm phát)';
+      rewEl.textContent = 'Thử nghiệm Mod · 0 Pt (không lạm phát)';
     } else {
-      rewEl.textContent = `Thưởng ngày: ${fmtHolPts(ts.dailyEarned)}/${fmtHolPts(ts.dailyCap)}đ`;
+      rewEl.textContent = `Thưởng ngày: ${fmtHolPts(ts.dailyEarned)}/${fmtHolPts(ts.dailyCap)} Pt`;
     }
   }
   const bestEl = document.getElementById('tourBestPill');
@@ -9201,7 +9214,7 @@ async function playSelectedTourHand() {
     renderTourRun();
 
     if (data.stageCleared) {
-      const rewPart = data.rewardDelta > 0 ? ` · +${fmtHolPts(data.rewardDelta)}đ` : '';
+      const rewPart = data.rewardDelta > 0 ? ` · +${fmtHolPts(data.rewardDelta)} Pt` : '';
       if (data.milestoneKind === 'victory' || data.run?.phase === 'victory_choice') {
         SFX.fanfare('UR', 0.05);
         Confetti.burst({ rank: 'UR', count: 72 });

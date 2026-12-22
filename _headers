@@ -1,0 +1,28 @@
+# Yomaigoto — Cloudflare Pages Cache & Security Headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/dist_gallery/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/VCU/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/Logo.png
+  Cache-Control: public, max-age=604800
+
+/logo.png
+  Cache-Control: public, max-age=604800
+
+/*.csv
+  Cache-Control: public, max-age=3600, must-revalidate
