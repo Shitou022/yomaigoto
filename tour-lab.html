@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090C">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="any" href="./logo.png?v=3">
+<title>Yomaigoto · Live Tour 2.0 Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090C;
+    --surface: #121218;
+    --surface-2: #191922;
+    --surface-3: #222230;
+    --border: rgba(255,255,255,0.10);
+    --border-hi: rgba(255,255,255,0.28);
+    --text: #F5F5F7;
+    --muted: #9898A8;
+    --dim: #666676;
+
+    --hype: #60A5FA;
+    --mult: #F43F5E;
+    --gold: #FBBF24;
+    --ok: #34D399;
+    --oshi: #F9A8D4;
+
+    --s-spring: #F472B6;
+    --s-summer: #FBBF24;
+    --s-autumn: #FB923C;
+    --s-winter: #38BDF8;
+
+    --r-C: #94A3B8;
+    --r-UC: #4ADE80;
+    --r-R: #60A5FA;
+    --r-SR: #C084FC;
+    --r-SSR: #FBBF24;
+    --r-UR: #F43F5E;
+
+    --stage-glow: rgba(226, 232, 240, 0.14);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', 'Noto Sans JP', system-ui, sans-serif;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* STAGE AMBIENT GLOW */
+  .stage-ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 75% 42% at 50% 34%, var(--stage-glow), transparent 72%),
+      radial-gradient(circle at 50% 100%, rgba(255,255,255,0.03), transparent 55%);
+    transition: background 0.6s ease;
+  }
+  body.lite .stage-ambient { background: none; }
+  body.lite * { animation-duration: 0.01ms !important; transition-duration: 0.05s !important; }
+
+  /* MAIN SHELL (4-TIER MOBILE, 2-COL DESKTOP) */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-t);
+    padding-bottom: var(--safe-b);
+    max-width: 1220px;
+    margin: 0 auto;
+  }
+
+  /* TIER 1: TOP HUD (~12%) */
+  .tier-top {
+    flex: 0 0 auto;
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(12, 12, 16, 0.90);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .back-link:active { transform: scale(0.96); }
+
+  .stage-title-wrap {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .stage-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lab-pill {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.22);
+    color: var(--muted);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .top-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn.active {
+    background: #F5F5F7;
+    color: #09090C;
+    border-color: #F5F5F7;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .boss-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    background: rgba(244, 63, 94, 0.12);
+    color: #FDA4AF;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 44%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .boss-chip.safe {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .gold-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.30);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .prog-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .prog-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .prog-meta strong { color: var(--text); }
+  .prog-bar {
+    position: relative;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #E2E8F0, #FFFFFF);
+    border-radius: 99px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .prog-fill.overkill {
+    background: linear-gradient(90deg, #F59E0B, #F43F5E);
+  }
+  .prog-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 66.66%;
+    width: 2px;
+    background: rgba(251, 191, 36, 0.85);
+    z-index: 2;
+  }
+
+  /* BODY LAYOUT */
+  .play-grid {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+  }
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* TIER 2: GEARS + BACKSTAGE (~17%) */
+  .tier-rack {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 15, 20, 0.72);
+  }
+  .rack-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .rack-label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    display: flex;
+    justify-content: space-between;
+  }
+  .gear-slots, .item-slots {
+    display: flex;
+    gap: 5px;
+  }
+  .gear-slot, .item-slot {
+    position: relative;
+    height: 46px;
+    flex: 1;
+    min-width: 44px;
+    border-radius: 9px;
+    border: 1px dashed rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.02);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .gear-slot.filled {
+    border-style: solid;
+    border-color: var(--border-hi);
+    background: var(--surface-2);
+  }
+  .gear-slot.is-xmult {
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.10);
+  }
+  .gear-slot.is-hype {
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(96, 165, 250, 0.08);
+  }
+  .item-slot {
+    flex: 0 0 54px;
+  }
+  .item-slot.filled {
+    border-style: solid;
+    border-color: rgba(251, 191, 36, 0.5);
+    background: rgba(251, 191, 36, 0.10);
+  }
+  .slot-ico { font-size: 15px; line-height: 1; }
+  .slot-txt {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-top: 2px;
+  }
+  .slot-empty { font-size: 11px; color: var(--dim); }
+
+  .gear-slot.proc {
+    transform: translateY(-4px) scale(1.08);
+    border-color: #FFFFFF;
+    background: rgba(255,255,255,0.22);
+    z-index: 4;
+  }
+
+  /* TIER 3: CENTER STAGE (~23%) */
+  .tier-stage {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    position: relative;
+    min-height: 112px;
+  }
+  .tier-stage.shake {
+    animation: stageShake 0.34s ease;
+  }
+  @keyframes stageShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 2px); }
+    40% { transform: translate(5px, -2px); }
+    60% { transform: translate(-3px, -2px); }
+    80% { transform: translate(3px, 2px); }
+  }
+
+  .tutorial-banner {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.40);
+    background: rgba(56, 189, 248, 0.12);
+    font-size: 11px;
+    color: #E0F2FE;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tutorial-banner button {
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hand-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+  }
+  .hand-name-badge {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--text);
+  }
+  .hand-lv-pill {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--surface-3);
+    color: var(--muted);
+  }
+
+  .score-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .score-pill {
+    flex: 1;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    transition: transform 0.12s ease;
+  }
+  .score-pill.hype {
+    background: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.42);
+    color: #BFDBFE;
+  }
+  .score-pill.mult {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.42);
+    color: #FECDD3;
+  }
+  .score-pill.pop { transform: scale(1.09); }
+  .score-pill .lbl { font-size: 9px; letter-spacing: 0.1em; opacity: 0.8; text-transform: uppercase; }
+  .score-pill .val { font-size: 20px; font-weight: 800; line-height: 1.05; }
+  .score-x { font-size: 18px; font-weight: 800; color: var(--muted); }
+
+  .score-subline {
+    font-size: 11px;
+    color: var(--muted);
+    min-height: 16px;
+    text-align: center;
+  }
+  .score-subline strong { color: var(--text); }
+
+  .overkill-banner {
+    position: absolute;
+    inset: 6px 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(245,158,11,0.95), rgba(244,63,94,0.95));
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 10px 30px rgba(244,63,94,0.45);
+  }
+  .overkill-banner.show {
+    display: flex;
+    animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.86); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* FLOAT POPUP */
+  .float-pop {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(9,9,12,0.92);
+    border: 1px solid currentColor;
+    transform: translate(-50%, -50%);
+    animation: floatUp 0.65s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -40%) scale(0.9); }
+    30% { opacity: 1; transform: translate(-50%, -90%) scale(1.08); }
+    100% { opacity: 0; transform: translate(-50%, -150%) scale(0.96); }
+  }
+
+  /* TIER 4: HAND + CONTROLS (~48%) */
+  .tier-hand {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    background: rgba(12, 12, 16, 0.85);
+  }
+
+  .hand-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .counters-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cnt-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .cnt-pill b { color: var(--text); }
+  .sort-row {
+    display: flex;
+    gap: 4px;
+  }
+  .mini-btn {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn.active { color: var(--text); border-color: var(--border-hi); }
+
+  /* CARDS GRID (4x2 on Mobile, 8x1 on Desktop) */
+  .cards-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    align-content: stretch;
+  }
+
+  .pcard {
+    position: relative;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+    min-height: 0;
+  }
+  .pcard.selected {
+    transform: translateY(-8px);
+    border-color: #FFFFFF;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.4);
+    z-index: 3;
+  }
+  .pcard.selected.scoring {
+    border-color: var(--ok);
+    box-shadow: 0 8px 20px rgba(52, 211, 153, 0.30);
+  }
+  .pcard.is-oshi {
+    border-color: rgba(249, 168, 212, 0.55);
+  }
+  .pcard.has-stamp {
+    box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.85);
+  }
+  .pcard.debuffed {
+    opacity: 0.48;
+    filter: grayscale(0.85);
+  }
+  .pcard.firing {
+    transform: translateY(-14px) scale(1.06);
+    border-color: var(--gold);
+    z-index: 6;
+  }
+
+  .pcard-art {
+    position: relative;
+    flex: 1;
+    min-height: 44px;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pcard-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pcard-art-fb {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .pcard-top-badges {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+  .rank-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(9,9,12,0.86);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .season-tag {
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 3px;
+    border-radius: 5px;
+    background: rgba(9,9,12,0.84);
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+
+  .pcard-bot-badges {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    right: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .origin-tag {
+    font-size: 8px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(9,9,12,0.86);
+    color: var(--muted);
+  }
+  .origin-tag.oshi { color: var(--oshi); border: 1px solid rgba(249,168,212,0.45); }
+  .origin-tag.headliner { color: var(--gold); border: 1px solid rgba(251,191,36,0.45); }
+  .origin-tag.stamp { color: #FDE68A; background: rgba(180,83,9,0.92); }
+
+  .pcard-info-btn {
+    pointer-events: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(9,9,12,0.86);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .pcard-foot {
+    flex: 0 0 auto;
+    padding: 3px 5px 4px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .pcard-name {
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .pcard-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--dim);
+    margin-top: 1px;
+  }
+
+  /* ACTION BAR */
+  .action-row {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+  }
+  .act-btn {
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid var(--border-hi);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .act-btn:active:not(:disabled) { transform: scale(0.97); }
+  .act-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .act-btn.discard {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .act-btn.play {
+    background: #F5F5F7;
+    color: #09090C;
+    border-color: #FFFFFF;
+  }
+
+  /* DESKTOP 2-COLUMN RESPONSIVE */
+  @media (min-width: 900px) {
+    .play-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    .left-col {
+      background: rgba(16, 16, 22, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .tier-rack {
+      grid-template-columns: 1fr;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 0 0 10px;
+    }
+    .tier-stage {
+      flex: 1;
+      padding: 12px 4px;
+    }
+    .right-col {
+      background: rgba(16, 16, 22, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .tier-hand {
+      border-top: none;
+      padding: 14px;
+      background: transparent;
+    }
+    .cards-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pcard-name { font-size: 12px; }
+  }
+
+  /* OVERLAYS & BOTTOM SHEETS */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(4, 4, 8, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .backdrop.center { align-items: center; padding: 14px; }
+  .backdrop.open { display: flex; }
+
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: #121218;
+    border: 1px solid var(--border-hi);
+    border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(18px + var(--safe-b));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideUp 0.22s ease;
+  }
+  .backdrop.center .sheet {
+    border-radius: 18px;
+    padding: 18px;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hi);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .btn.primary { background: #F5F5F7; color: #09090C; border-color: #FFFFFF; }
+  .btn.danger { border-color: rgba(244,63,94,0.5); color: #FDA4AF; background: rgba(244,63,94,0.12); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* SETUP & SHOP CARDS */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .deck-opt {
+    padding: 10px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .deck-opt.active {
+    border-color: #FFFFFF;
+    background: rgba(255,255,255,0.09);
+  }
+  .deck-opt .d-name { font-size: 13px; font-weight: 800; }
+  .deck-opt .d-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .deck-opt .d-trade { font-size: 10px; color: #FDA4AF; margin-top: 2px; }
+
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shop-card {
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .shop-card-info { min-width: 0; flex: 1; }
+  .shop-card-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .shop-card-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .buy-btn {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(251,191,36,0.45);
+    background: rgba(251,191,36,0.14);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .buy-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tab-btn {
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #F5F5F7; color: #09090C; border-color: #FFFFFF; }
+
+  .cheat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .cheat-row .ex { font-size: 10px; color: var(--muted); }
+  .cheat-row .pts { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--hype); }
+
+  .gacha-sync-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .gacha-sync-box strong { color: var(--text); }
+
+  .poster-card {
+    padding: 16px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #16161F, #0B0B10);
+    border: 1px solid var(--border-hi);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .poster-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .poster-stat {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+  }
+  .poster-stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .poster-stat .v { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+  .toast {
+    position: fixed;
+    top: calc(14px + var(--safe-t));
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 80;
+    background: rgba(245, 245, 247, 0.96);
+    color: #09090C;
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="stage-ambient" id="stageAmbient"></div>
+<div class="toast" id="toast"></div>
+
+<div class="app-shell">
+  <!-- TIER 1: TOP HUD -->
+  <header class="tier-top">
+    <div class="top-row">
+      <div class="top-left">
+        <a href="./index.html#tour" class="back-link">← Classic</a>
+        <div class="stage-title-wrap">
+          <span class="stage-name serif" id="hudStageName">Đang tải tủ đĩa...</span>
+          <span class="lab-pill mono">LAB 2.0 · NO RANK</span>
+        </div>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="icon-btn mono" id="btnSpeed" title="Tốc độ tính điểm">1×</button>
+        <button type="button" class="icon-btn" id="btnLite" title="Chế độ nhẹ (giảm rung & hiệu ứng)">Lite</button>
+        <button type="button" class="icon-btn" id="btnHelp" title="Sổ tay tra nhanh">?</button>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <button type="button" class="boss-chip safe" id="btnBossChip">🎤 Không luật Boss</button>
+      <span class="gold-pill mono" id="hudGold">🪙 0</span>
+      <div class="prog-wrap">
+        <div class="prog-meta mono">
+          <span>Điểm: <strong id="hudScore">0</strong> / <span id="hudTarget">300</span></span>
+          <span id="hudOverkillTxt" style="color:var(--gold)">150% Overkill</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-marker" title="Mốc 100% qua ải (đầy thanh là 150% Overkill)"></div>
+          <div class="prog-fill" id="hudProgFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="play-grid">
+    <!-- LEFT COL (Mobile: Tier 2 + Tier 3) -->
+    <div class="left-col">
+      <!-- TIER 2: GEARS & BACKSTAGE -->
+      <section class="tier-rack">
+        <div class="rack-group">
+          <div class="rack-label mono">
+            <span>GEAR SÂN KHẤU (TRÁI → PHẢI)</span>
+            <span id="hudGearCount">0/5</span>
+          </div>
+          <div class="gear-slots" id="gearSlots"></div>
+        </div>
+        <div class="rack-group">
+          <div class="rack-label mono"><span>BACKSTAGE</span></div>
+          <div class="item-slots" id="itemSlots"></div>
+        </div>
+      </section>
+
+      <!-- TIER 3: CENTER STAGE -->
+      <section class="tier-stage" id="tierStage">
+        <div class="tutorial-banner" id="tutorialBanner" style="display:none;">
+          <span id="tutorialText">Chặng 0 Soundcheck: Chọn 5 thẻ ❄️ Mùa Đông để ghép Thùng rồi bấm Lên Sân Khấu!</span>
+          <button type="button" id="btnSkipSoundcheck">Bỏ qua →</button>
+        </div>
+
+        <div class="hand-preview-row">
+          <span class="hand-name-badge serif" id="stageHandName">Chọn 1–5 thẻ trên tay</span>
+          <span class="hand-lv-pill mono" id="stageHandLv">Lv.1</span>
+        </div>
+
+        <div class="score-box">
+          <div class="score-pill hype" id="pillHype">
+            <span class="lbl">HYPE</span>
+            <span class="val mono" id="valHype">0</span>
+          </div>
+          <span class="score-x mono">×</span>
+          <div class="score-pill mult" id="pillMult">
+            <span class="lbl">MULT</span>
+            <span class="val mono" id="valMult">0</span>
+          </div>
+        </div>
+
+        <div class="score-subline" id="stageSubline">Chạm thẻ để dự báo tay bài · Xếp +Mult trước ×Mult</div>
+
+        <div class="overkill-banner" id="overkillBanner">
+          <div class="serif" style="font-size:24px;font-weight:700;letter-spacing:0.06em;">CHÁY SÂN KHẤU</div>
+          <div class="mono" style="font-size:11px;font-weight:700;margin-top:2px;">ENCORE OVERKILL ≥150% · THƯỞNG +4🪙</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COL (Mobile: Tier 4 Hand) -->
+    <div class="right-col">
+      <section class="tier-hand">
+        <div class="hand-meta-row">
+          <div class="counters-row mono">
+            <span class="cnt-pill">Lượt diễn: <b id="hudHands">4</b></span>
+            <span class="cnt-pill">Đổi bài: <b id="hudDiscards">3</b></span>
+            <span class="cnt-pill" title="Số lá còn trong bộ bài">Bộ: <b id="hudDeckLeft">32</b></span>
+          </div>
+          <div class="sort-row">
+            <button type="button" class="mini-btn active" id="btnSortRank">Xếp Hạng</button>
+            <button type="button" class="mini-btn" id="btnSortSeason">Xếp Mùa</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+
+        <div class="action-row">
+          <button type="button" class="act-btn discard" id="btnDiscard" disabled>Đổi bài (0)</button>
+          <button type="button" class="act-btn play" id="btnPlay" disabled>LÊN SÂN KHẤU</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- SETUP / START OVERLAY -->
+<div class="backdrop center open" id="setupModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:0.08em;">YOMAIGOTO · THỬ NGHIỆM SONG SONG</div>
+        <h2 class="sheet-title serif">Live Tour 2.0 Lab</h2>
+      </div>
+      <a href="./index.html#tour" class="back-link">← Classic</a>
+    </div>
+
+    <div class="gacha-sync-box" id="syncBox">
+      <div>Đang kết nối tủ đĩa Gacha & 2.500+ VocaloidP...</div>
+    </div>
+
+    <div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:6px;letter-spacing:0.06em;">CHỌN STARTER DECK (CÓ ĐÁNH ĐỔI CHIẾN THUẬT)</div>
+      <div class="deck-grid" id="deckGrid"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" id="btnStartSoundcheck" disabled>🎧 Chặng 0 (Người mới)</button>
+      <button type="button" class="btn primary" id="btnStartRun" disabled>🎤 Vào Chặng 1 ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP MODAL -->
+<div class="backdrop" id="shopModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="mono" style="font-size:10px;color:var(--gold);letter-spacing:0.08em;">HẬU TRƯỜNG · NGHỈ GIỮA CHẶNG</div>
+        <h2 class="sheet-title serif" id="shopTitle">Backstage Shop</h2>
+      </div>
+      <span class="gold-pill mono" id="shopGold">🪙 0</span>
+    </div>
+
+    <div class="shop-list" id="shopList"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" id="btnShopReroll">↻ Đổi hàng (3🪙)</button>
+      <button type="button" class="btn primary" id="btnShopNext">Sang Chặng tiếp →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC BOTTOM SHEET (Gear / Item / Card / Boss / Cheat Sheet) -->
+<div class="backdrop" id="detailBackdrop">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<!-- END RUN SUMMARY MODAL -->
+<div class="backdrop center" id="summaryModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title serif" id="summaryHeading">Tổng kết Chuyến lưu diễn</h2>
+      <span class="lab-pill mono">LAB 2.0 · KHÔNG BXH</span>
+    </div>
+    <div class="poster-card" id="summaryPoster"></div>
+    <div class="btn-row">
+      <a href="./index.html#tour" class="btn" style="text-decoration:none;">← Về bản Classic</a>
+      <button type="button" class="btn primary" id="btnPlayAgain">Chơi lại ván mới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===================================================================
+  // 1. CONFIG & YOMAIGOTO REAL ECOSYSTEM BRIDGE
+  // ===================================================================
+  const DEFAULT_API = 'https://yomaigoto-api.shitoulod9.workers.dev';
+  const SESSION_KEY = 'yomaigoto_discord_session_v1';
+  const API_URL_KEY = 'yomaigoto_api_url_v1';
+
+  const RANKS = ['C', 'UC', 'R', 'SR', 'SSR', 'UR'];
+  const RANK_IDX = { C: 0, UC: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
+  const RANK_HYPE = { C: 18, UC: 24, R: 32, SR: 42, SSR: 55, UR: 72 };
+  const RANK_COLORS = {
+    C: '#94A3B8', UC: '#4ADE80', R: '#60A5FA',
+    SR: '#C084FC', SSR: '#FBBF24', UR: '#F43F5E'
+  };
+
+  const SEASONS = [
+    { id: 0, key: 'spring', name: 'Xuân', icon: '🌸', color: '#F472B6' },
+    { id: 1, key: 'summer', name: 'Hạ',   icon: '☀️', color: '#FBBF24' },
+    { id: 2, key: 'autumn', name: 'Thu',  icon: '🍁', color: '#FB923C' },
+    { id: 3, key: 'winter', name: 'Đông', icon: '❄️', color: '#38BDF8' },
+  ];
+
+  const HANDS = {
+    high:          { name: 'Solo Mở Màn',        baseHype: 15,  baseMult: 1, lvHype: 10, lvMult: 1, ex: '1 lá lẻ cao nhất' },
+    pair:          { name: 'Song Ca (Đôi)',       baseHype: 25,  baseMult: 2, lvHype: 15, lvMult: 1, ex: '2 lá cùng Hạng' },
+    two_pair:      { name: 'Hai Đôi Hòa Âm',      baseHype: 40,  baseMult: 3, lvHype: 20, lvMult: 1, ex: '2 cặp khác Hạng' },
+    three:         { name: 'Tam Ca (Bộ Ba)',      baseHype: 55,  baseMult: 4, lvHype: 25, lvMult: 2, ex: '3 lá cùng Hạng' },
+    straight:      { name: 'Sảnh 5 Bậc',          baseHype: 75,  baseMult: 5, lvHype: 30, lvMult: 2, ex: '5 Hạng liên tiếp (vd C→SSR)' },
+    flush:         { name: 'Thùng Đồng Mùa',      baseHype: 80,  baseMult: 5, lvHype: 30, lvMult: 2, ex: '5 lá cùng 1 Mùa (🌸/☀️/🍁/❄️)' },
+    full_house:    { name: 'Cù Lũ Đại Hợp Xướng', baseHype: 100, baseMult: 6, lvHype: 35, lvMult: 2, ex: '3 lá cùng Hạng + 2 lá cùng Hạng' },
+    four:          { name: 'Tứ Quý Huyền Thoại',  baseHype: 135, baseMult: 8, lvHype: 45, lvMult: 3, ex: '4 lá cùng Hạng' },
+    straight_flush:{ name: 'Thùng Phá Sảnh',      baseHype: 200, baseMult: 11, lvHype: 60, lvMult: 4, ex: '5 Hạng liên tiếp + cùng 1 Mùa' },
+  };
+
+  const STARTER_DECKS = [
+    {
+      id: 'balanced',
+      name: '🎛️ Studio Chuẩn',
+      desc: 'Cân bằng 4 Mùa, tặng sẵn 1 Lá 50/50 + 1 Spotlight.',
+      trade: 'Khởi đầu ổn định, dễ xoay bài mọi hướng.',
+      hands: 4, discards: 3, gold: 5,
+      startGears: ['bass_boost'],
+      startItems: ['coin5050', 'spotlight'],
+    },
+    {
+      id: 'tokyo',
+      name: '🏮 Tokyo Midnight',
+      desc: 'Tặng sẵn Gear Đèn Kanji (+4 Mult/lá tên Nhật) & ưu tiên thẻ JP.',
+      trade: 'Đánh đổi: Khởi đầu ít vàng hơn (2🪙).',
+      hands: 4, discards: 3, gold: 2,
+      startGears: ['kanji_lamp'],
+      startItems: ['spotlight'],
+    },
+    {
+      id: 'indie',
+      name: '🎸 Indie Underground',
+      desc: 'Ưu tiên thẻ C/UC + Gear Tân Binh Ngàn Vàng (SoBaiGoc ≤ 15).',
+      trade: 'Đánh đổi: Giảm 1 lượt đổi bài (2 lần/chặng).',
+      hands: 4, discards: 2, gold: 7,
+      startGears: ['rookie_gem', 'underdog'],
+      startItems: ['coin5050'],
+    },
+    {
+      id: 'seasons',
+      name: '❄️ Tứ Quý Giao Mùa',
+      desc: 'Tặng Gear Phá Luật Thùng 4 Lá (chỉ cần 4 thẻ cùng Mùa là ra Thùng).',
+      trade: 'Đánh đổi: Giảm 1 lượt diễn (3 lượt/chặng).',
+      hands: 3, discards: 4, gold: 5,
+      startGears: ['four_flush'],
+      startItems: ['trim_deck'],
+    },
+  ];
+
+  const GEAR_POOL = [
+    {
+      id: 'bass_boost', icon: '🔊', name: 'Loa Bass Sân Khấu', type: 'hype', cost: 4,
+      desc: '+40 Hype cho mỗi lượt diễn.',
+      apply(ctx) { return { addHype: 40, label: '+40 Hype' }; }
+    },
+    {
+      id: 'gold_mic', icon: '🎙️', name: 'Micro Vàng', type: 'mult', cost: 5,
+      desc: '+6 Mult cho mỗi lượt diễn.',
+      apply(ctx) { return { addMult: 6, label: '+6 Mult' }; }
+    },
+    {
+      id: 'kanji_lamp', icon: '🏮', name: 'Đèn Kanji', type: 'mult', cost: 6,
+      desc: '+4 Mult cho mỗi thẻ tính điểm có tên tiếng Nhật (Kanji/Kana).',
+      apply(ctx) {
+        const n = ctx.scoringCards.filter(c => c.isJpName).length;
+        return n ? { addMult: n * 4, label: `+${n * 4} Mult (${n} JP)` } : null;
+      }
+    },
+    {
+      id: 'veteran_tree', icon: '🌳', name: 'Cây Đa Cây Đề', type: 'mult', cost: 6,
+      desc: 'Dữ liệu CSV: +5 Mult cho mỗi Producer có ≥ 50 bài gốc (SoBaiGoc).',
+      apply(ctx) {
+        const n = ctx.scoringCards.filter(c => c.origSongs >= 50).length;
+        return n ? { addMult: n * 5, label: `+${n * 5} Mult (${n} lão làng)` } : null;
+      }
+    },
+    {
+      id: 'rookie_gem', icon: '💎', name: 'Tân Binh Ngàn Vàng', type: 'xmult', cost: 7,
+      desc: 'Dữ liệu CSV: ×1.35 Mult nếu lượt diễn có ít nhất 1 Producer ≤ 15 bài gốc.',
+      apply(ctx) {
+        const ok = ctx.scoringCards.some(c => c.origSongs > 0 && c.origSongs <= 15);
+        return ok ? { mulMult: 1.35, label: '×1.35 Mult' } : null;
+      }
+    },
+    {
+      id: 'intl_stage', icon: '🌍', name: 'Sân Khấu Quốc Tế', type: 'xmult', cost: 7,
+      desc: 'Dữ liệu CSV: ×1.6 Mult nếu lượt diễn có Producer khu vực Quốc Tế (QuocTe).',
+      apply(ctx) {
+        const ok = ctx.scoringCards.some(c => c.zone && c.zone !== 'JP');
+        return ok ? { mulMult: 1.6, label: '×1.6 Mult (Quốc tế)' } : null;
+      }
+    },
+    {
+      id: 'underdog', icon: '⚡', name: 'Hào Quang Indie', type: 'hype', cost: 5,
+      desc: '+30 Hype và +2 Mult cho mỗi thẻ hạng C hoặc UC tính điểm.',
+      apply(ctx) {
+        const n = ctx.scoringCards.filter(c => c.rank === 'C' || c.rank === 'UC').length;
+        return n ? { addHype: n * 30, addMult: n * 2, label: `+${n*30}H +${n*2}M` } : null;
+      }
+    },
+    {
+      id: 'winter_prism', icon: '❄️', name: 'Lăng Kính Tuyết', type: 'xmult', cost: 7,
+      desc: '×1.5 Mult nếu lượt diễn có từ 2 thẻ Mùa Đông (❄️) trở lên.',
+      apply(ctx) {
+        const n = ctx.scoringCards.filter(c => c.season === 3).length;
+        return n >= 2 ? { mulMult: 1.5, label: '×1.5 Mult (Đông)' } : null;
+      }
+    },
+    {
+      id: 'ramen_x2', icon: '🍜', name: 'Ramen Hậu Trường', type: 'xmult', cost: 8,
+      desc: '×2.0 Mult (giảm -0.15 mỗi lần bấm Đổi bài trong chặng). Xếp cuối bên phải!',
+      apply(ctx) {
+        const val = Math.max(1.1, +(2.0 - ctx.discardsUsedStage * 0.15).toFixed(2));
+        return { mulMult: val, label: `×${val} Mult` };
+      }
+    },
+    {
+      id: 'supergroup', icon: '🌟', name: 'Supergroup', type: 'xmult', cost: 8,
+      desc: '×1.75 Mult khi đánh đủ 5 lá và có ít nhất 2 thẻ hạng SR / SSR / UR.',
+      apply(ctx) {
+        const hi = ctx.playedCards.filter(c => RANK_IDX[c.rank] >= 3).length;
+        return (ctx.playedCards.length === 5 && hi >= 2) ? { mulMult: 1.75, label: '×1.75 Mult' } : null;
+      }
+    },
+    {
+      id: 'four_flush', icon: '🎭', name: 'Phá Luật: Tứ Sắc', type: 'rule', cost: 7,
+      desc: 'Phá luật: Chỉ cần 4 lá cùng Mùa (hoặc 4 Hạng liên tiếp) là tính Thùng / Sảnh!',
+      apply() { return null; }
+    },
+    {
+      id: 'rich_bull', icon: '🐂', name: 'Nhà Tài Trợ', type: 'hype', cost: 6,
+      desc: '+8 Hype cho mỗi 1🪙 bạn đang giữ trong túi.',
+      apply(ctx) {
+        const add = ctx.gold * 8;
+        return add > 0 ? { addHype: add, label: `+${add} Hype (${ctx.gold}🪙)` } : null;
+      }
+    },
+  ];
+
+  const ITEM_DEFS = {
+    coin5050: {
+      id: 'coin5050', icon: '🪙', name: 'Lá 50/50', cost: 3,
+      desc: 'Tung xu: 50% nhận ×2.0 Mult lượt tiếp theo, 50% chỉ nhận +10 Hype an ủi.'
+    },
+    spotlight: {
+      id: 'spotlight', icon: '✨', name: 'Tem Spotlight', cost: 4,
+      desc: 'Chọn 1 lá bài trên tay rồi kích hoạt: gắn Tem Vàng (+40 Hype & ×1.25 Mult vĩnh viễn cho lá đó trong ván).'
+    },
+    trim_deck: {
+      id: 'trim_deck', icon: '✂️', name: 'Gọt Bài', cost: 4,
+      desc: 'Chọn 1–2 lá bài trên tay rồi kích hoạt để loại vĩnh viễn khỏi bộ bài ván này và bốc lá mới.'
+    }
+  };
+
+  const STAGES = [
+    { num: 0, name: 'Chặng 0 · Soundcheck', target: 300,  boss: null, glow: 'rgba(56, 189, 248, 0.16)' },
+    { num: 1, name: 'Chặng 1 · Phòng Thu Đêm', target: 450,  boss: null, glow: 'rgba(226, 232, 240, 0.13)' },
+    { num: 2, name: 'Chặng 2 · Live House',    target: 950,  boss: null, glow: 'rgba(226, 232, 240, 0.16)' },
+    { num: 3, name: 'Chặng 3 · Mini-Boss',     target: 1850, boss: { id: 'no_autumn', name: 'Lá Rơi Tắt Tiếng', desc: 'Các thẻ 🍁 Mùa Thu bị giảm công lực (không cộng Hype gốc) trong chặng này.' }, glow: 'rgba(245, 158, 11, 0.18)' },
+    { num: 4, name: 'Chặng 4 · Hội Trường',    target: 3600, boss: null, glow: 'rgba(245, 158, 11, 0.14)' },
+    { num: 5, name: 'Chặng 5 · Arena Tour',    target: 7200, boss: { id: 'one_discard', name: 'Khán Giả Khó Tính', desc: 'Chỉ có tối đa 1 lần Đổi bài trong chặng này.' }, glow: 'rgba(244, 63, 94, 0.17)' },
+    { num: 6, name: 'Chặng 6 · ĐẠI NHẠC HỘI',  target: 14500, boss: { id: 'no_repeat', name: 'Sân Khấu Độc Bản', desc: 'Không thể lặp lại cùng 1 kiểu Tay bài 2 lần liên tiếp (lặp lại sẽ bị giảm 50% điểm).' }, glow: 'rgba(244, 63, 94, 0.25)' },
+  ];
+
+  // ===================================================================
+  // 2. SOUND ENGINE (Web Audio API Pentatonic Synth)
+  // ===================================================================
+  const SFX = (() => {
+    let ctx = null;
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.5];
+    function ensure() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur = 0.09, type = 'triangle', gainVal = 0.08) {
+      const c = ensure();
+      if (!c) return;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      g.gain.setValueAtTime(gainVal, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start();
+      o.stop(c.currentTime + dur);
+    }
+    return {
+      tap() { tone(420, 0.045, 'sine', 0.05); },
+      step(i) { tone(scale[Math.min(i, scale.length - 1)], 0.11, 'triangle', 0.09); },
+      xmult(i) { tone(scale[Math.min(i + 2, scale.length - 1)], 0.14, 'sawtooth', 0.06); },
+      overkill() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => setTimeout(() => tone(f, 0.18, 'triangle', 0.1), idx * 65));
+      },
+      fail() { tone(180, 0.22, 'sawtooth', 0.07); }
+    };
+  })();
+
+  function vibrate(pat) {
+    if (state.liteMode) return;
+    if (navigator.vibrate) try { navigator.vibrate(pat); } catch {}
+  }
+
+  // ===================================================================
+  // 3. DATA LOADING (Real CSV + Real Discord /api/me + Avatar Proxy)
+  // ===================================================================
+  const state = {
+    apiBase: (localStorage.getItem(API_URL_KEY) || DEFAULT_API).replace(/\/+$/, ''),
+    token: localStorage.getItem(SESSION_KEY) || '',
+    user: null,
+    biasName: '',
+    lockedNames: new Set(),
+    ownedNames: new Set(),
+    avatarOverrides: new Map(),
+    masterPool: [],
+    selectedDeckId: 'balanced',
+
+    // Run state
+    speed: 1,
+    liteMode: false,
+    sortMode: 'rank',
+    stageIdx: 1,
+    score: 0,
+    gold: 5,
+    handsLeft: 4,
+    discardsLeft: 3,
+    discardsUsedStage: 0,
+    lastHandKey: '',
+    nextPlayBuff: null, // from 50/50
+    handLevels: {},
+    fullDeck: [],
+    drawPile: [],
+    hand: [],
+    selectedIds: new Set(),
+    gears: [],
+    items: [],
+    busy: false,
+    maxSingleHand: 0,
+    totalScoreRun: 0,
+    overkills: 0,
+    shopOffers: [],
+    soundcheckMode: false,
+  };
+
+  function getImgCandidates(rawUrl, fallbackUrl) {
+    const out = [];
+    const push = (u) => { if (u && !out.includes(u)) out.push(u); };
+    const addWithProxy = (u) => {
+      if (!u) return;
+      const isVocaOrNico = /^https?:\/\/(?:static\.)?vocadb\.net\//i.test(u) || /^https?:\/\/(?:nicovideo\.cdn\.nimg\.jp|tn\.smilevideo\.jp)\//i.test(u);
+      const canProxy = state.apiBase && /^https?:\/\//i.test(u) && !u.startsWith(state.apiBase) && !u.startsWith(window.location.origin);
+      const proxied = canProxy ? `${state.apiBase}/api/img-proxy?v=6&url=${encodeURIComponent(u)}` : '';
+      if (isVocaOrNico && proxied) {
+        push(proxied);
+        push(u);
+      } else {
+        push(u);
+        if (proxied) push(proxied);
+      }
+    };
+    addWithProxy(rawUrl);
+    addWithProxy(fallbackUrl);
+    return out;
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    const clean = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (inQ) {
+        if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && clean[i + 1] === '\n') i++;
+          row.push(cell);
+          if (row.length > 1 || row[0] !== '') rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function hashSeason(idOrName) {
+    if (typeof idOrName === 'number' && idOrName > 0) return Math.abs(idOrName) % 4;
+    const s = String(idOrName || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return Math.abs(h) % 4;
+  }
+
+  function hasJpChars(str) {
+    return /[\u3040-\u30FF\u4E00-\u9FFF]/.test(str || '');
+  }
+
+  function normKey(s) {
+    return String(s || '').trim().toLowerCase().replace(/^\[[^\]]+\]\s*/, '');
+  }
+
+  async function loadAllData() {
+    const syncBox = document.getElementById('syncBox');
+    try {
+      const [mRes, uRes, avRes, meRes] = await Promise.all([
+        fetch('./Data_Gacha_VocaloP_Master_BPlus.csv?v=61').catch(() => null),
+        fetch('./Data_Gacha_UR.csv?v=61').catch(() => null),
+        state.apiBase ? fetch(`${state.apiBase}/api/avatars`).catch(() => null) : null,
+        (state.token && state.apiBase)
+          ? fetch(`${state.apiBase}/api/me`, { headers: { Authorization: `Bearer ${state.token}` } }).catch(() => null)
+          : null,
+      ]);
+
+      // Avatar overrides from VPS
+      if (avRes && avRes.ok) {
+        const avData = await avRes.json();
+        const obj = avData.avatars || {};
+        for (const [k, v] of Object.entries(obj)) {
+          let url = String(v || '').trim();
+          if (url.startsWith('/api/')) url = `${state.apiBase}${url}`;
+          if (url) state.avatarOverrides.set(k.toLowerCase(), url);
+        }
+      }
+
+      // User Gacha inventory from /api/me
+      if (meRes && meRes.ok) {
+        const me = await meRes.json();
+        state.user = me.user || null;
+        state.biasName = (me.bias || '').trim();
+        (me.lockedCards || []).forEach(n => state.lockedNames.add(String(n).trim().toLowerCase()));
+        const obr = me.ownedByRank || {};
+        for (const r of Object.keys(obr)) {
+          for (const [name, cnt] of Object.entries(obr[r] || {})) {
+            if (cnt > 0) state.ownedNames.add(String(name).trim().toLowerCase());
+          }
+        }
+      }
+
+      const pool = [];
+      if (mRes && mRes.ok) {
+        const rows = parseCsv(await mRes.text());
+        const head = rows[0] || [];
+        const idx = (col) => head.indexOf(col);
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const name = (r[idx('TenVocaDB')] || '').trim();
+          if (!name) continue;
+          const rank = (r[idx('Rank')] || 'C').trim();
+          if (!(rank in RANK_IDX)) continue;
+          const vid = parseInt(r[idx('VocaDB_ID')] || '0', 10) || i;
+          const origSongs = parseInt(r[idx('SoBaiGoc')] || '0', 10) || 0;
+          const zone = (r[idx('KhuVuc')] || 'JP').trim() || 'JP';
+          const hit = (r[idx('BaiNoiBat')] || '').trim();
+          const rawImg = (r[idx('AvatarURL')] || '').trim();
+          const ovImg = state.avatarOverrides.get(name.toLowerCase()) || state.avatarOverrides.get(String(vid)) || '';
+          pool.push({
+            uid: `M_${vid}_${i}`,
+            name,
+            rank,
+            season: hashSeason(vid),
+            origSongs,
+            zone,
+            hit,
+            isJpName: hasJpChars(name),
+            img: ovImg || rawImg,
+            fallbackImg: ovImg ? rawImg : '',
+            isUr: false,
+          });
+        }
+      }
+
+      if (uRes && uRes.ok) {
+        const rows = parseCsv(await uRes.text());
+        const head = rows[0] || [];
+        const idx = (col) => head.indexOf(col);
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const name = (r[idx('TenProducer')] || '').trim();
+          if (!name) continue;
+          const rawImg = (r[idx('LinkAnh')] || '').trim();
+          const ovImg = state.avatarOverrides.get(name.toLowerCase()) || '';
+          const hit = (r[idx('TrackTieuBieu')] || '').trim();
+          pool.push({
+            uid: `UR_${i}`,
+            name,
+            rank: 'UR',
+            season: hashSeason(name),
+            origSongs: 60,
+            zone: 'JP',
+            hit,
+            isJpName: hasJpChars(name),
+            img: ovImg || rawImg,
+            fallbackImg: ovImg ? rawImg : '',
+            isUr: true,
+          });
+        }
+      }
+
+      if (!pool.length) {
+        // Fallback sample pool if opened locally via file://
+        const samples = [
+          ['MIMI', 'SSR', 78, 'JP', 'マシュマリー'], ['ユリイ・カノン', 'SSR', 54, 'JP', 'だれかの心臓になれたなら'],
+          ['wowaka', 'UR', 29, 'JP', 'ローリンガール'], ['ハチ', 'UR', 52, 'JP', 'マトリョシカ'],
+          ['r-906', 'SR', 26, 'JP', 'パノプティコン'], ['DECO*27', 'UR', 120, 'JP', 'ゴーストルール'],
+          ['Orangestar', 'SSR', 41, 'JP', 'アスノヨゾラ哨戒班'], ['ピノキオピー', 'SSR', 140, 'JP', '神っぽいな'],
+          ['Giga', 'SSR', 65, 'JP', '劣等上等'], ['いよわ', 'SR', 45, 'JP', 'きゅうくらりん'],
+          ['なきそ', 'SR', 30, 'JP', 'ド屑'], ['柊キライ', 'SR', 38, 'JP', 'ボッカデラベリタ'],
+          ['KIRA', 'R', 44, 'QuocTe', 'MONSTER'], ['Crusher', 'R', 35, 'QuocTe', 'ECHO'],
+          ['きくお', 'SSR', 95, 'JP', '愛して愛して愛して'], ['はるまきごはん', 'SR', 50, 'JP', 'メルティランドナイトメア'],
+          ['n-buna', 'SSR', 42, 'JP', 'ウミユリ海底譚'], ['稲葉曇', 'SR', 36, 'JP', 'ラグトレイン'],
+          ['煮ル果実', 'SR', 49, 'JP', 'トラフィック・ジャム'], ['ツミキ', 'SR', 28, 'JP', 'フォニイ'],
+          ['傘村トータ', 'R', 110, 'JP', '贖罪'], ['40mP', 'SSR', 130, 'JP', 'からくりピエロ'],
+          ['syudou', 'SR', 56, 'JP', 'キュートなカノジョ'], ['kanaria', 'SR', 14, 'JP', 'KING'],
+          ['サツキ', 'R', 13, 'JP', 'メズマライザー'], ['あばらや', 'UC', 11, 'JP', '花弁'],
+          ['うみろ', 'C', 12, 'JP', 'さよなら'], ['来兎', 'UC', 8, 'JP', '夜行'],
+          ['クロマユ', 'UC', 14, 'JP', '白昼夢'], ['タイテキP', 'C', 9, 'JP', '流星'],
+          ['才能', 'C', 7, 'JP', '青空'], ['Chinozo', 'R', 33, 'JP', 'グッバイ宣言'],
+        ];
+        samples.forEach((s, idx) => pool.push({
+          uid: `FB_${idx}`, name: s[0], rank: s[1], season: idx % 4,
+          origSongs: s[2], zone: s[3], hit: s[4], isJpName: hasJpChars(s[0]),
+          img: '', fallbackImg: '', isUr: s[1] === 'UR'
+        }));
+      }
+
+      state.masterPool = pool;
+
+      const ownedCnt = state.ownedNames.size;
+      const lockedCnt = state.lockedNames.size;
+      if (state.user) {
+        syncBox.innerHTML = `
+          <div>Đã đồng bộ <strong>${esc(state.user.displayName)}</strong> · Kho dữ liệu <strong>${pool.length.toLocaleString('vi-VN')}</strong> Producer</div>
+          <div>
+            Tủ đĩa: <strong>${ownedCnt}</strong> thẻ ·
+            Oshi: <strong style="color:var(--oshi)">${esc(state.biasName || 'Chưa đặt')}</strong> ·
+            Headliner (Khóa): <strong style="color:var(--gold)">${Math.min(5, lockedCnt)}</strong>
+          </div>
+          <div style="font-size:11px;">${ownedCnt < 32 ? 'Tủ chưa đủ 32 lá sẽ tự bù Nghệ sĩ Khách mời để chơi ngay.' : 'Bộ bài 32 lá sẽ ưu tiên rút từ tủ đĩa + Oshi + Headliner của bạn.'}</div>
+        `;
+      } else {
+        syncBox.innerHTML = `
+          <div>Chế độ <strong>Khách / Thử nghiệm</strong> · Đã nạp <strong>${pool.length.toLocaleString('vi-VN')}</strong> VocaloidP thật</div>
+          <div style="font-size:11px;">Hệ thống tự cấp 32 <strong>Nghệ sĩ Khách mời</strong> (đủ 4 Mùa & 6 Hạng) để chơi ngay không cần tủ đĩa. Đăng nhập Discord ở trang chính để mang Oshi & thẻ đã Khóa vào Tour!</div>
+        `;
+      }
+
+      document.getElementById('btnStartSoundcheck').disabled = false;
+      document.getElementById('btnStartRun').disabled = false;
+    } catch (e) {
+      syncBox.innerHTML = `<div>Lỗi tải dữ liệu (${esc(e.message)}). Vui lòng tải lại trang.</div>`;
+    }
+  }
+
+  // ===================================================================
+  // 4. DECK CONSTRUCTION (32 Cards = Oshi + Headliners + Owned + Guests)
+  // ===================================================================
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildRunDeck(deckId, isSoundcheck) {
+    const pool = state.masterPool;
+    const chosen = [];
+    const usedUids = new Set();
+
+    const cloneCard = (base, tag) => ({
+      ...base,
+      cid: `${base.uid}_${Math.random().toString(36).slice(2, 7)}`,
+      gachaTag: tag, // 'oshi' | 'headliner' | 'owned' | 'guest'
+      stamped: false,
+    });
+
+    // 1. Pin Oshi
+    if (state.biasName) {
+      const bLow = state.biasName.toLowerCase();
+      const hit = pool.find(c => c.name.toLowerCase() === bLow) || pool.find(c => normKey(c.name) === normKey(state.biasName));
+      if (hit) {
+        chosen.push(cloneCard(hit, 'oshi'));
+        usedUids.add(hit.uid);
+      }
+    }
+
+    // 2. Pin up to 5 Headliners (Locked cards)
+    let hlCount = 0;
+    for (const ln of state.lockedNames) {
+      if (hlCount >= 5) break;
+      const hit = pool.find(c => !usedUids.has(c.uid) && (c.name.toLowerCase() === ln || normKey(c.name) === normKey(ln)));
+      if (hit) {
+        chosen.push(cloneCard(hit, 'headliner'));
+        usedUids.add(hit.uid);
+        hlCount++;
+      }
+    }
+
+    // 3. Filter preference based on Starter Deck
+    const prefFilter = (c) => {
+      if (deckId === 'tokyo') return c.isJpName;
+      if (deckId === 'indie') return c.rank === 'C' || c.rank === 'UC' || (c.origSongs > 0 && c.origSongs <= 15);
+      return true;
+    };
+
+    const ownedPool = shuffle(pool.filter(c => !usedUids.has(c.uid) && state.ownedNames.has(c.name.toLowerCase())));
+    const guestPool = shuffle(pool.filter(c => !usedUids.has(c.uid) && !state.ownedNames.has(c.name.toLowerCase())));
+
+    // Ensure balanced 4 seasons (target 8 per season in 32-card deck)
+    const seasonCounts = [0, 0, 0, 0];
+    chosen.forEach(c => seasonCounts[c.season]++);
+
+    const pickFrom = (srcArr, tag, preferFn) => {
+      for (let pass = 0; pass < 2 && chosen.length < 32; pass++) {
+        for (const c of srcArr) {
+          if (chosen.length >= 32) break;
+          if (usedUids.has(c.uid)) continue;
+          if (pass === 0 && !preferFn(c)) continue;
+          if (seasonCounts[c.season] >= 9) continue;
+          chosen.push(cloneCard(c, tag));
+          usedUids.add(c.uid);
+          seasonCounts[c.season]++;
+        }
+      }
+    };
+
+    pickFrom(ownedPool, 'owned', prefFilter);
+    pickFrom(guestPool, 'guest', prefFilter);
+
+    // Top up if still < 32
+    for (const c of shuffle(pool)) {
+      if (chosen.length >= 32) break;
+      if (usedUids.has(c.uid)) continue;
+      chosen.push(cloneCard(c, 'guest'));
+      usedUids.add(c.uid);
+    }
+
+    // If Soundcheck (Chặng 0), arrange 5 Winter cards right at the top of drawPile so new player immediately sees a Flush!
+    if (isSoundcheck) {
+      const winters = chosen.filter(c => c.season === 3);
+      const others = chosen.filter(c => c.season !== 3);
+      const top5 = winters.slice(0, 5);
+      const rest = shuffle([...winters.slice(5), ...others]);
+      return [...top5, ...rest];
+    }
+
+    return shuffle(chosen);
+  }
+
+  // ===================================================================
+  // 5. POKER / BALATRO HAND EVALUATOR (6 Ranks × 4 Seasons)
+  // ===================================================================
+  function hasGear(id) {
+    return state.gears.some(g => g.id === id);
+  }
+
+  function evaluateHand(cards) {
+    if (!cards.length) return null;
+    const fourRule = hasGear('four_flush');
+    const needFlush = fourRule ? 4 : 5;
+    const needStraight = fourRule ? 4 : 5;
+
+    // Group by rank & season
+    const byRank = {};
+    const bySeason = {};
+    cards.forEach(c => {
+      (byRank[c.rank] ||= []).push(c);
+      (bySeason[c.season] ||= []).push(c);
+    });
+
+    const rankGroups = Object.values(byRank).sort((a, b) => b.length - a.length || RANK_IDX[b[0].rank] - RANK_IDX[a[0].rank]);
+    const seasonGroups = Object.values(bySeason).sort((a, b) => b.length - a.length);
+
+    const isFlush = seasonGroups[0].length >= needFlush;
+    const flushCards = isFlush ? seasonGroups[0] : [];
+
+    // Check Straight (unique sorted rank indices)
+    const uniqByRank = [];
+    const seenR = new Set();
+    [...cards].sort((a, b) => RANK_IDX[a.rank] - RANK_IDX[b.rank]).forEach(c => {
+      if (!seenR.has(c.rank)) { seenR.add(c.rank); uniqByRank.push(c); }
+    });
+    let straightCards = [];
+    if (uniqByRank.length >= needStraight) {
+      let run = [uniqByRank[0]];
+      for (let i = 1; i < uniqByRank.length; i++) {
+        if (RANK_IDX[uniqByRank[i].rank] === RANK_IDX[uniqByRank[i - 1].rank] + 1) {
+          run.push(uniqByRank[i]);
+          if (run.length >= needStraight) straightCards = [...run];
+        } else {
+          run = [uniqByRank[i]];
+        }
+      }
+    }
+    const isStraight = straightCards.length >= needStraight;
+
+    let key = 'high';
+    let scoringCards = [];
+
+    if (isFlush && isStraight) {
+      key = 'straight_flush';
+      scoringCards = cards;
+    } else if (rankGroups[0].length >= 4) {
+      key = 'four';
+      scoringCards = rankGroups[0].slice(0, 4);
+    } else if (rankGroups[0].length === 3 && rankGroups[1] && rankGroups[1].length >= 2) {
+      key = 'full_house';
+      scoringCards = [...rankGroups[0], ...rankGroups[1].slice(0, 2)];
+    } else if (isFlush) {
+      key = 'flush';
+      scoringCards = flushCards;
+    } else if (isStraight) {
+      key = 'straight';
+      scoringCards = straightCards;
+    } else if (rankGroups[0].length === 3) {
+      key = 'three';
+      scoringCards = rankGroups[0];
+    } else if (rankGroups[0].length === 2 && rankGroups[1] && rankGroups[1].length === 2) {
+      key = 'two_pair';
+      scoringCards = [...rankGroups[0], ...rankGroups[1]];
+    } else if (rankGroups[0].length === 2) {
+      key = 'pair';
+      scoringCards = rankGroups[0];
+    } else {
+      key = 'high';
+      scoringCards = [[...cards].sort((a, b) => RANK_IDX[b.rank] - RANK_IDX[a.rank])[0]];
+    }
+
+    const lv = state.handLevels[key] || 1;
+    const def = HANDS[key];
+    return {
+      key,
+      name: def.name,
+      lv,
+      baseHype: def.baseHype + (lv - 1) * def.lvHype,
+      baseMult: def.baseMult + (lv - 1) * def.lvMult,
+      scoringCards,
+    };
+  }
+
+  // ===================================================================
+  // 6. GAME FLOW & SEQUENTIAL SCORING (GAME JUICE)
+  // ===================================================================
+  function startNewRun(isSoundcheck) {
+    const dk = STARTER_DECKS.find(d => d.id === state.selectedDeckId) || STARTER_DECKS[0];
+    state.soundcheckMode = isSoundcheck;
+    state.stageIdx = isSoundcheck ? 0 : 1;
+    state.gold = dk.gold;
+    state.handLevels = {};
+    state.gears = dk.startGears.map(id => ({ ...GEAR_POOL.find(g => g.id === id) })).filter(Boolean);
+    state.items = dk.startItems.map(id => ({ ...ITEM_DEFS[id] })).filter(Boolean);
+    state.fullDeck = buildRunDeck(dk.id, isSoundcheck);
+    state.maxSingleHand = 0;
+    state.totalScoreRun = 0;
+    state.overkills = 0;
+
+    document.getElementById('setupModal').classList.remove('open');
+    document.getElementById('summaryModal').classList.remove('open');
+    beginStage();
+  }
+
+  function beginStage() {
+    const st = STAGES[state.stageIdx] || STAGES[STAGES.length - 1];
+    const dk = STARTER_DECKS.find(d => d.id === state.selectedDeckId) || STARTER_DECKS[0];
+
+    state.score = 0;
+    state.handsLeft = dk.hands;
+    state.discardsLeft = (st.boss && st.boss.id === 'one_discard') ? 1 : dk.discards;
+    state.discardsUsedStage = 0;
+    state.lastHandKey = '';
+    state.nextPlayBuff = null;
+    state.selectedIds.clear();
+
+    // Refresh draw pile from fullDeck
+    if (state.stageIdx === 0) {
+      state.drawPile = [...state.fullDeck];
+    } else {
+      state.drawPile = shuffle(state.fullDeck);
+    }
+    state.hand = [];
+    drawUpTo(8);
+
+    // Update ambient glow
+    document.documentElement.style.setProperty('--stage-glow', st.glow);
+    document.getElementById('overkillBanner').classList.remove('show');
+    document.getElementById('tutorialBanner').style.display = state.stageIdx === 0 ? 'flex' : 'none';
+
+    renderAll();
+  }
+
+  function drawUpTo(n) {
+    while (state.hand.length < n && state.drawPile.length > 0) {
+      state.hand.push(state.drawPile.shift());
+    }
+    sortHand();
+  }
+
+  function sortHand() {
+    if (state.sortMode === 'rank') {
+      state.hand.sort((a, b) => RANK_IDX[b.rank] - RANK_IDX[a.rank] || a.season - b.season);
+    } else {
+      state.hand.sort((a, b) => a.season - b.season || RANK_IDX[b.rank] - RANK_IDX[a.rank]);
+    }
+  }
+
+  function wait(ms) {
+    const factor = state.liteMode ? 0.25 : (state.speed === 2 ? 0.48 : 1);
+    return new Promise(r => setTimeout(r, Math.max(25, Math.round(ms * factor))));
+  }
+
+  function spawnPop(el, text, color) {
+    if (!el || state.liteMode) return;
+    const rect = el.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'float-pop';
+    d.textContent = text;
+    d.style.color = color;
+    d.style.left = `${rect.left + rect.width / 2}px`;
+    d.style.top = `${rect.top + 8}px`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 680);
+  }
+
+  function bumpPill(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 180);
+  }
+
+  async function playSelected() {
+    if (state.busy || !state.selectedIds.size || state.handsLeft <= 0) return;
+    state.busy = true;
+    renderActions();
+
+    const st = STAGES[state.stageIdx];
+    const played = state.hand.filter(c => state.selectedIds.has(c.cid));
+    const ev = evaluateHand(played);
+    state.handsLeft--;
+
+    let hype = ev.baseHype;
+    let mult = ev.baseMult;
+    let stepTone = 0;
+
+    setScoreDisplay(hype, mult, `${ev.name} (Lv.${ev.lv}) · Bắt đầu tính điểm...`);
+    SFX.step(stepTone++);
+    await wait(220);
+
+    // 1. Sequential card triggers
+    for (const c of ev.scoringCards) {
+      const cardEl = document.querySelector(`.pcard[data-cid="${c.cid}"]`);
+      if (cardEl) cardEl.classList.add('firing');
+
+      const isDebuffed = st.boss && st.boss.id === 'no_autumn' && c.season === 2;
+      if (isDebuffed) {
+        spawnPop(cardEl, 'Tắt tiếng!', '#FDA4AF');
+        SFX.fail();
+      } else {
+        const addH = RANK_HYPE[c.rank] + (c.gachaTag === 'oshi' ? 50 : 0) + (c.stamped ? 40 : 0);
+        hype += addH;
+        bumpPill('pillHype');
+        spawnPop(cardEl, `+${addH} Hype`, '#60A5FA');
+        SFX.step(stepTone++);
+        vibrate(14);
+
+        if (c.gachaTag === 'oshi') {
+          await wait(140);
+          mult = +(mult * 1.25).toFixed(2);
+          bumpPill('pillMult');
+          spawnPop(cardEl, '★ Oshi ×1.25', '#F9A8D4');
+          SFX.xmult(stepTone++);
+        }
+        if (c.stamped) {
+          await wait(140);
+          mult = +(mult * 1.25).toFixed(2);
+          bumpPill('pillMult');
+          spawnPop(cardEl, '✨ Tem ×1.25', '#FBBF24');
+          SFX.xmult(stepTone++);
+        }
+      }
+      setScoreDisplay(hype, mult, `Đang trình diễn: ${c.name}`);
+      await wait(210);
+      if (cardEl) cardEl.classList.remove('firing');
+    }
+
+    // 2. Backstage 50/50 buff if active
+    if (state.nextPlayBuff) {
+      if (state.nextPlayBuff.mulMult) {
+        mult = +(mult * state.nextPlayBuff.mulMult).toFixed(2);
+        bumpPill('pillMult');
+        SFX.xmult(stepTone++);
+        setScoreDisplay(hype, mult, `🪙 Lá 50/50 bùng nổ: ×${state.nextPlayBuff.mulMult} Mult!`);
+      } else if (state.nextPlayBuff.addHype) {
+        hype += state.nextPlayBuff.addHype;
+        bumpPill('pillHype');
+        SFX.step(stepTone++);
+        setScoreDisplay(hype, mult, `🪙 Lá 50/50 an ủi: +${state.nextPlayBuff.addHype} Hype`);
+      }
+      state.nextPlayBuff = null;
+      await wait(240);
+    }
+
+    // 3. Sequential Gear triggers (Left → Right)
+    const ctx = {
+      playedCards: played,
+      scoringCards: ev.scoringCards,
+      handKey: ev.key,
+      gold: state.gold,
+      discardsUsedStage: state.discardsUsedStage,
+    };
+
+    for (let i = 0; i < state.gears.length; i++) {
+      const g = state.gears[i];
+      const res = g.apply(ctx);
+      if (!res) continue;
+      const slotEl = document.querySelector(`.gear-slot[data-gidx="${i}"]`);
+      if (slotEl) slotEl.classList.add('proc');
+
+      if (res.addHype) {
+        hype += res.addHype;
+        bumpPill('pillHype');
+        spawnPop(slotEl, res.label, '#60A5FA');
+        SFX.step(stepTone++);
+      }
+      if (res.addMult) {
+        mult = +(mult + res.addMult).toFixed(2);
+        bumpPill('pillMult');
+        spawnPop(slotEl, res.label, '#FB7185');
+        SFX.step(stepTone++);
+      }
+      if (res.mulMult) {
+        mult = +(mult * res.mulMult).toFixed(2);
+        bumpPill('pillMult');
+        spawnPop(slotEl, res.label, '#F43F5E');
+        SFX.xmult(stepTone++);
+        vibrate(20);
+      }
+      setScoreDisplay(hype, mult, `${g.icon} ${g.name}: ${res.label}`);
+      await wait(240);
+      if (slotEl) slotEl.classList.remove('proc');
+    }
+
+    // 4. Final Hand Score & Boss check
+    let gained = Math.round(hype * mult);
+    let penaltyNote = '';
+    if (st.boss && st.boss.id === 'no_repeat' && state.lastHandKey === ev.key) {
+      gained = Math.round(gained * 0.5);
+      penaltyNote = ' (Lặp tay bài: -50%)';
+    }
+    state.lastHandKey = ev.key;
+
+    state.score += gained;
+    state.totalScoreRun += gained;
+    if (gained > state.maxSingleHand) state.maxSingleHand = gained;
+
+    const stageEl = document.getElementById('tierStage');
+    if (!state.liteMode && gained >= st.target * 0.5) {
+      stageEl.classList.add('shake');
+      setTimeout(() => stageEl.classList.remove('shake'), 360);
+    }
+    setScoreDisplay(hype, mult, `Nổ điểm: +${gained.toLocaleString('vi-VN')}${penaltyNote}`);
+    renderTopHud();
+
+    // Remove played cards and refill
+    state.hand = state.hand.filter(c => !state.selectedIds.has(c.cid));
+    state.selectedIds.clear();
+    drawUpTo(8);
+    await wait(450);
+
+    // Check stage clear / Overkill / Game Over
+    if (state.score >= st.target) {
+      const isOverkill = state.score >= Math.round(st.target * 1.5);
+      const baseReward = state.stageIdx === 0 ? 4 : (4 + Math.min(4, state.handsLeft));
+      const bonusOk = isOverkill ? 4 : 0;
+      state.gold += baseReward + bonusOk;
+      if (isOverkill) {
+        state.overkills++;
+        document.getElementById('overkillBanner').classList.add('show');
+        SFX.overkill();
+        vibrate([25, 35, 65]);
+        await wait(1150);
+        document.getElementById('overkillBanner').classList.remove('show');
+      } else {
+        SFX.overkill();
+      }
+
+      if (state.stageIdx >= STAGES.length - 1) {
+        state.busy = false;
+        openSummary(true);
+        return;
+      }
+
+      state.busy = false;
+      if (state.stageIdx === 0) {
+        showToast('Xong Soundcheck! Vào Hậu trường sắm Gear nhé 🎤');
+      } else {
+        showToast(`Qua ${st.name}! +${baseReward + bonusOk}🪙`);
+      }
+      openShop();
+      return;
+    }
+
+    if (state.handsLeft <= 0) {
+      SFX.fail();
+      state.busy = false;
+      openSummary(false);
+      return;
+    }
+
+    state.busy = false;
+    renderAll();
+  }
+
+  function discardSelected() {
+    if (state.busy || !state.selectedIds.size || state.discardsLeft <= 0) return;
+    state.discardsLeft--;
+    state.discardsUsedStage++;
+    state.hand = state.hand.filter(c => !state.selectedIds.has(c.cid));
+    state.selectedIds.clear();
+    drawUpTo(8);
+    SFX.tap();
+    vibrate(12);
+    renderAll();
+  }
+
+  // ===================================================================
+  // 7. BACKSTAGE SHOP
+  // ===================================================================
+  function generateShopOffers() {
+    const ownedIds = new Set(state.gears.map(g => g.id));
+    const availGears = shuffle(GEAR_POOL.filter(g => !ownedIds.has(g.id))).slice(0, 2);
+    const handKeys = shuffle(Object.keys(HANDS)).slice(0, 1);
+    const itemPool = shuffle(Object.values(ITEM_DEFS)).slice(0, 1);
+
+    const offers = [];
+    availGears.forEach(g => offers.push({ kind: 'gear', bought: false, data: g, cost: g.cost }));
+    handKeys.forEach(k => {
+      const h = HANDS[k];
+      offers.push({
+        kind: 'upgrade', bought: false, handKey: k, cost: 4,
+        title: `💿 Đĩa Nâng Cấp: ${h.name}`,
+        desc: `Tăng cấp ${h.name} lên Lv.${(state.handLevels[k] || 1) + 1} (+${h.lvHype} Hype, +${h.lvMult} Mult vĩnh viễn).`
+      });
+    });
+    itemPool.forEach(it => offers.push({ kind: 'item', bought: false, data: it, cost: it.cost }));
+    state.shopOffers = offers;
+  }
+
+  function openShop() {
+    generateShopOffers();
+    renderShop();
+    document.getElementById('shopModal').classList.add('open');
+  }
+
+  function renderShop() {
+    const nextSt = STAGES[state.stageIdx + 1];
+    document.getElementById('shopTitle').textContent = nextSt ? `Trước ${nextSt.name}` : 'Backstage Shop';
+    document.getElementById('shopGold').textContent = `🪙 ${state.gold}`;
+    const list = document.getElementById('shopList');
+    list.innerHTML = '';
+
+    state.shopOffers.forEach((o, idx) => {
+      const row = document.createElement('div');
+      row.className = 'shop-card';
+      let title = '', desc = '', disabled = o.bought || state.gold < o.cost;
+      if (o.kind === 'gear') {
+        title = `${o.data.icon} ${o.data.name}`;
+        desc = o.data.desc;
+        if (state.gears.length >= 5) disabled = true;
+      } else if (o.kind === 'item') {
+        title = `${o.data.icon} ${o.data.name} (Đạo cụ)`;
+        desc = o.data.desc;
+        if (state.items.length >= 2) disabled = true;
+      } else {
+        title = o.title;
+        desc = o.desc;
+      }
+
+      row.innerHTML = `
+        <div class="shop-card-info">
+          <div class="shop-card-title">${esc(title)}</div>
+          <div class="shop-card-desc">${esc(desc)}</div>
+        </div>
+        <button type="button" class="buy-btn" ${disabled ? 'disabled' : ''}>${o.bought ? 'Đã mua' : `${o.cost}🪙`}</button>
+      `;
+      row.querySelector('.buy-btn').addEventListener('click', () => buyOffer(idx));
+      list.appendChild(row);
+    });
+    document.getElementById('btnShopReroll').disabled = state.gold < 3;
+  }
+
+  function buyOffer(idx) {
+    const o = state.shopOffers[idx];
+    if (!o || o.bought || state.gold < o.cost) return;
+    if (o.kind === 'gear' && state.gears.length >= 5) return showToast('Đã đầy 5 ô Gear! Bán bớt ở ngoài sân khấu.');
+    if (o.kind === 'item' && state.items.length >= 2) return showToast('Đã đầy 2 ô Backstage!');
+
+    state.gold -= o.cost;
+    o.bought = true;
+    if (o.kind === 'gear') state.gears.push({ ...o.data });
+    else if (o.kind === 'item') state.items.push({ ...o.data });
+    else if (o.kind === 'upgrade') state.handLevels[o.handKey] = (state.handLevels[o.handKey] || 1) + 1;
+
+    SFX.step(5);
+    renderShop();
+    renderRack();
+    renderTopHud();
+  }
+
+  // ===================================================================
+  // 8. RENDERERS & BOTTOM SHEETS
+  // ===================================================================
+  function renderAll() {
+    renderTopHud();
+    renderRack();
+    renderHand();
+    renderPreview();
+    renderActions();
+  }
+
+  function renderTopHud() {
+    const st = STAGES[state.stageIdx] || STAGES[0];
+    document.getElementById('hudStageName').textContent = st.name;
+    document.getElementById('hudGold').textContent = `🪙 ${state.gold}`;
+    document.getElementById('hudScore').textContent = state.score.toLocaleString('vi-VN');
+    document.getElementById('hudTarget').textContent = st.target.toLocaleString('vi-VN');
+
+    // Progress bar maps 0 -> 150% target (so 100% target is at 66.66% marker)
+    const pct = Math.min(100, (state.score / (st.target * 1.5)) * 100);
+    const fill = document.getElementById('hudProgFill');
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle('overkill', state.score >= st.target * 1.5);
+
+    const bossBtn = document.getElementById('btnBossChip');
+    if (st.boss) {
+      bossBtn.classList.remove('safe');
+      bossBtn.textContent = `⚠️ ${st.boss.name}`;
+    } else {
+      bossBtn.classList.add('safe');
+      bossBtn.textContent = '🎤 Chặng thường';
+    }
+
+    document.getElementById('hudHands').textContent = state.handsLeft;
+    document.getElementById('hudDiscards').textContent = state.discardsLeft;
+    document.getElementById('hudDeckLeft').textContent = state.drawPile.length;
+  }
+
+  function renderRack() {
+    document.getElementById('hudGearCount').textContent = `${state.gears.length}/5`;
+    const gWrap = document.getElementById('gearSlots');
+    gWrap.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const g = state.gears[i];
+      const div = document.createElement('div');
+      div.className = 'gear-slot' + (g ? ` filled ${g.type === 'xmult' ? 'is-xmult' : g.type === 'hype' ? 'is-hype' : ''}` : '');
+      div.dataset.gidx = i;
+      if (g) {
+        div.innerHTML = `<span class="slot-ico">${g.icon}</span><span class="slot-txt">${esc(g.name)}</span>`;
+        div.addEventListener('click', () => openGearSheet(i));
+      } else {
+        div.innerHTML = `<span class="slot-empty">+</span>`;
+      }
+      gWrap.appendChild(div);
+    }
+
+    const iWrap = document.getElementById('itemSlots');
+    iWrap.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const it = state.items[i];
+      const div = document.createElement('div');
+      div.className = 'item-slot' + (it ? ' filled' : '');
+      if (it) {
+        div.innerHTML = `<span class="slot-ico">${it.icon}</span><span class="slot-txt">${esc(it.name)}</span>`;
+        div.addEventListener('click', () => openItemSheet(i));
+      } else {
+        div.innerHTML = `<span class="slot-empty">•</span>`;
+      }
+      iWrap.appendChild(div);
+    }
+  }
+
+  function renderHand() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    const st = STAGES[state.stageIdx];
+    const selectedCards = state.hand.filter(c => state.selectedIds.has(c.cid));
+    const ev = evaluateHand(selectedCards);
+    const scoringIds = new Set(ev ? ev.scoringCards.map(c => c.cid) : []);
+
+    state.hand.forEach(c => {
+      const s = SEASONS[c.season];
+      const isSel = state.selectedIds.has(c.cid);
+      const isDebuff = st.boss && st.boss.id === 'no_autumn' && c.season === 2;
+      const el = document.createElement('div');
+      el.className = 'pcard'
+        + (isSel ? ' selected' : '')
+        + (isSel && scoringIds.has(c.cid) ? ' scoring' : '')
+        + (c.gachaTag === 'oshi' ? ' is-oshi' : '')
+        + (c.stamped ? ' has-stamp' : '')
+        + (isDebuff ? ' debuffed' : '');
+      el.dataset.cid = c.cid;
+
+      let originBadge = '';
+      if (c.stamped) originBadge = '<span class="origin-tag stamp">✨ TEM</span>';
+      else if (c.gachaTag === 'oshi') originBadge = '<span class="origin-tag oshi">★ OSHI</span>';
+      else if (c.gachaTag === 'headliner') originBadge = '<span class="origin-tag headliner">🔒 HL</span>';
+      else if (c.gachaTag === 'guest') originBadge = '<span class="origin-tag">KHÁCH</span>';
+
+      el.innerHTML = `
+        <div class="pcard-art">
+          <span class="pcard-art-fb">${esc(c.name.slice(0, 2))}</span>
+          <div class="pcard-top-badges">
+            <span class="rank-tag" style="color:${RANK_COLORS[c.rank]}">${c.rank}</span>
+            <span class="season-tag" style="border-color:${s.color}55">${s.icon}</span>
+          </div>
+          <div class="pcard-bot-badges">
+            ${originBadge || '<span></span>'}
+            <button type="button" class="pcard-info-btn" title="Xem chi tiết thẻ">i</button>
+          </div>
+        </div>
+        <div class="pcard-foot">
+          <div class="pcard-name">${esc(c.name)}</div>
+          <div class="pcard-sub mono">
+            <span>+${RANK_HYPE[c.rank]}H</span>
+            <span>${c.origSongs ? c.origSongs + ' bài' : s.name}</span>
+          </div>
+        </div>
+      `;
+
+      // Mount avatar with proxy fallback
+      const artBox = el.querySelector('.pcard-art');
+      const cands = getImgCandidates(c.img, c.fallbackImg);
+      if (cands.length) {
+        const img = document.createElement('img');
+        img.alt = c.name;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        let ci = 0;
+        img.addEventListener('load', () => {
+          const fb = artBox.querySelector('.pcard-art-fb');
+          if (fb) fb.style.display = 'none';
+        });
+        img.addEventListener('error', () => {
+          ci++;
+          if (ci < cands.length) img.src = cands[ci];
+          else img.remove();
+        });
+        img.src = cands[0];
+        artBox.insertBefore(img, artBox.firstChild);
+      }
+
+      el.querySelector('.pcard-info-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCardSheet(c);
+      });
+
+      el.addEventListener('click', () => {
+        if (state.busy) return;
+        if (state.selectedIds.has(c.cid)) {
+          state.selectedIds.delete(c.cid);
+        } else {
+          if (state.selectedIds.size >= 5) return showToast('Tối đa chọn 5 thẻ mỗi lượt!');
+          state.selectedIds.add(c.cid);
+        }
+        SFX.tap();
+        vibrate(10);
+        renderHand();
+        renderPreview();
+        renderActions();
+      });
+
+      grid.appendChild(el);
+    });
+  }
+
+  function renderPreview() {
+    const selected = state.hand.filter(c => state.selectedIds.has(c.cid));
+    const ev = evaluateHand(selected);
+    if (!ev) {
+      document.getElementById('stageHandName').textContent = 'Chọn 1–5 thẻ trên tay';
+      document.getElementById('stageHandLv').textContent = '—';
+      setScoreDisplay(0, 0, state.nextPlayBuff ? '🪙 Buff 50/50 đang sẵn sàng cho lượt diễn này!' : 'Chạm thẻ để dự báo tay bài · Xếp +Mult trước ×Mult');
+      return;
+    }
+    document.getElementById('stageHandName').textContent = ev.name;
+    document.getElementById('stageHandLv').textContent = `Lv.${ev.lv}`;
+    setScoreDisplay(ev.baseHype, ev.baseMult, `${ev.scoringCards.length} lá tính điểm sáng viền xanh (chưa tính Hype thẻ & Gear)`);
+  }
+
+  function setScoreDisplay(hype, mult, sub) {
+    document.getElementById('valHype').textContent = Math.round(hype).toLocaleString('vi-VN');
+    document.getElementById('valMult').textContent = Number.isInteger(mult) ? mult : mult.toFixed(2);
+    if (sub !== undefined) document.getElementById('stageSubline').textContent = sub;
+  }
+
+  function renderActions() {
+    const cnt = state.selectedIds.size;
+    const dBtn = document.getElementById('btnDiscard');
+    const pBtn = document.getElementById('btnPlay');
+    dBtn.textContent = `Đổi bài (${cnt})`;
+    dBtn.disabled = state.busy || cnt === 0 || state.discardsLeft <= 0;
+    pBtn.disabled = state.busy || cnt === 0 || state.handsLeft <= 0;
+  }
+
+  // --- Bottom Sheets ---
+  function openSheet(html) {
+    const sheet = document.getElementById('detailSheet');
+    sheet.innerHTML = html;
+    document.getElementById('detailBackdrop').classList.add('open');
+    sheet.querySelector('.close-btn')?.addEventListener('click', closeSheet);
+  }
+  function closeSheet() {
+    document.getElementById('detailBackdrop').classList.remove('open');
+  }
+
+  function openGearSheet(idx) {
+    const g = state.gears[idx];
+    if (!g) return;
+    const sellPrice = Math.max(1, Math.floor(g.cost / 2));
+    openSheet(`
+      <div class="sheet-head">
+        <h3 class="sheet-title serif">${g.icon} ${esc(g.name)}</h3>
+        <button type="button" class="close-btn">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5;">${esc(g.desc)}</div>
+      <div class="mono" style="font-size:11px;color:var(--dim);">Vị trí: Ô ${idx + 1}/${state.gears.length} · Mẹo: Đẩy các Gear ×Mult sang bên phải các Gear +Mult.</div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="gLeft" ${idx === 0 ? 'disabled' : ''}>◀ Sang trái</button>
+        <button type="button" class="btn" id="gRight" ${idx >= state.gears.length - 1 ? 'disabled' : ''}>Sang phải ▶</button>
+      </div>
+      <button type="button" class="btn danger" id="gSell">Bán Gear (+${sellPrice}🪙)</button>
+    `);
+    document.getElementById('gLeft')?.addEventListener('click', () => {
+      [state.gears[idx - 1], state.gears[idx]] = [state.gears[idx], state.gears[idx - 1]];
+      renderRack(); openGearSheet(idx - 1);
+    });
+    document.getElementById('gRight')?.addEventListener('click', () => {
+      [state.gears[idx + 1], state.gears[idx]] = [state.gears[idx], state.gears[idx + 1]];
+      renderRack(); openGearSheet(idx + 1);
+    });
+    document.getElementById('gSell')?.addEventListener('click', () => {
+      state.gears.splice(idx, 1);
+      state.gold += sellPrice;
+      closeSheet(); renderRack(); renderTopHud();
+      showToast(`Đã bán ${g.name} (+${sellPrice}🪙)`);
+    });
+  }
+
+  function openItemSheet(idx) {
+    const it = state.items[idx];
+    if (!it) return;
+    openSheet(`
+      <div class="sheet-head">
+        <h3 class="sheet-title serif">${it.icon} ${esc(it.name)}</h3>
+        <button type="button" class="close-btn">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5;">${esc(it.desc)}</div>
+      <button type="button" class="btn primary" id="btnUseItem">Kích hoạt ngay</button>
+    `);
+    document.getElementById('btnUseItem').addEventListener('click', () => {
+      if (it.id === 'coin5050') {
+        state.items.splice(idx, 1);
+        const win = Math.random() < 0.5;
+        if (win) {
+          state.nextPlayBuff = { mulMult: 2.0 };
+          SFX.overkill();
+          showToast('🪙 TRÚNG MẶT NGỬA! Lượt diễn tới ×2.0 Mult!');
+        } else {
+          state.nextPlayBuff = { addHype: 10 };
+          SFX.fail();
+          showToast('🪙 Trật rồi! Nhận +10 Hype an ủi cho lượt tới.');
+        }
+        closeSheet(); renderRack(); renderPreview();
+      } else if (it.id === 'spotlight') {
+        if (state.selectedIds.size !== 1) return showToast('Hãy chọn đúng 1 lá bài trên tay trước khi dán Tem Spotlight!');
+        const cid = [...state.selectedIds][0];
+        const card = state.hand.find(c => c.cid === cid);
+        if (!card) return;
+        card.stamped = true;
+        state.items.splice(idx, 1);
+        SFX.step(7);
+        closeSheet(); renderRack(); renderHand();
+        showToast(`✨ Đã gắn Tem Spotlight cho ${card.name}!`);
+      } else if (it.id === 'trim_deck') {
+        if (state.selectedIds.size < 1 || state.selectedIds.size > 2) return showToast('Hãy chọn 1–2 lá bài muốn loại vĩnh viễn khỏi bộ bài!');
+        const rem = new Set(state.selectedIds);
+        state.fullDeck = state.fullDeck.filter(c => !rem.has(c.cid));
+        state.hand = state.hand.filter(c => !rem.has(c.cid));
+        state.selectedIds.clear();
+        state.items.splice(idx, 1);
+        drawUpTo(8);
+        SFX.step(4);
+        closeSheet(); renderAll();
+        showToast(`✂️ Đã gọt ${rem.size} lá khỏi bộ bài ván này!`);
+      }
+    });
+  }
+
+  function openCardSheet(c) {
+    const s = SEASONS[c.season];
+    const tagMap = { oshi: '★ Oshi (+50 Hype & ×1.25 Mult)', headliner: '🔒 Headliner (từ thẻ đã Khóa)', owned: '💿 Tủ đĩa cá nhân', guest: '🎫 Nghệ sĩ Khách mời' };
+    openSheet(`
+      <div class="sheet-head">
+        <h3 class="sheet-title serif">${esc(c.name)}</h3>
+        <button type="button" class="close-btn">✕</button>
+      </div>
+      <div class="gacha-sync-box">
+        <div>Hạng: <strong style="color:${RANK_COLORS[c.rank]}">${c.rank}</strong> (+${RANK_HYPE[c.rank]} Hype) · Chất: <strong style="color:${s.color}">${s.icon} Mùa ${s.name}</strong></div>
+        <div>Số bài gốc (CSV): <strong>${c.origSongs || '—'}</strong> · Khu vực: <strong>${esc(c.zone)}</strong> · Tên Nhật: <strong>${c.isJpName ? 'Có' : 'Không'}</strong></div>
+        ${c.hit ? `<div>Track tiêu biểu: <strong>${esc(c.hit)}</strong></div>` : ''}
+        <div>Nguồn thẻ: <strong>${tagMap[c.gachaTag] || 'Khách'}</strong> ${c.stamped ? '· ✨ Đã dán Tem' : ''}</div>
+      </div>
+    `);
+  }
+
+  function openCheatSheet(activeTab = 'hands') {
+    const handsHtml = Object.entries(HANDS).map(([k, h]) => {
+      const lv = state.handLevels[k] || 1;
+      const hyp = h.baseHype + (lv - 1) * h.lvHype;
+      const mul = h.baseMult + (lv - 1) * h.lvMult;
+      return `<div class="cheat-row">
+        <div><strong>${h.name}</strong> <span class="mono" style="font-size:10px;color:var(--dim)">Lv.${lv}</span><div class="ex">${h.ex}</div></div>
+        <div class="pts">${hyp} × ${mul}</div>
+      </div>`;
+    }).join('');
+
+    const tipsHtml = `
+      <div class="gacha-sync-box" style="gap:8px;line-height:1.5;">
+        <div><strong>1. Chỉ cần nhìn 2 thứ ở góc thẻ:</strong> Hạng (<code>C→UR</code> là Số) và Icon Mùa (<code>🌸☀️🍁❄️</code> là 4 Chất).</div>
+        <div><strong>2. Sắp xếp Gear rất quan trọng:</strong> Game tính từ <strong>trái sang phải</strong>. Chạm vào ô Gear để đẩy <code>+Mult</code> sang trái và <code>×Mult</code> sang phải.</div>
+        <div><strong>3. Encore Overkill (≥150%):</strong> Vượt quá 150% điểm mục tiêu của chặng để nổ sân khấu và nhận thêm <strong>+4🪙</strong>.</div>
+        <div><strong>4. Gacha nối thẳng vào Tour:</strong> Thẻ <strong>Oshi</strong> của bạn được buff +50 Hype & ×1.25 Mult; các thẻ bạn <strong>Khóa</strong> bên Gacha sẽ làm Headliner đầu ván!</div>
+      </div>
+    `;
+
+    openSheet(`
+      <div class="sheet-head">
+        <h3 class="sheet-title serif">Sổ tay tra nhanh</h3>
+        <button type="button" class="close-btn">✕</button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn ${activeTab === 'hands' ? 'active' : ''}" id="tabHands">9 Kiểu Tay Bài</button>
+        <button type="button" class="tab-btn ${activeTab === 'tips' ? 'active' : ''}" id="tabTips">4 Mẹo Nhanh</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">${activeTab === 'hands' ? handsHtml : tipsHtml}</div>
+    `);
+    document.getElementById('tabHands')?.addEventListener('click', () => openCheatSheet('hands'));
+    document.getElementById('tabTips')?.addEventListener('click', () => openCheatSheet('tips'));
+  }
+
+  function openSummary(won) {
+    const dk = STARTER_DECKS.find(d => d.id === state.selectedDeckId) || STARTER_DECKS[0];
+    document.getElementById('summaryHeading').textContent = won ? '🏆 PHÁ ĐẢO LIVE TOUR 2.0!' : '🎤 Kết thúc chuyến lưu diễn';
+    document.getElementById('summaryPoster').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="serif" style="font-size:20px;font-weight:700;">${esc(state.user ? state.user.displayName : 'Nghệ sĩ Khách mời')}</span>
+        <span class="mono" style="font-size:11px;color:var(--muted);">${esc(dk.name)}</span>
+      </div>
+      <div class="poster-stats">
+        <div class="poster-stat"><div class="k">Chặng đạt tới</div><div class="v mono">${STAGES[state.stageIdx].num} / 6</div></div>
+        <div class="poster-stat"><div class="k">Tay bài to nhất</div><div class="v mono" style="color:var(--gold)">${state.maxSingleHand.toLocaleString('vi-VN')}</div></div>
+        <div class="poster-stat"><div class="k">Tổng điểm Tour</div><div class="v mono">${state.totalScoreRun.toLocaleString('vi-VN')}</div></div>
+        <div class="poster-stat"><div class="k">Encore Overkill</div><div class="v mono" style="color:var(--mult)">${state.overkills} lần</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">
+        Đội hình Gear: ${state.gears.length ? state.gears.map(g => `${g.icon} ${esc(g.name)}`).join(' · ') : 'Không có Gear'}
+      </div>
+      <div class="mono" style="font-size:10px;color:var(--dim);text-align:center;">Chụp ảnh màn hình gửi kênh Discord góp ý cân bằng bản 2.0 Lab nhé!</div>
+    `;
+    document.getElementById('summaryModal').classList.add('open');
+  }
+
+  // ===================================================================
+  // 9. EVENTS & BOOTSTRAP
+  // ===================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function renderDeckPicker() {
+    const wrap = document.getElementById('deckGrid');
+    wrap.innerHTML = '';
+    STARTER_DECKS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'deck-opt' + (state.selectedDeckId === d.id ? ' active' : '');
+      btn.innerHTML = `
+        <div class="d-name">${d.name}</div>
+        <div class="d-desc">${d.desc}</div>
+        <div class="d-trade">${d.trade}</div>
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedDeckId = d.id;
+        renderDeckPicker();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.getElementById('btnStartSoundcheck').addEventListener('click', () => startNewRun(true));
+  document.getElementById('btnStartRun').addEventListener('click', () => startNewRun(false));
+  document.getElementById('btnSkipSoundcheck').addEventListener('click', () => {
+    state.stageIdx = 1;
+    beginStage();
+    showToast('Đã chuyển sang Chặng 1!');
+  });
+  document.getElementById('btnPlay').addEventListener('click', playSelected);
+  document.getElementById('btnDiscard').addEventListener('click', discardSelected);
+
+  document.getElementById('btnSortRank').addEventListener('click', () => {
+    state.sortMode = 'rank';
+    document.getElementById('btnSortRank').classList.add('active');
+    document.getElementById('btnSortSeason').classList.remove('active');
+    sortHand(); renderHand();
+  });
+  document.getElementById('btnSortSeason').addEventListener('click', () => {
+    state.sortMode = 'season';
+    document.getElementById('btnSortSeason').classList.add('active');
+    document.getElementById('btnSortRank').classList.remove('active');
+    sortHand(); renderHand();
+  });
+
+  document.getElementById('btnSpeed').addEventListener('click', (e) => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    e.currentTarget.textContent = `${state.speed}×`;
+    e.currentTarget.classList.toggle('active', state.speed === 2);
+  });
+  document.getElementById('btnLite').addEventListener('click', (e) => {
+    state.liteMode = !state.liteMode;
+    document.body.classList.toggle('lite', state.liteMode);
+    e.currentTarget.classList.toggle('active', state.liteMode);
+    showToast(state.liteMode ? 'Đã bật Lite Mode (tắt rung & giảm hiệu ứng)' : 'Đã tắt Lite Mode');
+  });
+  document.getElementById('btnHelp').addEventListener('click', () => openCheatSheet('hands'));
+  document.getElementById('btnBossChip').addEventListener('click', () => {
+    const st = STAGES[state.stageIdx];
+    openSheet(`
+      <div class="sheet-head">
+        <h3 class="sheet-title serif">${st.boss ? '⚠️ ' + esc(st.boss.name) : '🎤 ' + esc(st.name)}</h3>
+        <button type="button" class="close-btn">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5;">
+        ${st.boss ? esc(st.boss.desc) : 'Chặng biểu diễn tiêu chuẩn, không có luật khắc chế Boss.'}
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--gold);">Mục tiêu qua ải: ${st.target.toLocaleString('vi-VN')} · Overkill (≥150%): ${Math.round(st.target * 1.5).toLocaleString('vi-VN')}</div>
+    `);
+  });
+
+  document.getElementById('detailBackdrop').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeSheet();
+  });
+
+  document.getElementById('btnShopReroll').addEventListener('click', () => {
+    if (state.gold < 3) return;
+    state.gold -= 3;
+    generateShopOffers();
+    renderShop();
+    renderTopHud();
+    SFX.tap();
+  });
+  document.getElementById('btnShopNext').addEventListener('click', () => {
+    document.getElementById('shopModal').classList.remove('open');
+    state.stageIdx++;
+    beginStage();
+  });
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    document.getElementById('summaryModal').classList.remove('open');
+    document.getElementById('setupModal').classList.add('open');
+  });
+
+  renderDeckPicker();
+  loadAllData();
+})();
+</script>
+</body>
+</html>
