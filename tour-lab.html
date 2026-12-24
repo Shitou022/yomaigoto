@@ -785,50 +785,204 @@
     border-color: #FFFFFF;
   }
 
-  /* DESKTOP 2-COLUMN RESPONSIVE */
+  /* DESKTOP 2-COLUMN RESPONSIVE (WIDE PC LAYOUT) */
   @media (min-width: 900px) {
+    .app-shell {
+      max-width: 1480px;
+      padding: 10px 18px 14px;
+      gap: 12px;
+    }
+    .tier-top {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .top-row {
+      flex: 0 1 auto;
+      gap: 12px;
+    }
+    .stage-name {
+      font-size: 21px;
+    }
+    .hud-stats {
+      flex: 1;
+      max-width: 620px;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .prog-bar {
+      height: 10px;
+    }
+
     .play-grid {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 12px;
-      padding: 12px;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 14px;
+      padding: 0;
       overflow: hidden;
     }
     .left-col {
-      background: rgba(16, 16, 22, 0.85);
+      background: rgba(16, 16, 22, 0.88);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      gap: 12px;
+      border-radius: 16px;
+      padding: 16px;
+      gap: 14px;
       justify-content: space-between;
     }
     .tier-rack {
       grid-template-columns: 1fr;
       border-bottom: 1px solid var(--border);
       background: transparent;
-      padding: 0 0 10px;
+      padding: 0 0 14px;
+      gap: 12px;
     }
+    .gear-slot, .item-slot {
+      height: 56px;
+      border-radius: 11px;
+    }
+    .slot-ico { font-size: 18px; }
+    .slot-txt { font-size: 10px; }
+
     .tier-stage {
       flex: 1;
-      padding: 12px 4px;
+      padding: 16px 8px;
+      gap: 10px;
     }
+    .hand-name-badge {
+      font-size: 22px;
+    }
+    .score-box {
+      max-width: 100%;
+      gap: 10px;
+    }
+    .score-pill {
+      height: 60px;
+      border-radius: 13px;
+    }
+    .score-pill .val {
+      font-size: 28px;
+    }
+    .score-subline {
+      font-size: 12px;
+    }
+
     .right-col {
-      background: rgba(16, 16, 22, 0.85);
+      background: rgba(16, 16, 22, 0.88);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
     }
     .tier-hand {
       border-top: none;
-      padding: 14px;
+      padding: 16px 18px;
+      gap: 12px;
       background: transparent;
     }
+    .hand-meta-row {
+      font-size: 12px;
+    }
+    .cnt-pill {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .mini-btn {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 11px;
+    }
+
+    /* 4x2 spacious card grid with clean aspect & hover lift */
     .cards-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .pcard {
+      border-radius: 13px;
+    }
+    .pcard:hover:not(.selected) {
+      transform: translateY(-4px);
+      border-color: var(--border-hi);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .pcard.selected {
+      transform: translateY(-10px);
+    }
+    .rank-tag {
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+    .season-tag {
+      font-size: 13px;
+      padding: 3px 5px;
+    }
+    .origin-tag {
+      font-size: 9px;
+      padding: 2px 5px;
+    }
+    .pcard-info-btn {
+      width: 22px;
+      height: 22px;
+      font-size: 11px;
+    }
+    .pcard-foot {
+      padding: 6px 9px 7px;
+    }
+    .pcard-name {
+      font-size: 13px;
+    }
+    .pcard-sub {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .action-row {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 12px;
+    }
+    .act-btn {
+      height: 50px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+
+    /* Centered wide modals on PC instead of mobile bottom sheet */
+    .backdrop {
+      align-items: center;
+      padding: 24px;
+    }
+    .sheet {
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 620px;
+    }
+    #shopModal .sheet {
+      max-width: 820px;
+    }
+    #shopModal .shop-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
-    .pcard-name { font-size: 12px; }
+    #setupModal .sheet {
+      max-width: 720px;
+    }
+  }
+
+  @media (min-width: 1320px) {
+    .play-grid {
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 18px;
+    }
+    .cards-grid {
+      gap: 14px;
+    }
   }
 
   /* OVERLAYS & BOTTOM SHEETS */
