@@ -1947,6 +1947,243 @@
     75% { transform: translate(4px, 3px); }
   }
 
+
+  /* ===============================================================
+     V4 POLISH: ZERO-FLICKER, BALATRO SIDEBAR DASHBOARD, BOSS CARD, HINT
+     =============================================================== */
+  .stage-dash {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Boss / Stage Info Card */
+  .boss-panel {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .boss-panel:hover { border-color: var(--border-hi); }
+  .boss-panel.is-boss {
+    border-color: rgba(244, 63, 94, 0.72);
+    background: linear-gradient(135deg, rgba(159, 18, 57, 0.34), rgba(24, 14, 22, 0.92));
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.22);
+  }
+  .boss-panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .boss-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+  }
+  .boss-panel.is-boss .boss-badge {
+    background: rgba(244, 63, 94, 0.32);
+    color: #FECDD3;
+    border: 1px solid rgba(244, 63, 94, 0.65);
+  }
+  .boss-panel-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .boss-panel.is-boss .boss-panel-title {
+    color: #FDA4AF;
+  }
+  .boss-panel-desc {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .boss-panel.is-boss .boss-panel-desc {
+    color: #FFE4E6;
+  }
+
+  /* Big Live Progress Box */
+  .live-prog-card {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(9, 9, 14, 0.72);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .live-prog-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .live-prog-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .live-prog-target {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .live-prog-bar {
+    position: relative;
+    height: 14px;
+    border-radius: 99px;
+    background: #1B1B26;
+    border: 1px solid rgba(255,255,255,0.14);
+    overflow: hidden;
+  }
+  .live-prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38BDF8, #60A5FA, #FFFFFF);
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.55);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .live-prog-fill.passed {
+    background: linear-gradient(90deg, #10B981, #34D399, #A7F3D0);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+  }
+  .live-prog-fill.overkill {
+    background: linear-gradient(90deg, #F59E0B, #F43F5E, #FDE047);
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.75);
+  }
+  .live-prog-notch {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 66.66%;
+    width: 2px;
+    background: #FBBF24;
+    z-index: 2;
+    box-shadow: 0 0 6px #FBBF24;
+  }
+  .live-prog-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Big Balatro-style Counter Tiles (Hands / Discards / Gold / Deck) */
+  .stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .stat-tile {
+    border-radius: 11px;
+    padding: 7px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    gap: 1px;
+  }
+  .stat-tile .st-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .stat-tile .st-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-tile.t-hands {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.5);
+    color: #93C5FD;
+  }
+  .stat-tile.t-hands .st-val { color: #EFF6FF; }
+  .stat-tile.t-discards {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(251, 113, 133, 0.5);
+    color: #FDA4AF;
+  }
+  .stat-tile.t-discards .st-val { color: #FFF1F2; }
+  .stat-tile.t-gold {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(251, 191, 36, 0.48);
+    color: #FDE68A;
+  }
+  .stat-tile.t-gold .st-val { color: #FBBF24; }
+  .stat-tile.t-deck {
+    background: rgba(148, 163, 184, 0.10);
+    border-color: rgba(148, 163, 184, 0.30);
+    color: #CBD5E1;
+  }
+  .stat-tile.t-deck .st-val { color: #F8FAFC; font-size: 16px; }
+  .stat-tile.low-warn {
+    animation: multFlamePulse 0.7s ease-in-out infinite alternate;
+  }
+
+  /* Hint & Clear buttons in hand toolbar */
+  .mini-btn.hint-btn {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(244, 63, 94, 0.20));
+    border-color: rgba(251, 191, 36, 0.58);
+    color: #FEF08A;
+  }
+  .mini-btn.hint-btn:hover {
+    border-color: #FDE047;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(244, 63, 94, 0.28));
+  }
+  .mini-btn.clear-btn {
+    border-color: rgba(255,255,255,0.2);
+    color: var(--muted);
+  }
+  .mini-btn.clear-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+  /* Mobile vs PC visibility for Dashboard */
+  @media (max-width: 899px) {
+    .stage-dash {
+      display: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .tier-top .hud-stats {
+      display: none;
+    }
+    .left-col {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+    }
+    .tier-stage {
+      padding: 8px 4px 4px;
+      gap: 8px;
+    }
+    .counters-row {
+      display: none;
+    }
+    .hand-meta-row {
+      justify-content: flex-end;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2017,8 +2254,53 @@
       </div>
     </section>
 
-    <!-- LEFT COL: CENTER STAGE & SCORE -->
+    <!-- LEFT COL: STAGE DASHBOARD + CENTER STAGE & SCORE -->
     <div class="left-col">
+      <!-- PC STAGE DASHBOARD (Boss + Big Live Progress + Hands/Discards/Gold/Deck) -->
+      <div class="stage-dash" id="stageDash">
+        <div class="boss-panel" id="bossPanel" title="Bấm để xem chi tiết chặng & Boss">
+          <div class="boss-panel-top">
+            <span class="boss-badge" id="bossPanelBadge">CHẶNG THƯỜNG</span>
+            <span class="mono" style="font-size:10px;color:var(--gold);" id="bossPanelNext"></span>
+          </div>
+          <div class="boss-panel-title" id="bossPanelTitle">Phòng Thu Đêm</div>
+          <div class="boss-panel-desc" id="bossPanelDesc">Không có luật khắc chế Boss. Vượt 150% để nổ Overkill (+4🪙).</div>
+        </div>
+
+        <div class="live-prog-card">
+          <div class="live-prog-head">
+            <span class="live-prog-score" id="dashScore">0</span>
+            <span class="live-prog-target">/ <b id="dashTarget" style="color:var(--text);">300</b> điểm</span>
+          </div>
+          <div class="live-prog-bar">
+            <div class="live-prog-notch" title="Mốc 100% qua ải"></div>
+            <div class="live-prog-fill" id="dashProgFill"></div>
+          </div>
+          <div class="live-prog-foot mono">
+            <span id="dashPctTxt">0% mục tiêu</span>
+            <span style="color:var(--gold);" id="dashOkTxt">Overkill: 450</span>
+          </div>
+        </div>
+
+        <div class="stat-tiles">
+          <div class="stat-tile t-hands" id="tileHands">
+            <span class="st-lbl">Lượt diễn</span>
+            <span class="st-val" id="dashHands">4</span>
+          </div>
+          <div class="stat-tile t-discards" id="tileDiscards">
+            <span class="st-lbl">Đổi bài</span>
+            <span class="st-val" id="dashDiscards">3</span>
+          </div>
+          <div class="stat-tile t-gold">
+            <span class="st-lbl">Vàng</span>
+            <span class="st-val" id="dashGold">5</span>
+          </div>
+          <div class="stat-tile t-deck">
+            <span class="st-lbl">Bộ bài</span>
+            <span class="st-val" id="dashDeck">24/32</span>
+          </div>
+        </div>
+      </div>
 
       <!-- TIER 3: CENTER STAGE -->
       <section class="tier-stage" id="tierStage">
@@ -2060,11 +2342,13 @@
       <section class="tier-hand">
         <div class="hand-meta-row">
           <div class="counters-row mono">
-            <span class="cnt-pill">Lượt diễn: <b id="hudHands">4</b></span>
-            <span class="cnt-pill">Đổi bài: <b id="hudDiscards">3</b></span>
+            <span class="cnt-pill">Lượt: <b id="hudHands">4</b></span>
+            <span class="cnt-pill">Đổi: <b id="hudDiscards">3</b></span>
             <span class="cnt-pill" title="Số lá còn trong bộ bài">Bộ: <b id="hudDeckLeft">32</b></span>
           </div>
-          <div class="sort-row">
+          <div class="sort-row" style="flex-wrap:wrap;">
+            <button type="button" class="mini-btn hint-btn" id="btnHint" title="Gợi ý tay bài điểm cao nhất (Phím H)">✨ Gợi ý tay mạnh</button>
+            <button type="button" class="mini-btn clear-btn" id="btnClearSel" disabled title="Bỏ chọn tất cả">Bỏ chọn</button>
             <button type="button" class="mini-btn active" id="btnSortRank">Xếp Hạng</button>
             <button type="button" class="mini-btn" id="btnSortSeason">Xếp Mùa</button>
           </div>
@@ -2076,7 +2360,7 @@
           <button type="button" class="act-btn discard" id="btnDiscard" disabled>Đổi bài (0)</button>
           <button type="button" class="act-btn play" id="btnPlay" disabled>LÊN SÂN KHẤU</button>
         </div>
-        <div class="pc-kbd-hint mono">Phím tắt PC: <kbd>1–8</kbd> chọn thẻ · <kbd>Space</kbd> Lên sân khấu · <kbd>D</kbd> Đổi bài · <kbd>S</kbd> Đổi kiểu xếp</div>
+        <div class="pc-kbd-hint mono">Phím tắt PC: <kbd>1–8</kbd> chọn thẻ · <kbd>H</kbd> Gợi ý tay mạnh · <kbd>Space</kbd> Lên sân khấu · <kbd>D</kbd> Đổi bài · <kbd>S</kbd> Đổi kiểu xếp</div>
       </section>
     </div>
   </main>
@@ -2704,11 +2988,16 @@
     displayHype: 0,
     displayMult: 0,
     displayScore: 0,
+    displayDashScore: 0,
+    resolvedImgCache: new Map(),
   };
 
-  function getImgCandidates(rawUrl, fallbackUrl, avatarFile) {
+  function getImgCandidates(rawUrl, fallbackUrl, avatarFile, uid) {
     const out = [];
     const push = (u) => { if (u && !out.includes(u)) out.push(u); };
+    if (uid && state.resolvedImgCache.has(uid)) {
+      push(state.resolvedImgCache.get(uid));
+    }
 
     // 1. Prefer VPS local cached AvatarFile if available (fastest, zero hotlink/403 issues!)
     if (avatarFile && state.apiBase) {
@@ -3122,6 +3411,91 @@
     };
   }
 
+
+  // ===================================================================
+  // 5B. SMART BEST-HAND HINT (Simulates Cards + Oshi + Boss + Jokers)
+  // ===================================================================
+  function estimateHandScore(played) {
+    const ev = evaluateHand(played);
+    if (!ev) return { score: 0, ev: null };
+    const st = STAGES[state.stageIdx] || STAGES[0];
+    let hype = ev.baseHype;
+    let mult = ev.baseMult;
+
+    for (const c of ev.scoringCards) {
+      const isDebuffed = st.boss && st.boss.id === 'no_autumn' && c.season === 2;
+      if (isDebuffed) continue;
+      hype += RANK_HYPE[c.rank] + (c.gachaTag === 'oshi' ? 50 : 0) + (c.stamped ? 40 : 0);
+      if (c.gachaTag === 'oshi') mult = +(mult * 1.25).toFixed(2);
+      if (c.stamped) mult = +(mult * 1.25).toFixed(2);
+    }
+
+    if (state.nextPlayBuff) {
+      if (state.nextPlayBuff.mulMult) mult = +(mult * state.nextPlayBuff.mulMult).toFixed(2);
+      else if (state.nextPlayBuff.addHype) hype += state.nextPlayBuff.addHype;
+    }
+
+    const ctx = {
+      playedCards: played,
+      scoringCards: ev.scoringCards,
+      handKey: ev.key,
+      gold: state.gold,
+      discardsUsedStage: state.discardsUsedStage,
+    };
+    for (const g of state.gears) {
+      const res = g.apply(ctx);
+      if (!res) continue;
+      if (res.addHype) hype += res.addHype;
+      if (res.addMult) mult = +(mult + res.addMult).toFixed(2);
+      if (res.mulMult) mult = +(mult * res.mulMult).toFixed(2);
+    }
+
+    let score = Math.round(hype * mult);
+    if (st.boss && st.boss.id === 'no_repeat' && state.lastHandKey === ev.key) {
+      score = Math.round(score * 0.5);
+    }
+    return { score, ev };
+  }
+
+  function suggestBestHand() {
+    if (state.busy || !state.hand.length) return;
+    const cards = state.hand;
+    const n = cards.length;
+    let bestScore = -1;
+    let bestSubset = [];
+    let bestEv = null;
+
+    // Generate all subsets of size 1..5 (at most 218 combinations for 8 cards)
+    const cur = [];
+    function dfs(start) {
+      if (cur.length >= 1) {
+        const { score, ev } = estimateHandScore(cur);
+        // Prefer higher score; tie-break by fewer wasted cards
+        if (score > bestScore || (score === bestScore && cur.length < bestSubset.length)) {
+          bestScore = score;
+          bestSubset = [...cur];
+          bestEv = ev;
+        }
+      }
+      if (cur.length === 5) return;
+      for (let i = start; i < n; i++) {
+        cur.push(cards[i]);
+        dfs(i + 1);
+        cur.pop();
+      }
+    }
+    dfs(0);
+
+    if (!bestSubset.length) return;
+    state.selectedIds = new Set(bestSubset.map(c => c.cid));
+    SFX.tap();
+    vibrate(12);
+    syncHandSelection();
+    renderPreview();
+    renderActions();
+    showToast(`✨ Gợi ý: ${bestEv.name} (~${bestScore.toLocaleString('vi-VN')} điểm)`);
+  }
+
   // ===================================================================
   // 6. GAME FLOW & SEQUENTIAL SCORING (GAME JUICE)
   // ===================================================================
@@ -3149,6 +3523,7 @@
 
     state.score = 0;
     state.displayScore = 0;
+    state.displayDashScore = 0;
     state.hiddenHandIds.clear();
     FX.setSeasonBeams([]);
     state.handsLeft = dk.hands;
@@ -3241,7 +3616,7 @@
         <div class="stage-card-name">${esc(c.name)}</div>
       `;
       const art = div.querySelector('.stage-card-art');
-      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile);
+      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile, c.uid);
       if (cands.length) {
         const img = document.createElement('img');
         img.alt = c.name;
@@ -3301,6 +3676,7 @@
     const scoringIds = new Set(ev.scoringCards.map(c => c.cid));
     state.handsLeft--;
     document.getElementById('hudHands').textContent = state.handsLeft;
+    const dhEl = document.getElementById('dashHands'); if (dhEl) dhEl.textContent = state.handsLeft;
 
     // Shift sweeping spotlights to match played cards' dominant season
     FX.setSeasonBeams(played);
@@ -3716,16 +4092,19 @@
 
   function renderTopHud() {
     const st = STAGES[state.stageIdx] || STAGES[0];
+    const okTarget = Math.round(st.target * 1.5);
+    const pctBar = Math.min(100, (state.score / okTarget) * 100);
+    const pctGoal = Math.round((state.score / st.target) * 100);
+
+    // Top mobile HUD
     document.getElementById('hudStageName').textContent = st.name;
     document.getElementById('hudGold').textContent = `🪙 ${state.gold}`;
     rollValue('displayScore', 'hudScore', state.score, false, 340);
     document.getElementById('hudTarget').textContent = st.target.toLocaleString('vi-VN');
 
-    // Progress bar maps 0 -> 150% target (so 100% target is at 66.66% marker)
-    const pct = Math.min(100, (state.score / (st.target * 1.5)) * 100);
     const fill = document.getElementById('hudProgFill');
-    fill.style.width = `${pct}%`;
-    fill.classList.toggle('overkill', state.score >= st.target * 1.5);
+    fill.style.width = `${pctBar}%`;
+    fill.classList.toggle('overkill', state.score >= okTarget);
 
     const bossBtn = document.getElementById('btnBossChip');
     if (st.boss) {
@@ -3739,6 +4118,54 @@
     document.getElementById('hudHands').textContent = state.handsLeft;
     document.getElementById('hudDiscards').textContent = state.discardsLeft;
     document.getElementById('hudDeckLeft').textContent = state.drawPile.length;
+
+    // PC Left Sidebar Stage Dashboard
+    rollValue('displayDashScore', 'dashScore', state.score, false, 340);
+    const dt = document.getElementById('dashTarget');
+    if (dt) dt.textContent = st.target.toLocaleString('vi-VN');
+    const df = document.getElementById('dashProgFill');
+    if (df) {
+      df.style.width = `${pctBar}%`;
+      df.classList.toggle('passed', state.score >= st.target && state.score < okTarget);
+      df.classList.toggle('overkill', state.score >= okTarget);
+    }
+    const dp = document.getElementById('dashPctTxt');
+    if (dp) dp.textContent = `${pctGoal}% mục tiêu`;
+    const dok = document.getElementById('dashOkTxt');
+    if (dok) dok.textContent = `Overkill: ${okTarget.toLocaleString('vi-VN')}`;
+
+    const dh = document.getElementById('dashHands');
+    if (dh) dh.textContent = state.handsLeft;
+    const dd = document.getElementById('dashDiscards');
+    if (dd) dd.textContent = state.discardsLeft;
+    const dg = document.getElementById('dashGold');
+    if (dg) dg.textContent = `${state.gold}🪙`;
+    const ddk = document.getElementById('dashDeck');
+    if (ddk) ddk.textContent = `${state.drawPile.length}/${state.fullDeck.length}`;
+
+    document.getElementById('tileHands')?.classList.toggle('low-warn', state.handsLeft === 1 && state.score < st.target);
+
+    // Boss / Stage Info Card
+    const bp = document.getElementById('bossPanel');
+    if (bp) {
+      bp.classList.toggle('is-boss', Boolean(st.boss));
+      const bBadge = document.getElementById('bossPanelBadge');
+      const bTitle = document.getElementById('bossPanelTitle');
+      const bDesc = document.getElementById('bossPanelDesc');
+      const bNext = document.getElementById('bossPanelNext');
+      if (st.boss) {
+        bBadge.textContent = `⚠️ BOSS CHẶNG ${st.num}`;
+        bTitle.textContent = st.boss.name;
+        bDesc.textContent = st.boss.desc;
+        bNext.textContent = 'LUẬT ĐANG BẬT';
+      } else {
+        const nextBoss = STAGES.slice(state.stageIdx + 1).find(s => s.boss);
+        bBadge.textContent = `🎤 CHẶNG ${st.num} · TIÊU CHUẨN`;
+        bTitle.textContent = st.name.replace(/^Chặng\s+\d+\s*·\s*/, '');
+        bDesc.textContent = `Mục tiêu ${st.target.toLocaleString('vi-VN')} điểm · Đạt ${okTarget.toLocaleString('vi-VN')} để nổ Overkill (+4🪙).`;
+        bNext.textContent = nextBoss ? `Boss kế: Chặng ${nextBoss.num}` : '';
+      }
+    }
   }
 
   function renderRack() {
@@ -3849,7 +4276,7 @@
 
       // Mount avatar with proxy fallback
       const artBox = el.querySelector('.pcard-art');
-      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile);
+      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile, c.uid);
       if (cands.length) {
         const img = document.createElement('img');
         img.alt = c.name;
@@ -3857,6 +4284,7 @@
         img.referrerPolicy = 'no-referrer';
         let ci = 0;
         img.addEventListener('load', () => {
+          if (c.uid) state.resolvedImgCache.set(c.uid, img.currentSrc || img.src);
           const fb = artBox.querySelector('.pcard-art-fb');
           if (fb) fb.style.display = 'none';
         });
@@ -3884,7 +4312,7 @@
         }
         SFX.tap();
         vibrate(10);
-        renderHand();
+        syncHandSelection();
         renderPreview();
         renderActions();
       });
@@ -3912,6 +4340,19 @@
       grid.appendChild(el);
     });
     state.justDealtIds.clear();
+  }
+
+  // Zero-flicker selection sync: ONLY toggles CSS classes without rebuilding <img> DOM!
+  function syncHandSelection() {
+    const selectedCards = state.hand.filter(c => state.selectedIds.has(c.cid));
+    const ev = evaluateHand(selectedCards);
+    const scoringIds = new Set(ev ? ev.scoringCards.map(c => c.cid) : []);
+    document.querySelectorAll('#cardsGrid .pcard').forEach(el => {
+      const cid = el.dataset.cid;
+      const isSel = state.selectedIds.has(cid);
+      el.classList.toggle('selected', isSel);
+      el.classList.toggle('scoring', isSel && scoringIds.has(cid));
+    });
   }
 
   function renderPreview() {
@@ -3942,9 +4383,13 @@
     const cnt = state.selectedIds.size;
     const dBtn = document.getElementById('btnDiscard');
     const pBtn = document.getElementById('btnPlay');
+    const cBtn = document.getElementById('btnClearSel');
+    const hBtn = document.getElementById('btnHint');
     dBtn.textContent = `Đổi bài (${cnt})`;
     dBtn.disabled = state.busy || cnt === 0 || state.discardsLeft <= 0;
     pBtn.disabled = state.busy || cnt === 0 || state.handsLeft <= 0;
+    if (cBtn) cBtn.disabled = state.busy || cnt === 0;
+    if (hBtn) hBtn.disabled = state.busy || state.hand.length === 0;
   }
 
   // --- Bottom Sheets ---
@@ -4186,6 +4631,18 @@
     showToast(state.liteMode ? 'Đã bật Lite Mode (tắt rung & giảm hiệu ứng)' : 'Đã tắt Lite Mode');
   });
   document.getElementById('btnHelp').addEventListener('click', () => openCheatSheet('hands'));
+  document.getElementById('btnHint')?.addEventListener('click', suggestBestHand);
+  document.getElementById('btnClearSel')?.addEventListener('click', () => {
+    if (state.busy || !state.selectedIds.size) return;
+    state.selectedIds.clear();
+    SFX.tap();
+    syncHandSelection();
+    renderPreview();
+    renderActions();
+  });
+  document.getElementById('bossPanel')?.addEventListener('click', () => {
+    document.getElementById('btnBossChip')?.click();
+  });
   document.getElementById('btnBossChip').addEventListener('click', () => {
     const st = STAGES[state.stageIdx];
     openSheet(`
@@ -4240,7 +4697,7 @@
       else if (state.selectedIds.size < 5) state.selectedIds.add(c.cid);
       else return showToast('Tối đa chọn 5 thẻ mỗi lượt!');
       SFX.tap();
-      renderHand(); renderPreview(); renderActions();
+      syncHandSelection(); renderPreview(); renderActions();
     } else if (e.code === 'Space' || e.key === 'Enter') {
       if (state.selectedIds.size > 0 && state.handsLeft > 0) {
         e.preventDefault();
@@ -4248,6 +4705,8 @@
       }
     } else if (e.key === 'd' || e.key === 'D') {
       if (state.selectedIds.size > 0 && state.discardsLeft > 0) discardSelected();
+    } else if (e.key === 'h' || e.key === 'H') {
+      suggestBestHand();
     } else if (e.key === 's' || e.key === 'S') {
       state.sortMode = state.sortMode === 'rank' ? 'season' : 'rank';
       document.getElementById('btnSortRank').classList.toggle('active', state.sortMode === 'rank');
