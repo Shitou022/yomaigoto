@@ -1214,10 +1214,398 @@
     text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===============================================================
+     GAME JUICE PACK: SPOTLIGHTS, 3D TILT, HOLO FOIL, STAGE TRAY, FIRE
+     =============================================================== */
+  :root {
+    --beam-color: rgba(226, 232, 240, 0.16);
+    --beam-color-2: rgba(96, 165, 250, 0.12);
+  }
+
+  /* 5. Sweeping Stage Spotlights */
+  .stage-beams {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .beam {
+    position: absolute;
+    top: -18%;
+    width: 44vw;
+    max-width: 520px;
+    height: 135vh;
+    transform-origin: 50% 0%;
+    filter: blur(28px);
+    opacity: 0.65;
+    mix-blend-mode: screen;
+    transition: background 0.7s ease, opacity 0.4s ease;
+    will-change: transform;
+  }
+  .beam-1 {
+    left: 8%;
+    background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, var(--beam-color) 16deg, transparent 34deg);
+    animation: beamSway1 9.5s ease-in-out infinite alternate;
+  }
+  .beam-2 {
+    right: 8%;
+    background: conic-gradient(from 164deg at 50% 0%, transparent 0deg, var(--beam-color-2) 18deg, transparent 36deg);
+    animation: beamSway2 11.5s ease-in-out infinite alternate;
+  }
+  .beam-3 {
+    left: 50%;
+    margin-left: -22vw;
+    background: conic-gradient(from 170deg at 50% 0%, transparent 0deg, var(--beam-color) 12deg, transparent 26deg);
+    opacity: 0.42;
+    animation: beamSway3 7.5s ease-in-out infinite alternate;
+  }
+  @keyframes beamSway1 {
+    0% { transform: rotate(-22deg); }
+    100% { transform: rotate(16deg); }
+  }
+  @keyframes beamSway2 {
+    0% { transform: rotate(24deg); }
+    100% { transform: rotate(-16deg); }
+  }
+  @keyframes beamSway3 {
+    0% { transform: rotate(-10deg) scaleX(0.92); }
+    100% { transform: rotate(10deg) scaleX(1.1); }
+  }
+  body.lite .stage-beams,
+  body.lite #fxCanvas,
+  body.lite #stageFlash {
+    display: none !important;
+  }
+
+  /* 4. Fullscreen Particle Canvas & Impact Flash */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 70;
+  }
+  #stageFlash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 55;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.55), rgba(244,63,94,0.18) 45%, transparent 75%);
+    transition: opacity 0.24s ease-out;
+  }
+  #stageFlash.flash {
+    opacity: 1;
+    transition: none;
+  }
+  #stageFlash.flash-gold {
+    background: radial-gradient(circle at 50% 42%, rgba(254,240,138,0.68), rgba(245,158,11,0.22) 50%, transparent 78%);
+  }
+
+  /* 1. 3D Card Tilt, Holo Foil & Gentle Float */
+  .cards-grid {
+    perspective: 950px;
+  }
+  .pcard {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .pcard.tilting {
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    transform: translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
+    z-index: 5;
+  }
+  .pcard.selected:not(.firing):not(.tilting) {
+    animation: cardFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(-8px) rotate(-0.5deg); }
+    50% { transform: translateY(-12px) rotate(0.6deg); }
+  }
+  @media (min-width: 900px) {
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(-10px) rotate(-0.5deg); }
+      50% { transform: translateY(-15px) rotate(0.6deg); }
+    }
+  }
+  body.lite .pcard.selected {
+    animation: none !important;
+  }
+
+  /* Holographic Foil Overlay for SSR, UR, Oshi, Stamped */
+  .pcard-foil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    mix-blend-mode: color-dodge;
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.48), transparent 55%),
+      linear-gradient(125deg,
+        transparent 15%,
+        rgba(244, 114, 182, 0.32) 32%,
+        rgba(56, 189, 248, 0.34) 48%,
+        rgba(251, 191, 36, 0.32) 64%,
+        transparent 82%);
+    background-size: 200% 200%;
+    transition: opacity 0.25s ease;
+  }
+  .pcard.has-foil .pcard-foil {
+    opacity: 0.42;
+    animation: holoShimmer 4.5s ease-in-out infinite alternate;
+  }
+  .pcard.has-foil:hover .pcard-foil,
+  .pcard.has-foil.selected .pcard-foil {
+    opacity: 0.82;
+  }
+  .pcard.is-ur .pcard-foil {
+    opacity: 0.56;
+  }
+  @keyframes holoShimmer {
+    0% { background-position: 0% 20%; }
+    100% { background-position: 100% 80%; }
+  }
+  body.lite .pcard-foil { display: none; }
+
+  /* 2. Staggered Deal-In Animation */
+  .pcard.dealing {
+    animation: dealIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--deal-i, 0) * 42ms);
+  }
+  @keyframes dealIn {
+    0% {
+      opacity: 0;
+      transform: translate3d(26px, 34px, 0) scale(0.76) rotate(5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+  }
+  .pcard.hidden-for-stage {
+    opacity: 0.14;
+    transform: scale(0.92);
+    pointer-events: none;
+  }
+
+  /* 2b. Active Stage Play Tray (Cards fly onto Stage!) */
+  .stage-play-tray {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 2px 2px;
+    min-height: 76px;
+  }
+  .stage-play-tray.active {
+    display: flex;
+  }
+  .stage-card {
+    position: relative;
+    width: 58px;
+    height: 78px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-hi);
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    animation: stageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--st-i, 0) * 45ms);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .stage-card.is-scoring {
+    border-color: rgba(52, 211, 153, 0.85);
+  }
+  .stage-card.is-nonscoring {
+    opacity: 0.52;
+    transform: scale(0.92);
+  }
+  .stage-card.stage-firing {
+    transform: translateY(-10px) scale(1.16) rotate(-3deg);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.72), 0 10px 24px rgba(0,0,0,0.65);
+    z-index: 6;
+    animation: cardPopWiggle 0.28s ease;
+  }
+  .stage-card.stage-exit {
+    animation: stageExit 0.28s ease forwards;
+  }
+  @keyframes stageEnter {
+    0% { opacity: 0; transform: translateY(38px) scale(0.75) rotate(-6deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes cardPopWiggle {
+    0% { transform: translateY(0) scale(1) rotate(0deg); }
+    35% { transform: translateY(-13px) scale(1.20) rotate(-5deg); }
+    70% { transform: translateY(-9px) scale(1.14) rotate(3deg); }
+    100% { transform: translateY(-10px) scale(1.16) rotate(-2deg); }
+  }
+  @keyframes stageExit {
+    to { opacity: 0; transform: translateX(48px) translateY(-14px) scale(0.7) rotate(10deg); }
+  }
+  .stage-card-art {
+    flex: 1;
+    position: relative;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stage-card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stage-card-fb {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .stage-card-badge {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+  .stage-card-badge span {
+    background: rgba(9,9,12,0.85);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .stage-card-name {
+    font-size: 8px;
+    font-weight: 700;
+    padding: 2px 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 900px) {
+    .stage-play-tray { min-height: 92px; gap: 8px; }
+    .stage-card { width: 64px; height: 88px; }
+    .stage-card-name { font-size: 9px; }
+  }
+
+  /* 3. Burning Mult Aura & Live Hand Total Chip */
+  .score-pill.mult.on-fire {
+    border-color: #FB923C;
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.36), rgba(245, 158, 11, 0.32));
+    box-shadow:
+      0 0 18px rgba(244, 63, 94, 0.65),
+      0 0 34px rgba(245, 158, 11, 0.42),
+      inset 0 0 14px rgba(254, 240, 138, 0.25);
+    animation: multFlamePulse 0.55s ease-in-out infinite alternate;
+  }
+  .score-pill.hype.on-fire {
+    border-color: #38BDF8;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.50);
+  }
+  @keyframes multFlamePulse {
+    0% {
+      transform: scale(1) rotate(-0.6deg);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.6), 0 0 28px rgba(245, 158, 11, 0.35);
+    }
+    100% {
+      transform: scale(1.045) rotate(0.6deg);
+      box-shadow: 0 0 26px rgba(244, 63, 94, 0.9), 0 0 44px rgba(245, 158, 11, 0.65);
+    }
+  }
+
+  .hand-total-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.2s ease;
+  }
+  .hand-total-chip.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hand-total-chip.hot {
+    border-color: rgba(251, 191, 36, 0.75);
+    background: rgba(245, 158, 11, 0.18);
+    color: #FDE68A;
+  }
+
+  .gear-slot.proc {
+    animation: gearJuicePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 22px rgba(255,255,255,0.55);
+  }
+  @keyframes gearJuicePop {
+    0% { transform: scale(1) rotate(0deg); }
+    45% { transform: translateY(-6px) scale(1.14) rotate(-4deg); }
+    100% { transform: translateY(-4px) scale(1.08) rotate(2deg); }
+  }
+
+  /* Float Popup upgrade */
+  .float-pop {
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.65), 0 0 12px currentColor;
+  }
+  .float-pop.big {
+    font-size: 18px;
+    padding: 5px 12px;
+  }
+
+  /* PC Shortcut Hint */
+  .pc-kbd-hint {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .pc-kbd-hint {
+      display: block;
+      text-align: center;
+      font-size: 10px;
+      color: var(--dim);
+      margin-top: -4px;
+    }
+    .pc-kbd-hint kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+    }
+  }
+
 </style>
 </head>
 <body>
 <div class="stage-ambient" id="stageAmbient"></div>
+<div class="stage-beams" id="stageBeams" aria-hidden="true">
+  <div class="beam beam-1"></div>
+  <div class="beam beam-2"></div>
+  <div class="beam beam-3"></div>
+</div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div id="stageFlash" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <div class="app-shell">
@@ -1296,6 +1684,8 @@
           </div>
         </div>
 
+        <div class="stage-play-tray" id="stagePlayTray" aria-live="polite"></div>
+        <div class="hand-total-chip mono" id="handTotalChip">= 0</div>
         <div class="score-subline" id="stageSubline">Chạm thẻ để dự báo tay bài · Xếp +Mult trước ×Mult</div>
 
         <div class="overkill-banner" id="overkillBanner">
@@ -1326,6 +1716,7 @@
           <button type="button" class="act-btn discard" id="btnDiscard" disabled>Đổi bài (0)</button>
           <button type="button" class="act-btn play" id="btnPlay" disabled>LÊN SÂN KHẤU</button>
         </div>
+        <div class="pc-kbd-hint mono">Phím tắt PC: <kbd>1–8</kbd> chọn thẻ · <kbd>Space</kbd> Lên sân khấu · <kbd>D</kbd> Đổi bài · <kbd>S</kbd> Đổi kiểu xếp</div>
       </section>
     </div>
   </main>
@@ -1635,6 +2026,198 @@
   }
 
   // ===================================================================
+  // 2B. GAME JUICE VISUAL ENGINE (Canvas Particles, Confetti, Beams, Odometer)
+  // ===================================================================
+  const FX = (() => {
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let particles = [];
+    let rafId = 0;
+
+    function resize() {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function ensureLoop() {
+      if (!rafId && particles.length && ctx) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick() {
+      rafId = 0;
+      if (!ctx || state.liteMode) {
+        particles = [];
+        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const next = [];
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.vx *= p.drag;
+        p.rot += p.vrot;
+        p.life -= p.decay;
+        if (p.life <= 0) continue;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'confetti') {
+          ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+        } else if (p.shape === 'diamond') {
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.lineTo(p.size * 0.75, 0);
+          ctx.lineTo(0, p.size);
+          ctx.lineTo(-p.size * 0.75, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        next.push(p);
+      }
+      particles = next;
+      if (particles.length) ensureLoop();
+    }
+
+    function burstAt(x, y, color = '#60A5FA', count = 14, power = 4.6) {
+      if (state.liteMode || !ctx) return;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = power * (0.45 + Math.random() * 0.85);
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          g: 0.14,
+          drag: 0.96,
+          size: 3.5 + Math.random() * 3.5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.24,
+          life: 0.9 + Math.random() * 0.25,
+          decay: 0.024 + Math.random() * 0.016,
+          color,
+          shape: i % 2 === 0 ? 'diamond' : 'spark',
+        });
+      }
+      ensureLoop();
+    }
+
+    function burst(el, color = '#60A5FA', count = 14, power = 4.6) {
+      if (!el || state.liteMode) return;
+      const r = el.getBoundingClientRect();
+      burstAt(r.left + r.width / 2, r.top + r.height / 2, color, count, power);
+    }
+
+    function confetti(count = 65) {
+      if (state.liteMode || !ctx) return;
+      const palette = ['#F472B6', '#FBBF24', '#38BDF8', '#34D399', '#F43F5E', '#FFFFFF'];
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        particles.push({
+          x: fromLeft ? w * 0.18 : w * 0.82,
+          y: h * 0.42,
+          vx: (fromLeft ? 1 : -1) * (3.5 + Math.random() * 6.5) + (Math.random() - 0.5) * 3,
+          vy: -(6.5 + Math.random() * 7.5),
+          g: 0.22,
+          drag: 0.985,
+          size: 6 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.35,
+          life: 1.45 + Math.random() * 0.45,
+          decay: 0.012 + Math.random() * 0.008,
+          color: palette[i % palette.length],
+          shape: 'confetti',
+        });
+      }
+      ensureLoop();
+    }
+
+    function flash(isGold = false) {
+      if (state.liteMode) return;
+      const f = document.getElementById('stageFlash');
+      if (!f) return;
+      f.classList.toggle('flash-gold', isGold);
+      f.classList.add('flash');
+      requestAnimationFrame(() => {
+        setTimeout(() => f.classList.remove('flash'), 65);
+      });
+    }
+
+    const seasonRgb = [
+      ['rgba(244, 114, 182, 0.22)', 'rgba(249, 168, 212, 0.14)'], // Spring
+      ['rgba(251, 191, 36, 0.22)',  'rgba(245, 158, 11, 0.14)'],  // Summer
+      ['rgba(251, 146, 60, 0.22)',  'rgba(244, 63, 94, 0.14)'],   // Autumn
+      ['rgba(56, 189, 248, 0.22)',  'rgba(96, 165, 250, 0.14)'],  // Winter
+    ];
+    function setSeasonBeams(cards) {
+      if (!cards || !cards.length) {
+        document.documentElement.style.setProperty('--beam-color', 'rgba(226, 232, 240, 0.14)');
+        document.documentElement.style.setProperty('--beam-color-2', 'rgba(96, 165, 250, 0.11)');
+        return;
+      }
+      const cnt = [0, 0, 0, 0];
+      cards.forEach(c => cnt[c.season]++);
+      let best = 0;
+      for (let i = 1; i < 4; i++) if (cnt[i] > cnt[best]) best = i;
+      document.documentElement.style.setProperty('--beam-color', seasonRgb[best][0]);
+      document.documentElement.style.setProperty('--beam-color-2', seasonRgb[best][1]);
+    }
+
+    return { burst, burstAt, confetti, flash, setSeasonBeams };
+  })();
+
+  // Rolling Odometer Counter
+  const animTimers = {};
+  function rollValue(key, elId, target, isFloat = false, dur = 240) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (animTimers[key]) cancelAnimationFrame(animTimers[key]);
+    const from = state[key] || 0;
+    if (state.liteMode || Math.abs(target - from) < 0.01) {
+      state[key] = target;
+      el.textContent = isFloat
+        ? (Number.isInteger(target) ? String(target) : target.toFixed(2))
+        : Math.round(target).toLocaleString('vi-VN');
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const cur = from + (target - from) * ease;
+      state[key] = cur;
+      el.textContent = isFloat
+        ? (p >= 1 && Number.isInteger(target) ? String(target) : cur.toFixed(isFloat && !Number.isInteger(target) ? 2 : 0))
+        : Math.round(cur).toLocaleString('vi-VN');
+      if (p < 1) {
+        animTimers[key] = requestAnimationFrame(step);
+      } else {
+        state[key] = target;
+      }
+    };
+    animTimers[key] = requestAnimationFrame(step);
+  }
+
+  // ===================================================================
   // 3. DATA LOADING (Real CSV + Real Discord /api/me + Avatar Proxy)
   // ===================================================================
   const state = {
@@ -1673,6 +2256,11 @@
     overkills: 0,
     shopOffers: [],
     soundcheckMode: false,
+    justDealtIds: new Set(),
+    hiddenHandIds: new Set(),
+    displayHype: 0,
+    displayMult: 0,
+    displayScore: 0,
   };
 
   function getImgCandidates(rawUrl, fallbackUrl) {
@@ -2103,6 +2691,9 @@
     const dk = STARTER_DECKS.find(d => d.id === state.selectedDeckId) || STARTER_DECKS[0];
 
     state.score = 0;
+    state.displayScore = 0;
+    state.hiddenHandIds.clear();
+    FX.setSeasonBeams([]);
     state.handsLeft = dk.hands;
     state.discardsLeft = (st.boss && st.boss.id === 'one_discard') ? 1 : dk.discards;
     state.discardsUsedStage = 0;
@@ -2127,9 +2718,12 @@
     renderAll();
   }
 
-  function drawUpTo(n) {
+  function drawUpTo(n, markNew = true) {
+    if (markNew) state.justDealtIds.clear();
     while (state.hand.length < n && state.drawPile.length > 0) {
-      state.hand.push(state.drawPile.shift());
+      const card = state.drawPile.shift();
+      state.hand.push(card);
+      if (markNew) state.justDealtIds.add(card.cid);
     }
     sortHand();
   }
@@ -2147,11 +2741,11 @@
     return new Promise(r => setTimeout(r, Math.max(25, Math.round(ms * factor))));
   }
 
-  function spawnPop(el, text, color) {
+  function spawnPop(el, text, color, isBig = false) {
     if (!el || state.liteMode) return;
     const rect = el.getBoundingClientRect();
     const d = document.createElement('div');
-    d.className = 'float-pop';
+    d.className = 'float-pop' + (isBig ? ' big' : '');
     d.textContent = text;
     d.style.color = color;
     d.style.left = `${rect.left + rect.width / 2}px`;
@@ -2169,6 +2763,76 @@
     setTimeout(() => el.classList.remove('pop'), 180);
   }
 
+  function mountStagePlayTray(played, scoringIds) {
+    const tray = document.getElementById('stagePlayTray');
+    if (!tray) return;
+    tray.innerHTML = '';
+    played.forEach((c, idx) => {
+      const s = SEASONS[c.season];
+      const div = document.createElement('div');
+      div.className = 'stage-card ' + (scoringIds.has(c.cid) ? 'is-scoring' : 'is-nonscoring');
+      div.dataset.scid = c.cid;
+      div.style.setProperty('--st-i', idx);
+      div.innerHTML = `
+        <div class="stage-card-art">
+          <span class="stage-card-fb">${esc(c.name.slice(0, 2))}</span>
+          <div class="stage-card-badge">
+            <span style="color:${RANK_COLORS[c.rank]}">${c.rank}</span>
+            <span>${s.icon}</span>
+          </div>
+        </div>
+        <div class="stage-card-name">${esc(c.name)}</div>
+      `;
+      const art = div.querySelector('.stage-card-art');
+      const cands = getImgCandidates(c.img, c.fallbackImg);
+      if (cands.length) {
+        const img = document.createElement('img');
+        img.alt = c.name;
+        img.referrerPolicy = 'no-referrer';
+        let ci = 0;
+        img.addEventListener('load', () => {
+          const fb = art.querySelector('.stage-card-fb');
+          if (fb) fb.style.display = 'none';
+        });
+        img.addEventListener('error', () => {
+          ci++;
+          if (ci < cands.length) img.src = cands[ci];
+          else img.remove();
+        });
+        img.src = cands[0];
+        art.insertBefore(img, art.firstChild);
+      }
+      tray.appendChild(div);
+    });
+    tray.classList.add('active');
+  }
+
+  async function clearStagePlayTray() {
+    const tray = document.getElementById('stagePlayTray');
+    if (!tray || !tray.classList.contains('active')) return;
+    tray.querySelectorAll('.stage-card').forEach(el => el.classList.add('stage-exit'));
+    await wait(260);
+    tray.classList.remove('active');
+    tray.innerHTML = '';
+  }
+
+  function updateFireAura(hype, mult, st, showTotal = false) {
+    const proj = Math.round(hype * mult);
+    const remain = Math.max(1, st.target - state.score);
+    const isHot = proj >= remain * 0.85 || mult >= 12 || (state.score + proj >= st.target * 1.5);
+    document.getElementById('pillMult')?.classList.toggle('on-fire', isHot);
+    document.getElementById('pillHype')?.classList.toggle('on-fire', hype >= 220 || isHot);
+
+    const chip = document.getElementById('handTotalChip');
+    if (chip) {
+      chip.classList.toggle('show', showTotal && proj > 0);
+      chip.classList.toggle('hot', isHot);
+      if (showTotal && proj > 0) {
+        chip.textContent = `= ${proj.toLocaleString('vi-VN')} điểm${isHot ? ' 🔥' : ''}`;
+      }
+    }
+  }
+
   async function playSelected() {
     if (state.busy || !state.selectedIds.size || state.handsLeft <= 0) return;
     state.busy = true;
@@ -2177,20 +2841,33 @@
     const st = STAGES[state.stageIdx];
     const played = state.hand.filter(c => state.selectedIds.has(c.cid));
     const ev = evaluateHand(played);
+    const scoringIds = new Set(ev.scoringCards.map(c => c.cid));
     state.handsLeft--;
+    document.getElementById('hudHands').textContent = state.handsLeft;
+
+    // Shift sweeping spotlights to match played cards' dominant season
+    FX.setSeasonBeams(played);
+
+    // Dim played cards in hand & fly them onto Center Stage Tray
+    state.hiddenHandIds = new Set(played.map(c => c.cid));
+    played.forEach(c => {
+      document.querySelector(`.pcard[data-cid="${c.cid}"]`)?.classList.add('hidden-for-stage');
+    });
+    mountStagePlayTray(played, scoringIds);
 
     let hype = ev.baseHype;
     let mult = ev.baseMult;
     let stepTone = 0;
 
-    setScoreDisplay(hype, mult, `${ev.name} (Lv.${ev.lv}) · Bắt đầu tính điểm...`);
+    setScoreDisplay(hype, mult, `${ev.name} (Lv.${ev.lv}) · Lên sân khấu!`);
+    updateFireAura(hype, mult, st, true);
     SFX.step(stepTone++);
-    await wait(220);
+    await wait(290);
 
-    // 1. Sequential card triggers
+    // 1. Sequential card triggers on Stage Play Tray
     for (const c of ev.scoringCards) {
-      const cardEl = document.querySelector(`.pcard[data-cid="${c.cid}"]`);
-      if (cardEl) cardEl.classList.add('firing');
+      const cardEl = document.querySelector(`.stage-card[data-scid="${c.cid}"]`) || document.querySelector(`.pcard[data-cid="${c.cid}"]`);
+      if (cardEl) cardEl.classList.add('stage-firing');
 
       const isDebuffed = st.boss && st.boss.id === 'no_autumn' && c.season === 2;
       if (isDebuffed) {
@@ -2201,44 +2878,57 @@
         hype += addH;
         bumpPill('pillHype');
         spawnPop(cardEl, `+${addH} Hype`, '#60A5FA');
+        FX.burst(cardEl, '#60A5FA', 12, 4.2);
         SFX.step(stepTone++);
         vibrate(14);
+        setScoreDisplay(hype, mult, `Đang trình diễn: ${c.name}`);
+        updateFireAura(hype, mult, st, true);
 
         if (c.gachaTag === 'oshi') {
-          await wait(140);
+          await wait(160);
           mult = +(mult * 1.25).toFixed(2);
           bumpPill('pillMult');
-          spawnPop(cardEl, '★ Oshi ×1.25', '#F9A8D4');
+          spawnPop(cardEl, '★ Oshi ×1.25', '#F9A8D4', true);
+          FX.burst(cardEl, '#F9A8D4', 20, 5.6);
           SFX.xmult(stepTone++);
+          setScoreDisplay(hype, mult, `★ Oshi Spotlight: ${c.name}!`);
+          updateFireAura(hype, mult, st, true);
         }
         if (c.stamped) {
-          await wait(140);
+          await wait(160);
           mult = +(mult * 1.25).toFixed(2);
           bumpPill('pillMult');
-          spawnPop(cardEl, '✨ Tem ×1.25', '#FBBF24');
+          spawnPop(cardEl, '✨ Tem ×1.25', '#FBBF24', true);
+          FX.burst(cardEl, '#FBBF24', 18, 5.2);
           SFX.xmult(stepTone++);
+          setScoreDisplay(hype, mult, `✨ Tem Spotlight kích hoạt!`);
+          updateFireAura(hype, mult, st, true);
         }
       }
-      setScoreDisplay(hype, mult, `Đang trình diễn: ${c.name}`);
-      await wait(210);
-      if (cardEl) cardEl.classList.remove('firing');
+      await wait(220);
+      if (cardEl) cardEl.classList.remove('stage-firing');
     }
 
     // 2. Backstage 50/50 buff if active
     if (state.nextPlayBuff) {
+      const multPill = document.getElementById('pillMult');
       if (state.nextPlayBuff.mulMult) {
         mult = +(mult * state.nextPlayBuff.mulMult).toFixed(2);
         bumpPill('pillMult');
+        FX.burst(multPill, '#F43F5E', 24, 6.2);
+        FX.flash(false);
         SFX.xmult(stepTone++);
         setScoreDisplay(hype, mult, `🪙 Lá 50/50 bùng nổ: ×${state.nextPlayBuff.mulMult} Mult!`);
       } else if (state.nextPlayBuff.addHype) {
         hype += state.nextPlayBuff.addHype;
         bumpPill('pillHype');
+        FX.burst(document.getElementById('pillHype'), '#60A5FA', 10, 3.8);
         SFX.step(stepTone++);
         setScoreDisplay(hype, mult, `🪙 Lá 50/50 an ủi: +${state.nextPlayBuff.addHype} Hype`);
       }
+      updateFireAura(hype, mult, st, true);
       state.nextPlayBuff = null;
-      await wait(240);
+      await wait(260);
     }
 
     // 3. Sequential Gear triggers (Left → Right)
@@ -2261,27 +2951,32 @@
         hype += res.addHype;
         bumpPill('pillHype');
         spawnPop(slotEl, res.label, '#60A5FA');
+        FX.burst(slotEl, '#60A5FA', 14, 4.4);
         SFX.step(stepTone++);
       }
       if (res.addMult) {
         mult = +(mult + res.addMult).toFixed(2);
         bumpPill('pillMult');
         spawnPop(slotEl, res.label, '#FB7185');
+        FX.burst(slotEl, '#FB7185', 16, 4.8);
         SFX.step(stepTone++);
       }
       if (res.mulMult) {
         mult = +(mult * res.mulMult).toFixed(2);
         bumpPill('pillMult');
-        spawnPop(slotEl, res.label, '#F43F5E');
+        spawnPop(slotEl, res.label, '#F43F5E', true);
+        FX.burst(slotEl, '#F43F5E', 24, 6.4);
+        FX.flash(false);
         SFX.xmult(stepTone++);
-        vibrate(20);
+        vibrate(22);
       }
       setScoreDisplay(hype, mult, `${g.icon} ${g.name}: ${res.label}`);
-      await wait(240);
+      updateFireAura(hype, mult, st, true);
+      await wait(260);
       if (slotEl) slotEl.classList.remove('proc');
     }
 
-    // 4. Final Hand Score & Boss check
+    // 4. Final Hand Score Slam & Boss check (Hit-stop)
     let gained = Math.round(hype * mult);
     let penaltyNote = '';
     if (st.boss && st.boss.id === 'no_repeat' && state.lastHandKey === ev.key) {
@@ -2295,18 +2990,25 @@
     if (gained > state.maxSingleHand) state.maxSingleHand = gained;
 
     const stageEl = document.getElementById('tierStage');
-    if (!state.liteMode && gained >= st.target * 0.5) {
+    const isHugeSlam = gained >= st.target * 0.45;
+    if (!state.liteMode && isHugeSlam) {
+      FX.flash(state.score >= st.target * 1.5);
+      FX.burst(document.getElementById('handTotalChip') || stageEl, '#FBBF24', 28, 7.2);
       stageEl.classList.add('shake');
-      setTimeout(() => stageEl.classList.remove('shake'), 360);
+      setTimeout(() => stageEl.classList.remove('shake'), 380);
     }
     setScoreDisplay(hype, mult, `Nổ điểm: +${gained.toLocaleString('vi-VN')}${penaltyNote}`);
     renderTopHud();
 
-    // Remove played cards and refill
+    await wait(340);
+    await clearStagePlayTray();
+    updateFireAura(0, 0, st, false);
+
+    // Remove played cards and refill with deal-in animation
+    state.hiddenHandIds.clear();
     state.hand = state.hand.filter(c => !state.selectedIds.has(c.cid));
     state.selectedIds.clear();
-    drawUpTo(8);
-    await wait(450);
+    drawUpTo(8, true);
 
     // Check stage clear / Overkill / Game Over
     if (state.score >= st.target) {
@@ -2317,16 +3019,21 @@
       if (isOverkill) {
         state.overkills++;
         document.getElementById('overkillBanner').classList.add('show');
+        FX.flash(true);
+        FX.confetti(85);
         SFX.overkill();
         vibrate([25, 35, 65]);
-        await wait(1150);
+        await wait(1250);
         document.getElementById('overkillBanner').classList.remove('show');
       } else {
+        FX.confetti(48);
         SFX.overkill();
+        await wait(380);
       }
 
       if (state.stageIdx >= STAGES.length - 1) {
         state.busy = false;
+        FX.confetti(110);
         openSummary(true);
         return;
       }
@@ -2463,7 +3170,7 @@
     const st = STAGES[state.stageIdx] || STAGES[0];
     document.getElementById('hudStageName').textContent = st.name;
     document.getElementById('hudGold').textContent = `🪙 ${state.gold}`;
-    document.getElementById('hudScore').textContent = state.score.toLocaleString('vi-VN');
+    rollValue('displayScore', 'hudScore', state.score, false, 340);
     document.getElementById('hudTarget').textContent = st.target.toLocaleString('vi-VN');
 
     // Progress bar maps 0 -> 150% target (so 100% target is at 66.66% marker)
@@ -2528,17 +3235,27 @@
     const ev = evaluateHand(selectedCards);
     const scoringIds = new Set(ev ? ev.scoringCards.map(c => c.cid) : []);
 
+    let dealCounter = 0;
     state.hand.forEach(c => {
       const s = SEASONS[c.season];
       const isSel = state.selectedIds.has(c.cid);
       const isDebuff = st.boss && st.boss.id === 'no_autumn' && c.season === 2;
+      const hasFoil = c.rank === 'SSR' || c.rank === 'UR' || c.gachaTag === 'oshi' || c.stamped;
+      const isNewDeal = state.justDealtIds.has(c.cid);
       const el = document.createElement('div');
       el.className = 'pcard'
         + (isSel ? ' selected' : '')
         + (isSel && scoringIds.has(c.cid) ? ' scoring' : '')
         + (c.gachaTag === 'oshi' ? ' is-oshi' : '')
         + (c.stamped ? ' has-stamp' : '')
+        + (c.rank === 'UR' ? ' is-ur' : '')
+        + (hasFoil ? ' has-foil' : '')
+        + (isNewDeal && !state.liteMode ? ' dealing' : '')
+        + (state.hiddenHandIds.has(c.cid) ? ' hidden-for-stage' : '')
         + (isDebuff ? ' debuffed' : '');
+      if (isNewDeal) {
+        el.style.setProperty('--deal-i', dealCounter++);
+      }
       el.dataset.cid = c.cid;
 
       let originBadge = '';
@@ -2550,6 +3267,7 @@
       el.innerHTML = `
         <div class="pcard-art">
           <span class="pcard-art-fb">${esc(c.name.slice(0, 2))}</span>
+          <div class="pcard-foil" aria-hidden="true"></div>
           <div class="pcard-top-badges">
             <span class="rank-tag" style="color:${RANK_COLORS[c.rank]}">${c.rank}</span>
             <span class="season-tag" style="border-color:${s.color}55">${s.icon}</span>
@@ -2610,27 +3328,52 @@
         renderActions();
       });
 
+      // 3D Tilt & Foil Glare on Desktop pointer
+      el.addEventListener('pointermove', (e) => {
+        if (state.liteMode || e.pointerType !== 'mouse' || state.busy) return;
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const ry = (px - 0.5) * 18;
+        const rx = (0.5 - py) * 16;
+        el.style.setProperty('--rx', `${rx.toFixed(1)}deg`);
+        el.style.setProperty('--ry', `${ry.toFixed(1)}deg`);
+        el.style.setProperty('--mx', `${(px * 100).toFixed(0)}%`);
+        el.style.setProperty('--my', `${(py * 100).toFixed(0)}%`);
+        el.classList.add('tilting');
+      });
+      el.addEventListener('pointerleave', () => {
+        el.classList.remove('tilting');
+        el.style.removeProperty('--rx');
+        el.style.removeProperty('--ry');
+      });
+
       grid.appendChild(el);
     });
+    state.justDealtIds.clear();
   }
 
   function renderPreview() {
     const selected = state.hand.filter(c => state.selectedIds.has(c.cid));
     const ev = evaluateHand(selected);
+    const st = STAGES[state.stageIdx] || STAGES[0];
+    FX.setSeasonBeams(selected);
     if (!ev) {
       document.getElementById('stageHandName').textContent = 'Chọn 1–5 thẻ trên tay';
       document.getElementById('stageHandLv').textContent = '—';
       setScoreDisplay(0, 0, state.nextPlayBuff ? '🪙 Buff 50/50 đang sẵn sàng cho lượt diễn này!' : 'Chạm thẻ để dự báo tay bài · Xếp +Mult trước ×Mult');
+      updateFireAura(0, 0, st, false);
       return;
     }
     document.getElementById('stageHandName').textContent = ev.name;
     document.getElementById('stageHandLv').textContent = `Lv.${ev.lv}`;
     setScoreDisplay(ev.baseHype, ev.baseMult, `${ev.scoringCards.length} lá tính điểm sáng viền xanh (chưa tính Hype thẻ & Gear)`);
+    updateFireAura(ev.baseHype, ev.baseMult, st, false);
   }
 
   function setScoreDisplay(hype, mult, sub) {
-    document.getElementById('valHype').textContent = Math.round(hype).toLocaleString('vi-VN');
-    document.getElementById('valMult').textContent = Number.isInteger(mult) ? mult : mult.toFixed(2);
+    rollValue('displayHype', 'valHype', Math.round(hype), false, 200);
+    rollValue('displayMult', 'valMult', mult, true, 200);
     if (sub !== undefined) document.getElementById('stageSubline').textContent = sub;
   }
 
@@ -2916,6 +3659,40 @@
   document.getElementById('btnPlayAgain').addEventListener('click', () => {
     document.getElementById('summaryModal').classList.remove('open');
     document.getElementById('setupModal').classList.add('open');
+  });
+
+  // PC Keyboard Shortcuts (1-8 select card, Space/Enter play, D discard, S sort, Esc close sheet)
+  document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Escape') {
+      closeSheet();
+      return;
+    }
+    const modalOpen = document.querySelector('.backdrop.open');
+    if (modalOpen || state.busy) return;
+
+    if (e.key >= '1' && e.key <= '8') {
+      const idx = parseInt(e.key, 10) - 1;
+      const c = state.hand[idx];
+      if (!c) return;
+      if (state.selectedIds.has(c.cid)) state.selectedIds.delete(c.cid);
+      else if (state.selectedIds.size < 5) state.selectedIds.add(c.cid);
+      else return showToast('Tối đa chọn 5 thẻ mỗi lượt!');
+      SFX.tap();
+      renderHand(); renderPreview(); renderActions();
+    } else if (e.code === 'Space' || e.key === 'Enter') {
+      if (state.selectedIds.size > 0 && state.handsLeft > 0) {
+        e.preventDefault();
+        playSelected();
+      }
+    } else if (e.key === 'd' || e.key === 'D') {
+      if (state.selectedIds.size > 0 && state.discardsLeft > 0) discardSelected();
+    } else if (e.key === 's' || e.key === 'S') {
+      state.sortMode = state.sortMode === 'rank' ? 'season' : 'rank';
+      document.getElementById('btnSortRank').classList.toggle('active', state.sortMode === 'rank');
+      document.getElementById('btnSortSeason').classList.toggle('active', state.sortMode === 'season');
+      sortHand(); renderHand();
+    }
   });
 
   renderDeckPicker();
