@@ -1595,6 +1595,358 @@
     }
   }
 
+
+  /* ===============================================================
+     V3 OVERDRIVE: BIG BALATRO JOKER SHELF, CATEGORIZED SHOP, DOPAMINE SLAM
+     =============================================================== */
+
+  /* Big Joker Cards */
+  .rack-group-jokers { flex: 1; min-width: 0; }
+  .rack-group-items { flex: 0 0 auto; }
+
+  .gear-slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gear-slot {
+    position: relative;
+    height: 68px;
+    border-radius: 11px;
+    border: 1.5px dashed rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.025);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 4px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .gear-slot.filled {
+    border-style: solid;
+    background: linear-gradient(165deg, #1E1E2B 0%, #12121A 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .gear-slot.is-hype {
+    border-color: rgba(96, 165, 250, 0.65);
+    background: linear-gradient(165deg, rgba(30, 58, 138, 0.42), rgba(15, 23, 42, 0.92));
+  }
+  .gear-slot.is-mult {
+    border-color: rgba(251, 113, 133, 0.65);
+    background: linear-gradient(165deg, rgba(136, 19, 55, 0.42), rgba(18, 14, 24, 0.92));
+  }
+  .gear-slot.is-xmult {
+    border-color: rgba(244, 63, 94, 0.9);
+    background: linear-gradient(155deg, rgba(190, 18, 60, 0.52), rgba(88, 28, 135, 0.50), rgba(15, 15, 22, 0.95));
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.28);
+  }
+  .gear-slot.is-rule {
+    border-color: rgba(251, 191, 36, 0.78);
+    background: linear-gradient(165deg, rgba(146, 64, 14, 0.44), rgba(18, 16, 22, 0.92));
+  }
+  .gear-slot.filled:hover {
+    transform: translateY(-4px) scale(1.04);
+    z-index: 6;
+  }
+  .gear-slot.filled::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.28) 48%, transparent 78%);
+    background-size: 220% 220%;
+  }
+  .gear-slot.is-xmult::after {
+    opacity: 0.45;
+    animation: holoShimmer 3.8s ease-in-out infinite alternate;
+  }
+  .gear-slot .slot-ico { font-size: 20px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+  .gear-slot .slot-txt {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-top: 2px;
+  }
+  .gear-slot .slot-stat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 99px;
+    margin-top: 2px;
+    background: rgba(9,9,12,0.72);
+    border: 1px solid rgba(255,255,255,0.16);
+    white-space: nowrap;
+  }
+  .gear-slot.is-hype .slot-stat { color: #93C5FD; border-color: rgba(96,165,250,0.45); }
+  .gear-slot.is-mult .slot-stat { color: #FDA4AF; border-color: rgba(251,113,133,0.45); }
+  .gear-slot.is-xmult .slot-stat { color: #FDE047; border-color: rgba(244,63,94,0.7); background: rgba(190,18,60,0.65); }
+  .gear-slot.is-rule .slot-stat { color: #FDE68A; border-color: rgba(251,191,36,0.55); }
+
+  .gear-slot.proc {
+    transform: translateY(-10px) scale(1.16) rotate(-3deg) !important;
+    border-color: #FFFFFF !important;
+    box-shadow: 0 0 28px rgba(255,255,255,0.78), 0 0 46px rgba(244,63,94,0.6) !important;
+    z-index: 12 !important;
+  }
+
+  .item-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .item-slot {
+    height: 68px;
+    min-width: 62px;
+    border-radius: 11px;
+  }
+  .item-slot .slot-ico { font-size: 20px; }
+
+  /* Desktop Layout Redesign: Top Full-Width Balatro Joker Shelf! */
+  @media (min-width: 900px) {
+    .play-grid {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 12px 14px;
+    }
+    .tier-rack-top {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      background: rgba(16, 16, 22, 0.90);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .left-col {
+      grid-column: 1;
+      grid-row: 2;
+      justify-content: center;
+      padding: 16px;
+    }
+    .right-col {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .gear-slots {
+      gap: 10px;
+    }
+    .gear-slot {
+      height: 112px;
+      padding: 8px 8px;
+      border-radius: 13px;
+    }
+    .gear-slot .slot-ico { font-size: 32px; }
+    .gear-slot .slot-txt { font-size: 12px; margin-top: 5px; }
+    .gear-slot .slot-stat { font-size: 10px; padding: 2px 8px; margin-top: 4px; }
+    .item-slot {
+      height: 112px;
+      border-radius: 13px;
+      padding: 8px 6px;
+    }
+    .item-slot .slot-ico { font-size: 28px; }
+    .item-slot .slot-txt { font-size: 11px; margin-top: 5px; }
+  }
+  @media (min-width: 1320px) {
+    .play-grid {
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 14px 18px;
+    }
+    .tier-rack-top {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+    .gear-slot, .item-slot {
+      height: 120px;
+    }
+  }
+
+  /* Fallback Art Pattern (No more ugly blank dark square) */
+  .pcard-art-fb {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 800;
+    font-size: 20px;
+    color: rgba(255,255,255,0.88);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    background: radial-gradient(circle at 30% 25%, var(--fb-c1, #334155), var(--fb-c2, #0F172A) 80%);
+  }
+  .pcard-art-fb small {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.72;
+    letter-spacing: 0.06em;
+  }
+
+  /* Categorized 3-Zone Shop UI */
+  #shopModal .sheet {
+    max-width: 900px;
+    gap: 14px;
+  }
+  .shop-zones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .shop-zone {
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.025);
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shop-zone.zone-joker { border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.04); }
+  .shop-zone.zone-planet { border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.04); }
+  .shop-zone.zone-tarot { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.04); }
+
+  .shop-zone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .shop-zone.zone-joker .shop-zone-head { color: #FDA4AF; }
+  .shop-zone.zone-planet .shop-zone-head { color: #7DD3FC; }
+  .shop-zone.zone-tarot .shop-zone-head { color: #FDE68A; }
+
+  .shop-zone-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .shop-lower-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .shop-zone-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .shop-lower-split {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .shop-card {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 11px 12px;
+    gap: 8px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .shop-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hi);
+  }
+  .shop-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .shop-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .shop-tag.hype { background: rgba(96,165,250,0.18); color: #93C5FD; border: 1px solid rgba(96,165,250,0.45); }
+  .shop-tag.mult { background: rgba(251,113,133,0.18); color: #FDA4AF; border: 1px solid rgba(251,113,133,0.45); }
+  .shop-tag.xmult { background: rgba(244,63,94,0.28); color: #FDE047; border: 1px solid rgba(244,63,94,0.7); }
+  .shop-tag.rule { background: rgba(251,191,36,0.2); color: #FDE68A; border: 1px solid rgba(251,191,36,0.55); }
+  .shop-tag.planet { background: rgba(56,189,248,0.18); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.45); }
+  .shop-tag.tarot { background: rgba(251,191,36,0.18); color: #FDE68A; border: 1px solid rgba(251,191,36,0.45); }
+
+  .shop-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .shop-card-foot .buy-btn {
+    width: 100%;
+    height: 34px;
+  }
+
+  /* Dopamine Big Score Slam Overlay */
+  .score-slam-pop {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%) scale(0.35);
+    z-index: 75;
+    pointer-events: none;
+    text-align: center;
+    opacity: 0;
+    transition: none;
+  }
+  .score-slam-pop.show {
+    animation: slamBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .score-slam-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(36px, 7vw, 66px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    text-shadow:
+      0 0 24px rgba(251, 191, 36, 0.9),
+      0 0 48px rgba(244, 63, 94, 0.85),
+      0 6px 20px rgba(0, 0, 0, 0.85);
+  }
+  .score-slam-sub {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #FDE68A;
+    margin-top: 2px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+  @keyframes slamBurst {
+    0%   { opacity: 0; transform: translate(-50%, -35%) scale(0.35) rotate(-5deg); }
+    18%  { opacity: 1; transform: translate(-50%, -52%) scale(1.18) rotate(2deg); }
+    32%  { opacity: 1; transform: translate(-50%, -50%) scale(1.0) rotate(0deg); }
+    78%  { opacity: 1; transform: translate(-50%, -56%) scale(1.04) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -74%) scale(0.92) rotate(0deg); }
+  }
+  body.screen-quake .app-shell {
+    animation: screenQuake 0.36s ease;
+  }
+  @keyframes screenQuake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-6px, 3px) rotate(-0.3deg); }
+    35% { transform: translate(6px, -4px) rotate(0.3deg); }
+    55% { transform: translate(-4px, -2px); }
+    75% { transform: translate(4px, 3px); }
+  }
+
 </style>
 </head>
 <body>
@@ -1606,6 +1958,10 @@
 </div>
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 <div id="stageFlash" aria-hidden="true"></div>
+<div class="score-slam-pop" id="scoreSlamPop" aria-hidden="true">
+  <div class="score-slam-num" id="scoreSlamNum">+0</div>
+  <div class="score-slam-sub" id="scoreSlamSub">BÙNG NỔ SÂN KHẤU</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <div class="app-shell">
@@ -1643,22 +1999,26 @@
   </header>
 
   <main class="play-grid">
-    <!-- LEFT COL (Mobile: Tier 2 + Tier 3) -->
+    <!-- TOP JOKER & BACKSTAGE SHELF (Full-width on PC, Tier 2 on Mobile) -->
+    <section class="tier-rack tier-rack-top">
+      <div class="rack-group rack-group-jokers">
+        <div class="rack-label mono">
+          <span>🃏 JOKER SÂN KHẤU · KÍCH HOẠT TRÁI → PHẢI</span>
+          <span id="hudGearCount">0/5</span>
+        </div>
+        <div class="gear-slots" id="gearSlots"></div>
+      </div>
+      <div class="rack-group rack-group-items">
+        <div class="rack-label mono">
+          <span>✨ ĐẠO CỤ (BACKSTAGE)</span>
+          <span id="hudItemCount">0/2</span>
+        </div>
+        <div class="item-slots" id="itemSlots"></div>
+      </div>
+    </section>
+
+    <!-- LEFT COL: CENTER STAGE & SCORE -->
     <div class="left-col">
-      <!-- TIER 2: GEARS & BACKSTAGE -->
-      <section class="tier-rack">
-        <div class="rack-group">
-          <div class="rack-label mono">
-            <span>GEAR SÂN KHẤU (TRÁI → PHẢI)</span>
-            <span id="hudGearCount">0/5</span>
-          </div>
-          <div class="gear-slots" id="gearSlots"></div>
-        </div>
-        <div class="rack-group">
-          <div class="rack-label mono"><span>BACKSTAGE</span></div>
-          <div class="item-slots" id="itemSlots"></div>
-        </div>
-      </section>
 
       <!-- TIER 3: CENTER STAGE -->
       <section class="tier-stage" id="tierStage">
@@ -1760,7 +2120,7 @@
       <span class="gold-pill mono" id="shopGold">🪙 0</span>
     </div>
 
-    <div class="shop-list" id="shopList"></div>
+    <div class="shop-zones" id="shopList"></div>
 
     <div class="btn-row">
       <button type="button" class="btn" id="btnShopReroll">↻ Đổi hàng (3🪙)</button>
@@ -1868,17 +2228,17 @@
 
   const GEAR_POOL = [
     {
-      id: 'bass_boost', icon: '🔊', name: 'Loa Bass Sân Khấu', type: 'hype', cost: 4,
+      id: 'bass_boost', stat: '+40 HYPE', icon: '🔊', name: 'Loa Bass Sân Khấu', type: 'hype', cost: 4,
       desc: '+40 Hype cho mỗi lượt diễn.',
       apply(ctx) { return { addHype: 40, label: '+40 Hype' }; }
     },
     {
-      id: 'gold_mic', icon: '🎙️', name: 'Micro Vàng', type: 'mult', cost: 5,
+      id: 'gold_mic', stat: '+6 MULT', icon: '🎙️', name: 'Micro Vàng', type: 'mult', cost: 5,
       desc: '+6 Mult cho mỗi lượt diễn.',
       apply(ctx) { return { addMult: 6, label: '+6 Mult' }; }
     },
     {
-      id: 'kanji_lamp', icon: '🏮', name: 'Đèn Kanji', type: 'mult', cost: 6,
+      id: 'kanji_lamp', stat: '+4M / JP', icon: '🏮', name: 'Đèn Kanji', type: 'mult', cost: 6,
       desc: '+4 Mult cho mỗi thẻ tính điểm có tên tiếng Nhật (Kanji/Kana).',
       apply(ctx) {
         const n = ctx.scoringCards.filter(c => c.isJpName).length;
@@ -1886,7 +2246,7 @@
       }
     },
     {
-      id: 'veteran_tree', icon: '🌳', name: 'Cây Đa Cây Đề', type: 'mult', cost: 6,
+      id: 'veteran_tree', stat: '+5M / ≥50b', icon: '🌳', name: 'Cây Đa Cây Đề', type: 'mult', cost: 6,
       desc: 'Dữ liệu CSV: +5 Mult cho mỗi Producer có ≥ 50 bài gốc (SoBaiGoc).',
       apply(ctx) {
         const n = ctx.scoringCards.filter(c => c.origSongs >= 50).length;
@@ -1894,7 +2254,7 @@
       }
     },
     {
-      id: 'rookie_gem', icon: '💎', name: 'Tân Binh Ngàn Vàng', type: 'xmult', cost: 7,
+      id: 'rookie_gem', stat: '×1.35 MULT', icon: '💎', name: 'Tân Binh Ngàn Vàng', type: 'xmult', cost: 7,
       desc: 'Dữ liệu CSV: ×1.35 Mult nếu lượt diễn có ít nhất 1 Producer ≤ 15 bài gốc.',
       apply(ctx) {
         const ok = ctx.scoringCards.some(c => c.origSongs > 0 && c.origSongs <= 15);
@@ -1902,7 +2262,7 @@
       }
     },
     {
-      id: 'intl_stage', icon: '🌍', name: 'Sân Khấu Quốc Tế', type: 'xmult', cost: 7,
+      id: 'intl_stage', stat: '×1.6 MULT', icon: '🌍', name: 'Sân Khấu Quốc Tế', type: 'xmult', cost: 7,
       desc: 'Dữ liệu CSV: ×1.6 Mult nếu lượt diễn có Producer khu vực Quốc Tế (QuocTe).',
       apply(ctx) {
         const ok = ctx.scoringCards.some(c => c.zone && c.zone !== 'JP');
@@ -1910,7 +2270,7 @@
       }
     },
     {
-      id: 'underdog', icon: '⚡', name: 'Hào Quang Indie', type: 'hype', cost: 5,
+      id: 'underdog', stat: '+30H +2M', icon: '⚡', name: 'Hào Quang Indie', type: 'hype', cost: 5,
       desc: '+30 Hype và +2 Mult cho mỗi thẻ hạng C hoặc UC tính điểm.',
       apply(ctx) {
         const n = ctx.scoringCards.filter(c => c.rank === 'C' || c.rank === 'UC').length;
@@ -1918,7 +2278,7 @@
       }
     },
     {
-      id: 'winter_prism', icon: '❄️', name: 'Lăng Kính Tuyết', type: 'xmult', cost: 7,
+      id: 'winter_prism', stat: '×1.5 ĐÔNG', icon: '❄️', name: 'Lăng Kính Tuyết', type: 'xmult', cost: 7,
       desc: '×1.5 Mult nếu lượt diễn có từ 2 thẻ Mùa Đông (❄️) trở lên.',
       apply(ctx) {
         const n = ctx.scoringCards.filter(c => c.season === 3).length;
@@ -1926,7 +2286,7 @@
       }
     },
     {
-      id: 'ramen_x2', icon: '🍜', name: 'Ramen Hậu Trường', type: 'xmult', cost: 8,
+      id: 'ramen_x2', stat: '×2.0 MULT', icon: '🍜', name: 'Ramen Hậu Trường', type: 'xmult', cost: 8,
       desc: '×2.0 Mult (giảm -0.15 mỗi lần bấm Đổi bài trong chặng). Xếp cuối bên phải!',
       apply(ctx) {
         const val = Math.max(1.1, +(2.0 - ctx.discardsUsedStage * 0.15).toFixed(2));
@@ -1934,7 +2294,7 @@
       }
     },
     {
-      id: 'supergroup', icon: '🌟', name: 'Supergroup', type: 'xmult', cost: 8,
+      id: 'supergroup', stat: '×1.75 MULT', icon: '🌟', name: 'Supergroup', type: 'xmult', cost: 8,
       desc: '×1.75 Mult khi đánh đủ 5 lá và có ít nhất 2 thẻ hạng SR / SSR / UR.',
       apply(ctx) {
         const hi = ctx.playedCards.filter(c => RANK_IDX[c.rank] >= 3).length;
@@ -1942,12 +2302,12 @@
       }
     },
     {
-      id: 'four_flush', icon: '🎭', name: 'Phá Luật: Tứ Sắc', type: 'rule', cost: 7,
+      id: 'four_flush', stat: 'THÙNG 4 LÁ', icon: '🎭', name: 'Phá Luật: Tứ Sắc', type: 'rule', cost: 7,
       desc: 'Phá luật: Chỉ cần 4 lá cùng Mùa (hoặc 4 Hạng liên tiếp) là tính Thùng / Sảnh!',
       apply() { return null; }
     },
     {
-      id: 'rich_bull', icon: '🐂', name: 'Nhà Tài Trợ', type: 'hype', cost: 6,
+      id: 'rich_bull', stat: '+8H / 1🪙', icon: '🐂', name: 'Nhà Tài Trợ', type: 'hype', cost: 6,
       desc: '+8 Hype cho mỗi 1🪙 bạn đang giữ trong túi.',
       apply(ctx) {
         const add = ctx.gold * 8;
@@ -2016,6 +2376,10 @@
       overkill() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => setTimeout(() => tone(f, 0.18, 'triangle', 0.1), idx * 65));
       },
+      boom() {
+        tone(110, 0.28, 'sine', 0.16);
+        setTimeout(() => tone(220, 0.18, 'triangle', 0.11), 35);
+      },
       fail() { tone(180, 0.22, 'sawtooth', 0.07); }
     };
   })();
@@ -2032,6 +2396,8 @@
     const canvas = document.getElementById('fxCanvas');
     const ctx = canvas ? canvas.getContext('2d') : null;
     let particles = [];
+    let rings = [];
+    let bolts = [];
     let rafId = 0;
 
     function resize() {
@@ -2045,7 +2411,7 @@
     resize();
 
     function ensureLoop() {
-      if (!rafId && particles.length && ctx) {
+      if (!rafId && (particles.length || rings.length || bolts.length) && ctx) {
         rafId = requestAnimationFrame(tick);
       }
     }
@@ -2093,7 +2459,84 @@
         next.push(p);
       }
       particles = next;
-      if (particles.length) ensureLoop();
+
+      // Shockwave rings
+      const nextRings = [];
+      for (let i = 0; i < rings.length; i++) {
+        const rg = rings[i];
+        rg.r += rg.vr;
+        rg.life -= rg.decay;
+        if (rg.life <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rg.life);
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = Math.max(1.5, rg.w * rg.life);
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        nextRings.push(rg);
+      }
+      rings = nextRings;
+
+      // Energy bolts flying from Card/Joker -> Hype/Mult pill
+      const nextBolts = [];
+      for (let i = 0; i < bolts.length; i++) {
+        const b = bolts[i];
+        b.t += b.speed;
+        if (b.t >= 1) {
+          burstAt(b.x2, b.y2, b.color, 7, 3.2);
+          continue;
+        }
+        const u = 1 - b.t;
+        const bx = u * u * b.x1 + 2 * u * b.t * b.cx + b.t * b.t * b.x2;
+        const by = u * u * b.y1 + 2 * u * b.t * b.cy + b.t * b.t * b.y2;
+        ctx.save();
+        ctx.fillStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        nextBolts.push(b);
+      }
+      bolts = nextBolts;
+
+      if (particles.length || rings.length || bolts.length) ensureLoop();
+    }
+
+    function shockwave(el, color = '#F43F5E', maxR = 110) {
+      if (!el || state.liteMode || !ctx) return;
+      const r = el.getBoundingClientRect();
+      rings.push({
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+        r: 12,
+        vr: maxR / 18,
+        w: 5,
+        life: 0.95,
+        decay: 0.048,
+        color,
+      });
+      ensureLoop();
+    }
+
+    function bolt(fromEl, toEl, color = '#60A5FA') {
+      if (!fromEl || !toEl || state.liteMode || !ctx) return;
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+      const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
+      bolts.push({
+        x1, y1, x2, y2,
+        cx: (x1 + x2) / 2 + (Math.random() - 0.5) * 90,
+        cy: Math.min(y1, y2) - 40 - Math.random() * 40,
+        t: 0,
+        speed: 0.085,
+        color,
+      });
+      ensureLoop();
     }
 
     function burstAt(x, y, color = '#60A5FA', count = 14, power = 4.6) {
@@ -2182,7 +2625,7 @@
       document.documentElement.style.setProperty('--beam-color-2', seasonRgb[best][1]);
     }
 
-    return { burst, burstAt, confetti, flash, setSeasonBeams };
+    return { burst, burstAt, shockwave, bolt, confetti, flash, setSeasonBeams };
   })();
 
   // Rolling Odometer Counter
@@ -2263,15 +2706,27 @@
     displayScore: 0,
   };
 
-  function getImgCandidates(rawUrl, fallbackUrl) {
+  function getImgCandidates(rawUrl, fallbackUrl, avatarFile) {
     const out = [];
     const push = (u) => { if (u && !out.includes(u)) out.push(u); };
+
+    // 1. Prefer VPS local cached AvatarFile if available (fastest, zero hotlink/403 issues!)
+    if (avatarFile && state.apiBase) {
+      const cleanRel = String(avatarFile).trim().replace(/^\/+/, '');
+      if (cleanRel) {
+        push(`${state.apiBase}/api/avatar-file/${encodeURI(cleanRel)}`);
+        if (cleanRel.startsWith('avatars/')) {
+          push(`${state.apiBase}/api/avatar-file/${encodeURI(cleanRel.slice(8))}`);
+        }
+      }
+    }
+
     const addWithProxy = (u) => {
       if (!u) return;
-      const isVocaOrNico = /^https?:\/\/(?:static\.)?vocadb\.net\//i.test(u) || /^https?:\/\/(?:nicovideo\.cdn\.nimg\.jp|tn\.smilevideo\.jp)\//i.test(u);
+      const needProxyFirst = /^https?:\/\/(?:(?:static\.)?vocadb\.net|nicovideo\.cdn\.nimg\.jp|tn\.smilevideo\.jp|piapro\.jp|static\.wikia\.nocookie\.net)\//i.test(u);
       const canProxy = state.apiBase && /^https?:\/\//i.test(u) && !u.startsWith(state.apiBase) && !u.startsWith(window.location.origin);
       const proxied = canProxy ? `${state.apiBase}/api/img-proxy?v=6&url=${encodeURIComponent(u)}` : '';
-      if (isVocaOrNico && proxied) {
+      if (needProxyFirst && proxied) {
         push(proxied);
         push(u);
       } else {
@@ -2378,6 +2833,7 @@
           const zone = (r[idx('KhuVuc')] || 'JP').trim() || 'JP';
           const hit = (r[idx('BaiNoiBat')] || '').trim();
           const rawImg = (r[idx('AvatarURL')] || '').trim();
+          const avatarFile = (r[idx('AvatarFile')] || '').trim();
           const ovImg = state.avatarOverrides.get(name.toLowerCase()) || state.avatarOverrides.get(String(vid)) || '';
           pool.push({
             uid: `M_${vid}_${i}`,
@@ -2390,6 +2846,7 @@
             isJpName: hasJpChars(name),
             img: ovImg || rawImg,
             fallbackImg: ovImg ? rawImg : '',
+            avatarFile,
             isUr: false,
           });
         }
@@ -2784,7 +3241,7 @@
         <div class="stage-card-name">${esc(c.name)}</div>
       `;
       const art = div.querySelector('.stage-card-art');
-      const cands = getImgCandidates(c.img, c.fallbackImg);
+      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile);
       if (cands.length) {
         const img = document.createElement('img');
         img.alt = c.name;
@@ -2878,7 +3335,8 @@
         hype += addH;
         bumpPill('pillHype');
         spawnPop(cardEl, `+${addH} Hype`, '#60A5FA');
-        FX.burst(cardEl, '#60A5FA', 12, 4.2);
+        FX.burst(cardEl, '#60A5FA', 14, 4.6);
+        FX.bolt(cardEl, document.getElementById('pillHype'), '#60A5FA');
         SFX.step(stepTone++);
         vibrate(14);
         setScoreDisplay(hype, mult, `Đang trình diễn: ${c.name}`);
@@ -2889,7 +3347,9 @@
           mult = +(mult * 1.25).toFixed(2);
           bumpPill('pillMult');
           spawnPop(cardEl, '★ Oshi ×1.25', '#F9A8D4', true);
-          FX.burst(cardEl, '#F9A8D4', 20, 5.6);
+          FX.burst(cardEl, '#F9A8D4', 24, 6.2);
+          FX.shockwave(cardEl, '#F9A8D4', 110);
+          FX.bolt(cardEl, document.getElementById('pillMult'), '#F9A8D4');
           SFX.xmult(stepTone++);
           setScoreDisplay(hype, mult, `★ Oshi Spotlight: ${c.name}!`);
           updateFireAura(hype, mult, st, true);
@@ -2965,7 +3425,9 @@
         mult = +(mult * res.mulMult).toFixed(2);
         bumpPill('pillMult');
         spawnPop(slotEl, res.label, '#F43F5E', true);
-        FX.burst(slotEl, '#F43F5E', 24, 6.4);
+        FX.burst(slotEl, '#F43F5E', 28, 7.0);
+        FX.shockwave(slotEl, '#F43F5E', 135);
+        FX.bolt(slotEl, document.getElementById('pillMult'), '#F43F5E');
         FX.flash(false);
         SFX.xmult(stepTone++);
         vibrate(22);
@@ -2990,12 +3452,27 @@
     if (gained > state.maxSingleHand) state.maxSingleHand = gained;
 
     const stageEl = document.getElementById('tierStage');
-    const isHugeSlam = gained >= st.target * 0.45;
-    if (!state.liteMode && isHugeSlam) {
-      FX.flash(state.score >= st.target * 1.5);
-      FX.burst(document.getElementById('handTotalChip') || stageEl, '#FBBF24', 28, 7.2);
-      stageEl.classList.add('shake');
-      setTimeout(() => stageEl.classList.remove('shake'), 380);
+    const isHugeSlam = gained >= st.target * 0.35;
+    const isOverkillSlam = state.score >= st.target * 1.5;
+    if (!state.liteMode) {
+      const slamEl = document.getElementById('scoreSlamPop');
+      const slamNum = document.getElementById('scoreSlamNum');
+      const slamSub = document.getElementById('scoreSlamSub');
+      if (slamEl && slamNum && slamSub && gained >= 150) {
+        slamNum.textContent = `+${gained.toLocaleString('vi-VN')}`;
+        slamSub.textContent = isOverkillSlam ? '🔥 CHÁY SÂN KHẤU · OVERKILL!' : (isHugeSlam ? '⚡ CÚ ĐẬP ĐẠI BÙNG NỔ!' : ev.name.toUpperCase());
+        slamEl.classList.remove('show');
+        void slamEl.offsetWidth;
+        slamEl.classList.add('show');
+      }
+      if (isHugeSlam) {
+        SFX.boom();
+        FX.flash(isOverkillSlam);
+        FX.shockwave(document.getElementById('handTotalChip') || stageEl, isOverkillSlam ? '#FBBF24' : '#F43F5E', 190);
+        FX.burst(document.getElementById('handTotalChip') || stageEl, '#FBBF24', 34, 8.2);
+        document.body.classList.add('screen-quake');
+        setTimeout(() => document.body.classList.remove('screen-quake'), 380);
+      }
     }
     setScoreDisplay(hype, mult, `Nổ điểm: +${gained.toLocaleString('vi-VN')}${penaltyNote}`);
     renderTopHud();
@@ -3076,7 +3553,7 @@
   // ===================================================================
   function generateShopOffers() {
     const ownedIds = new Set(state.gears.map(g => g.id));
-    const availGears = shuffle(GEAR_POOL.filter(g => !ownedIds.has(g.id))).slice(0, 2);
+    const availGears = shuffle(GEAR_POOL.filter(g => !ownedIds.has(g.id))).slice(0, 3);
     const handKeys = shuffle(Object.keys(HANDS)).slice(0, 1);
     const itemPool = shuffle(Object.values(ITEM_DEFS)).slice(0, 1);
 
@@ -3084,10 +3561,12 @@
     availGears.forEach(g => offers.push({ kind: 'gear', bought: false, data: g, cost: g.cost }));
     handKeys.forEach(k => {
       const h = HANDS[k];
+      const curLv = state.handLevels[k] || 1;
       offers.push({
         kind: 'upgrade', bought: false, handKey: k, cost: 4,
-        title: `💿 Đĩa Nâng Cấp: ${h.name}`,
-        desc: `Tăng cấp ${h.name} lên Lv.${(state.handLevels[k] || 1) + 1} (+${h.lvHype} Hype, +${h.lvMult} Mult vĩnh viễn).`
+        title: `💿 ${h.name}`,
+        badge: `Lv.${curLv} → Lv.${curLv + 1}`,
+        desc: `Tăng vĩnh viễn +${h.lvHype} Hype & +${h.lvMult} Mult mỗi khi đánh ${h.name}.`
       });
     });
     itemPool.forEach(it => offers.push({ kind: 'item', bought: false, data: it, cost: it.cost }));
@@ -3100,6 +3579,52 @@
     document.getElementById('shopModal').classList.add('open');
   }
 
+  function makeShopCard(o, idx) {
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+    let title = '', desc = '', tagText = '', tagCls = 'hype', btnLabel = `${o.cost}🪙`;
+    let disabled = o.bought || state.gold < o.cost;
+
+    if (o.kind === 'gear') {
+      title = `${o.data.icon} ${o.data.name}`;
+      desc = o.data.desc;
+      tagText = o.data.stat || o.data.type.toUpperCase();
+      tagCls = o.data.type || 'hype';
+      if (state.gears.length >= 5 && !o.bought) {
+        disabled = true;
+        btnLabel = 'Đầy 5/5 ô';
+      }
+    } else if (o.kind === 'item') {
+      title = `${o.data.icon} ${o.data.name}`;
+      desc = o.data.desc;
+      tagText = 'Dùng 1 lần';
+      tagCls = 'tarot';
+      if (state.items.length >= 2 && !o.bought) {
+        disabled = true;
+        btnLabel = 'Đầy 2/2 ô';
+      }
+    } else {
+      title = o.title;
+      desc = o.desc;
+      tagText = o.badge || 'Nâng cấp';
+      tagCls = 'planet';
+    }
+    if (o.bought) btnLabel = '✓ Đã mua';
+
+    card.innerHTML = `
+      <div class="shop-card-top">
+        <div class="shop-card-title">${esc(title)}</div>
+        <span class="shop-tag ${tagCls}">${esc(tagText)}</span>
+      </div>
+      <div class="shop-card-desc">${esc(desc)}</div>
+      <div class="shop-card-foot">
+        <button type="button" class="buy-btn" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+      </div>
+    `;
+    card.querySelector('.buy-btn').addEventListener('click', () => buyOffer(idx));
+    return card;
+  }
+
   function renderShop() {
     const nextSt = STAGES[state.stageIdx + 1];
     document.getElementById('shopTitle').textContent = nextSt ? `Trước ${nextSt.name}` : 'Backstage Shop';
@@ -3107,33 +3632,56 @@
     const list = document.getElementById('shopList');
     list.innerHTML = '';
 
-    state.shopOffers.forEach((o, idx) => {
-      const row = document.createElement('div');
-      row.className = 'shop-card';
-      let title = '', desc = '', disabled = o.bought || state.gold < o.cost;
-      if (o.kind === 'gear') {
-        title = `${o.data.icon} ${o.data.name}`;
-        desc = o.data.desc;
-        if (state.gears.length >= 5) disabled = true;
-      } else if (o.kind === 'item') {
-        title = `${o.data.icon} ${o.data.name} (Đạo cụ)`;
-        desc = o.data.desc;
-        if (state.items.length >= 2) disabled = true;
-      } else {
-        title = o.title;
-        desc = o.desc;
-      }
+    // Zone 1: Jokers (Gears)
+    const zJoker = document.createElement('div');
+    zJoker.className = 'shop-zone zone-joker';
+    zJoker.innerHTML = `
+      <div class="shop-zone-head mono">
+        <span>🃏 KHU JOKER SÂN KHẤU (CỘNG HYPE / NHÂN MULT)</span>
+        <span>Đang có: ${state.gears.length}/5 ô</span>
+      </div>
+      <div class="shop-zone-grid cols-3"></div>
+    `;
+    const jGrid = zJoker.querySelector('.shop-zone-grid');
 
-      row.innerHTML = `
-        <div class="shop-card-info">
-          <div class="shop-card-title">${esc(title)}</div>
-          <div class="shop-card-desc">${esc(desc)}</div>
-        </div>
-        <button type="button" class="buy-btn" ${disabled ? 'disabled' : ''}>${o.bought ? 'Đã mua' : `${o.cost}🪙`}</button>
-      `;
-      row.querySelector('.buy-btn').addEventListener('click', () => buyOffer(idx));
-      list.appendChild(row);
+    // Zone 2 & 3 split: Planet Upgrades + Tarot Items
+    const split = document.createElement('div');
+    split.className = 'shop-lower-split';
+
+    const zPlanet = document.createElement('div');
+    zPlanet.className = 'shop-zone zone-planet';
+    zPlanet.innerHTML = `
+      <div class="shop-zone-head mono">
+        <span>💿 ĐĨA NÂNG CẤP TAY BÀI</span>
+        <span>Vĩnh viễn</span>
+      </div>
+      <div class="shop-zone-grid"></div>
+    `;
+    const pGrid = zPlanet.querySelector('.shop-zone-grid');
+
+    const zTarot = document.createElement('div');
+    zTarot.className = 'shop-zone zone-tarot';
+    zTarot.innerHTML = `
+      <div class="shop-zone-head mono">
+        <span>✨ ĐẠO CỤ HẬU TRƯỜNG</span>
+        <span>Đang có: ${state.items.length}/2 ô</span>
+      </div>
+      <div class="shop-zone-grid"></div>
+    `;
+    const tGrid = zTarot.querySelector('.shop-zone-grid');
+
+    state.shopOffers.forEach((o, idx) => {
+      const card = makeShopCard(o, idx);
+      if (o.kind === 'gear') jGrid.appendChild(card);
+      else if (o.kind === 'upgrade') pGrid.appendChild(card);
+      else tGrid.appendChild(card);
     });
+
+    split.appendChild(zPlanet);
+    split.appendChild(zTarot);
+    list.appendChild(zJoker);
+    list.appendChild(split);
+
     document.getElementById('btnShopReroll').disabled = state.gold < 3;
   }
 
@@ -3195,18 +3743,27 @@
 
   function renderRack() {
     document.getElementById('hudGearCount').textContent = `${state.gears.length}/5`;
+    const ic = document.getElementById('hudItemCount');
+    if (ic) ic.textContent = `${state.items.length}/2`;
+
     const gWrap = document.getElementById('gearSlots');
     gWrap.innerHTML = '';
     for (let i = 0; i < 5; i++) {
       const g = state.gears[i];
+      const typeCls = g ? ` is-${g.type || 'hype'}` : '';
       const div = document.createElement('div');
-      div.className = 'gear-slot' + (g ? ` filled ${g.type === 'xmult' ? 'is-xmult' : g.type === 'hype' ? 'is-hype' : ''}` : '');
+      div.className = 'gear-slot' + (g ? ` filled${typeCls}` : '');
       div.dataset.gidx = i;
       if (g) {
-        div.innerHTML = `<span class="slot-ico">${g.icon}</span><span class="slot-txt">${esc(g.name)}</span>`;
+        div.title = `${g.name}: ${g.desc}`;
+        div.innerHTML = `
+          <span class="slot-ico">${g.icon}</span>
+          <span class="slot-txt">${esc(g.name)}</span>
+          <span class="slot-stat">${esc(g.stat || '')}</span>
+        `;
         div.addEventListener('click', () => openGearSheet(i));
       } else {
-        div.innerHTML = `<span class="slot-empty">+</span>`;
+        div.innerHTML = `<span class="slot-empty" style="font-size:18px;opacity:0.45;">＋</span><span class="slot-txt" style="color:var(--dim);font-weight:600;">Ô Joker #${i + 1}</span>`;
       }
       gWrap.appendChild(div);
     }
@@ -3218,10 +3775,14 @@
       const div = document.createElement('div');
       div.className = 'item-slot' + (it ? ' filled' : '');
       if (it) {
-        div.innerHTML = `<span class="slot-ico">${it.icon}</span><span class="slot-txt">${esc(it.name)}</span>`;
+        div.title = `${it.name}: ${it.desc}`;
+        div.innerHTML = `
+          <span class="slot-ico">${it.icon}</span>
+          <span class="slot-txt">${esc(it.name)}</span>
+        `;
         div.addEventListener('click', () => openItemSheet(i));
       } else {
-        div.innerHTML = `<span class="slot-empty">•</span>`;
+        div.innerHTML = `<span class="slot-empty" style="font-size:14px;opacity:0.4;">•</span><span class="slot-txt" style="color:var(--dim);font-weight:600;">Trống</span>`;
       }
       iWrap.appendChild(div);
     }
@@ -3266,7 +3827,7 @@
 
       el.innerHTML = `
         <div class="pcard-art">
-          <span class="pcard-art-fb">${esc(c.name.slice(0, 2))}</span>
+          <span class="pcard-art-fb" style="--fb-c1:${s.color}55;--fb-c2:#0E1018;"><span>${esc(c.name.slice(0, 2))}</span><small>${s.icon} ${c.rank}</small></span>
           <div class="pcard-foil" aria-hidden="true"></div>
           <div class="pcard-top-badges">
             <span class="rank-tag" style="color:${RANK_COLORS[c.rank]}">${c.rank}</span>
@@ -3288,7 +3849,7 @@
 
       // Mount avatar with proxy fallback
       const artBox = el.querySelector('.pcard-art');
-      const cands = getImgCandidates(c.img, c.fallbackImg);
+      const cands = getImgCandidates(c.img, c.fallbackImg, c.avatarFile);
       if (cands.length) {
         const img = document.createElement('img');
         img.alt = c.name;
